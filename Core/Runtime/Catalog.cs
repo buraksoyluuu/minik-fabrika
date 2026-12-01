@@ -1,0 +1,58 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MinikFabrika.Core
+{
+    public sealed class ToySet { public string Id; public int Floor; public List<(string toy, int level)> Items; public string Costume; }
+    public sealed class DecorItem { public string Key, SlotType; public int Cost; }
+    public sealed class DecorSlot { public int Number; public string Type; }
+
+    /// <summary>Kat 1 içeriği: setler, dekor, yeni öğe tanıtımları (data/README).</summary>
+    public static class Catalog
+    {
+        public const int Floor1Levels = 20;
+        public const int WorkshopUnlockLevel = 20;
+
+        public static readonly ToySet ToyShop = new ToySet
+        {
+            Id = "oyuncakci", Floor = 1, Costume = "tulum",
+            Items = new List<(string, int)> { ("top_red", 1), ("top_blue", 3), ("blok_none", 4), ("blok_blue", 7), ("top_yellow", 8), ("blok_red", 10) },
+        };
+        public static readonly ToySet Cars = new ToySet
+        {
+            Id = "arabalar", Floor = 2, Costume = null,
+            Items = new List<(string, int)> { ("araba_none", 11), ("araba_red", 13), ("araba_blue", 20) },
+        };
+        public static readonly ToySet[] Sets = { ToyShop, Cars };
+
+        public static string ToyKey(string shape, string color) => $"{shape}_{color ?? "none"}";
+
+        public static readonly string[] SlotTypes = { "zemin", "duvar", "tavan", "oyuncak", "pencere" };
+        public static readonly int[] TierCost = { 30, 45, 70 };
+
+        public static readonly DecorItem[] DecorItems =
+        {
+            new DecorItem { Key = "zemin_saksi", SlotType = "zemin", Cost = 30 }, new DecorItem { Key = "zemin_bayraklar", SlotType = "zemin", Cost = 45 }, new DecorItem { Key = "zemin_ayicik", SlotType = "zemin", Cost = 70 },
+            new DecorItem { Key = "duvar_saat", SlotType = "duvar", Cost = 30 }, new DecorItem { Key = "duvar_poster", SlotType = "duvar", Cost = 45 }, new DecorItem { Key = "duvar_alet", SlotType = "duvar", Cost = 70 },
+            new DecorItem { Key = "tavan_balon", SlotType = "tavan", Cost = 30 }, new DecorItem { Key = "tavan_avize", SlotType = "tavan", Cost = 45 }, new DecorItem { Key = "tavan_flama", SlotType = "tavan", Cost = 70 },
+            new DecorItem { Key = "oyuncak_kule", SlotType = "oyuncak", Cost = 30 }, new DecorItem { Key = "oyuncak_roket", SlotType = "oyuncak", Cost = 45 }, new DecorItem { Key = "oyuncak_radyo", SlotType = "oyuncak", Cost = 70 },
+            new DecorItem { Key = "pencere_perde", SlotType = "pencere", Cost = 30 }, new DecorItem { Key = "pencere_cicek", SlotType = "pencere", Cost = 45 }, new DecorItem { Key = "pencere_yildiz", SlotType = "pencere", Cost = 70 },
+        };
+
+        /// <summary>15 yuva; numara ve tip görsel kitteki kat1_slots.json ile aynı.</summary>
+        public static readonly DecorSlot[] Slots = Enumerable.Range(1, 15).Select(n => new DecorSlot
+        {
+            Number = n,
+            Type = n <= 3 ? "zemin" : n <= 6 ? "duvar" : n <= 9 ? "tavan" : n <= 12 ? "oyuncak" : "pencere",
+        }).ToArray();
+
+        public static IEnumerable<DecorItem> ItemsFor(string slotType) => DecorItems.Where(i => i.SlotType == slotType);
+        public static DecorItem Item(string key) => DecorItems.FirstOrDefault(i => i.Key == key);
+
+        /// <summary>Bir yeni öğe, ilk geçtiği bölümden önce tanıtılır.</summary>
+        public static readonly Dictionary<int, string> NewElementIntro = new Dictionary<int, string>
+        {
+            [3] = "corner", [4] = "cutter", [6] = "painter", [9] = "wall", [11] = "joiner",
+        };
+    }
+}

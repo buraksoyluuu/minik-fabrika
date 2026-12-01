@@ -1,0 +1,30 @@
+# Unity
+Unity/MinikFabrika/[Ll]ibrary/
+Unity/MinikFabrika/[Tt]emp/
+Unity/MinikFabrika/[Oo]bj/
+Unity/MinikFabrika/[Bb]uild/
+Unity/MinikFabrika/[Bb]uilds/
+Unity/MinikFabrika/[Ll]ogs/
+Unity/MinikFabrika/[Uu]ser[Ss]ettings/
+Unity/MinikFabrika/*.csproj
+Unity/MinikFabrika/*.sln
+*.pidb.meta
+*.pdb.meta
+*.apk
+*.aab
+*.ipa
+# .NET
+bin/
+obj/
+# OS / IDE
+.DS_Store
+.idea/
+.vs/
+.vscode/
+
+# Backend
+Backend/worker/node_modules/
+Backend/worker/lib/
+Backend/worker/.env
+Backend/worker/certs/*.p8
+Backend/worker/.wrangler/

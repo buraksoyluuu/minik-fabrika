@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+namespace MinikFabrika.Core
+{
+    public sealed class LevelProgress
+    {
+        public int Stars, BestPieces = int.MaxValue, Tries, FailedRunsSinceWin;
+        public List<Cell> Draft = new List<Cell>();
+    }
+
+    public sealed class Settings
+    {
+        public bool Music = true, Sfx = true, Voice = true, Patterns = true, Speed2x;
+        public bool BreakEnabled = true;
+        public int BreakMinutes = 20;
+        public string Lang = "";          // boş = cihaz dili
+        public bool? ShareEnabled;        // null = yaşa göre varsayılan
+    }
+
+    /// <summary>Bir bölüm bitince oyuncuya gösterilecek her şey.</summary>
+    public sealed class LevelResult
+    {
+        public int Stars, OldStars, Coins;
+        public string Toy;
+        public bool ToyIsNew;
+        public string SetCompleted, Costume, Shiny;
+        public int SetHave, SetTotal;
+    }
+
+    /// <summary>Cihazda kalan tüm oyuncu verisi (Spec 1 §9). Kurallar burada; Unity yalnız gösterir.</summary>
+    public sealed class Profile
+    {
+        public int Version = 1;
+        public long Seq;
+        public AgeBand Age = AgeBand.Unset;
+        public bool IntroSeen;
+        public int Coins;
+        public Dictionary<string, LevelProgress> Levels = new Dictionary<string, LevelProgress>();
+        public HashSet<string> Toys = new HashSet<string>();
+        public HashSet<string> Rare = new HashSet<string>();
+        public HashSet<string> NewToys = new HashSet<string>();
+        public HashSet<string> Costumes = new HashSet<string>();
+        public string Costume = "";
+        public Dictionary<int, string> Decor = new Dictionary<int, string>();
+        public HashSet<string> SeenIntros = new HashSet<string>();
+        public Settings Settings = new Settings();
+        public double PlayedSec;
+        public long RestUntilUnix;
+        public bool Club, NoAds;
+        public string InstallId = Guid.NewGuid().ToString();
+
+        public PlayMode Mode => Ages.Mode(Age);
+        public bool ShareAllowed => Settings.ShareEnabled ?? Age != AgeBand.Age5to8;
+
+        public LevelProgress P(string id)
+        {
+            if (!Levels.TryGetValue(id, out var p)) Levels[id] = p = new LevelProgress();
+            return p;
+        }
+
+        public int StarsTotal => Levels.Values.Sum(l => l.Stars);
+
+        /// <summary>Açık en yüksek bölüm (1'den başlar): bitirilen en yüksek + 1.</summary>
+        public int HighestUnlocked(int max)
+        {
+            int n = 1;
+            for (int i = 1; i <= max; i++) if (P(LevelId(i)).Stars > 0) n = Math.Min(max, i + 1);
+            return n;
+        }
+
+        public static string LevelId(int n) => $"k1_{n:000}";
+
+        public void RecordRun(string id, bool success)
+        {
+            var p = P(id);
+            p.Tries++;
+            if (!success) p.FailedRunsSinceWin++;
+        }
+
+        /// <summary>Başarılı bitiş: yıldız, jeton, oyuncak, set, kostüm, nadir.</summary>
+        public LevelResult Complete(Level lv, int piecesUsed, int runs, GameConfig cfg)
+        {
+            var p = P(lv.Id);
+            var r = new LevelResult { OldStars = p.Stars };
+            r.Stars = Rules.Stars(piecesUsed, lv.Par, runs);
+            r.Coins = Rules.Coins(cfg, p.Stars, r.Stars);
+            Coins += r.Coins;
+            p.Stars = Math.Max(p.Stars, r.Stars);
+            p.BestPieces = Math.Min(p.BestPieces, piecesUsed);
+            p.FailedRunsSinceWin = 0;
+            p.Draft.Clear();
+
+            var o = lv.Order[0];
+            r.Toy = Catalog.ToyKey(o.Shape, o.Color);
+            r.ToyIsNew = Toys.Add(r.Toy);
+            if (r.ToyIsNew) NewToys.Add(r.Toy);
+
+            foreach (var set in Catalog.Sets)
+            {
+                if (!set.Items.Any(i => i.toy == r.Toy)) continue;
+                r.SetTotal = set.Items.Count;
+                r.SetHave = set.Items.Count(i => Toys.Contains(i.toy));
+                if (r.ToyIsNew && r.SetHave == r.SetTotal)
+                {
+                    r.SetCompleted = set.Id;
+                    if (set.Costume != null && Costumes.Add(set.Costume)) r.Costume = set.Costume;
+                }
+            }
+            if (!string.IsNullOrEmpty(lv.Reward))
+            {
+                var parts = lv.Reward.Split(':');
+                if (parts[0] == "shiny" && r.Stars == 3 && Rare.Add(parts[1])) r.Shiny = parts[1];
+                if (parts[0] == "costume" && Costumes.Add(parts[1])) r.Costume = parts[1];
+            }
+            return r;
+        }
+
+        public int DecorFilled => Decor.Count;
+
+        public enum DecorBuy { Ok, NotEnough, Same }
+
+        /// <summary>Yuvaya dekor koy. Yuvada başka öğe varsa onun bedeli %100 iade edilir.</summary>
+        public DecorBuy PlaceDecor(int slot, string itemKey, out int need)
+        {
+            need = 0;
+            var item = Catalog.Item(itemKey) ?? throw new ArgumentException(itemKey);
+            if (Catalog.Slots.First(s => s.Number == slot).Type != item.SlotType) throw new ArgumentException("yuva tipi");
+            Decor.TryGetValue(slot, out var cur);
+            if (cur == itemKey) return DecorBuy.Same;
+            int refund = cur != null ? Catalog.Item(cur).Cost : 0;
+            if (Coins + refund < item.Cost) { need = item.Cost - Coins - refund; return DecorBuy.NotEnough; }
+            Coins += refund - item.Cost;
+            Decor[slot] = itemKey;
+            return DecorBuy.Ok;
+        }
+
+        /// <summary>Yaklaşık kaç bölüm: ortalama 2,5★ ilk bitiriş jetonuna göre.</summary>
+        public static int LevelsForCoins(int coins, GameConfig cfg)
+        {
+            double perLevel = cfg.CoinBase + cfg.CoinPerStar * 2.5;
+            return Math.Max(1, (int)Math.Ceiling(coins / perLevel));
+        }
+
+        // ---------------- kayıt ----------------
+        public Dictionary<string, object> ToJson()
+        {
+            var lv = new Dictionary<string, object>();
+            foreach (var kv in Levels)
+                lv[kv.Key] = new Dictionary<string, object>
+                {
+                    ["stars"] = kv.Value.Stars, ["best"] = kv.Value.BestPieces == int.MaxValue ? -1 : kv.Value.BestPieces,
+                    ["tries"] = kv.Value.Tries, ["fails"] = kv.Value.FailedRunsSinceWin,
+                    ["draft"] = kv.Value.Draft.Select(c => (object)c.ToJson()).ToList(),
+                };
+            var s = Settings;
+            return new Dictionary<string, object>
+            {
+                ["v"] = Version, ["seq"] = Seq, ["ageBand"] = Ages.Key(Age), ["intro"] = IntroSeen, ["coins"] = Coins,
+                ["levels"] = lv,
+                ["toys"] = Toys.OrderBy(x => x).Cast<object>().ToList(),
+                ["rare"] = Rare.OrderBy(x => x).Cast<object>().ToList(),
+                ["newToys"] = NewToys.OrderBy(x => x).Cast<object>().ToList(),
+                ["costumes"] = Costumes.OrderBy(x => x).Cast<object>().ToList(),
+                ["costume"] = Costume,
+                ["decor"] = Decor.ToDictionary(k => k.Key.ToString(CultureInfo.InvariantCulture), k => (object)k.Value),
+                ["intros"] = SeenIntros.OrderBy(x => x).Cast<object>().ToList(),
+                ["settings"] = new Dictionary<string, object>
+                {
+                    ["music"] = s.Music, ["sfx"] = s.Sfx, ["voice"] = s.Voice, ["patterns"] = s.Patterns, ["speed2x"] = s.Speed2x,
+                    ["breakOn"] = s.BreakEnabled, ["breakMin"] = s.BreakMinutes, ["lang"] = s.Lang,
+                    ["share"] = s.ShareEnabled.HasValue ? (object)s.ShareEnabled.Value : null,
+                },
+                ["session"] = new Dictionary<string, object> { ["playedSec"] = PlayedSec, ["restUntil"] = RestUntilUnix },
+                ["club"] = Club, ["noAds"] = NoAds, ["installId"] = InstallId,
+            };
+        }
+
+        public static Profile FromJson(Dictionary<string, object> j)
+        {
+            int I(object v) => v == null ? 0 : Convert.ToInt32(v, CultureInfo.InvariantCulture);
+            bool B(Dictionary<string, object> d, string k, bool def) => d.TryGetValue(k, out var v) && v is bool b ? b : def;
+            HashSet<string> Set(string k) => j.TryGetValue(k, out var v) && v is List<object> l ? new HashSet<string>(l.Cast<string>()) : new HashSet<string>();
+            var p = new Profile
+            {
+                Version = I(j["v"]),
+                Seq = j.TryGetValue("seq", out var sq) ? Convert.ToInt64(sq, CultureInfo.InvariantCulture) : 0,
+                Age = Ages.Parse(j.TryGetValue("ageBand", out var ab) ? ab as string : ""),
+                IntroSeen = B(j, "intro", false),
+                Coins = I(j.TryGetValue("coins", out var c) ? c : 0),
+                Toys = Set("toys"), Rare = Set("rare"), NewToys = Set("newToys"), Costumes = Set("costumes"), SeenIntros = Set("intros"),
+                Costume = j.TryGetValue("costume", out var cs) ? cs as string ?? "" : "",
+                Club = B(j, "club", false), NoAds = B(j, "noAds", false),
+                InstallId = j.TryGetValue("installId", out var iid) && iid is string ids ? ids : Guid.NewGuid().ToString(),
+            };
+            if (j.TryGetValue("levels", out var lv) && lv is Dictionary<string, object> lvd)
+                foreach (var kv in lvd)
+                {
+                    var d = (Dictionary<string, object>)kv.Value;
+                    var lp = new LevelProgress { Stars = I(d["stars"]), Tries = I(d["tries"]), FailedRunsSinceWin = d.TryGetValue("fails", out var f) ? I(f) : 0 };
+                    int best = I(d["best"]); lp.BestPieces = best < 0 ? int.MaxValue : best;
+                    if (d.TryGetValue("draft", out var dr) && dr is List<object> dl)
+                        foreach (Dictionary<string, object> cd in dl) lp.Draft.Add(Cell.FromJson(cd));
+                    p.Levels[kv.Key] = lp;
+                }
+            if (j.TryGetValue("decor", out var de) && de is Dictionary<string, object> dd)
+                foreach (var kv in dd) p.Decor[int.Parse(kv.Key, CultureInfo.InvariantCulture)] = (string)kv.Value;
+            if (j.TryGetValue("settings", out var st) && st is Dictionary<string, object> sd)
+            {
+                p.Settings = new Settings
+                {
+                    Music = B(sd, "music", true), Sfx = B(sd, "sfx", true), Voice = B(sd, "voice", true), Patterns = B(sd, "patterns", true),
+                    Speed2x = B(sd, "speed2x", false), BreakEnabled = B(sd, "breakOn", true),
+                    BreakMinutes = sd.TryGetValue("breakMin", out var bm) ? I(bm) : 20,
+                    Lang = sd.TryGetValue("lang", out var lg) ? lg as string ?? "" : "",
+                    ShareEnabled = sd.TryGetValue("share", out var sh) && sh is bool shb ? shb : (bool?)null,
+                };
+            }
+            if (j.TryGetValue("session", out var se) && se is Dictionary<string, object> sed)
+            {
+                p.PlayedSec = sed.TryGetValue("playedSec", out var ps) ? Convert.ToDouble(ps, CultureInfo.InvariantCulture) : 0;
+                p.RestUntilUnix = sed.TryGetValue("restUntil", out var ru) ? Convert.ToInt64(ru, CultureInfo.InvariantCulture) : 0;
+            }
+            return p;
+        }
+    }
+}

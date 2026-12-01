@@ -1,0 +1,321 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace MinikFabrika.Core.Tests
+{
+    internal static class D
+    {
+        public static string Path(string rel) => System.IO.Path.Combine(AppContext.BaseDirectory, "data", rel);
+        private static Dictionary<string, Recipe> _r;
+        public static Dictionary<string, Recipe> Recipes => _r ??= MinikFabrika.Core.Recipes.Parse(File.ReadAllText(Path("recipes.json")));
+        public static Level L(int n) => Level.Parse(File.ReadAllText(Path($"levels/k1_{n:000}.json")));
+        public static Level L(string id) => Level.Parse(File.ReadAllText(Path($"levels/{id}.json")));
+    }
+
+    public static class SimTests
+    {
+        [Test("SIM-09")]
+        public static void Vektorler_PythonReferansiylaBirebir()
+        {
+            var vecs = (List<object>)MiniJson.Parse(File.ReadAllText(D.Path("vectors.json")));
+            Assert.Equal(40, vecs.Count, "vektör sayısı");
+            foreach (Dictionary<string, object> v in vecs)
+            {
+                var lv = D.L((string)v["level"]);
+                var pl = ((List<object>)v["placements"]).Cast<Dictionary<string, object>>().Select(Cell.FromJson).ToList();
+                var sim = new Simulation(lv, pl, D.Recipes);
+                sim.Run();
+                var e = (Dictionary<string, object>)v["expect"];
+                Assert.Equal((string)e["result"], sim.Result, lv.Id);
+                Assert.Equal(Convert.ToInt32(e["tick"]), sim.ResultTick, lv.Id + " tik");
+                if (e.TryGetValue("cell", out var c) && c is List<object> cl)
+                {
+                    Assert.True(sim.ResultCell.HasValue, lv.Id + " hücre");
+                    Assert.Equal(new Pos(Convert.ToInt32(cl[0]), Convert.ToInt32(cl[1])), sim.ResultCell.Value, lv.Id + " hücre");
+                }
+            }
+        }
+
+        [Test("LVL-01…20, LVL-21")]
+        public static void TumBolumler_CozumleBasariVeParEslesir()
+        {
+            for (int n = 1; n <= 20; n++)
+            {
+                var lv = D.L(n);
+                var sim = new Simulation(lv, lv.StartSolution.Concat(lv.Solution), D.Recipes);
+                Assert.Equal(Fail.Success, sim.Run(), lv.Id);
+                Assert.Equal(lv.TicksToSolve, sim.ResultTick, lv.Id + " tik");
+                Assert.Equal(lv.Par, lv.Solution.Count, lv.Id + " par");
+                Assert.Equal(3, Rules.Stars(lv.Solution.Count, lv.Par, 1), lv.Id + " 3★ mümkün");
+            }
+        }
+
+        [Test("SIM-02")]
+        public static void Determinizm_AyniYerlesimAyniSonuc()
+        {
+            var lv = D.L(19);
+            var pl = lv.Solution;
+            int tick = -1;
+            for (int i = 0; i < 1000; i++)
+            {
+                var s = new Simulation(lv, pl.Select(c => c.Clone()), D.Recipes);
+                s.Run();
+                if (tick < 0) tick = s.ResultTick;
+                Assert.Equal(tick, s.ResultTick);
+            }
+        }
+
+        [Test("SIM-01")]
+        public static void HataTipleri_Uretilir()
+        {
+            var lv = D.L(7);
+            string R(params Cell[] pl) { var s = new Simulation(lv, pl, D.Recipes); return s.Run(); }
+            Assert.Equal(Fail.Dustu, R());
+            Assert.Equal(Fail.TersGirdi, R(Cell.Belt(1, 1, 'W')));
+            // kesmeden boyacıya: (1,1)→kesici atlanamaz; kesici sonrası yanlış yol düştü
+            Assert.Equal(Fail.Dustu, R(Cell.Belt(1, 1, 'E'), Cell.Belt(3, 1, 'E')));
+            var lv6 = D.L(6);
+            var s6 = new Simulation(lv6, new[] { Cell.Belt(1, 0, 'E'), Cell.Belt(2, 1, 'S'), Cell.Belt(3, 2, 'E') }, D.Recipes);
+            Assert.Equal(Fail.Dustu, s6.Run());
+            var lv15 = D.L(15);
+            var s15 = new Simulation(lv15, new[] { Cell.Belt(2, 2, 'E'), Cell.Belt(4, 2, 'E') }, D.Recipes);
+            Assert.Equal(Fail.YanlisSiparis, s15.Run(), "kısa yol kırmızı boyar");
+        }
+
+        [Test("SIM-04")]
+        public static void Dongu_VeCarpisma()
+        {
+            var lv = D.L(2);   // kaynak (0,2) E, paket (3,2)
+            var loop = new Simulation(lv, new[] { Cell.Belt(1, 2, 'N'), Cell.Belt(1, 1, 'E'), Cell.Belt(2, 1, 'S'), Cell.Belt(2, 2, 'W') }, D.Recipes);
+            Assert.Equal(Fail.Dongu, loop.Run(), "kapalı bant döngüsü");
+            var lv5 = D.L(5);  // iki kaynak tek kesici
+            var col = new Simulation(lv5, new[] { Cell.Belt(1, 1, 'E'), Cell.Belt(2, 3, 'N'), Cell.Belt(2, 2, 'N'), Cell.Belt(3, 1, 'E') }, D.Recipes);
+            Assert.Equal(Fail.Success, col.Run());
+        }
+
+        [Test("PLN-03, PLN-04")]
+        public static void Dondurme_BantVeKose()
+        {
+            var b = Cell.Belt(0, 0, 'N');
+            b.RotateCw(); Assert.Equal('E', b.Dir); b.RotateCw(); b.RotateCw(); b.RotateCw(); Assert.Equal('N', b.Dir);
+            var k = Cell.Corner(0, 0, 'N', 'E');
+            var seen = new HashSet<(char, char)>();
+            for (int i = 0; i < 8; i++) { seen.Add((k.In, k.Out)); Assert.True(k.Out != Dirs.Opp(k.In) && k.Out != k.In, "geçerli köşe"); k.RotateCw(); }
+            Assert.Equal(8, seen.Count, "8 yönelim");
+            Assert.Equal('N', k.In); Assert.Equal('E', k.Out);
+        }
+    }
+
+    public static class RuleTests
+    {
+        private static readonly GameConfig Cfg = GameConfig.Default;
+
+        [Test("STR-01, STR-02, STR-03")]
+        public static void Yildiz_VeIlkJeton()
+        {
+            Assert.Equal(1, Rules.Stars(5, 4, 1)); Assert.Equal(15, Rules.Coins(Cfg, 0, 1));
+            Assert.Equal(2, Rules.Stars(4, 4, 3)); Assert.Equal(20, Rules.Coins(Cfg, 0, 2));
+            Assert.Equal(3, Rules.Stars(3, 4, 1)); Assert.Equal(25, Rules.Coins(Cfg, 0, 3));
+        }
+
+        [Test("STR-04, STR-05, STR-06")]
+        public static void Tekrar_YalnizYeniYildiz()
+        {
+            Assert.Equal(0, Rules.Coins(Cfg, 3, 2));
+            Assert.Equal(10, Rules.Coins(Cfg, 1, 3));
+            Assert.Equal(0, Rules.Coins(Cfg, 3, 3));
+            var p = new Profile();
+            var lv = D.L(2);
+            p.Complete(lv, 3, 2, Cfg);      // 1★? parça 3 > par 2 → 1★
+            Assert.Equal(1, p.P(lv.Id).Stars);
+            var r = p.Complete(lv, 2, 1, Cfg);
+            Assert.Equal(3, r.Stars); Assert.Equal(10, r.Coins); Assert.Equal(25, p.Coins);
+            r = p.Complete(lv, 5, 4, Cfg);
+            Assert.Equal(3, p.P(lv.Id).Stars, "en iyi korunur"); Assert.Equal(0, r.Coins);
+        }
+
+        [Test("STR-07, STR-08, MOD-03, STR-12")]
+        public static void Ipucu_Kurali()
+        {
+            Assert.False(Rules.HintAvailable(Cfg, PlayMode.Engineer, 1));
+            Assert.True(Rules.HintAvailable(Cfg, PlayMode.Engineer, 2));
+            Assert.True(Rules.HintAvailable(Cfg, PlayMode.Apprentice, 1));
+            var c = GameConfig.Default; c.Apply("{\"hint_after_fails\":1}");
+            Assert.True(Rules.HintAvailable(c, PlayMode.Engineer, 1));
+            var lv = D.L(7);
+            var hint = Rules.HintCell(lv, new List<Cell> { Cell.Belt(1, 1, 'E') });
+            Assert.Equal(lv.Solution[1].P, hint.Value, "ilk eksik hücre");
+            var wrong = Rules.HintCell(lv, new List<Cell> { Cell.Belt(1, 1, 'N') });
+            Assert.Equal(new Pos(1, 1), wrong.Value, "yanlış yön");
+        }
+
+        [Test("MOD-01, MOD-05")]
+        public static void Cirak_HazirParcalar()
+        {
+            var lv = D.L(10);
+            var pre = Rules.Prefill(lv, PlayMode.Apprentice);
+            Assert.Equal((lv.Par + 1) / 2, pre.Count);
+            Assert.Equal(0, Rules.Prefill(lv, PlayMode.Engineer).Count);
+            foreach (var p in pre) Assert.True(lv.Solution.Any(s => s.SameShapeAs(p)));
+        }
+
+        [Test("COL-01, COL-02")]
+        public static void Set_Bolum10daTamamlanir_Tulum()
+        {
+            var p = new Profile();
+            LevelResult last = null;
+            foreach (var n in new[] { 1, 3, 4, 7, 8, 10 })
+            {
+                var lv = D.L(n);
+                last = p.Complete(lv, lv.Par, 1, Cfg);
+            }
+            Assert.Equal("oyuncakci", last.SetCompleted);
+            Assert.Equal("tulum", last.Costume);
+            Assert.True(p.Costumes.Contains("tulum"));
+            Assert.Equal(6, last.SetHave);
+        }
+
+        [Test("COL-03, COL-04")]
+        public static void Nadir_Yalniz3Yildiz()
+        {
+            var p = new Profile();
+            var lv6 = D.L(6);
+            var r = p.Complete(lv6, lv6.Par, 2, Cfg);   // 2★
+            Assert.Equal(null, r.Shiny);
+            r = p.Complete(lv6, lv6.Par, 1, Cfg);       // 3★
+            Assert.Equal("top_red", r.Shiny);
+            Assert.True(p.Rare.Contains("top_red"));
+            var p2 = new Profile(); var lv20 = D.L(20);
+            Assert.Equal("kask", p2.Complete(lv20, 99, 9, Cfg).Costume, "kask 1★ ile de");
+        }
+
+        [Test("COL-08, COL-09, COL-10")]
+        public static void Dekor_AlVeIade()
+        {
+            var p = new Profile { Coins = 40 };
+            Assert.Equal(Profile.DecorBuy.NotEnough, p.PlaceDecor(1, "zemin_ayicik", out var need));
+            Assert.Equal(30, need);
+            Assert.Equal(Profile.DecorBuy.Ok, p.PlaceDecor(1, "zemin_saksi", out _));
+            Assert.Equal(10, p.Coins); Assert.Equal(1, p.DecorFilled);
+            p.Coins += 35;   // 45
+            Assert.Equal(Profile.DecorBuy.Ok, p.PlaceDecor(1, "zemin_ayicik", out _), "30 iade + 45 = 75 ≥ 70");
+            Assert.Equal(5, p.Coins); Assert.Equal("zemin_ayicik", p.Decor[1]);
+            Assert.Throws<ArgumentException>(() => p.PlaceDecor(4, "zemin_saksi", out _));
+            Assert.Equal(2, Profile.LevelsForCoins(40, Cfg));
+        }
+
+        [Test("AGE-01…05, WSH-20")]
+        public static void Yas_Mod_Paylasim()
+        {
+            Assert.Equal(PlayMode.Apprentice, Ages.Mode(Ages.FromAge(5)));
+            Assert.Equal(PlayMode.Apprentice, Ages.Mode(Ages.FromAge(8)));
+            Assert.Equal(PlayMode.Engineer, Ages.Mode(Ages.FromAge(9)));
+            Assert.Equal(PlayMode.Master, Ages.Mode(Ages.FromAge(13)));
+            var p = new Profile { Age = AgeBand.Age5to8 };
+            Assert.False(p.ShareAllowed);
+            p.Settings.ShareEnabled = true; Assert.True(p.ShareAllowed);
+            Assert.True(new Profile { Age = AgeBand.Age9to12 }.ShareAllowed);
+        }
+
+        [Test("AGE-06")]
+        public static void ModDegisimi_IlerlemeKorunur()
+        {
+            var p = new Profile { Age = AgeBand.Age5to8 };
+            var lv = D.L(1); p.Complete(lv, 0, 1, Cfg);
+            int coins = p.Coins;
+            p.Age = AgeBand.Age9to12;
+            Assert.Equal(coins, p.Coins); Assert.Equal(3, p.P(lv.Id).Stars); Assert.Equal(PlayMode.Engineer, p.Mode);
+        }
+    }
+
+    public static class SafetyTests
+    {
+        [Test("SAV-01, SAV-02, SAV-03")]
+        public static void Kayit_AB_Kurtarma()
+        {
+            var p = new Profile { Coins = 123, Age = AgeBand.Age9to12 };
+            p.P("k1_003").Stars = 2; p.P("k1_003").Draft.Add(Cell.Corner(2, 1, 'W', 'S'));
+            p.Decor[4] = "duvar_saat"; p.Toys.Add("top_red"); p.Settings.Speed2x = true;
+            p.Seq = 4; var a = SaveCodec.Encode(p);
+            p.Seq = 5; p.Coins = 150; var b = SaveCodec.Encode(p);
+            var (x, src, rec) = SaveCodec.Choose(a, b, null);
+            Assert.Equal(SaveCodec.Source.B, src); Assert.Equal(150, x.Coins); Assert.False(rec);
+            Assert.Equal("duvar_saat", x.Decor[4]); Assert.Equal(2, x.P("k1_003").Stars); Assert.Equal('S', x.P("k1_003").Draft[0].Out);
+            Assert.True(x.Settings.Speed2x); Assert.Equal(AgeBand.Age9to12, x.Age);
+            var broken = b.Replace("150", "999");
+            (x, src, rec) = SaveCodec.Choose(a, broken, null);
+            Assert.Equal(SaveCodec.Source.A, src); Assert.Equal(123, x.Coins); Assert.True(rec, "bozuk B kurtarma kartı açar");
+            (x, src, rec) = SaveCodec.Choose("bozuk", "bozuk", a);
+            Assert.Equal(SaveCodec.Source.Cloud, src); Assert.True(rec);
+            (x, src, rec) = SaveCodec.Choose("bozuk", null, null);
+            Assert.Equal(SaveCodec.Source.Fresh, src); Assert.True(rec);
+            (x, src, rec) = SaveCodec.Choose(null, null, null);
+            Assert.False(rec, "ilk açılış kurtarma değildir");
+        }
+
+        [Test("PAR-01, PAR-02, PAR-03")]
+        public static void EbeveynKapisi()
+        {
+            var g = new ParentGate(7);
+            int n = g.Number;
+            Assert.True(n >= 21 && n <= 99 && n % 10 != 0);
+            Assert.Equal(ParentGate.Answer.Wrong, g.Check("1", 0));
+            Assert.True(g.Number >= 21);
+            Assert.Equal(ParentGate.Answer.Wrong, g.Check("2", 1));
+            Assert.Equal(ParentGate.Answer.Locked, g.Check("3", 2));
+            Assert.Equal(ParentGate.Answer.Locked, g.Check(g.Number.ToString(), 20));
+            Assert.Equal(ParentGate.Answer.Ok, g.Check(g.Number.ToString(), 33));
+            Assert.Equal("yetmiş üç", ParentGate.Words(73, "tr"));
+            Assert.Equal("seventy-three", ParentGate.Words(73, "en"));
+            Assert.Equal("kırk bir", ParentGate.Words(41, "tr"));
+        }
+
+        [Test("BRK-01, BRK-03, BRK-04")]
+        public static void Paydos()
+        {
+            var cfg = GameConfig.Default; var p = new Profile();
+            BreakRules.AddForeground(p, 19 * 60);
+            Assert.False(BreakRules.Due(p));
+            BreakRules.AddForeground(p, 60);
+            Assert.True(BreakRules.Due(p));
+            BreakRules.StartRest(p, cfg, 1000);
+            Assert.Equal(300, BreakRules.RestSecondsLeft(p, cfg, 1000));
+            Assert.Equal(100, BreakRules.RestSecondsLeft(p, cfg, 1200), "kapatıp açmak sıfırlamaz");
+            p.RestUntilUnix = 1000 + 5000;   // saat geri alındı gibi
+            Assert.Equal(300, BreakRules.RestSecondsLeft(p, cfg, 1000), "en fazla rest_min");
+            Assert.Equal(0, BreakRules.RestSecondsLeft(p, cfg, 99999));
+            p.Settings.BreakEnabled = false; BreakRules.AddForeground(p, 3000);
+            Assert.False(BreakRules.Due(p));
+        }
+
+        [Test("WSH-12, WSH-15")]
+        public static void AtolyeKodu()
+        {
+            var rng = new Random(3);
+            for (int i = 0; i < 200; i++)
+            {
+                var c = Workshop.NewCode(rng);
+                Assert.Equal(6, c.Length);
+                Assert.True(c.All(ch => Workshop.CodeAlphabet.Contains(ch)));
+                Assert.Equal(c, Workshop.Normalize(Workshop.Display(c).ToLowerInvariant()));
+            }
+            Assert.Equal(null, Workshop.Normalize("FAB-7K0"));
+            Assert.Equal("FAB-7K2BCD", Workshop.Display("7K2BCD"));
+        }
+
+        [Test("A11-01, A11-02")]
+        public static void Metinler_AnahtarlarVeYerTutucular()
+        {
+            var tr = new Strings("tr", File.ReadAllText(D.Path("loc/tr.json")));
+            var en = new Strings("en", File.ReadAllText(D.Path("loc/en.json")));
+            Assert.Equal("Mavi blok ×1", tr.OrderItem("blok", "blue", 1));
+            Assert.Equal("Blue block ×1", en.OrderItem("blok", "blue", 1));
+            Assert.Equal("Blok ×2", tr.OrderItem("blok", "none", 2));
+            Assert.Equal("Bölüm 7", tr.F("factory.level_n", ("n", 7)));
+            foreach (var k in new[] { "fail.dustu", "fail.ters_girdi", "fail.tanimadi", "fail.carpisti", "fail.yanlis_siparis", "fail.dongu", "fail.takildi" })
+            { Assert.True(tr.Has(k) && en.Has(k), k); }
+        }
+    }
+}

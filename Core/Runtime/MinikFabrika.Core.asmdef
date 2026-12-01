@@ -1,0 +1,9 @@
+{
+  "name": "MinikFabrika.Core",
+  "rootNamespace": "MinikFabrika.Core",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "noEngineReferences": true
+}

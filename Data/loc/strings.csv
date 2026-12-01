@@ -1,0 +1,347 @@
+Key,Context,tr,en,MaxLength
+app.name,"Uygulama adı (marka, çevrilmez)",Minik Fabrika,Minik Fabrika,20
+common.play,Buton,Oyna,Play,12
+common.start,Büyük buton (Başlat),Başlat,Start,10
+common.stop,Çalışırken durdur,Durdur,Stop,10
+common.back,Erişilebilirlik etiketi,Geri,Back,0
+common.back_factory,Erişilebilirlik etiketi,Fabrikaya dön,Back to factory,0
+common.ok,Buton,Tamam,OK,10
+common.continue,Buton,Devam,Continue,12
+common.done,Buton,Bitti,Done,10
+common.delete,Buton,Sil,Delete,10
+common.retry,Buton,Tekrar dene,Try again,16
+common.undo,Erişilebilirlik etiketi,Geri al,Undo,0
+common.listen,Erişilebilirlik etiketi (sesli anlatım),Tekrar dinle,Listen again,0
+common.coins,Erişilebilirlik etiketi,{n} jeton,{n} coins,0
+common.stars,Erişilebilirlik etiketi,{n} yıldız,{n} stars,0
+common.new_badge,Rozet,YENİ,NEW,6
+common.locked,Erişilebilirlik etiketi,Kilitli,Locked,0
+common.internet_needed,Küçük not,İnternet gerekir.,Needs internet.,30
+onb.vida_door,"Açılış, Vida konuşma balonu",Ben Vida! Kapı kilitli. Bandı çevirip açar mısın?,I'm Vida! The door is locked. Can you turn the belt to open it?,70
+onb.turn_belt,Erişilebilirlik etiketi,Bandı çevir,Turn the belt,0
+age.title,Yaş ekranı başlık,Kaç yaşındasın?,How old are you?,24
+age.sub,Yaş ekranı alt metin,Fabrikayı sana göre ayarlayalım. İstediğin zaman değiştirebilirsin.,Let's set up the factory for you. You can change it anytime.,80
+age.13plus,Yaş düğmesi,13+,13+,4
+age.mode_title,Küçük başlık,Seçimine göre mod,Your mode,24
+mode.apprentice,Mod adı (5–8),Çırak,Apprentice,12
+mode.apprentice_desc,Mod açıklaması,"Bantların yarısı hazır, sesli ipucu","Half the belts ready, spoken hints",40
+mode.engineer,Mod adı (9–12),Mühendis,Engineer,12
+mode.engineer_desc,Mod açıklaması,"Boş ızgara, ★ hedefi","Empty grid, star goals",40
+mode.master,Mod adı (13+),Usta,Master,12
+mode.master_desc,Mod açıklaması,Haftalık bölüm ve sıralama,Weekly level and ranking,40
+age.privacy_note,Yaş ekranı alt not,"Yaş cihazda kalır, sunucuya gitmez. 13 altında kişisel veri ve kişiselleştirilmiş reklam yok.",Your age stays on this device. Under 13: no personal data and no personalized ads.,110
+factory.floor_n,Kat etiketi,{n}. KAT,FLOOR {n},10
+factory.floor1_name,Kat adı,Oyuncakçı,Toy Shop,14
+factory.floor2_name,Kat adı,Araba Atölyesi,Car Works,16
+factory.order_board,Sipariş panosu başlık,SİPARİŞ PANOSU,ORDER BOARD,16
+factory.level_n,Bölüm etiketi,Bölüm {n},Level {n},12
+factory.shelf,Raf butonu,Raf {a}/{b},Shelf {a}/{b},14
+factory.workshop_locked,Atölye butonu kilitli,Atölye · {n}. bölüm,Workshop · level {n},22
+factory.workshop,Atölye butonu,Atölye,Workshop,12
+factory.decor_progress,Alt kart,Kat dekoru,Floor decor,16
+factory.decor_slot_empty,Erişilebilirlik etiketi,Boş dekor yuvası: dekor seç,Empty decor spot: choose decor,0
+factory.vida_new_order,Vida balonu,Yeni sipariş geldi!,A new order is here!,24
+factory.vida_all_done,Vida balonu (tüm bölümler bitti),Yeni kat yolda! Bu arada Atölye'de kendi siparişini kur.,"A new floor is coming! Meanwhile, build your own order in the Workshop.",80
+factory.settings,Erişilebilirlik etiketi,Ayarlar,Settings,0
+factory.parent,Erişilebilirlik etiketi,Ebeveyn köşesi,Grown-up corner,0
+shape.ham,Parça/oyuncak adı (küçük harf),ham parça,raw piece,12
+shape.blok,Parça/oyuncak adı (küçük harf),blok,block,12
+shape.top,Parça/oyuncak adı (küçük harf),top,ball,12
+shape.teker,Parça/oyuncak adı (küçük harf),teker,wheel,12
+shape.govde,Parça/oyuncak adı (küçük harf),gövde,body,12
+shape.araba,Parça/oyuncak adı (küçük harf),araba,car,12
+color.red,Renk sıfatı (küçük harf),kırmızı,red,10
+color.blue,Renk sıfatı (küçük harf),mavi,blue,10
+color.yellow,Renk sıfatı (küçük harf),sarı,yellow,10
+color.green,Renk sıfatı (küçük harf),yeşil,green,10
+order.item,"Sipariş satırı. {color} boş olabilir; TR'de sıfat önde, EN'de de önde",{color} {shape} ×{n},{color} {shape} ×{n},24
+pattern.red,Desen açıklaması,nokta,dots,10
+pattern.blue,Desen açıklaması,çizgi,stripes,10
+pattern.yellow,Desen açıklaması,yıldız,star,10
+pattern.green,Desen açıklaması,üçgen,triangle,10
+pattern.note,Çırak ekranı alt not,"Renkler hep bir desenle de ayrılır: kırmızı = nokta, mavi = çizgi, sarı = yıldız, yeşil = üçgen.","Colors always have a pattern too: red = dots, blue = stripes, yellow = star, green = triangle.",120
+machine.belt,Makine adı,Bant,Belt,14
+machine.belt.desc,Makine kitabı açıklaması,Parçayı taşır. Dokun: döndür.,Carries pieces. Tap to turn.,50
+machine.corner,Makine adı,Köşe,Corner,14
+machine.corner.desc,Makine kitabı açıklaması,Parçayı sağa ya da sola çevirir.,Turns pieces left or right.,50
+machine.source,Makine adı,Kaynak,Supply,14
+machine.source.desc,Makine kitabı açıklaması,Sipariş için parça verir.,Gives pieces for the order.,50
+machine.output,Makine adı,Paket,Box,14
+machine.output.desc,Makine kitabı açıklaması,Doğru oyuncağı paketler.,Packs the right toy.,50
+machine.cutter,Makine adı,Kesici,Cutter,14
+machine.cutter.desc,Makine kitabı açıklaması,Ham parçayı şekle sokar.,Shapes a raw piece.,50
+machine.painter,Makine adı,Boyacı,Painter,14
+machine.painter.desc,Makine kitabı açıklaması,Kesilmiş parçayı boyar.,Paints a shaped piece.,50
+machine.joiner,Makine adı,Birleştirici,Joiner,14
+machine.joiner.desc,Makine kitabı açıklaması,İki parçadan bir oyuncak yapar.,Makes one toy from two pieces.,50
+machine.splitter,Makine adı,Ayırıcı,Sorter,14
+machine.splitter.desc,Makine kitabı açıklaması,Renge göre yol ayırır.,Sends pieces by color.,50
+machine.bridge,Makine adı,Köprü,Bridge,14
+machine.bridge.desc,Makine kitabı açıklaması,Bantlar üst üste geçer.,Lets belts cross.,50
+machine.timer,Makine adı,Zamanlayıcı,Timer,14
+machine.timer.desc,Makine kitabı açıklaması,Parçaları sırayla geçirir.,Lets pieces through in turn.,50
+machine.wall,Makine adı,Duvar,Wall,14
+machine.wall.desc,Makine kitabı açıklaması,Buradan geçilmez.,Nothing passes here.,50
+machine.label_raw,Izgarada küçük etiket,HAM,RAW,6
+machine.label_box,Izgarada küçük etiket,PAKET,BOX,6
+plan.pieces,Sayaç etiketi,Parça,Pieces,10
+plan.pieces_val,Sayaç değeri,{a} / par {b},{a} / par {b},14
+plan.tries,Sayaç etiketi,Deneme,Tries,10
+plan.hint_rotate,Alt yardım satırı,Seçili banda dokun: döndür · Sürükle: taşı,Tap a belt to turn · Drag to move,50
+plan.tray_item,Tepsi,{name} ×{n},{name} ×{n},14
+plan.clear_hold,Temizle butonu (basılı tut),Temizlemek için basılı tut,Hold to clear,26
+plan.speed,Hız düğmesi,{n}×,{n}×,4
+run.running,Üst başlık,Bölüm {n} · Çalışıyor,Level {n} · Running,24
+run.try_n,Rozet,Deneme {n},Try {n},12
+run.fail_title,Hata başlığı,"Hmm, parça takıldı!","Hmm, a piece got stuck!",26
+fail.dustu,Vida hata mesajı (sesli de okunur),Parça banttan düştü! Yolu tamamla.,The piece fell off! Finish the path.,60
+fail.ters_girdi,Vida hata mesajı (sesli de okunur),Bu bant ters bakıyor. Dokunup çevir.,This belt faces the wrong way. Tap to turn it.,60
+fail.tanimadi,Vida hata mesajı (sesli de okunur),Bu makine bu parçayı tanımıyor. Sırayı değiştir.,This machine doesn't know this piece. Change the order.,60
+fail.carpisti,Vida hata mesajı (sesli de okunur),İki parça çarpıştı! Yollarını ayır.,Two pieces bumped! Give them separate paths.,60
+fail.yanlis_siparis,Vida hata mesajı (sesli de okunur),Pakete yanlış oyuncak girdi. Siparişe bak.,The wrong toy went in the box. Check the order.,60
+fail.dongu,Vida hata mesajı (sesli de okunur),Parça dönüp duruyor. Bir çıkış yolu aç.,The piece is going in circles. Make a way out.,60
+fail.takildi,Vida hata mesajı (sesli de okunur),Hat durdu. Bir parça eşini bekliyor olabilir.,The line stopped. A piece may be waiting for its partner.,60
+run.no_penalty,Hata kartı notu,"Ceza yok, can yok. 2. denemede ipucu ücretsiz açılır.","No penalty, no lives. A free hint unlocks on try 2.",70
+run.edit,Buton,Düzenle,Edit,12
+run.hint,Buton,İpucu,Hint,10
+run.hint_locked,Pasif buton,İpucu ({n}. deneme),Hint (try {n}),20
+result.title,Başarı başlığı,Sipariş hazır!,Order ready!,20
+result.star1,Yıldız etiketi,Sipariş tamam,Order done,16
+result.star2,Yıldız etiketi,Par altında,At or under par,16
+result.star3,Yıldız etiketi,Tek denemede,First try,16
+result.coins,Satır,Jeton,Coins,10
+result.shelf,Satır,{toy} rafa gitti. Set: {a} / {b},{toy} went to the shelf. Set: {a} / {b},50
+result.next,Buton,Sonraki sipariş,Next order,18
+result.retry_star,Buton,3. yıldız için tekrar dene,Try again for the 3rd star,30
+result.rare,Rozet,Nadir renk kazandın!,You earned a rare color!,26
+result.costume,Rozet,Vida'ya yeni kostüm!,New outfit for Vida!,26
+newel.badge,Rozet,YENİ MAKİNE,NEW MACHINE,14
+newel.cta,Buton,Hadi dene,Let's try,12
+newel.cutter.1,Kesici tanıtım,"Ham parçayı alır, şekle sokar.",Takes a raw piece and shapes it.,60
+newel.painter.1,Boyacı tanıtım,Kesilmiş parçayı boyar. Ham parçayı boyamaz.,Paints a shaped piece. It can't paint raw pieces.,60
+newel.joiner.1,Birleştirici tanıtım,"İki parçayı aynı anda alır, tek oyuncak yapar.",Takes two pieces and makes one toy.,60
+newel.joiner.2,Birleştirici kural,İki parça farklı yönlerden girmeli.,The two pieces must come from different sides.,60
+newel.joiner.3,Birleştirici kural,"Biri erken gelirse 3 adım bekler, eşi gelmezse takılır.","If one comes early it waits 3 steps, then it gets stuck.",70
+newel.joiner.4,Birleştirici kural,Oyuncağın rengi gövdenin renginden gelir.,The toy takes the body's color.,60
+newel.corner.1,Köşe tanıtım,"Köşe parçayı döndürür. Dokun, yönünü değiştir.",A corner turns the piece. Tap to change its way.,60
+newel.wall.1,Duvar tanıtım,Duvarın içinden geçilmez. Etrafından dolaş!,You can't go through walls. Go around!,60
+tut.l1,Bölüm 1,"Bant yanlış yöne bakıyor. Dokun, çevir!",This belt faces the wrong way. Tap to turn it!,60
+tut.l2,Bölüm 2,"Bantları sürükle, kutudan pakete yol yap.",Drag belts to make a path from the crate to the box.,60
+tut.l3,Bölüm 3,Yol dönüyor! Köşeyi parlayan kareye koy.,The path turns! Put the corner on the glowing square.,60
+tut.l4,Bölüm 4,Ham parça önce kesiciden geçsin.,Send the raw piece through the cutter first.,60
+tut.l6,Bölüm 6,"Önce kes, sonra boya!","Cut first, then paint!",60
+tut.l9,Bölüm 9,Duvar var. Etrafından dolaş!,There's a wall. Go around it!,60
+tut.l11,Bölüm 11,Gövde ve teker birleştiricide buluşsun.,Bring the body and wheel to the joiner.,60
+tut.l15,Bölüm 15,Kısa yol her zaman doğru yol değil. Hangi boyacı?,The short way isn't always right. Which painter?,60
+tut.apprentice,"Çırak, ipucu",Parlayan kareye {piece} koy!,Put the {piece} on the glowing square!,50
+tut.prefill_note,Çırak alt not,"Hazır parça: kilitli, dokunulmaz",Ready piece: locked,36
+shelf.title,Başlık,Raf,Shelf,10
+shelf.set_toyshop,Set sekmesi,Oyuncakçı {a}/{b},Toy Shop {a}/{b},18
+shelf.set_cars,Set sekmesi (kilitli),Arabalar · 2. kat,Cars · Floor 2,20
+shelf.missing_from,Boş yuva,Bölüm {n},Level {n},10
+shelf.set_reward,Ödül satırı,Seti tamamla: Vida'ya iş tulumu,Finish the set: overalls for Vida,40
+shelf.rare_title,Küçük başlık,NADİR RENKLER · ★★★ İLE KAZANILIR,RARE COLORS · EARNED WITH ★★★,36
+shelf.rare_note,Alt not,"Nadirler satılmaz, sadece oynayarak kazanılır. Rastgele kutu yok.","Rares can't be bought, only earned by playing. No loot boxes.",80
+decor.title,Başlık,Neyi nereye koyalım?,What goes where?,24
+decor.slot_options,Alt sayfa başlığı,{slot} · 3 seçenek,{slot} · 3 choices,28
+decor.place,Buton,Yerleştir,Place,12
+decor.need,Pasif buton,{n} jeton daha · yaklaşık {m} bölüm,{n} more coins · about {m} levels,36
+decor.cost,Fiyat,{n} jeton,{n} coins,10
+decor.note,Alt not,"Dekor sadece jetonla alınır. Sonradan değiştirebilirsin, jeton geri gelir.",Decor is bought only with coins. Change it later and get your coins back.,90
+decor.slot.zemin,Yuva tipi,Zemin,Floor,16
+decor.slot.duvar,Yuva tipi,Duvar,Wall,16
+decor.slot.tavan,Yuva tipi,Tavan,Ceiling,16
+decor.slot.oyuncak,Yuva tipi,Oyuncak köşesi,Toy corner,16
+decor.slot.pencere,Yuva tipi,Pencere,Window,16
+decor.item.zemin_saksi,Dekor adı,Saksı,Plant,14
+decor.item.zemin_bayraklar,Dekor adı,Bayraklar,Flags,14
+decor.item.zemin_ayicik,Dekor adı,Dev ayıcık,Big teddy,14
+decor.item.duvar_saat,Dekor adı,Saat,Clock,14
+decor.item.duvar_poster,Dekor adı,Vida posteri,Vida poster,14
+decor.item.duvar_alet,Dekor adı,Alet panosu,Tool board,14
+decor.item.tavan_balon,Dekor adı,Balonlar,Balloons,14
+decor.item.tavan_avize,Dekor adı,Avize,Lamp,14
+decor.item.tavan_flama,Dekor adı,Flamalar,Bunting,14
+decor.item.oyuncak_kule,Dekor adı,Blok kulesi,Block tower,14
+decor.item.oyuncak_roket,Dekor adı,Roket,Rocket,14
+decor.item.oyuncak_radyo,Dekor adı,Radyo,Radio,14
+decor.item.pencere_perde,Dekor adı,Perde,Curtains,14
+decor.item.pencere_cicek,Dekor adı,Çiçek kutusu,Flower box,14
+decor.item.pencere_yildiz,Dekor adı,Yıldız,Star,14
+ws.title,Başlık,Atölye,Workshop,12
+ws.sub,Alt metin,"Kendi siparişini kur, önce sen çöz, sonra kodla arkadaşına gönder!","Build your own order, solve it first, then send it to a friend with a code!",90
+ws.new,Buton,Yeni bölüm kur,Build a new level,20
+ws.slots,Sayaç,{a} / {b} boş yer,{a} / {b} free spots,20
+ws.play_code,Buton,Kodla oyna,Play a code,16
+ws.my_levels,Küçük başlık,BÖLÜMLERİM,MY LEVELS,14
+ws.played_n,Satır,Kod {code} · {n} kez oynandı,Code {code} · played {n} times,40
+ws.draft,Etiket,Taslak,Draft,10
+ws.unsolved,Satır,"Henüz çözülmedi, paylaşılamaz","Not solved yet, can't share",36
+ws.footer,Alt not,"Ücretsiz {a} yer · Kulüp ile {b}. Atölye bölümleri jeton vermez, rozet verir. Sohbet ve yazı yok.","{a} free spots · {b} with the Club. Workshop levels give badges, not coins. No chat, no typing.",120
+ws.step_build,Adım,Kur,Build,8
+ws.step_solve,Adım,Çöz,Solve,8
+ws.step_share,Adım,Paylaş,Share,8
+ws.grid,Seçim,Izgara {w}×{h},Grid {w}×{h},14
+ws.order,Seçim,Sipariş: {item},Order: {item},30
+ws.selected,Alt satır,Seçili: {name} · dokun döndür · çöpe sürükle sil,Selected: {name} · tap to turn · drag to bin to delete,60
+ws.tab_machine,Sekme,Makine,Machine,10
+ws.walls_n,Sayaç,Duvar {a}/{b},Walls {a}/{b},14
+ws.check_source,Kontrol listesi,Kaynak {n},Supply {n},14
+ws.check_box,Kontrol listesi,Paket {n},Box {n},14
+ws.check_order,Kontrol listesi,Sipariş,Order,10
+ws.check_machines,Kontrol listesi,Makine {a}/{b},Machines {a}/{b},16
+ws.solve_now,Buton,Şimdi sen çöz,Now you solve it,18
+ws.solved,Başlık,Çözdün!,Solved!,12
+ws.solved_sub,Alt metin,Bölümün çözülebilir. Senin çözümün kaydedildi.,Your level can be solved. Your solution is saved.,60
+ws.par_yours,Etiket,Par (senin parça sayın),Par (your piece count),26
+ws.inventory_note,Not,Oyunculara bu parçalar verilir.,Players get these pieces.,40
+ws.decoy,Etiket,Şaşırtmaca: fazla parça,Trick: extra pieces,26
+ws.decoy_note,Not,"0–2 fazla bant. Par değişmez, sadece kafa karıştırır.",0–2 extra belts. Par stays the same; it's just tricky.,60
+ws.edit_clears,Uyarı,"Kur'a dönüp bir şey değiştirirsen çözümün silinir, yeniden çözmen gerekir.","If you change anything in Build, your solution is cleared and you must solve again.",100
+ws.to_share,Buton,İsim ver ve paylaş,Name it and share,20
+ws.name_title,Başlık,Bölümüne isim seç,Pick a name,22
+ws.name_hint,Alt metin,"Her kutuya dokun, değişsin. Yazı yazılmaz; isimler hazır listeden gelir.",Tap each box to change it. No typing; names come from a list.,90
+ws.share_note,Not,Paylaşınca 6 haneli bir kod oluşur. Kodu bilen herkes oynayabilir. Kimin yaptığı görünmez.,Sharing makes a 6-character code. Anyone with the code can play. Nobody sees who made it.,110
+ws.make_code,Buton,Kod oluştur,Make a code,16
+ws.code_label,Küçük başlık,BÖLÜM KODU,LEVEL CODE,14
+ws.send_parent,Buton,Ebeveynle gönder,Send with a grown-up,22
+ws.send_note,Not,Uygulama dışına gönderme ebeveyn kapısının arkasındadır. 5–8 yaşta paylaşım ebeveyn açana kadar kapalı.,Sending outside the app is behind the grown-up gate. Ages 5–8: sharing is off until a grown-up turns it on.,120
+ws.code_title,Başlık,Kodla oyna,Play a code,16
+ws.code_info,Satır,{w}×{h} · Par {par} · Sipariş: {item},{w}×{h} · Par {par} · Order: {item},50
+ws.report,Buton,Bildir,Report,10
+ws.report_aria,Erişilebilirlik etiketi,Bu bölümü bildir,Report this level,0
+ws.other_code,Buton,Başka kod,Other code,14
+ws.code_rules,Alt not,"Kodlarda sesli harf, 0, 1, O, I yok: karışmaz, kelime oluşmaz.","Codes have no vowels, 0, 1, O or I, so they can't be mixed up or spell words.",90
+ws.reported,Tost,Teşekkürler! Ekibimiz bakacak.,Thanks! Our team will take a look.,40
+ws.delete_confirm,Basılı tut,Silmek için basılı tut,Hold to delete,24
+master.title,Başlık,Haftanın Fabrikası,Factory of the Week,22
+master.days_left,Rozet,{n} gün,{n} days,8
+master.info,Satır,{w}×{h} · Par {par} · Usta hedefi {u},{w}×{h} · Par {par} · Master goal {u},40
+master.best,Satır,Senin en iyin: {n} parça,Your best: {n} pieces,30
+master.rank_title,Küçük başlık,SIRALAMA · İLK 100,RANKING · TOP 100,22
+master.rank_note,Alt not,Sıralama: az parça → az deneme → erken bitiren. Takma adlar hazır listeden. Usta hedefini tutturan herkes nadir renk kazanır.,Ranking: fewer pieces → fewer tries → earlier finish. Nicknames come from a list. Everyone who hits the Master goal earns a rare color.,160
+master.you,Sıralama satırı,Sen · {name},You · {name},30
+settings.title,Başlık,Ayarlar,Settings,12
+settings.music,Anahtar,Müzik,Music,14
+settings.sfx,Anahtar,Ses efektleri,Sound effects,16
+settings.voice,Anahtar,Sesli anlatım,Voice-over,16
+settings.patterns,Anahtar,Renk desenleri,Color patterns,16
+settings.speed,Seçim,Çalışma hızı,Run speed,16
+settings.book,Buton,Makine kitabı,Machine book,16
+settings.note,Alt not,"Dil, yaş modu, süre sınırı ve satın almalar ebeveyn köşesinde.","Language, age mode, time limit and purchases are in the grown-up corner.",80
+settings.version,Alt not,Sürüm {v},Version {v},16
+break.title,Başlık,Paydos!,Break time!,14
+break.body,Metin,"{n} dakika çalıştık. Makineler biraz dinlensin, sen de gözlerini dinlendir.","We worked for {n} minutes. Let the machines rest, and rest your eyes too.",90
+break.reopen,Metin,Fabrika {n} dakika sonra yeniden açılır,The factory reopens in {n} minutes,44
+break.parent,Bağlantı,Ebeveyn: süreyi ayarla,Grown-up: set the time,26
+parent.title,Başlık,Ebeveyn köşesi,Grown-up corner,18
+parent.gate,Kapı,Devam etmek için sayıyı rakamla yazın:,"To continue, type this number in digits:",50
+parent.gate_wrong,Kapı hatası,"Olmadı, yeni bir sayı deneyin.",Not quite. Try a new number.,40
+parent.gate_wait,Kapı 3 yanlış,Lütfen {n} saniye bekleyin.,Please wait {n} seconds.,30
+parent.gate_note,Alt not,"Satın alma, ayar ve dış bağlantılar yalnızca bu kapının arkasındadır.","Purchases, settings and outside links are only behind this gate.",90
+parent.club,Kart başlığı,Fabrika Kulübü,Factory Club,18
+parent.club_desc,Kart metni,"Yeni katlar erken, Vida kostümleri, 30 Atölye yeri. Reklam zaten yok.","New floors early, Vida outfits, 30 Workshop spots. There are no ads anyway.",90
+parent.club_desc_13,Kart metni (13+ profil),"Yeni katlar erken, Vida kostümleri, 30 Atölye yeri ve reklamsız oyun.","New floors early, Vida outfits, 30 Workshop spots and no ads.",90
+parent.per_month,Fiyat eki,{price} / ay,{price} / month,16
+parent.per_year,Fiyat eki,{price} / yıl,{price} / year,16
+parent.noads,Satır,Reklamsız (13+ profil),No ads (13+ profile),26
+parent.ws_sharing,Satır,Atölye paylaşımı,Workshop sharing,22
+parent.on,Değer,Açık,On,8
+parent.off,Değer,Kapalı,Off,8
+parent.break,Satır,Paydos süresi,Break timer,18
+parent.break_val,Değer,{n} dk,{n} min,8
+parent.mode,Satır,Oyun modu,Play mode,14
+parent.language,Satır,Dil,Language,12
+parent.restore,Buton,Satın alımları geri yükle,Restore purchases,30
+parent.privacy,Bağlantı,Gizlilik politikası,Privacy policy,24
+parent.terms,Bağlantı,Kullanım koşulları,Terms of use,24
+parent.support,Bağlantı,Destek,Support,14
+parent.support_id,Destek ekranı: kurulum kimliğinin ilk 8 karakteri; dokununca kopyalanır,Destek kimliği: {id},Support ID: {id},30
+parent.support_mail,Destek ekranı: e-posta ile yaz butonu (sistem e-posta uygulaması),Bize yazın,Email us,16
+parent.support_note,Destek ekranı notu,Veri silme veya soru için yazarken destek kimliğini ekleyin.,Include your support ID when you write about data deletion or questions.,90
+parent.reset,Buton (basılı tut),İlerlemeyi sıfırla,Reset progress,22
+parent.reset_confirm,Onay,Tüm ilerleme bu cihazdan silinir. Geri alınamaz.,All progress on this device will be deleted. This can't be undone.,80
+parent.note,Alt not,"Gizlilik: veri satışı yok, 13 altında analitik anonim.",Privacy: we never sell data; analytics are anonymous under 13.,80
+iap.auto_renew,Yasal metin,Otomatik yenilenir. İstediğiniz zaman mağaza ayarlarından iptal edebilirsiniz.,Renews automatically. Cancel anytime in your store settings.,100
+iap.pending_title,Durum,Onay bekleniyor,Waiting for approval,24
+iap.pending_body,Durum,Aile düzenleyicisinin onayı istendi. Onaylanınca Kulüp kendiliğinden açılır.,We asked the family organizer to approve. The Club opens by itself once approved.,100
+iap.ok_title,Durum,Kulüp açıldı,Club unlocked,20
+iap.ok_body,Durum,Teşekkürler! Vida yeni kostümünü gösterecek.,Thank you! Vida will show off a new outfit.,60
+iap.fail_title,Durum,Satın alma yapılmadı,No purchase made,24
+iap.fail_body,Durum,İptal edildi ya da ödeme alınamadı. Hiçbir şey değişmedi.,It was cancelled or payment didn't go through. Nothing changed.,80
+iap.back,Buton,Oyuna dön,Back to the game,18
+iap.restored,Tost,Satın alımlar geri yüklendi.,Purchases restored.,34
+iap.nothing_to_restore,Tost,Geri yüklenecek satın alma bulunamadı.,No purchases to restore.,44
+ad.rewarded_cta,Buton (yalnız 13+),"Reklam izle, jetonu ikiye katla",Watch an ad to double coins,34
+state.offline.title,Sistem durumu başlık,İnternet uyuyor,The internet is napping,30
+state.offline.body,Sistem durumu metin,Fabrika çalışmaya devam ediyor! Bu kapı internet gelince açılır.,The factory keeps working! This door opens when the internet is back.,90
+state.offline.cta,Sistem durumu buton,Fabrikaya dön,Back to factory,20
+state.code_missing.title,Sistem durumu başlık,Bu kod boş çıktı,That code is empty,30
+state.code_missing.body,Sistem durumu metin,Harfleri bir daha kontrol eder misin?,Can you check the letters again?,90
+state.code_missing.cta,Sistem durumu buton,Tekrar yaz,Type again,20
+state.slots_full.title,Sistem durumu başlık,Rafların hepsi dolu,All spots are full,30
+state.slots_full.body,Sistem durumu metin,Yeni bölüm için eskilerden birini sil.,Delete an old level to make a new one.,90
+state.slots_full.cta,Sistem durumu buton,Bölümlerime git,Go to my levels,20
+state.publish_limit.title,Sistem durumu başlık,Bugünlük bu kadar,That's all for today,30
+state.publish_limit.body,Sistem durumu metin,Bölümün taslakta bekliyor. Yarın paylaşabilirsin.,Your level is saved as a draft. You can share it tomorrow.,90
+state.publish_limit.cta,Sistem durumu buton,Tamam,OK,20
+state.save_recovered.title,Sistem durumu başlık,Fabrika yeniden düzenlendi,The factory was tidied up,30
+state.save_recovered.body,Sistem durumu metin,Son sağlam kayda döndük. Bir bölümü tekrar oynaman gerekebilir.,We went back to the last good save. You may need to replay a level.,90
+state.save_recovered.cta,Sistem durumu buton,Devam,Continue,20
+state.update_required.title,Sistem durumu başlık,Yeni makineler geldi,New machines arrived,30
+state.update_required.body,Sistem durumu metin,Oynamaya devam etmek için büyüklerinden güncellemeyi iste.,Ask a grown-up to update the game to keep playing.,90
+state.update_required.cta,Sistem durumu buton,Ebeveyn: güncelle,Grown-up: update,20
+state.level_error.title,Sistem durumu başlık,Bu sipariş karışmış,This order got mixed up,30
+state.level_error.body,Sistem durumu metin,Vida düzeltiyor. Sonraki siparişle devam edelim.,Vida is fixing it. Let's go on with the next order.,90
+state.level_error.cta,Sistem durumu buton,Sonraki sipariş,Next order,20
+state.update_soft,Fabrika rozeti,Yeni sürüm var,Update available,20
+state.code_cooldown,Kod denemesi sınırı,"Biraz bekleyelim, {n} saniye sonra tekrar dene.",Let's wait a bit. Try again in {n} seconds.,60
+name.adj.00,İsim üretici sıfat (kimlik indeksle saklanır),Hızlı,Speedy,10
+name.adj.01,İsim üretici sıfat (kimlik indeksle saklanır),Mavi,Blue,10
+name.adj.02,İsim üretici sıfat (kimlik indeksle saklanır),Neşeli,Happy,10
+name.adj.03,İsim üretici sıfat (kimlik indeksle saklanır),Sessiz,Quiet,10
+name.adj.04,İsim üretici sıfat (kimlik indeksle saklanır),Turuncu,Orange,10
+name.adj.05,İsim üretici sıfat (kimlik indeksle saklanır),Minik,Tiny,10
+name.adj.06,İsim üretici sıfat (kimlik indeksle saklanır),Dev,Giant,10
+name.adj.07,İsim üretici sıfat (kimlik indeksle saklanır),Parlak,Shiny,10
+name.adj.08,İsim üretici sıfat (kimlik indeksle saklanır),Uykucu,Sleepy,10
+name.adj.09,İsim üretici sıfat (kimlik indeksle saklanır),Cesur,Brave,10
+name.adj.10,İsim üretici sıfat (kimlik indeksle saklanır),Yeşil,Green,10
+name.adj.11,İsim üretici sıfat (kimlik indeksle saklanır),Kırmızı,Red,10
+name.adj.12,İsim üretici sıfat (kimlik indeksle saklanır),Sarı,Yellow,10
+name.adj.13,İsim üretici sıfat (kimlik indeksle saklanır),Akıllı,Clever,10
+name.adj.14,İsim üretici sıfat (kimlik indeksle saklanır),Komik,Funny,10
+name.adj.15,İsim üretici sıfat (kimlik indeksle saklanır),Dönen,Spinning,10
+name.adj.16,İsim üretici sıfat (kimlik indeksle saklanır),Zıplayan,Bouncy,10
+name.adj.17,İsim üretici sıfat (kimlik indeksle saklanır),Uçan,Flying,10
+name.adj.18,İsim üretici sıfat (kimlik indeksle saklanır),Gizli,Secret,10
+name.adj.19,İsim üretici sıfat (kimlik indeksle saklanır),Pırıl,Sparkly,10
+name.adj.20,İsim üretici sıfat (kimlik indeksle saklanır),Tombul,Chubby,10
+name.adj.21,İsim üretici sıfat (kimlik indeksle saklanır),Çevik,Nimble,10
+name.adj.22,İsim üretici sıfat (kimlik indeksle saklanır),Sakin,Calm,10
+name.adj.23,İsim üretici sıfat (kimlik indeksle saklanır),Mor,Purple,10
+name.noun.00,İsim üretici isim,Robot,Robot,10
+name.noun.01,İsim üretici isim,Tren,Train,10
+name.noun.02,İsim üretici isim,Vinç,Crane,10
+name.noun.03,İsim üretici isim,Roket,Rocket,10
+name.noun.04,İsim üretici isim,Dişli,Gear,10
+name.noun.05,İsim üretici isim,Kepçe,Digger,10
+name.noun.06,İsim üretici isim,Bant,Belt,10
+name.noun.07,İsim üretici isim,Kutu,Box,10
+name.noun.08,İsim üretici isim,Top,Ball,10
+name.noun.09,İsim üretici isim,Araba,Car,10
+name.noun.10,İsim üretici isim,Fabrika,Factory,10
+name.noun.11,İsim üretici isim,Kule,Tower,10
+name.noun.12,İsim üretici isim,Balon,Balloon,10
+name.noun.13,İsim üretici isim,Ayıcık,Teddy,10
+name.noun.14,İsim üretici isim,Mıknatıs,Magnet,10
+name.noun.15,İsim üretici isim,Çekiç,Hammer,10
+name.noun.16,İsim üretici isim,Vida,Screw,10
+name.noun.17,İsim üretici isim,Somun,Nut,10
+name.noun.18,İsim üretici isim,Pervane,Propeller,10
+name.noun.19,İsim üretici isim,Kamyon,Truck,10
+name.noun.20,İsim üretici isim,Uçak,Plane,10
+name.noun.21,İsim üretici isim,Gemi,Ship,10
+name.noun.22,İsim üretici isim,Lamba,Lamp,10
+name.noun.23,İsim üretici isim,Zil,Bell,10
+name.format,Ad formatı: sıfat + isim + sayı (1–99),{adj} {noun} {n},{adj} {noun} {n},24

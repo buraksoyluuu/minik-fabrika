@@ -1,0 +1,7 @@
+{
+  "name": "com.minikfabrika.core",
+  "version": "0.1.0",
+  "displayName": "Minik Fabrika Core",
+  "description": "Minik Fabrika oyun kuralları ve simülasyon (Unity'den bağımsız).",
+  "unity": "6000.0"
+}
