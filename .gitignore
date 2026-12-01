@@ -28,3 +28,8 @@ Backend/worker/lib/
 Backend/worker/.env
 Backend/worker/certs/*.p8
 Backend/worker/.wrangler/
+Unity/MinikFabrika/ProjectSettings/mf_ids.txt
+Tools/art/__pycache__/
+__pycache__/
+Tools/art/svg/
+Tools/art/png/

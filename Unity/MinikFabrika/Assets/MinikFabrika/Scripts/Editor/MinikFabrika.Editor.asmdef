@@ -1,0 +1,7 @@
+{
+  "name": "MinikFabrika.Editor",
+  "rootNamespace": "MinikFabrika.EditorTools",
+  "references": ["MinikFabrika.Game", "MinikFabrika.Core"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

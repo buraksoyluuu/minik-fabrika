@@ -1,0 +1,28 @@
+name: core-tests
+on:
+  push:
+  pull_request:
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Core (netstandard2.1, Unity ile aynı hedef)
+        run: dotnet build Core/MinikFabrika.Core.csproj -c Release
+      - name: Birim testleri (simülasyon vektörleri, kurallar, kayıt, ebeveyn kapısı)
+        run: dotnet run --project Core.Tests -c Release
+      - name: Unity katmanı tip kontrolü (stub UnityEngine)
+        run: dotnet build Tools/UnityTypecheck/MinikFabrika.UnityTypecheck.csproj -c Release
+      - name: Oyundaki veri dosyaları kaynakla aynı
+        run: |
+          for f in Data/levels/k1_*.json; do cmp "$f" "Unity/MinikFabrika/Assets/MinikFabrika/Resources/levels/$(basename $f)"; done
+          cmp Data/recipes.json Unity/MinikFabrika/Assets/MinikFabrika/Resources/recipes.json
+          for l in tr en; do cmp Data/loc/$l.json Unity/MinikFabrika/Assets/MinikFabrika/Resources/loc/$l.json; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bölümler Python referans simülatörüyle çözülür
+        run: cd Tools/levels && python validate_levels.py

@@ -1,0 +1,6 @@
+{
+    "name": "MinikFabrika.Game",
+    "rootNamespace": "MinikFabrika.Game",
+    "references": [ "MinikFabrika.Core" ],
+    "autoReferenced": true
+}

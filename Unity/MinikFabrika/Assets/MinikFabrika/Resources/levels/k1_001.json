@@ -1,0 +1,71 @@
+{
+ "id": "k1_001",
+ "v": 1,
+ "w": 4,
+ "h": 4,
+ "order": [
+  {
+   "shape": "top",
+   "color": "red",
+   "count": 1
+  }
+ ],
+ "cells": [
+  {
+   "x": 0,
+   "y": 1,
+   "t": "source",
+   "dir": "E",
+   "emit": {
+    "shape": "top",
+    "color": "red"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "t": "belt",
+   "dir": "E",
+   "locked": true
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "t": "output",
+   "accepts": {
+    "shape": "top",
+    "color": "red"
+   },
+   "count": 1,
+   "locked": true
+  }
+ ],
+ "inventory": {},
+ "start": [
+  {
+   "x": 2,
+   "y": 1,
+   "t": "belt",
+   "dir": "N"
+  }
+ ],
+ "par": 0,
+ "ustaPar": 0,
+ "solution": [],
+ "prefill": [],
+ "startSolution": [
+  {
+   "x": 2,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  }
+ ],
+ "newElement": "rotate",
+ "beat": "teach",
+ "reward": null,
+ "ticksToSolve": 3
+}

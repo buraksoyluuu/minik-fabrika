@@ -1,0 +1,105 @@
+{
+ "scene": "tablet_port",
+ "w": 820,
+ "h": 1180,
+ "decor_scale": 0.562,
+ "vida": {
+  "x": 82,
+  "y": 1062
+ },
+ "line_zone": {
+  "note": "Üretim hattı dekoru sol-alt çeyrekte, (x 0–45%, y zemin+%30 – %95)"
+ },
+ "slots": [
+  {
+   "slot": 1,
+   "type": "zemin",
+   "x": 246,
+   "y": 827
+  },
+  {
+   "slot": 2,
+   "type": "zemin",
+   "x": 590,
+   "y": 827
+  },
+  {
+   "slot": 3,
+   "type": "zemin",
+   "x": 722,
+   "y": 919
+  },
+  {
+   "slot": 4,
+   "type": "duvar",
+   "x": 525,
+   "y": 506
+  },
+  {
+   "slot": 5,
+   "type": "duvar",
+   "x": 623,
+   "y": 477
+  },
+  {
+   "slot": 6,
+   "type": "duvar",
+   "x": 184,
+   "y": 451
+  },
+  {
+   "slot": 7,
+   "type": "tavan",
+   "x": 180,
+   "y": 59
+  },
+  {
+   "slot": 8,
+   "type": "tavan",
+   "x": 410,
+   "y": 59
+  },
+  {
+   "slot": 9,
+   "type": "tavan",
+   "x": 640,
+   "y": 59
+  },
+  {
+   "slot": 10,
+   "type": "oyuncak",
+   "x": 476,
+   "y": 891
+  },
+  {
+   "slot": 11,
+   "type": "oyuncak",
+   "x": 574,
+   "y": 999
+  },
+  {
+   "slot": 12,
+   "type": "oyuncak",
+   "x": 705,
+   "y": 1060
+  },
+  {
+   "slot": 13,
+   "type": "pencere",
+   "x": 76,
+   "y": 202
+  },
+  {
+   "slot": 14,
+   "type": "pencere",
+   "x": 199,
+   "y": 264
+  },
+  {
+   "slot": 15,
+   "type": "pencere",
+   "x": 528,
+   "y": 310
+  }
+ ]
+}

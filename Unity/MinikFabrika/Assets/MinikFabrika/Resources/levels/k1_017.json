@@ -1,0 +1,137 @@
+{
+ "id": "k1_017",
+ "v": 1,
+ "w": 7,
+ "h": 6,
+ "order": [
+  {
+   "shape": "blok",
+   "color": "yellow",
+   "count": 1
+  }
+ ],
+ "cells": [
+  {
+   "x": 0,
+   "y": 1,
+   "t": "source",
+   "dir": "E",
+   "emit": {
+    "shape": "ham",
+    "color": "none"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "t": "belt",
+   "dir": "S",
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "t": "cutter",
+   "dir": "E",
+   "to": "blok",
+   "locked": true
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "t": "painter",
+   "dir": "N",
+   "color": "yellow",
+   "locked": true
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "t": "output",
+   "accepts": {
+    "shape": "blok",
+    "color": "yellow"
+   },
+   "count": 1,
+   "locked": true
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "t": "wall",
+   "locked": true
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "t": "wall",
+   "locked": true
+  }
+ ],
+ "inventory": {
+  "belt": 6,
+  "corner": 2
+ },
+ "par": 6,
+ "ustaPar": 6,
+ "solution": [
+  {
+   "x": 1,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "t": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "t": "corner",
+   "in": "S",
+   "out": "E"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  }
+ ],
+ "prefill": [
+  {
+   "x": 1,
+   "y": 1
+  },
+  {
+   "x": 2,
+   "y": 2
+  },
+  {
+   "x": 3,
+   "y": 3
+  }
+ ],
+ "newElement": "locked_belts",
+ "beat": "twist",
+ "reward": null,
+ "ticksToSolve": 12
+}

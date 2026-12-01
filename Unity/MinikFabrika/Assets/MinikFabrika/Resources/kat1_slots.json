@@ -1,0 +1,92 @@
+[
+ {
+  "slot": 1,
+  "type": "zemin",
+  "x": 70,
+  "y": 540
+ },
+ {
+  "slot": 2,
+  "type": "zemin",
+  "x": 345,
+  "y": 540
+ },
+ {
+  "slot": 3,
+  "type": "zemin",
+  "x": 175,
+  "y": 560
+ },
+ {
+  "slot": 4,
+  "type": "duvar",
+  "x": 268,
+  "y": 300
+ },
+ {
+  "slot": 5,
+  "type": "duvar",
+  "x": 330,
+  "y": 360
+ },
+ {
+  "slot": 6,
+  "type": "duvar",
+  "x": 120,
+  "y": 420
+ },
+ {
+  "slot": 7,
+  "type": "tavan",
+  "x": 70,
+  "y": 60
+ },
+ {
+  "slot": 8,
+  "type": "tavan",
+  "x": 195,
+  "y": 50
+ },
+ {
+  "slot": 9,
+  "type": "tavan",
+  "x": 320,
+  "y": 40
+ },
+ {
+  "slot": 10,
+  "type": "oyuncak",
+  "x": 255,
+  "y": 575
+ },
+ {
+  "slot": 11,
+  "type": "oyuncak",
+  "x": 250,
+  "y": 660
+ },
+ {
+  "slot": 12,
+  "type": "oyuncak",
+  "x": 330,
+  "y": 640
+ },
+ {
+  "slot": 13,
+  "type": "pencere",
+  "x": 53,
+  "y": 235
+ },
+ {
+  "slot": 14,
+  "type": "pencere",
+  "x": 133,
+  "y": 275
+ },
+ {
+  "slot": 15,
+  "type": "pencere",
+  "x": 328,
+  "y": 230
+ }
+]
