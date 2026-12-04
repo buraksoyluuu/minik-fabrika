@@ -10,6 +10,7 @@ on:
         required: false
         default: 'wait 30|shot acilis'
       api: { description: 'Android API', required: false, default: '30' }
+      profile: { description: 'Cihaz profili (pixel_5 = 1080×2340, pixel_c = tablet)', required: false, default: 'pixel_5' }
       label: { description: 'Etiket (sonuç dalındaki commit mesajı)', required: false, default: '' }
 permissions: { contents: write }
 jobs:
@@ -64,6 +65,8 @@ jobs:
         with:
           api-level: ${{ inputs.api || '30' }}
           target: google_apis
+          profile: ${{ inputs.profile || 'pixel_5' }}
+          ram-size: 4096M
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
