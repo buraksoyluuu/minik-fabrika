@@ -403,7 +403,23 @@ namespace MinikFabrika.Game
                 Audio.Note(_placed.Count, 0.45f); Haptic.Tick(); _userActed = true;
                 RefreshAll();
             }
-            else { _drawing = false; RefreshAll(); }   // makineye, çıkışa ya da başka parçaya ulaştı
+            else
+            {
+                // Var olan yol parçasının (hazır/kilitli, başlangıç ya da oyuncunun) üstünden geçerek devam et;
+                // makineye, çıkışa ya da duvara ulaşınca çizim biter.
+                var there = AnyAt(next);
+                bool pathPiece = there != null && (there.T == CellType.Belt || there.T == CellType.Corner);
+                bool accepts = pathPiece && (there.T == CellType.Belt ? there.Dir != Dirs.Opp(d) : there.In == Dirs.Opp(d));
+                if (pathPiece && accepts)
+                {
+                    bool mine = PieceAt(next) != null;
+                    _drawLast = next; _drawLastIsMine = mine;
+                    _drawInDir = mine ? d : OutDir(there);
+                    Audio.Note(_placed.Count + 1, 0.35f);
+                }
+                else _drawing = false;
+                RefreshAll();
+            }
         }
 
         /// <summary>Hücreyi gelen yönden (inDir) çıkış yönüne (outDir) çevir: düzse bant, dönüşse köşe.</summary>

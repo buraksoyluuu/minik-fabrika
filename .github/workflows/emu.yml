@@ -20,7 +20,7 @@ permissions: { contents: write, actions: read }
 jobs:
   emu:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - name: KVM
         run: |
@@ -37,7 +37,7 @@ jobs:
             { echo "steps<<__E"; tr '\n' '|' < qa/.qa/steps.txt | sed 's/|*$//'; echo; echo "__E"; } >> "$GITHUB_OUTPUT"
             echo "profile=$(cat qa/.qa/profile 2>/dev/null || echo pixel_5)" >> "$GITHUB_OUTPUT"
             echo "label=$(git -C qa log -1 --format=%s)" >> "$GITHUB_OUTPUT"
-            for i in $(seq 1 60); do
+            for i in $(seq 1 100); do
               busy=$(gh run list -R "$R" -w beta.yml --json status -q '[.[]|select(.status!="completed")]|length')
               [ "$busy" = "0" ] && break; echo "Beta build sürüyor, bekleniyor ($i)"; sleep 30
             done
