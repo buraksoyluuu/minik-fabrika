@@ -1,5 +1,4 @@
 wait 35
-shot f01_kapi
 tap 0.5 0.783
 wait 4
 tap 0.806 0.344
@@ -12,23 +11,18 @@ tap 0.38 0.94
 wait 6
 tap 0.5 0.832
 wait 4
-shot f02_l2_cirak
+shot g01_l2
 path 0.285 0.432 0.608 0.506
 wait 2
-shot f03_l2_cirak_cizildi
-tap 0.38 0.94
+shot g02_l2_cizildi
+qa reset;age=6;done=1;seen=all;screen=plan:2
 wait 3
-shot f04_l2_basari
-qa reset;age=10;done=2;seen=all;screen=plan:3
-path 0.356 0.401 0.548 0.445 0.452 0.467 0.356 0.49
-wait 1
-tap 0.38 0.94
+shot g03_l2_qa
+path 0.285 0.432 0.608 0.506
 wait 2
-shot f05_l3_calisiyor
-wait 4
-shot f06_l3_sonuc
-qa reset;age=10;done=10;screen=newel:11
-wait 3
-shot f07_birlestirici
-qa reset;lang=tr;age=6;done=3;seen=all;screen=plan:4
-shot f08_tr_cirak_l4
+shot g04_l2_qa_cizildi
+tap 0.285 0.432
+wait 1
+tap 0.447 0.469
+wait 2
+shot g05_tap
