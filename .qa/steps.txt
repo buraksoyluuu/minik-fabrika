@@ -1,52 +1,22 @@
-wait 35
+wait 40
+qa reset;age=10;done=10;coins=500;seen=all;screen=factory
+wait 5
+shot t01_fabrika
+tap 0.8 0.944
+wait 3
+shot t02_susle
+qa reset;age=10;done=5;seen=all;screen=plan:6
+wait 4
+shot t03_plan
 qa reset;age=10;done=11;seen=all;wsdraft;screen=atolye
 wait 4
-tap 0.422 0.39
-wait 2
-shot b01_malzeme
-tap 0.5 0.08
-wait 1
-tap 0.639 0.435
-wait 2
-shot b02_makine
-tap 0.5 0.08
-wait 1
-tap 0.38 0.94
-wait 14
-shot b03_yapti
-qa reset;age=10;done=8;seen=all;draft=surprise:8;screen=surprise:8
-wait 4
-tap 0.38 0.94
-wait 12
-shot b04_surpriz_sonuc
-qa reset;age=10;done=9;seen=all;full=0;screen=result:10
-wait 3
-tap 0.5 0.832
-wait 4
-shot b05_kilit_akis
-qa reset;lang=ar;age=10;done=11;seen=all;screen=parent
-wait 3
-shot b06_ar_ebeveyn
+shot t04_atolye
 qa reset;lang=ar;age=10;done=5;seen=all;screen=factory
 wait 4
-shot b07_ar_fabrika
-qa reset;lang=ar;age=10;done=11;seen=all;wsdraft;screen=atolye
-wait 4
-shot b08_ar_atolye
-qa reset;lang=ar;age=6;done=1;seen=all;screen=plan:2
-wait 4
-shot b09_ar_cirak
-qa reset;lang=de;age=10;done=10;seen=all;screen=factory
-wait 4
-shot b10_de_fabrika
-qa reset;lang=tr;age=10;done=10;seen=all;screen=factory
-wait 4
-shot b11_tr_surpriz
-qa reset;lang=tr;age=10;done=11;seen=all;ws=top_none,govde_red;screen=atolye
-wait 4
-shot b12_atolye_iki_sandik
+shot t05_ar_fabrika
 qa reset;lang=tr;age=10;done=11;seen=all;screen=parent
 wait 3
-tap 0.5 0.46
-wait 2
-shot b13_dil_secimi
+shot t06_ebeveyn
+qa reset;age=10;done=11;full=0;seen=all;screen=lock
+wait 3
+shot t07_kilit
