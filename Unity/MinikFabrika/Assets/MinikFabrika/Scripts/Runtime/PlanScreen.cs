@@ -77,8 +77,9 @@ namespace MinikFabrika.Game
             {
                 var pc = Ui.Box(orow, "Pieces", Theme.A(Color.white, 0.85f), 96 * k, 40 * k, Art.Pill);
                 var prow = Ui.HStack(pc.transform, 6 * k, 0, TextAnchor.MiddleCenter); ((RectTransform)prow).Stretch();
-                var (bt, _) = BoardView.SpriteFor(Cell.Belt(0, 0, 'E'));
-                Ui.Icon(prow, Art.Get(bt), 28 * k);
+                var bi = Ui.Rect(prow, "BeltIcon"); Ui.Size(bi.gameObject, 30 * k, 30 * k);
+                var bimg = Ui.Image(bi, Art.Get("tiles/belt_EW"), 44 * k, 55 * k);
+                var birt = (RectTransform)bimg.transform; birt.anchorMin = birt.anchorMax = new Vector2(0.5f, 0.5f); birt.anchoredPosition = new Vector2(0, 4 * k);
                 _piecesText = Ui.Label(prow, "", (int)(17 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
                 _piecesText.horizontalOverflow = HorizontalWrapMode.Overflow;
             }
@@ -222,15 +223,24 @@ namespace MinikFabrika.Game
                 bool sel = _selected == kind && left > 0;
                 var item = Ui.Box(_tray, "Tray " + kind, sel ? Theme.Yellow : left > 0 ? Theme.Hex("FFF3CC") : Theme.Neutral, -1, 76 * k);
                 Ui.Size(item.gameObject, -1, -1, 1);
-                var row = Ui.HStack(item.transform, 6 * k, 0, TextAnchor.MiddleCenter); ((RectTransform)row).Stretch(6 * k, 0, 6 * k, 0);
                 var sample = kind == CellType.Belt ? Cell.Belt(0, 0, 'E') : kind == CellType.Corner ? Cell.Corner(0, 0, 'W', 'S') : new Cell { T = CellType.Bridge };
                 var (tile, decal) = BoardView.SpriteFor(sample);
-                var holder = Ui.Rect(row, "Art"); Ui.Size(holder.gameObject, 64 * k, 64 * k);
-                var ti = Ui.Image(holder, Art.Get(tile), 64 * k, 80 * k); ((RectTransform)ti.transform).anchoredPosition = new Vector2(0, -6 * k);
-                if (decal != null) { var di = Ui.Image(holder, Art.Get(decal), 64 * k, 80 * k); ((RectTransform)di.transform).anchoredPosition = new Vector2(0, -6 * k); }
+                // Parça görseli (karo tuvali 160×200, elmas alt-orta): ortalanmış, büyük
+                var holder = Ui.Rect(item.transform, "Art");
+                holder.anchorMin = holder.anchorMax = new Vector2(0.4f, 0.5f); holder.sizeDelta = Vector2.zero;
+                var ti = Ui.Image(holder, Art.Get(tile), 84 * k, 105 * k);
+                var trt = (RectTransform)ti.transform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0.5f); trt.anchoredPosition = new Vector2(0, 6 * k);
+                if (decal != null)
+                {
+                    var di = Ui.Image(holder, Art.Get(decal), 84 * k, 105 * k);
+                    var drt = (RectTransform)di.transform; drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f); drt.anchoredPosition = new Vector2(0, 6 * k);
+                }
                 if (left <= 0) ti.color = Theme.A(Color.white, 0.4f);
-                var cnt = Ui.Label(row, "×" + left, (int)(24 * k), left > 0 ? Theme.Ink : Theme.InkSoft, TextAnchor.MiddleLeft, true);
-                cnt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                var badge = Ui.Box(item.transform, "Count", left > 0 ? Theme.Ink : Theme.InkSoft, 40 * k, 30 * k, Art.Pill);
+                var brt2 = (RectTransform)badge.transform; brt2.anchorMin = brt2.anchorMax = new Vector2(1, 1); brt2.pivot = new Vector2(1, 1); brt2.anchoredPosition = new Vector2(-4 * k, -4 * k);
+                var cnt = Ui.Label(badge.transform, "×" + left, (int)(17 * k), Color.white, TextAnchor.MiddleCenter, true);
+                ((RectTransform)cnt.transform).Stretch();
+                badge.raycastTarget = false;
                 var btn = item.gameObject.AddComponent<Button>(); btn.targetGraphic = item;
                 var kk = kind;
                 btn.onClick.AddListener(() => { if (Running) return; if (Remaining(kk) <= 0) { Audio.Play("ui_locked"); return; } Audio.Play("piece_pick"); _selected = kk; RefreshTray(); });
