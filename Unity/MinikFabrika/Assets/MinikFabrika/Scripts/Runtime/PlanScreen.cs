@@ -256,7 +256,7 @@ namespace MinikFabrika.Game
                     var drt = (RectTransform)di.transform; drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f); drt.anchoredPosition = new Vector2(0, 6 * k);
                 }
                 if (left <= 0) ti.color = Theme.A(Color.white, 0.4f);
-                bool plenty = _ws && !CellType.IsMachine(kind);   // atölyede bant/köşe bol: sayaç gösterilmez
+                bool plenty = _ws;   // atölyede parça bol: sayaç gösterilmez (biten parça soluklaşır)
                 var badge = Ui.Box(item.transform, "Count", left > 0 ? Theme.Ink : Theme.InkSoft, 40 * k, 30 * k, Art.Pill);
                 badge.gameObject.SetActive(!plenty);
                 var brt2 = (RectTransform)badge.transform; brt2.anchorMin = brt2.anchorMax = new Vector2(1, 1); brt2.pivot = new Vector2(1, 1); brt2.anchoredPosition = new Vector2(-4 * k, -4 * k);

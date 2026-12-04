@@ -231,7 +231,11 @@ namespace MinikFabrika.Game
             ((RectTransform)titleBox.transform).Place(x0 + 16 * k, 76 * k, 150 * k, 58 * k);
             var tv = Ui.VStack(titleBox.transform, 0, (int)(8 * k), TextAnchor.MiddleLeft); tv.Stretch();
             Ui.Label(tv, Loc.F("factory.floor_n", ("n", 1)), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft, true);
-            Ui.Label(tv, Loc.T("factory.floor1_name"), (int)(24 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            var fn = Ui.Label(tv, Loc.T("factory.floor1_name"), (int)(24 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            // Uzun adlar (Spielzeugladen) kutuya sığacak kadar küçülür
+            fn.resizeTextForBestFit = true; fn.resizeTextMinSize = (int)(13 * k); fn.resizeTextMaxSize = (int)(24 * k);
+            fn.horizontalOverflow = HorizontalWrapMode.Wrap; fn.verticalOverflow = VerticalWrapMode.Truncate;
+            Ui.Size(fn.gameObject, -1, 30 * k);
 
             // Sipariş panosu: sırada sürpriz sipariş varsa önce o; tam sürüm gerekiyorsa kilit
             int next = p.HighestUnlocked(Catalog.Floor1Levels);
@@ -312,7 +316,7 @@ namespace MinikFabrika.Game
                 : Loc.T("factory.vida_new_order");
             var bub = Ui.Bubble(root, bubbleText, 236 * k);
             bub.fontSize = (int)(16 * k);
-            ((RectTransform)bub.transform.parent).Place(x0 + 132 * k, 664 * k, 236 * k, 64 * k);
+            ((RectTransform)bub.transform.parent).Place(x0 + 132 * k, 748 * k, 236 * k, 64 * k, 0, 0);   // alt kenarı sabit: uzun cümle yukarı doğru büyür
             Speech.Say(bubbleText);
 
             // Alt: Süsle düğmesi + kat dekoru ilerlemesi
@@ -870,7 +874,8 @@ namespace MinikFabrika.Game
             if (p.HasFull) return;
             Ui.Label(card.transform, Loc.F("parent.full_desc", ("a", App.Config.FreeLevels + 1), ("b", Catalog.Floor1Levels)), (int)(14 * k), Theme.InkSoft);
             bool ready = Shop.Ready && !string.IsNullOrEmpty(Shop.Price);
-            var buy = Ui.Button(card.transform, ready ? Loc.F("parent.full_buy", ("price", Shop.Price)) : Loc.T("iap.unavailable"), () =>
+            if (!ready) { Ui.Label(card.transform, Loc.T("iap.unavailable"), (int)(13 * k), Theme.InkSoft); return; }
+            var buy = Ui.Button(card.transform, Loc.F("parent.full_buy", ("price", Shop.Price)), () =>
             {
                 Shop.BuyFull(r =>
                 {

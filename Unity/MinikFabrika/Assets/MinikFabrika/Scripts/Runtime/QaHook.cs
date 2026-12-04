@@ -64,6 +64,7 @@ namespace MinikFabrika.Game
                     {
                         var parts = v.Split(':');
                         var lv = app.Level(int.Parse(parts[1]));
+                        if (parts[0] == "surprise") lv = Core.Surprise.Build(lv);
                         var cells = lv.StartSolution.Concat(lv.Solution).Select(c => c.Clone()).ToList();
                         if (parts[0] == "wrong" && cells.Count > 0) cells[cells.Count - 1].RotateCw();
                         p.P(lv.Id).Draft = cells;
@@ -71,7 +72,7 @@ namespace MinikFabrika.Game
                     }
                     case "break": p.Settings.BreakEnabled = true; p.Settings.BreakMinutes = 10; BreakRules.StartRest(p, app.Config, App.Now); break;
                     case "full": p.Full = v == "1"; break;
-                    case "ws": { var ab = v.Split('|'); p.WorkshopA = ab[0]; p.WorkshopB = ab.Length > 1 ? ab[1] : ""; break; }
+                    case "ws": { var ab = v.Split(','); p.WorkshopA = ab[0]; p.WorkshopB = ab.Length > 1 ? ab[1] : ""; break; }
                     case "wsdraft":
                         p.P(Atolye.Id).Draft = new System.Collections.Generic.List<Cell> { Cell.Belt(1, 1, 'E'), Atolye.NewMachine(CellType.Cutter, 2, 1, 'E'),
                             Atolye.NewMachine(CellType.Painter, 3, 1, 'E'), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E') };

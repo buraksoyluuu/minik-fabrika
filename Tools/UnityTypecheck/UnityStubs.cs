@@ -320,6 +320,13 @@ namespace UnityEngine.UI
         public ScaleMode uiScaleMode; public Vector2 referenceResolution; public float matchWidthOrHeight;
     }
     public sealed class GraphicRaycaster : UIBehaviour { }
+    public interface ILayoutElement
+    {
+        void CalculateLayoutInputHorizontal(); void CalculateLayoutInputVertical();
+        float minWidth { get; } float preferredWidth { get; } float flexibleWidth { get; }
+        float minHeight { get; } float preferredHeight { get; } float flexibleHeight { get; }
+        int layoutPriority { get; }
+    }
     public abstract class LayoutGroup : UIBehaviour { public RectOffset padding; public TextAnchor childAlignment; }
     public abstract class HorizontalOrVerticalLayoutGroup : LayoutGroup
     {

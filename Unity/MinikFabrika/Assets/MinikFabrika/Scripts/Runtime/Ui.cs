@@ -380,6 +380,7 @@ namespace MinikFabrika.Game
             var h = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.spacing = spacing; h.padding = new RectOffset(pad, pad, pad, pad); h.childAlignment = align;
             h.childControlWidth = true; h.childControlHeight = true; h.childForceExpandWidth = false; h.childForceExpandHeight = false;
+            h.reverseArrangement = Loc.Rtl;   // sağdan sola dillerde satırlar aynalanır (ikon sağda, değer solda)
             return rt;
         }
 

@@ -12,8 +12,20 @@ namespace MinikFabrika.Game
     /// değişince yeniden hesaplar (uGUI kendi satır kırmasını tersine çevrilmiş metinde yanlış yapar).
     /// </summary>
     [RequireComponent(typeof(Text))]
-    public sealed class RtlText : MonoBehaviour
+    public sealed class RtlText : MonoBehaviour, ILayoutElement
     {
+        // Yerleşim: tercih edilen genişlik her zaman tek satırlık (bölünmemiş) metne göre bildirilir; yoksa bir kez
+        // bölünen metin daralmış genişlikte kalır (kısır döngü). Yükseklik Text'in kendi hesabına bırakılır.
+        public void CalculateLayoutInputHorizontal() { }
+        public void CalculateLayoutInputVertical() { }
+        public float minWidth => -1;
+        public float preferredWidth => string.IsNullOrEmpty(_logical) || _t == null ? -1 : Measure(Arabic.Shape(_logical).Replace('\n', ' '));
+        public float flexibleWidth => -1;
+        public float minHeight => -1;
+        public float preferredHeight => -1;
+        public float flexibleHeight => -1;
+        public int layoutPriority => 1;
+
         private Text _t;
         private string _out, _logical;
         private float _w = -1;
