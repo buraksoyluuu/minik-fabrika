@@ -444,7 +444,7 @@ namespace MinikFabrika.Game
             if (_el == "joiner")
             {
                 var t = PartImg("teker", "none"); var trt = (RectTransform)t.transform;
-                Fx.Move(trt, new Vector2(0, 230 * k), centre, 0.8f, Ease.InOutQuad, delay, () => { if (trt != null) UnityEngine.Object.Destroy(trt.gameObject); });
+                Fx.Move(trt, new Vector2(0, 150 * k), centre, 0.8f, Ease.InOutQuad, delay, () => { if (trt != null) UnityEngine.Object.Destroy(trt.gameObject); });
             }
         }
     }
