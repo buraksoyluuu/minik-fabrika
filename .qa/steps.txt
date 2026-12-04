@@ -1,28 +1,44 @@
 wait 35
-tap 0.5 0.783
+qa reset;age=10;done=10;seen=all;screen=factory
 wait 4
-tap 0.806 0.344
-wait 4
+shot a01_fabrika_surpriz
 tap 0.75 0.292
 wait 4
-tap 0.608 0.456
-wait 1
-tap 0.38 0.94
-wait 6
-tap 0.5 0.832
-wait 4
-shot g01_l2
-path 0.285 0.432 0.608 0.506
-wait 2
-shot g02_l2_cizildi
-qa reset;age=6;done=1;seen=all;screen=plan:2
+shot a02_surpriz_plan
+qa reset;age=10;done=11;seen=all;full=0;screen=lock
 wait 3
-shot g03_l2_qa
-path 0.285 0.432 0.608 0.506
+shot a03_kilit
+qa reset;age=10;done=11;seen=all;wsdraft;screen=atolye
+wait 4
+shot a04_atolye
+tap 0.38 0.94
+wait 9
+shot a05_atolye_yapti
+back
 wait 2
-shot g04_l2_qa_cizildi
-tap 0.285 0.432
-wait 1
-tap 0.447 0.469
-wait 2
-shot g05_tap
+qa reset;age=10;done=11;seen=all;screen=parent
+wait 3
+shot a06_ebeveyn
+qa reset;age=10;done=5;coins=500;seen=all;screen=factory
+wait 3
+tap 0.728 0.944
+wait 3
+shot a07_susle
+qa reset;lang=ar;age=10;done=5;seen=all;screen=factory
+wait 4
+shot a08_ar_fabrika
+qa reset;lang=ar;age=10;done=5;seen=all;screen=plan:6
+wait 4
+shot a09_ar_plan
+qa reset;lang=ar;age=10;done=5;seen=all;screen=parent
+wait 3
+shot a10_ar_ebeveyn
+qa reset;lang=es;age=6;done=3;seen=all;screen=plan:4
+wait 4
+shot a11_es_plan
+qa reset;lang=de;age=10;done=5;seen=all;screen=factory
+wait 4
+shot a12_de_fabrika
+qa reset;lang=tr;age=10;done=11;seen=all;ws=top_none|govde_red;screen=atolye
+wait 4
+shot a13_atolye_bos
