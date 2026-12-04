@@ -346,6 +346,9 @@ namespace MinikFabrika.Game
                 StartGhost(mine.T, screen);
                 return;
             }
+#if MF_QA
+            Debug.Log($"[QA] dragStart {p.X},{p.Y} mine={mine != null} anchor={AnyAt(p)?.T} free={IsFree(p)} belt={Remaining(CellType.Belt)}");
+#endif
             // yol çiz: makine/kaynak, yol ucu ya da boş kareden başlar
             _drawing = true;
             PushUndo();
@@ -390,6 +393,9 @@ namespace MinikFabrika.Game
         private void DrawStep(Pos next)
         {
             char d = DirOf(_drawLast, next);
+#if MF_QA
+            Debug.Log($"[QA] step {_drawLast.X},{_drawLast.Y}->{next.X},{next.Y} d={d} mine={_drawLastIsMine} in={_drawInDir} free={IsFree(next)} at={AnyAt(next)?.T}");
+#endif
             if (_drawLastIsMine)
             {
                 var prev = PieceAt(_drawLast);

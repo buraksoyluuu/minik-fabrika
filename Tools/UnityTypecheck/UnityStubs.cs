@@ -171,7 +171,7 @@ namespace UnityEngine
     public static class SleepTimeout { public const int NeverSleep = -1; public const int SystemSetting = -2; }
     public static class GUIUtility { public static string systemCopyBuffer; }
     public static class Handheld { public static void Vibrate() { } }
-    public static class Input { public static bool GetKeyDown(KeyCode k) => false; }
+    public static class Input { public static bool GetKeyDown(KeyCode k) => false; public static bool GetMouseButtonDown(int b) => false; public static Vector3 mousePosition; }
     public enum KeyCode { Escape }
     public class TextAsset : Object { public string text => ""; }
     public class Font : Object { }
@@ -254,10 +254,11 @@ namespace UnityEngine.Events
 namespace UnityEngine.EventSystems
 {
     public class UIBehaviour : MonoBehaviour { }
-    public sealed class EventSystem : UIBehaviour { }
+    public sealed class EventSystem : UIBehaviour { public static EventSystem current; public void RaycastAll(PointerEventData e, System.Collections.Generic.List<RaycastResult> r) { } }
+    public struct RaycastResult { public GameObject gameObject; }
     public sealed class StandaloneInputModule : UIBehaviour { }
     public class BaseEventData { }
-    public sealed class PointerEventData : BaseEventData { public Vector2 position, delta, pressPosition; public int pointerId; public Camera pressEventCamera; }
+    public sealed class PointerEventData : BaseEventData { public PointerEventData() { } public PointerEventData(EventSystem es) { } public Vector2 position, delta, pressPosition; public int pointerId; public Camera pressEventCamera; }
     public interface IPointerClickHandler { void OnPointerClick(PointerEventData e); }
     public interface IBeginDragHandler { void OnBeginDrag(PointerEventData e); }
     public interface IDragHandler { void OnDrag(PointerEventData e); }

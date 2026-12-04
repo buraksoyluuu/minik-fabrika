@@ -77,6 +77,7 @@ namespace MinikFabrika.Game
         {
             if (GameConfig.CompareVersions(Application.version, Config.MinSupportedVersion) < 0) { Nav.Show(new UpdateRequiredScreen()); return; }
 #if MF_QA
+            if (GetComponent<QaProbe>() == null) gameObject.AddComponent<QaProbe>();
             var qa = QaHook.Read();
             if (!string.IsNullOrEmpty(qa))
             {
