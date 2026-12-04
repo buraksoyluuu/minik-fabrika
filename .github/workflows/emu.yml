@@ -60,6 +60,10 @@ jobs:
           aapt=$(ls $ANDROID_HOME/build-tools/*/aapt | tail -1); unzip -l "$APK" | grep "lib/" | awk '{print $4}' | cut -d/ -f2 | sort -u > out/abis.txt
           adb shell getprop ro.product.cpu.abilist >> out/abis.txt
           adb install -r -g "$APK" > out/install.txt 2>&1
+          # Emülatörün sistem "yanıt vermiyor" pencereleri oyunun önüne çıkmasın
+          adb shell settings put global hide_error_dialogs 1 || true
+          adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
+          adb shell input keyevent 4 || true
           adb logcat -c
           $aapt dump badging "$APK" | grep -E "package:|launchable|sdkVersion" > out/activity.txt 2>&1 || true
           adb shell pm list packages | grep -i minikfabrika >> out/activity.txt
