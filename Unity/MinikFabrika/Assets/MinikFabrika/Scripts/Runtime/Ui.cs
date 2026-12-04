@@ -325,6 +325,7 @@ namespace MinikFabrika.Game
             img.gameObject.AddComponent<PressFx>();
             var ic = Icon(img.transform, icon, size * 0.6f);
             var irt = (RectTransform)ic.transform; irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f); irt.anchoredPosition = Vector2.zero;
+            if (Loc.Rtl && icon != null && icon == Art.Icon("back")) irt.localScale = new Vector3(-1, 1, 1);   // geri oku sağdan sola dilde sağı gösterir
             return btn;
         }
 

@@ -80,8 +80,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: Unity/MinikFabrika/Library
-          key: Library-Android-${{ hashFiles('Unity/MinikFabrika/Packages/manifest.json', 'Unity/MinikFabrika/ProjectSettings/ProjectVersion.txt') }}
-          restore-keys: Library-Android-
+          key: Library3-Android-${{ hashFiles('Unity/MinikFabrika/Packages/manifest.json', 'Unity/MinikFabrika/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library3-Android-
       - name: Paket kimlikleri (vars → Unity)
         run: printf "MF_BUNDLE_ID=%s\nMF_ANDROID_PACKAGE=%s\n" "$MF_BUNDLE_ID" "$MF_ANDROID_PACKAGE" > Unity/MinikFabrika/ProjectSettings/mf_ids.txt
       - uses: game-ci/unity-builder@v4
@@ -129,8 +129,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: Unity/MinikFabrika/Library
-          key: Library-iOS-${{ hashFiles('Unity/MinikFabrika/Packages/manifest.json', 'Unity/MinikFabrika/ProjectSettings/ProjectVersion.txt') }}
-          restore-keys: Library-iOS-
+          key: Library3-iOS-${{ hashFiles('Unity/MinikFabrika/Packages/manifest.json', 'Unity/MinikFabrika/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library3-iOS-
       - name: Paket kimlikleri (vars → Unity)
         run: printf "MF_BUNDLE_ID=%s\nMF_ANDROID_PACKAGE=%s\n" "$MF_BUNDLE_ID" "$MF_ANDROID_PACKAGE" > Unity/MinikFabrika/ProjectSettings/mf_ids.txt
       - uses: game-ci/unity-builder@v4

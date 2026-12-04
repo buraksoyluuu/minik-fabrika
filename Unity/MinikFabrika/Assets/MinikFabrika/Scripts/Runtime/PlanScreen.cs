@@ -248,12 +248,14 @@ namespace MinikFabrika.Game
                 // Parça görseli (karo tuvali 160×200, elmas alt-orta): ortalanmış, büyük
                 var holder = Ui.Rect(item.transform, "Art");
                 holder.anchorMin = holder.anchorMax = new Vector2(0.4f, 0.5f); holder.sizeDelta = Vector2.zero;
-                var ti = Ui.Image(holder, Art.Get(tile), 84 * k, 105 * k);
-                var trt = (RectTransform)ti.transform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0.5f); trt.anchoredPosition = new Vector2(0, 6 * k);
+                float aw = (kinds.Length > 3 ? 60 : 84) * k, ah = aw * 1.25f;   // dar tepside (atölye) görsel küçülür, kutudan taşmaz
+                if (kinds.Length > 3) holder.anchorMin = holder.anchorMax = new Vector2(0.5f, 0.5f);
+                var ti = Ui.Image(holder, Art.Get(tile), aw, ah);
+                var trt = (RectTransform)ti.transform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0.5f); trt.anchoredPosition = new Vector2(0, (kinds.Length > 3 ? 10 : 6) * k);
                 if (decal != null)
                 {
-                    var di = Ui.Image(holder, Art.Get(decal), 84 * k, 105 * k);
-                    var drt = (RectTransform)di.transform; drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f); drt.anchoredPosition = new Vector2(0, 6 * k);
+                    var di = Ui.Image(holder, Art.Get(decal), aw, ah);
+                    var drt = (RectTransform)di.transform; drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f); drt.anchoredPosition = trt.anchoredPosition;
                 }
                 if (left <= 0) ti.color = Theme.A(Color.white, 0.4f);
                 bool plenty = _ws;   // atölyede parça bol: sayaç gösterilmez (biten parça soluklaşır)
