@@ -34,8 +34,6 @@ namespace MinikFabrika.Game
             // Fabrika sahnesi (arkada) ve kapalı kepenk
             var scene = Ui.Image(root, Art.Get("scenes/kat1_bg"), w, 844 * k, "Scene");
             ((RectTransform)scene.transform).Place(x0, 0, w, 844 * k);
-            var line = Ui.Image(root, Art.Get("scenes/kat1_line"), w, 844 * k, "Line");
-            ((RectTransform)line.transform).Place(x0, 0, w, 844 * k);
             var shutter = Ui.Rect(root, "Shutter");
             shutter.Place(x0, 0, w, 560 * k);
             var sh = shutter.gameObject.AddComponent<Image>(); sh.color = Theme.Hex("5A6690");
@@ -54,7 +52,9 @@ namespace MinikFabrika.Game
             // Bant: büyük, ortada, dokunma halkasıyla
             var belt = Cell.Belt(0, 0, 'N');
             var holder = Ui.Rect(root, "Belt");
-            holder.Place(x0 + w / 2 - 85 * k, 585 * k, 170 * k, 130 * k);
+            holder.Place(x0 + w / 2 - 100 * k, 578 * k, 200 * k, 140 * k);
+            var pad = Ui.Box(holder, "Pad", Theme.A(Color.white, 0.55f), -1, -1, Art.Round);
+            ((RectTransform)pad.transform).Stretch(); pad.raycastTarget = false;
             var catcher = holder.gameObject.AddComponent<Image>(); catcher.color = new Color(0, 0, 0, 0);
             var rings = Ui.Rect(holder, "Rings"); rings.anchorMin = rings.anchorMax = new Vector2(0.5f, 0.5f);
             for (int i = 0; i < 2; i++)
@@ -67,8 +67,8 @@ namespace MinikFabrika.Game
             {
                 Ui.Clear(art);
                 var (t, d) = BoardView.SpriteFor(belt);
-                var ti = Ui.Image(art, Art.Get(t), 170 * k, 212 * k); ((RectTransform)ti.transform).anchoredPosition = new Vector2(0, -20 * k);
-                var di = Ui.Image(art, Art.Get(d), 170 * k, 212 * k); ((RectTransform)di.transform).anchoredPosition = new Vector2(0, -20 * k);
+                var ti = Ui.Image(art, Art.Get(t), 190 * k, 237 * k); ((RectTransform)ti.transform).anchoredPosition = new Vector2(0, -10 * k);
+                var di = Ui.Image(art, Art.Get(d), 190 * k, 237 * k); ((RectTransform)di.transform).anchoredPosition = new Vector2(0, -10 * k);
             }
             Draw();
             Fx.Breathe(art, 0.05f, 1.1f);
@@ -205,7 +205,7 @@ namespace MinikFabrika.Game
                 foreach (var s in slots)
                 {
                     var ss = s;
-                    var spot = Ui.Rect(root, "Spot " + s.N); spot.Place(x0 + s.X * k - 26 * k, s.Y * k - 26 * k, 52 * k, 52 * k);
+                    var spot = Ui.Rect(root, "Spot " + s.N); spot.Place(x0 + s.X * k - 26 * k, Mathf.Max(s.Y, 92) * k - 26 * k, 52 * k, 52 * k);
                     var hit = spot.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0);
                     var b = spot.gameObject.AddComponent<Button>(); b.targetGraphic = hit;
                     b.onClick.AddListener(() => DecorSheet.Open(App, ss.N, ss.Type, () => App.Nav.Show(new FactoryScreen())));
@@ -377,7 +377,7 @@ namespace MinikFabrika.Game
             // Canlı gösterim: parça makineye girer, değişip çıkar (yazı okumadan anlaşılır)
             _stage = Ui.Rect(col, "Stage"); Ui.Size(_stage.gameObject, -1, 300 * k);
             var spr = _el == "corner" ? Art.Get("tiles/corner_SW") : _el == "wall" ? Art.Get("tiles/wall") : _el == "painter" ? Art.Get("machines/painter_red") : Art.Get("machines/" + _el);
-            var img = Ui.Image(_stage, spr, 200 * k, 250 * k, "Machine");
+            var img = Ui.Image(_stage, spr, 230 * k, 288 * k, "Machine");
             var irt = (RectTransform)img.transform; irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f); irt.anchoredPosition = new Vector2(0, -10 * k);
             Fx.PopIn(img.transform);
             Demo(0.6f);
@@ -425,20 +425,20 @@ namespace MinikFabrika.Game
             var (iS, iC, oS, oC) = Parts();
             var a = PartImg(iS, iC); var art = (RectTransform)a.transform;
             var centre = new Vector2(0, 40 * k);
-            Fx.Move(art, new Vector2(-190 * k, 40 * k), _el == "wall" ? new Vector2(-70 * k, 40 * k) : centre, 0.8f, Ease.InOutQuad, delay, () =>
+            Fx.Move(art, new Vector2(-140 * k, 40 * k), _el == "wall" ? new Vector2(-70 * k, 40 * k) : centre, 0.8f, Ease.InOutQuad, delay, () =>
             {
                 if (art == null) return;
                 if (_el == "wall")
                 {
                     Audio.Play("ui_locked", 0.5f);
-                    Fx.Move(art, art.anchoredPosition, new Vector2(-190 * k, 40 * k), 0.6f, Ease.OutCubic, 0, () => { if (art != null) UnityEngine.Object.Destroy(art.gameObject); Demo(0.5f); });
+                    Fx.Move(art, art.anchoredPosition, new Vector2(-140 * k, 40 * k), 0.6f, Ease.OutCubic, 0, () => { if (art != null) UnityEngine.Object.Destroy(art.gameObject); Demo(0.5f); });
                     return;
                 }
                 UnityEngine.Object.Destroy(art.gameObject);
                 Audio.Note(_el == "cutter" ? 4 : _el == "painter" ? 5 : _el == "joiner" ? 6 : 3, 0.7f);
                 var b = PartImg(oS, oC); var brt = (RectTransform)b.transform;
                 Fx.Pop(b.transform, 1.25f, 0.3f);
-                var to = _el == "corner" ? new Vector2(0, 220 * k) : new Vector2(190 * k, 40 * k);
+                var to = _el == "corner" ? new Vector2(0, 190 * k) : new Vector2(140 * k, 40 * k);
                 Fx.Move(brt, centre, to, 0.8f, Ease.InOutQuad, 0.15f, () => { if (brt != null) UnityEngine.Object.Destroy(brt.gameObject); Demo(0.4f); });
             });
             if (_el == "joiner")
