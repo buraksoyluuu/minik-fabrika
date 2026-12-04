@@ -1,22 +1,39 @@
-wait 40
+wait 35
+shot c01_kapi
+tap 0.5 0.783
+wait 4
+tap 0.806 0.344
+wait 4
+shot c02_fabrika_ilk
+tap 0.75 0.292
+wait 4
+shot c03_l1
+tap 0.608 0.456
+wait 1
+tap 0.38 0.94
+wait 6
+shot c04_sonuc
 qa reset;age=10;done=10;coins=500;seen=all;screen=factory
-wait 5
-shot t01_fabrika
-tap 0.8 0.944
+wait 4
+shot c05_fabrika
+tap 0.728 0.944
 wait 3
-shot t02_susle
+shot c06_susle
 qa reset;age=10;done=5;seen=all;screen=plan:6
 wait 4
-shot t03_plan
+shot c07_plan6
 qa reset;age=10;done=11;seen=all;wsdraft;screen=atolye
 wait 4
-shot t04_atolye
-qa reset;lang=ar;age=10;done=5;seen=all;screen=factory
+shot c08_atolye
+qa reset;age=10;done=10;seen=all;screen=newel:11
+wait 3
+shot c09_yeni_makine
+qa reset;age=10;done=6;seen=all;screen=shelf
+wait 3
+shot c10_raf
+qa reset;lang=ar;age=10;done=11;seen=all;screen=parent
+wait 3
+shot c11_ar_ebeveyn
+qa reset;lang=de;age=10;done=10;seen=all;screen=factory
 wait 4
-shot t05_ar_fabrika
-qa reset;lang=tr;age=10;done=11;seen=all;screen=parent
-wait 3
-shot t06_ebeveyn
-qa reset;age=10;done=11;full=0;seen=all;screen=lock
-wait 3
-shot t07_kilit
+shot c12_de_fabrika
