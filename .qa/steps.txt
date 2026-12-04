@@ -1,34 +1,47 @@
 wait 35
-shot 01_kapi
-tap 0.5 0.93
+qa reset;age=10;screen=plan:1
+shot 20_l1
+tap 0.613 0.435
+wait 1
+shot 21_l1_cevir
+tap 0.5 0.90
+wait 1
+shot 22_l1_calisiyor
 wait 3
-shot 02_kapi_sonra
-wait 3
-shot 03_sonraki
-qa reset;screen=age
-shot 04_yas
-qa reset;age=7
-shot 05_fabrika_yeni
-qa reset;age=7;screen=plan:1
-shot 06_plan1_cirak
-qa reset;age=10;done=2;screen=newel:3
-shot 07_yeni_makine_kose
-qa reset;age=10;done=2;seen=all;draft=solution:3;screen=plan:3
-shot 08_plan3_cozum
-qa reset;age=10;done=8;seen=all;screen=plan:9
-shot 09_plan9_muhendis
-qa reset;age=14;done=10;seen=all;screen=plan:11
-shot 10_plan11_usta
-qa reset;age=10;done=5;screen=result:6
-wait 3
-shot 11_sonuc
-qa reset;age=7;done=6;screen=shelf
-shot 12_raf
-qa reset;age=7;screen=settings
-shot 13_ayarlar
-qa reset;age=7;screen=parent
-shot 14_ebeveyn
-qa reset;age=7;break
-shot 15_paydos
-qa reset;age=12;done=19;coins=400
-shot 16_fabrika_ileri
+shot 23_l1_bitis
+wait 4
+shot 24_l1_sonuc
+qa reset;age=10;done=2;seen=all;draft=wrong:3;screen=plan:3
+tap 0.5 0.90
+wait 7
+shot 25_l3_hata
+qa reset;age=6;done=2;seen=all;draft=wrong:3;screen=plan:3
+tap 0.5 0.90
+wait 7
+shot 26_l3_hata_cirak
+qa reset;age=10;done=1;seen=all;screen=plan:2
+shot 27_l2_bos
+tap 0.166 0.7775
+wait 1
+shot 28_l2_tepsi_secili
+tap 0.55 0.47
+wait 1
+shot 29_l2_yerlesti
+drag 0.166 0.7775 0.45 0.50
+wait 1
+shot 30_l2_surukle
+qa reset;age=10;done=3;coins=200
+tap 0.135 0.335
+wait 2
+shot 31_dekor
+qa reset;age=10
+tap 0.82 0.105
+wait 2
+shot 32_kapi_ebeveyn
+qa reset;age=10;screen=settings
+tap 0.5 0.56
+wait 2
+shot 33_makine_kitabi
+qa reset;age=6;screen=plan:1
+wait 0
+shot 34_l1_cirak
