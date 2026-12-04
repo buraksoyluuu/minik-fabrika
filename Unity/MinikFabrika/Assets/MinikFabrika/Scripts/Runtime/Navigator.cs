@@ -61,6 +61,12 @@ namespace MinikFabrika.Game
             s.Root = root;
             Current = s;
             s.Build(root);
+            // Çentik/durum çubuğu bölgesi ekranın zeminiyle aynı renk olsun
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var img = root.GetChild(i).GetComponent<Image>();
+                if (img != null && img.color.a > 0.9f) { _app.SetBackdrop(img.color); break; }
+            }
             // Geçiş: yeni ekran hafifçe aşağıdan kayarak ve belirerek gelir.
             var g = root.gameObject.AddComponent<CanvasGroup>();
             Fx.Fade(g, 0, 1, 0.22f);

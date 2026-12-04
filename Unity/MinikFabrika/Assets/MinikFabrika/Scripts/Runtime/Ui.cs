@@ -66,7 +66,7 @@ namespace MinikFabrika.Game
         public static Sprite Part(string shape, string color)
         {
             if (shape == "ham" || shape == "teker") return Get("parts/" + shape);
-            return Get($"parts/{shape}_{(color == "none" ? "blue" : color)}");
+            return Get($"parts/{shape}_{(string.IsNullOrEmpty(color) ? "none" : color)}");
         }
     }
 
@@ -104,6 +104,9 @@ namespace MinikFabrika.Game
         }
 
         public static void Click() => Play("ui_tap", 0.8f);
+
+        /// <summary>Müzikli fabrika: pentatonik nota (0–7, Do majör). Parça ilerledikçe melodi yükselir.</summary>
+        public static void Note(int i, float volume = 0.75f) => Play("note_" + ((i % 8) + 8) % 8, volume);
 
         public static void SetMusic(bool on)
         {

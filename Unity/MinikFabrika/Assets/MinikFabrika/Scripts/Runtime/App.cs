@@ -23,11 +23,22 @@ namespace MinikFabrika.Game
         public SaveStore Store { get; private set; }
         public RectTransform CanvasRoot { get; private set; }
         public float Width { get; private set; } = 1080;
+        /// <summary>Güvenli alanın kanvas birimindeki yüksekliği (çentik ve gezinme çubuğu hariç).</summary>
+        public float Height { get; private set; } = 2340;
+        private Image _backdrop;
         public bool SaveWasRecovered { get; private set; }
         private readonly Dictionary<string, Level> _levels = new Dictionary<string, Level>();
 
-        /// <summary>390 pt tasarım ölçüsünden kanvas birimine (görsel kit ve mockup'lar 390×844).</summary>
-        public float K => Width / 390f;
+        /// <summary>
+        /// 390×844 pt tasarımdan kanvas birimine. Genişliğe ve güvenli yüksekliğe sığacak en büyük ölçek:
+        /// kısa (16:9) telefonlarda ve tabletlerde alttaki öğeler ekran dışına taşmaz.
+        /// </summary>
+        public float K => Mathf.Min(Width / 390f, Height / 844f);
+        /// <summary>Tasarımın yatayda ortalanması için sol boşluk (geniş ekranda).</summary>
+        public float PadX => Mathf.Max(0, (Width - 390f * K) / 2f);
+
+        /// <summary>Durum çubuğu/çentik bölgesi o anki ekranın zemin rengini alır.</summary>
+        public void SetBackdrop(Color c) { if (_backdrop != null) _backdrop.color = c; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -57,6 +68,7 @@ namespace MinikFabrika.Game
             Analytics.Track("app_start", ("version", Application.version), ("save", src.ToString()));
 
             Loc.Load(Profile.Settings.Lang);
+            Speech.Init();
             ApplySettings();
             BuildCanvas();
         }
@@ -76,9 +88,14 @@ namespace MinikFabrika.Game
             if (SaveWasRecovered) States.Show(this, "save_recovered", null);
         }
 
-#if MF_QA
-        public void ResetProfileForQa() { Profile = new Profile(); Profile.InstallId = Guid.NewGuid().ToString("N"); }
-#endif
+        /// <summary>İlerlemeyi sıfırla (ebeveyn köşesi, QA). Dil ayarı korunur; uygulama kapanmaz (iOS kuralı).</summary>
+        public void ResetProfile()
+        {
+            var lang = Profile?.Settings.Lang;
+            Profile = new Profile();
+            Profile.Settings.Lang = lang;
+            Save();
+        }
 
         public void ApplySettings()
         {
@@ -147,7 +164,11 @@ namespace MinikFabrika.Game
             CanvasRoot = (RectTransform)cgo.transform;
             Width = scaler.matchWidthOrHeight < 0.5f ? 1080f : 2340f * Screen.width / Mathf.Max(1, Screen.height);
 
-            Ui.Panel(CanvasRoot, "Backdrop", Theme.Sky).GetComponent<Image>().raycastTarget = false;
+            float canvasH = Width * Screen.height / Mathf.Max(1f, Screen.width);
+            var sa0 = Screen.safeArea;
+            Height = sa0.height > 0 && Screen.height > 0 ? canvasH * sa0.height / Screen.height : canvasH;
+            _backdrop = Ui.Panel(CanvasRoot, "Backdrop", Theme.Sky).GetComponent<Image>();
+            _backdrop.raycastTarget = false;
             var safe = Ui.Rect(CanvasRoot, "Safe").Stretch();
             cgo.AddComponent<SafeArea>().Target = safe;
             Nav = new Navigator(this, safe, CanvasRoot);
@@ -226,12 +247,4 @@ namespace MinikFabrika.Game
         }
     }
 
-    /// <summary>
-    /// Sesli anlatım (cihaz metin okuma). Yerel eklenti bağlanana kadar Available=false: düğmeler gizlenir (UAT MOD-06).
-    /// </summary>
-    public static class Speech
-    {
-        public static bool Available => false;
-        public static void Say(string text) { if (!Available || !App.I.Profile.Settings.Voice) return; }
-    }
 }

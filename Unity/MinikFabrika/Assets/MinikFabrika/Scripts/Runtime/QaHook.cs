@@ -44,9 +44,10 @@ namespace MinikFabrika.Game
                 var p = app.Profile;
                 switch (k)
                 {
-                    case "reset": app.Store.DeleteAll(); app.ResetProfileForQa(); break;
+                    case "reset": app.Store.DeleteAll(); app.ResetProfile(); break;
                     case "age": p.Age = Ages.FromAge(int.Parse(v)); p.IntroSeen = true; break;
                     case "intro": p.IntroSeen = true; break;
+                    case "lang": p.Settings.Lang = v; Loc.Load(v); Speech.SetLang(v); break;
                     case "coins": p.Coins = int.Parse(v); break;
                     case "seen": foreach (var e in Catalog.NewElementIntro.Values) p.SeenIntros.Add(e); break;
                     case "done":

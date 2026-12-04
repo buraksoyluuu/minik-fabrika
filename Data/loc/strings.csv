@@ -24,12 +24,12 @@ age.sub,Yaş ekranı alt metin,Fabrikayı sana göre ayarlayalım. İstediğin z
 age.13plus,Yaş düğmesi,13+,13+,4
 age.mode_title,Küçük başlık,Seçimine göre mod,Your mode,24
 mode.apprentice,Mod adı (5–8),Çırak,Apprentice,12
-mode.apprentice_desc,Mod açıklaması,"Bantların yarısı hazır, sesli ipucu","Half the belts ready, spoken hints",40
+mode.apprentice_desc,Mod açıklaması,"Hazır parçalar, bol ipucu","Ready pieces, lots of hints",40
 mode.engineer,Mod adı (9–12),Mühendis,Engineer,12
-mode.engineer_desc,Mod açıklaması,"Boş ızgara, ★ hedefi","Empty grid, star goals",40
+mode.engineer_desc,Mod açıklaması,"Boş tahta, yıldız hedefleri","Empty board, star goals",40
 mode.master,Mod adı (13+),Usta,Master,12
-mode.master_desc,Mod açıklaması,Haftalık bölüm ve sıralama,Weekly level and ranking,40
-age.privacy_note,Yaş ekranı alt not,"Yaş cihazda kalır, sunucuya gitmez. 13 altında kişisel veri ve kişiselleştirilmiş reklam yok.",Your age stays on this device. Under 13: no personal data and no personalized ads.,110
+mode.master_desc,Mod açıklaması,"Az ipucu, zor hedefler","Fewer hints, harder goals",40
+age.privacy_note,Yaş ekranı alt not,Yaşın sadece bu cihazda kalır.,Your age stays only on this device.,110
 factory.floor_n,Kat etiketi,{n}. KAT,FLOOR {n},10
 factory.floor1_name,Kat adı,Oyuncakçı,Toy Shop,14
 factory.floor2_name,Kat adı,Araba Atölyesi,Car Works,16
@@ -41,7 +41,7 @@ factory.workshop,Atölye butonu,Atölye,Workshop,12
 factory.decor_progress,Alt kart,Kat dekoru,Floor decor,16
 factory.decor_slot_empty,Erişilebilirlik etiketi,Boş dekor yuvası: dekor seç,Empty decor spot: choose decor,0
 factory.vida_new_order,Vida balonu,Yeni sipariş geldi!,A new order is here!,24
-factory.vida_all_done,Vida balonu (tüm bölümler bitti),Yeni kat yolda! Bu arada Atölye'de kendi siparişini kur.,"A new floor is coming! Meanwhile, build your own order in the Workshop.",80
+factory.vida_all_done,Vida balonu (tüm bölümler bitti),Bu katı bitirdin! Yeni kat yolda.,You finished this floor! A new floor is coming.,80
 factory.settings,Erişilebilirlik etiketi,Ayarlar,Settings,0
 factory.parent,Erişilebilirlik etiketi,Ebeveyn köşesi,Grown-up corner,0
 shape.ham,Parça/oyuncak adı (küçük harf),ham parça,raw piece,12
@@ -85,15 +85,15 @@ machine.wall.desc,Makine kitabı açıklaması,Buradan geçilmez.,Nothing passes
 machine.label_raw,Izgarada küçük etiket,HAM,RAW,6
 machine.label_box,Izgarada küçük etiket,PAKET,BOX,6
 plan.pieces,Sayaç etiketi,Parça,Pieces,10
-plan.pieces_val,Sayaç değeri,{a} / par {b},{a} / par {b},14
+plan.pieces_val,Sayaç değeri,{a} / {b},{a} / {b},14
 plan.tries,Sayaç etiketi,Deneme,Tries,10
-plan.hint_rotate,Alt yardım satırı,Seçili banda dokun: döndür · Sürükle: taşı,Tap a belt to turn · Drag to move,50
+plan.hint_rotate,Alt yardım satırı,Parmağınla yol çiz · Dokun: çevir,Draw a path · Tap: turn,50
 plan.tray_item,Tepsi,{name} ×{n},{name} ×{n},14
 plan.clear_hold,Temizle butonu (basılı tut),Temizlemek için basılı tut,Hold to clear,26
 plan.speed,Hız düğmesi,{n}×,{n}×,4
 run.running,Üst başlık,Bölüm {n} · Çalışıyor,Level {n} · Running,24
 run.try_n,Rozet,Deneme {n},Try {n},12
-run.fail_title,Hata başlığı,"Hmm, parça takıldı!","Hmm, a piece got stuck!",26
+run.fail_title,Hata başlığı,"Olmadı, tekrar deneyelim!","Not yet, let's try again!",26
 fail.dustu,Vida hata mesajı (sesli de okunur),Parça banttan düştü! Yolu tamamla.,The piece fell off! Finish the path.,60
 fail.ters_girdi,Vida hata mesajı (sesli de okunur),Bu bant ters bakıyor. Dokunup çevir.,This belt faces the wrong way. Tap to turn it.,60
 fail.tanimadi,Vida hata mesajı (sesli de okunur),Bu makine bu parçayı tanımıyor. Sırayı değiştir.,This machine doesn't know this piece. Change the order.,60
@@ -101,13 +101,13 @@ fail.carpisti,Vida hata mesajı (sesli de okunur),İki parça çarpıştı! Yoll
 fail.yanlis_siparis,Vida hata mesajı (sesli de okunur),Pakete yanlış oyuncak girdi. Siparişe bak.,The wrong toy went in the box. Check the order.,60
 fail.dongu,Vida hata mesajı (sesli de okunur),Parça dönüp duruyor. Bir çıkış yolu aç.,The piece is going in circles. Make a way out.,60
 fail.takildi,Vida hata mesajı (sesli de okunur),Hat durdu. Bir parça eşini bekliyor olabilir.,The line stopped. A piece may be waiting for its partner.,60
-run.no_penalty,Hata kartı notu,"Ceza yok, can yok. 2. denemede ipucu ücretsiz açılır.","No penalty, no lives. A free hint unlocks on try 2.",70
+run.no_penalty,Hata kartı notu,Ceza yok. 2. denemede ipucu açılır.,No penalty. Hint opens on try 2.,70
 run.edit,Buton,Düzenle,Edit,12
 run.hint,Buton,İpucu,Hint,10
 run.hint_locked,Pasif buton,İpucu ({n}. deneme),Hint (try {n}),20
 result.title,Başarı başlığı,Sipariş hazır!,Order ready!,20
 result.star1,Yıldız etiketi,Sipariş tamam,Order done,16
-result.star2,Yıldız etiketi,Par altında,At or under par,16
+result.star2,Yıldız etiketi,Az parçayla,Few pieces,16
 result.star3,Yıldız etiketi,Tek denemede,First try,16
 result.coins,Satır,Jeton,Coins,10
 result.shelf,Satır,{toy} rafa gitti. Set: {a} / {b},{toy} went to the shelf. Set: {a} / {b},50
@@ -126,8 +126,8 @@ newel.joiner.4,Birleştirici kural,Oyuncağın rengi gövdenin renginden gelir.,
 newel.corner.1,Köşe tanıtım,"Köşe parçayı döndürür. Dokun, yönünü değiştir.",A corner turns the piece. Tap to change its way.,60
 newel.wall.1,Duvar tanıtım,Duvarın içinden geçilmez. Etrafından dolaş!,You can't go through walls. Go around!,60
 tut.l1,Bölüm 1,"Bant yanlış yöne bakıyor. Dokun, çevir!",This belt faces the wrong way. Tap to turn it!,60
-tut.l2,Bölüm 2,"Bantları sürükle, kutudan pakete yol yap.",Drag belts to make a path from the crate to the box.,60
-tut.l3,Bölüm 3,Yol dönüyor! Köşeyi parlayan kareye koy.,The path turns! Put the corner on the glowing square.,60
+tut.l2,Bölüm 2,Parmağınla kutudan pakete yol çiz.,Draw a path from the crate to the box.,60
+tut.l3,Bölüm 3,Yol dönüyor! Çizerken köşe kendi gelir.,The path turns! Corners come as you draw.,60
 tut.l4,Bölüm 4,Ham parça önce kesiciden geçsin.,Send the raw piece through the cutter first.,60
 tut.l6,Bölüm 6,"Önce kes, sonra boya!","Cut first, then paint!",60
 tut.l9,Bölüm 9,Duvar var. Etrafından dolaş!,There's a wall. Go around it!,60
@@ -141,7 +141,7 @@ shelf.set_cars,Set sekmesi (kilitli),Arabalar · 2. kat,Cars · Floor 2,20
 shelf.missing_from,Boş yuva,Bölüm {n},Level {n},10
 shelf.set_reward,Ödül satırı,Seti tamamla: Vida'ya iş tulumu,Finish the set: overalls for Vida,40
 shelf.rare_title,Küçük başlık,NADİR RENKLER · ★★★ İLE KAZANILIR,RARE COLORS · EARNED WITH ★★★,36
-shelf.rare_note,Alt not,"Nadirler satılmaz, sadece oynayarak kazanılır. Rastgele kutu yok.","Rares can't be bought, only earned by playing. No loot boxes.",80
+shelf.rare_note,Alt not,Üç yıldızla parlak renkler kazanırsın.,Win shiny colors with three stars.,80
 decor.title,Başlık,Neyi nereye koyalım?,What goes where?,24
 decor.slot_options,Alt sayfa başlığı,{slot} · 3 seçenek,{slot} · 3 choices,28
 decor.place,Buton,Yerleştir,Place,12
@@ -345,3 +345,13 @@ name.noun.21,İsim üretici isim,Gemi,Ship,10
 name.noun.22,İsim üretici isim,Lamba,Lamp,10
 name.noun.23,İsim üretici isim,Zil,Bell,10
 name.format,Ad formatı: sıfat + isim + sayı (1–99),{adj} {noun} {n},{adj} {noun} {n},24
+plan.ready,v0.2,Hazır! Başlat'a bas.,Ready! Press Start.,0
+plan.no_corner,v0.2,Köşe kalmadı!,No corners left!,0
+plan.no_belt,v0.2,Bant kalmadı!,No belts left!,0
+tut.go,v0.2,Harika! Şimdi Başlat'a bas.,Great! Now press Start.,0
+factory.decorate,v0.2,Süsle,Decorate,0
+factory.vida_decor,v0.2,Parlayan bir yere dokun!,Tap a glowing spot!,0
+break.parent_continue,v0.2,Ebeveyn: şimdi devam et,Grown-up: continue now,0
+parent.reset_done,v0.2,İlerleme sıfırlandı.,Progress reset.,0
+factory.vida_can_decor,v0.2,Jetonların var! Süsle'ye bas.,You have coins! Tap Decorate.,0
+newel.belt.1,v0.2,Bant parçayı taşır.,A belt carries the piece.,0
