@@ -38,10 +38,10 @@ jobs:
             echo "profile=$(cat qa/.qa/profile 2>/dev/null || echo pixel_5)" >> "$GITHUB_OUTPUT"
             echo "label=$(git -C qa log -1 --format=%s)" >> "$GITHUB_OUTPUT"
             for i in $(seq 1 60); do
-              busy=$(gh run list -R "$R" -w beta.yml -b main --json status -q '[.[]|select(.status!="completed")]|length')
+              busy=$(gh run list -R "$R" -w beta.yml --json status -q '[.[]|select(.status!="completed")]|length')
               [ "$busy" = "0" ] && break; echo "Beta build sürüyor, bekleniyor ($i)"; sleep 30
             done
-            id=$(gh run list -R "$R" -w beta.yml -b main -s success -L 1 --json databaseId -q '.[0].databaseId')
+            id=$(gh run list -R "$R" -w beta.yml -s success -L 1 --json databaseId -q '.[0].databaseId')
           else
             { echo "steps<<__E"; echo '${{ inputs.steps }}'; echo "__E"; } >> "$GITHUB_OUTPUT"
             echo "profile=${{ inputs.profile || 'pixel_5' }}" >> "$GITHUB_OUTPUT"
