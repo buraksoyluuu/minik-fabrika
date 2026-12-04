@@ -1,38 +1,11 @@
-wait 35
-shot 01_kapi
-tap 0.5 0.783
-wait 4
-tap 0.806 0.344
-wait 4
-shot 02_fabrika_gercek_akis
-tap 0.75 0.292
-wait 4
-shot 03_l1
-tap 0.608 0.456
-wait 1
-tap 0.38 0.94
-wait 2
-shot 04_l1_kutlama
-wait 4
-tap 0.5 0.832
-wait 4
-shot 05_l2_gercek_akis
-path 0.285 0.432 0.608 0.506
-wait 1
-shot 06_l2_cizildi
+wait 40
+shot t01_kapi
+qa reset;age=7
+shot t02_fabrika
 qa reset;age=10;done=2;seen=all;screen=plan:3
-shot 07_l3_tepsi
-qa reset;age=10;done=3;screen=newel:4
-wait 2
-shot 08_yeni_kesici
-qa reset;age=10;done=10;screen=newel:11
+shot t03_plan
+qa reset;age=10;done=5;screen=result:6
 wait 3
-shot 09_yeni_birlestirici
-qa reset;age=10;done=10;seen=all;screen=plan:11
-shot 10_l11
-qa reset;age=10;done=3;coins=200
-tap 0.728 0.944
-wait 2
-shot 11_susle
-qa reset;age=10;done=6;seen=all;screen=plan:7
-shot 12_l7
+shot t04_sonuc
+qa reset;age=7;done=6;screen=shelf
+shot t05_raf
