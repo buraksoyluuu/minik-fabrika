@@ -1,0 +1,400 @@
+12-04 17:34:31.127  4323  4323 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:34:31.129  4323  4323 I AndroidRuntime: Using default boot image
+12-04 17:34:31.129  4323  4323 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:34:31.560  4323  4323 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:34:31.588  4323  4323 D AndroidRuntime: Shutting down VM
+12-04 17:34:34.168  4607  4607 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:34:34.190  4607  4607 I AndroidRuntime: Using default boot image
+12-04 17:34:34.190  4607  4607 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:34:34.367  4607  4607 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-04 17:34:34.846  4607  4607 I AndroidRuntime: VM exiting with result code 0.
+12-04 17:35:16.136  5886  5886 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:35:16.165  5886  5886 I AndroidRuntime: Using default boot image
+12-04 17:35:16.165  5886  5886 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:35:16.539  5886  5886 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:35:16.559  5886  5886 D AndroidRuntime: Shutting down VM
+12-04 17:35:16.576  5886  5902 I AndroidRuntime: NOTE: attach of thread 'Binder:5886_2' failed
+12-04 17:35:24.561  6000  6000 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:35:24.603  6000  6000 I AndroidRuntime: Using default boot image
+12-04 17:35:24.603  6000  6000 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:35:25.358  6000  6000 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:35:25.372  6000  6000 D AndroidRuntime: Shutting down VM
+12-04 17:35:33.498  6230  6230 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:35:33.590  6230  6230 I AndroidRuntime: Using default boot image
+12-04 17:35:33.591  6230  6230 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:35:34.577  6230  6230 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:35:34.617  6230  6230 D AndroidRuntime: Shutting down VM
+12-04 17:35:42.847  6327  6327 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:35:42.886  6327  6327 I AndroidRuntime: Using default boot image
+12-04 17:35:42.887  6327  6327 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:35:43.344  6327  6327 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:35:43.402  6327  6327 D AndroidRuntime: Shutting down VM
+12-04 17:35:43.432  6327  6381 I AndroidRuntime: NOTE: attach of thread 'Binder:6327_2' failed
+12-04 17:35:48.412  6412  6412 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:35:48.414  6412  6412 I AndroidRuntime: Using default boot image
+12-04 17:35:48.441  6412  6412 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:35:48.947  6412  6412 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:35:48.972  6412  6412 D AndroidRuntime: Shutting down VM
+12-04 17:35:59.094  6454  6454 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:35:59.096  6454  6454 I AndroidRuntime: Using default boot image
+12-04 17:35:59.112  6454  6454 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:35:59.588  6454  6454 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:35:59.628  6454  6454 D AndroidRuntime: Shutting down VM
+12-04 17:36:09.173  6480  6480 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:09.175  6480  6480 I AndroidRuntime: Using default boot image
+12-04 17:36:09.175  6480  6480 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:09.943  6480  6480 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:09.999  6480  6480 D AndroidRuntime: Shutting down VM
+12-04 17:36:10.728  6492  6492 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:10.746  6492  6492 I AndroidRuntime: Using default boot image
+12-04 17:36:10.746  6492  6492 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:11.269  6492  6492 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:11.284  6492  6492 D AndroidRuntime: Shutting down VM
+12-04 17:36:12.134  6506  6506 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:12.163  6506  6506 I AndroidRuntime: Using default boot image
+12-04 17:36:12.163  6506  6506 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:12.716  6506  6506 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:12.769  6506  6506 D AndroidRuntime: Shutting down VM
+12-04 17:36:13.568  6518  6518 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:13.581  6518  6518 I AndroidRuntime: Using default boot image
+12-04 17:36:13.581  6518  6518 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:14.197  6518  6518 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:14.254  6518  6518 D AndroidRuntime: Shutting down VM
+12-04 17:36:15.105  6532  6532 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:15.128  6532  6532 I AndroidRuntime: Using default boot image
+12-04 17:36:15.128  6532  6532 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:15.703  6532  6532 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:15.719  6532  6532 D AndroidRuntime: Shutting down VM
+12-04 17:36:15.730  6532  6543 I AndroidRuntime: NOTE: attach of thread 'Binder:6532_2' failed
+12-04 17:36:16.480  6545  6545 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:16.509  6545  6545 I AndroidRuntime: Using default boot image
+12-04 17:36:16.509  6545  6545 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:16.790  6545  6545 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:16.817  6545  6545 D AndroidRuntime: Shutting down VM
+12-04 17:36:17.356  6558  6558 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:17.394  6558  6558 I AndroidRuntime: Using default boot image
+12-04 17:36:17.394  6558  6558 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:17.671  6558  6558 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:17.706  6558  6558 D AndroidRuntime: Shutting down VM
+12-04 17:36:18.240  6570  6570 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:18.246  6570  6570 I AndroidRuntime: Using default boot image
+12-04 17:36:18.246  6570  6570 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:18.482  6570  6570 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:18.517  6570  6570 D AndroidRuntime: Shutting down VM
+12-04 17:36:19.189  6582  6582 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:19.237  6582  6582 I AndroidRuntime: Using default boot image
+12-04 17:36:19.237  6582  6582 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:19.501  6582  6582 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:19.517  6582  6582 D AndroidRuntime: Shutting down VM
+12-04 17:36:20.256  6594  6594 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:20.268  6594  6594 I AndroidRuntime: Using default boot image
+12-04 17:36:20.268  6594  6594 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:20.504  6594  6594 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:20.523  6594  6594 D AndroidRuntime: Shutting down VM
+12-04 17:36:26.429  6614  6614 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:26.454  6614  6614 I AndroidRuntime: Using default boot image
+12-04 17:36:26.454  6614  6614 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:26.983  6614  6614 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:27.011  6614  6614 D AndroidRuntime: Shutting down VM
+12-04 17:36:49.814  6740  6740 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:49.837  6740  6740 I AndroidRuntime: Using default boot image
+12-04 17:36:49.837  6740  6740 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:50.298  6740  6740 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:50.338  6740  6740 D AndroidRuntime: Shutting down VM
+12-04 17:36:50.991  6752  6752 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:51.015  6752  6752 I AndroidRuntime: Using default boot image
+12-04 17:36:51.015  6752  6752 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:51.471  6752  6752 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:51.585  6752  6752 D AndroidRuntime: Shutting down VM
+12-04 17:36:52.293  6764  6764 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:52.317  6764  6764 I AndroidRuntime: Using default boot image
+12-04 17:36:52.317  6764  6764 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:52.526  6764  6764 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:52.556  6764  6764 D AndroidRuntime: Shutting down VM
+12-04 17:36:53.462  6776  6776 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:53.498  6776  6776 I AndroidRuntime: Using default boot image
+12-04 17:36:53.498  6776  6776 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:53.737  6776  6776 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:53.804  6776  6776 D AndroidRuntime: Shutting down VM
+12-04 17:36:54.719  6788  6788 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:54.727  6788  6788 I AndroidRuntime: Using default boot image
+12-04 17:36:54.727  6788  6788 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:55.075  6788  6788 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:55.142  6788  6788 D AndroidRuntime: Shutting down VM
+12-04 17:36:55.992  6800  6800 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:56.010  6800  6800 I AndroidRuntime: Using default boot image
+12-04 17:36:56.010  6800  6800 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:56.267  6800  6800 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:56.306  6800  6800 D AndroidRuntime: Shutting down VM
+12-04 17:36:57.024  6812  6812 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:57.053  6812  6812 I AndroidRuntime: Using default boot image
+12-04 17:36:57.053  6812  6812 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:57.315  6812  6812 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:57.384  6812  6812 D AndroidRuntime: Shutting down VM
+12-04 17:36:58.059  6824  6824 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:58.089  6824  6824 I AndroidRuntime: Using default boot image
+12-04 17:36:58.090  6824  6824 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:58.415  6824  6824 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:58.458  6824  6824 D AndroidRuntime: Shutting down VM
+12-04 17:36:59.089  6836  6836 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:59.104  6836  6836 I AndroidRuntime: Using default boot image
+12-04 17:36:59.104  6836  6836 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:36:59.209  6836  6836 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:36:59.260  6836  6836 D AndroidRuntime: Shutting down VM
+12-04 17:36:59.898  6848  6848 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:36:59.965  6848  6848 I AndroidRuntime: Using default boot image
+12-04 17:36:59.965  6848  6848 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:00.485  6848  6848 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:00.521  6848  6848 D AndroidRuntime: Shutting down VM
+12-04 17:37:01.277  6860  6860 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:01.290  6860  6860 I AndroidRuntime: Using default boot image
+12-04 17:37:01.293  6860  6860 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:01.640  6860  6860 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:01.661  6860  6860 D AndroidRuntime: Shutting down VM
+12-04 17:37:02.359  6872  6872 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:02.368  6872  6872 I AndroidRuntime: Using default boot image
+12-04 17:37:02.368  6872  6872 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:02.455  6872  6872 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:02.474  6872  6872 D AndroidRuntime: Shutting down VM
+12-04 17:37:03.262  6884  6884 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:03.277  6884  6884 I AndroidRuntime: Using default boot image
+12-04 17:37:03.341  6884  6884 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:03.536  6884  6884 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:03.571  6884  6884 D AndroidRuntime: Shutting down VM
+12-04 17:37:04.328  6898  6898 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:04.421  6898  6898 I AndroidRuntime: Using default boot image
+12-04 17:37:04.421  6898  6898 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:04.649  6898  6898 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:04.672  6898  6898 D AndroidRuntime: Shutting down VM
+12-04 17:37:05.267  6914  6914 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:05.338  6914  6914 I AndroidRuntime: Using default boot image
+12-04 17:37:05.338  6914  6914 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:05.657  6914  6914 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:05.721  6914  6914 D AndroidRuntime: Shutting down VM
+12-04 17:37:06.441  6926  6926 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:06.493  6926  6926 I AndroidRuntime: Using default boot image
+12-04 17:37:06.494  6926  6926 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:06.696  6926  6926 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:06.735  6926  6926 D AndroidRuntime: Shutting down VM
+12-04 17:37:07.352  6938  6938 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:07.363  6938  6938 I AndroidRuntime: Using default boot image
+12-04 17:37:07.363  6938  6938 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:07.605  6938  6938 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:07.620  6938  6938 D AndroidRuntime: Shutting down VM
+12-04 17:37:08.399  6950  6950 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:08.427  6950  6950 I AndroidRuntime: Using default boot image
+12-04 17:37:08.427  6950  6950 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:08.752  6950  6950 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:08.840  6950  6950 D AndroidRuntime: Shutting down VM
+12-04 17:37:09.513  6962  6962 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:09.549  6962  6962 I AndroidRuntime: Using default boot image
+12-04 17:37:09.549  6962  6962 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:09.768  6962  6962 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:09.808  6962  6962 D AndroidRuntime: Shutting down VM
+12-04 17:37:10.572  6974  6974 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:10.590  6974  6974 I AndroidRuntime: Using default boot image
+12-04 17:37:10.590  6974  6974 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:10.802  6974  6974 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:10.834  6974  6974 D AndroidRuntime: Shutting down VM
+12-04 17:37:11.445  6986  6986 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:11.477  6986  6986 I AndroidRuntime: Using default boot image
+12-04 17:37:11.477  6986  6986 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:11.920  6986  6986 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:11.957  6986  6986 D AndroidRuntime: Shutting down VM
+12-04 17:37:12.580  6998  6998 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:12.616  6998  6998 I AndroidRuntime: Using default boot image
+12-04 17:37:12.617  6998  6998 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:12.975  6998  6998 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:13.005  6998  6998 D AndroidRuntime: Shutting down VM
+12-04 17:37:13.641  7010  7010 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:13.665  7010  7010 I AndroidRuntime: Using default boot image
+12-04 17:37:13.665  7010  7010 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:13.822  7010  7010 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:13.849  7010  7010 D AndroidRuntime: Shutting down VM
+12-04 17:37:14.451  7024  7024 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:14.472  7024  7024 I AndroidRuntime: Using default boot image
+12-04 17:37:14.481  7024  7024 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:14.654  7024  7024 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:14.684  7024  7024 D AndroidRuntime: Shutting down VM
+12-04 17:37:15.568  7036  7036 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:15.593  7036  7036 I AndroidRuntime: Using default boot image
+12-04 17:37:15.593  7036  7036 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:15.829  7036  7036 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:15.859  7036  7036 D AndroidRuntime: Shutting down VM
+12-04 17:37:16.670  7048  7048 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:16.716  7048  7048 I AndroidRuntime: Using default boot image
+12-04 17:37:16.717  7048  7048 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:16.915  7048  7048 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:16.925  7048  7048 D AndroidRuntime: Shutting down VM
+12-04 17:37:20.789  7060  7060 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 17:37:20.815  7060  7060 I AndroidRuntime: Using default boot image
+12-04 17:37:20.815  7060  7060 I AndroidRuntime: Leaving lock profiling enabled
+12-04 17:37:21.228  7060  7060 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 17:37:21.238  7060  7060 D AndroidRuntime: Shutting down VM
+12-04 17:37:21.246  7060  7072 I AndroidRuntime: NOTE: attach of thread 'Binder:7060_2' failed
+12-04 17:37:54.972  7209  7209 W es.minikfabrik: Unexpected CPU variant for X86 using defaults: x86_64
+12-04 17:37:55.123  7209  7209 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 17:37:55.123  7209  7209 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 17:37:55.156  7209  7209 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-04 17:37:55.175  7209  7209 D gti.InputConnection: InputConnection created
+12-04 17:37:55.296  7209  7209 I IL2CPP  : JNI_OnLoad
+12-04 17:37:55.297  7209  7209 V Unity   : Context Type: GameActivity
+12-04 17:37:55.308  7209  7209 I GameActivity: Looking for library libgame.so
+12-04 17:37:55.308  7209  7209 I GameActivity: Found library libgame.so. Loading...
+12-04 17:37:55.309  7209  7209 D GameActivity: GameActivity_register
+12-04 17:37:55.309  7209  7209 D GameActivity: SDK version: 30
+12-04 17:37:55.312  7209  7230 I Unity   : UnityApplication::CreateInstance
+12-04 17:37:55.312  7209  7230 I Unity   : GameActivity Package Version '3.0.5'
+12-04 17:37:55.312  7209  7230 I Unity   : Starting Game Loop
+12-04 17:37:55.327  7209  7230 I Unity   : Handle cmd APP_CMD_START(11)
+12-04 17:37:55.332  7209  7230 I Unity   : Handle cmd APP_CMD_RESUME(12)
+12-04 17:37:55.351  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.351  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:55.351  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:55.362  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.362  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:55.363  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.363  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:55.363  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.363  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:55.363  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:55.363  7209  7230 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 1 line
+12-04 17:37:55.363  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:55.363  7209  7230 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-04 17:37:55.368  7209  7230 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+12-04 17:37:55.377  7209  7230 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+12-04 17:37:55.462  7209  7209 I Gralloc4: mapper 4.x is not supported
+12-04 17:37:55.479  7209  7209 D HostConnection: createUnique: call
+12-04 17:37:55.485  7209  7209 D HostConnection: HostConnection::get() New Host Connection established 0x7030b9498810, tid 7209
+12-04 17:37:55.560  7209  7209 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-04 17:37:55.592  7209  7230 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 2, Memory = 3929mb
+12-04 17:37:55.611  7209  7230 I Unity   : ApplicationInfo 'com.kilimgames.minikfabrika', Version '0.2.0', Min API Level '24', Target API Level '36'
+12-04 17:37:55.611  7209  7230 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+12-04 17:37:55.612  7209  7230 I Unity   : Device Model 'Google sdk_gphone_x86_64', OS 'Android OS 11 (API 30)'
+12-04 17:37:55.764  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.764  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:55.765  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.765  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:55.792  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.792  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:55.811  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.811  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:55.867  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.867  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:55.867  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:55.867  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:56.055  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:56.055  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:56.055  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:56.055  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:56.229  7209  7230 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+12-04 17:37:56.248  7209  7230 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 14 lines
+12-04 17:37:56.248  7209  7230 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+12-04 17:37:56.285  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:56.285  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:56.299  7209  7230 I Unity   : Company Name: Burak Soylu
+12-04 17:37:56.299  7209  7230 I Unity   : Product Name: Minik Fabrika
+12-04 17:37:56.333  7209  7230 D HostConnection: HostConnection::get() New Host Connection established 0x7030b9497a90, tid 7230
+12-04 17:37:56.386  7209  7230 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-04 17:37:56.389  7209  7230 D vulkan  : searching for layers in '/data/app/~~udn7tq9dbmAGdyXjkOOKXA==/com.kilimgames.minikfabrika-ntYdphs4fCrwPwrF2IZ2Qw==/lib/x86_64'
+12-04 17:37:56.389  7209  7230 D vulkan  : searching for layers in '/data/app/~~udn7tq9dbmAGdyXjkOOKXA==/com.kilimgames.minikfabrika-ntYdphs4fCrwPwrF2IZ2Qw==/base.apk!/lib/x86_64'
+12-04 17:37:56.406  7209  7230 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-04 17:37:56.408  7209  7230 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 2 lines
+12-04 17:37:56.408  7209  7230 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-04 17:37:56.410  7209  7230 I SwappyWrapper: SwappyWrapperInit() succeeded. Build: Fri Dec  4 16:46:33 2026
+12-04 17:37:56.413  7209  7230 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-04 17:37:56.415  7209  7230 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 4 lines
+12-04 17:37:56.415  7209  7230 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-04 17:37:56.545  7209  7230 E SwappyDisplayManager: dalvik.system.InMemoryDexClassLoader[DexPathList[[dex file "InMemoryDexFile[cookie=[123355374645392, 123354837931248]]"],nativeLibraryDirectories=[/system/lib64, /system_ext/lib64]]] couldn't find "libgame.so"
+12-04 17:37:56.546  7209  7263 I SwappyDisplayManager: Starting looper thread
+12-04 17:37:56.555  7209  7230 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-04 17:37:56.556  7209  7260 D HostConnection: HostConnection::get() New Host Connection established 0x7030b9498090, tid 7260
+12-04 17:37:56.569  7209  7230 I AAudio  : AAudioStreamBuilder_openStream() called ----------------------------------------
+12-04 17:37:56.569  7209  7230 I AudioStreamBuilder: rate   =  24000, channels  = 2, format   = 5, sharing = SH, dir = OUTPUT
+12-04 17:37:56.569  7209  7230 I AudioStreamBuilder: device =      0, sessionId = -1, perfMode = 12, callback: ON with frames = 512
+12-04 17:37:56.569  7209  7230 I AudioStreamBuilder: usage  =      0, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+12-04 17:37:56.569  7209  7230 I AudioStreamBuilder: privacy sensitive = false
+12-04 17:37:56.569  7209  7230 D es.minikfabrik: PlayerBase::PlayerBase()
+12-04 17:37:56.572  7209  7230 D AudioStreamTrack: open(), request notificationFrames = 512, frameCount = 8192
+12-04 17:37:56.576  7209  7230 D AudioTrack: createTrack_l(1852139636): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 8192 -> 8192
+12-04 17:37:56.576  7209  7230 D AAudioStream: setState(s#1) from 0 to 2
+12-04 17:37:56.577  7209  7230 W AudioStreamTrack: open() flags changed from 0x00000104 to 0x00000000
+12-04 17:37:56.577  7209  7230 W AudioStreamTrack: open() perfMode changed from 12 to 10
+12-04 17:37:56.578  7209  7230 I AAudio  : AAudioStreamBuilder_openStream() returns 0 = AAUDIO_OK for s#1 ----------------
+12-04 17:37:56.579  7209  7230 D AAudio  : AAudioStream_requestStart(s#1) called --------------
+12-04 17:37:56.579  7209  7230 D AAudioStream: setState(s#1) from 2 to 3
+12-04 17:37:56.582  7209  7227 D AudioStreamLegacy: onAudioDeviceUpdate() devId 2 => 2
+12-04 17:37:56.582  7209  7230 D es.minikfabrik: PlayerBase::start() from IPlayer
+12-04 17:37:56.582  7209  7230 D AAudio  : AAudioStream_requestStart(s#1) returned 0 ---------
+12-04 17:37:56.582  7209  7230 D AAudioStream: setState(s#1) from 3 to 4
+12-04 17:37:56.585  7209  7209 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-04 17:37:56.668  7209  7230 I Unity   :     HasWindow = 1, HasFocus = 0
+12-04 17:37:56.669  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-04 17:37:56.670  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-04 17:37:56.670  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:56.671  7209  7230 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 2 lines
+12-04 17:37:56.671  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:56.671  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-04 17:37:56.671  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-04 17:37:56.671  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:56.672  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:56.672  7209  7230 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-04 17:37:56.672  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:56.672  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:56.672  7209  7230 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+12-04 17:37:56.672  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:56.709  7209  7263 I SwappyDisplayManager: Terminating looper thread
+12-04 17:37:56.735  7209  7230 E SwappyDisplayManager: dalvik.system.InMemoryDexClassLoader[DexPathList[[dex file "InMemoryDexFile[cookie=[123355374636240, 123354837939760]]"],nativeLibraryDirectories=[/system/lib64, /system_ext/lib64]]] couldn't find "libgame.so"
+12-04 17:37:56.735  7209  7271 I SwappyDisplayManager: Starting looper thread
+12-04 17:37:56.882  7209  7273 D HostConnection: HostConnection::get() New Host Connection established 0x7030b94a2290, tid 7273
+12-04 17:37:57.098  7209  7221 I es.minikfabrik: Background young concurrent copying GC freed 30941(1853KB) AllocSpace objects, 2(40KB) LOS objects, 92% free, 2116KB/26MB, paused 185us total 123.902ms
+12-04 17:37:57.368  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:57.368  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:57.368  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:57.368  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:57.451  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:57.452  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:58.974  7209  7209 D GameActivity: ************** mainWorkCallback *********
+12-04 17:37:59.022  7209  7230 I IL2CPP  : Locale en-US
+12-04 17:37:59.059  7209  7230 I Unity   : [ev] app_start version=0.2.0 save=A
+12-04 17:37:59.059  7209  7230 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-04 17:37:59.059  7209  7230 I Unity   : MinikFabrika.Game.App:Awake()
+12-04 17:37:59.059  7209  7230 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-04 17:37:59.059  7209  7230 I Unity   : UnityEngine.GameObject:AddComponent()
+12-04 17:37:59.059  7209  7230 I Unity   : 
+12-04 17:37:59.096  7209  7230 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-04 17:37:59.103  7209  7209 I TextToSpeech: Connected to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-04 17:37:59.113  7209  7276 I TextToSpeech: Set up connection to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-04 17:37:59.157  7209  7209 I Unity   : [Speech] en hazır
+12-04 17:37:59.157  7209  7209 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-04 17:37:59.157  7209  7209 I Unity   : MinikFabrika.Game.Speech:SetLang(String)
+12-04 17:37:59.157  7209  7209 I Unity   : System.Reflection.RuntimeMethodInfo:Invoke(Object, BindingFlags, Binder, Object[], CultureInfo)
+12-04 17:37:59.157  7209  7209 I Unity   : System.Reflection.MethodBase:Invoke(Object, Object[])
+12-04 17:37:59.157  7209  7209 I Unity   : UnityEngine.AndroidJavaProxy:Invoke(String, Object[])
+12-04 17:37:59.157  7209  7209 I Unity   : UnityEngine.AndroidJavaProxy:Invoke(String, IntPtr)
+12-04 17:37:59.157  7209  7209 I Unity   : UnityEngine._AndroidJNIHelper:InvokeJavaProxyMethod(AndroidJavaProxy, IntPtr, IntPtr)
+12-04 17:37:59.157  7209  7209 I Unity   : 
+12-04 17:37:59.165  7209  7230 D CompatibilityChangeReporter: Compat change id reported: 147600208; UID 10167; state: ENABLED
+12-04 17:37:59.185  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:59.185  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:59.185  7209  7209 D gti.InputConnection: onApplyWindowInsetsfalse
+12-04 17:37:59.185  7209  7209 V GameActivity: onImeInsetsChanged from Text Listener
+12-04 17:37:59.262  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:59.262  7209  7230 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-04 17:37:59.367  7209  7230 I Unity   : [Speech] tr hazır
+12-04 17:37:59.367  7209  7230 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-04 17:37:59.367  7209  7230 I Unity   : MinikFabrika.Game.Speech:SetLang(String)
+12-04 17:37:59.367  7209  7230 I Unity   : MinikFabrika.Game.QaHook:Apply(App, String)
+12-04 17:37:59.367  7209  7230 I Unity   : MinikFabrika.Game.App:Start()
+12-04 17:37:59.367  7209  7230 I Unity   : 
+12-04 17:37:59.379  7209  7230 I Unity   : [QA] uygulandı: reset;lang=tr;age=6;done=3;seen=all;screen=plan:4
+12-04 17:37:59.379  7209  7230 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-04 17:37:59.379  7209  7230 I Unity   : MinikFabrika.Game.QaHook:Apply(App, String)
+12-04 17:37:59.379  7209  7230 I Unity   : MinikFabrika.Game.App:Start()
+12-04 17:37:59.379  7209  7230 I Unity   : 
+12-04 17:37:59.535  7209  7230 I Unity   : [ev] level_start id=k1_004 mode=Apprentice attempt_no=1
+12-04 17:37:59.535  7209  7230 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-04 17:37:59.535  7209  7230 I Unity   : MinikFabrika.Game.PlanScreen:Build(RectTransform)
+12-04 17:37:59.535  7209  7230 I Unity   : MinikFabrika.Game.Navigator:Show(UiScreen)
+12-04 17:37:59.535  7209  7230 I Unity   : 
+12-04 17:38:05.005  7209  7209 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
