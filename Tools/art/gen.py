@@ -578,12 +578,12 @@ def app_icon():
     s += f'<g transform="translate(160 150) scale(2.75)">{vida("mutlu")}</g>'
     return s
 
-SLOTS = [
+SLOTS = [  # v0.3: arayüzün (HUD, sipariş panosu, raf, Vida balonu) altında kalmayacak şekilde yerleştirildi
     ("zemin", 1, 70, 540), ("zemin", 2, 345, 540), ("zemin", 3, 175, 560),
-    ("duvar", 4, 268, 300), ("duvar", 5, 330, 360), ("duvar", 6, 120, 420),
-    ("tavan", 7, 70, 60), ("tavan", 8, 195, 50), ("tavan", 9, 320, 40),
-    ("oyuncak", 10, 255, 575), ("oyuncak", 11, 250, 660), ("oyuncak", 12, 330, 640),
-    ("pencere", 13, 53, 235), ("pencere", 14, 133, 275), ("pencere", 15, 328, 230),
+    ("duvar", 4, 262, 360), ("duvar", 5, 352, 400), ("duvar", 6, 110, 462),
+    ("tavan", 7, 42, 138), ("tavan", 8, 166, 140), ("tavan", 9, 102, 138),
+    ("oyuncak", 10, 255, 575), ("oyuncak", 11, 275, 640), ("oyuncak", 12, 350, 640),
+    ("pencere", 13, 53, 235), ("pencere", 14, 133, 275), ("pencere", 15, 338, 296),
 ]
 VIDA_SPOT = (70, 745)
 DECOR_SCALE = .4

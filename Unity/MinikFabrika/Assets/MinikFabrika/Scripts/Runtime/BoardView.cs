@@ -110,8 +110,18 @@ namespace MinikFabrika.Game
                 _view[p] = (ti, di, oi, bi);
                 if (c != null && c.T == CellType.Source)
                 {
-                    var icon = Ui.Image(holder, Art.Part(c.EmitShape, c.EmitColor), _tw * 0.34f, _tw * 0.34f, "Emits");
-                    ((RectTransform)icon.transform).anchoredPosition = new Vector2(0, _tw * 0.78f);
+                    if (c.Count > 0)
+                    {
+                        var icon = Ui.Image(holder, Art.Part(c.EmitShape, c.EmitColor), _tw * 0.34f, _tw * 0.34f, "Emits");
+                        ((RectTransform)icon.transform).anchoredPosition = new Vector2(0, _tw * 0.78f);
+                    }
+                    else ti.color = new Color(1, 1, 1, 0.45f);   // atölyede boş sandık
+                }
+                // Kesicinin üstünde hangi şekli yaptığı görünür (okuma bilmeyen çocuk için)
+                if (c != null && c.T == CellType.Cutter && !string.IsNullOrEmpty(c.To))
+                {
+                    var icon = Ui.Image(holder, Art.Part(c.To, "none"), _tw * 0.3f, _tw * 0.3f, "Makes");
+                    ((RectTransform)icon.transform).anchoredPosition = new Vector2(0, _tw * 0.8f);
                 }
             }
         }

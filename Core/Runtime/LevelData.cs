@@ -122,6 +122,9 @@ namespace MinikFabrika.Core
             var j = new Dictionary<string, object> { ["x"] = X, ["y"] = Y, ["t"] = T };
             if (T == CellType.Corner) { j["in"] = In.ToString(); j["out"] = Out.ToString(); }
             else if (Dir != '\0') j["dir"] = Dir.ToString();
+            if (To != null) j["to"] = To;                       // atölye makine ayarları
+            if (Color != null && Color != "none") j["color"] = Color;
+            if (Recipe != null) j["recipe"] = Recipe;
             return j;
         }
     }

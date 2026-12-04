@@ -15,6 +15,8 @@ namespace MinikFabrika.Core
         public int BreakDefaultMin = 20, RestMin = 5;
         public int WorkshopFreeSlots = 3, WorkshopClubSlots = 30, WorkshopPublishDaily = 10;
         public int MaxWalls = 6, MaxMachines = 8;
+        /// <summary>Ücretsiz bölüm sayısı; sonrası tam sürüm ister.</summary>
+        public int FreeLevels = 10;
         public int ReportHideThreshold = 3;
         public bool Rewarded13Plus = true;
         public int RewardedDaily = 5;
@@ -43,6 +45,7 @@ namespace MinikFabrika.Core
             WorkshopClubSlots = I("workshop_club_slots", WorkshopClubSlots);
             WorkshopPublishDaily = I("workshop_publish_daily", WorkshopPublishDaily);
             MaxWalls = I("max_walls", MaxWalls);
+            FreeLevels = I("free_levels", FreeLevels);
             MaxMachines = I("max_machines", MaxMachines);
             ReportHideThreshold = I("report_hide_threshold", ReportHideThreshold);
             RewardedDaily = I("rewarded_daily", RewardedDaily);
@@ -116,6 +119,9 @@ namespace MinikFabrika.Core
             if (mode != PlayMode.Apprentice) return new List<Cell>();
             return lv.Solution.Where(s => lv.Prefill.Any(p => p.X == s.X && p.Y == s.Y)).Select(s => s.Clone()).ToList();
         }
+
+        /// <summary>Bölüm tam sürüm gerektiriyor mu.</summary>
+        public static bool NeedsFull(GameConfig cfg, Profile p, int levelNumber) => !p.HasFull && levelNumber > cfg.FreeLevels;
 
         public static int UstaTarget(Level lv) => lv.UstaPar > 0 ? lv.UstaPar : lv.Par;
     }

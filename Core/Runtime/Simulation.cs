@@ -160,7 +160,7 @@ namespace MinikFabrika.Core
                         break;
                     case CellType.Bridge: break;
                     case CellType.Output:
-                        if (pt.Shape != c.AcceptShape || pt.Color != (c.AcceptColor ?? "none")) throw new FailEx(Fail.YanlisSiparis, tgt);
+                        if (c.AcceptShape != "*" && (pt.Shape != c.AcceptShape || pt.Color != (c.AcceptColor ?? "none"))) throw new FailEx(Fail.YanlisSiparis, tgt);   // "*": Atölye sepeti her şeyi alır
                         break;
                     case CellType.Splitter:
                         if (side == c.DirMatch || side == c.DirElse) throw new FailEx(Fail.TersGirdi, tgt);

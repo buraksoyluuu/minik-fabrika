@@ -167,24 +167,42 @@ namespace MinikFabrika.Game
         private struct Slot { public int N; public string Type; public float X, Y; }
 
         private static bool _decorMode;
+        // Sahne eşlemesi: tasarım noktası (telefon 390×844 ya da tablet 820×1180) → ekran
+        private float _sk, _sx, _sy, _decorW;
+
+        private Vector2 Pt(float x, float y) => new Vector2(_sx + x * _sk, _sy + y * _sk);
 
         public override void Build(RectTransform root)
         {
-            float k = App.K, x0 = App.PadX, w = 390 * k;
+            float k = App.K;
             var p = App.Profile;
+            bool tab = App.Width - 390 * k > 120 * k;   // tablet: sahne tüm ekranı kaplar, düğmeler kenarlara yayılır
+            float x0 = tab ? 0 : App.PadX, w = tab ? App.Width : 390 * k;
             Audio.Track("music_fabrika_loop");
-            // Sahne (390×844 tasarımı; genişlik ve yüksekliğe sığar, kenarlar zemin rengi)
             Ui.Panel(root, "Floor", Theme.Hex("E9C99A"));
-            var bg = Ui.Image(root, Art.Get("scenes/kat1_bg"), w, 844 * k, "Scene"); ((RectTransform)bg.transform).Place(x0, 0, w, 844 * k);
-            var line = Ui.Image(root, Art.Get("scenes/kat1_line"), w, 844 * k, "Line"); ((RectTransform)line.transform).Place(x0, 0, w, 844 * k);
-            var slots = LoadSlots();
-            foreach (var s in slots)
-                if (p.Decor.TryGetValue(s.N, out var key)) DecorAt(root, s, key, k, x0);
+            List<Slot> slots;
+            if (tab)
+            {
+                _sk = Mathf.Max(App.Width / 820f, App.Height / 1180f);
+                _sx = (App.Width - 820 * _sk) / 2f; _sy = App.Height - 1180 * _sk;   // alta hizalı: zemin ve hat görünür, gökyüzü kırpılır
+                var bg = Ui.Image(root, Art.Get("scenes/kat1_bg_tablet_port"), 820 * _sk, 1180 * _sk, "Scene"); ((RectTransform)bg.transform).Place(_sx, _sy, 820 * _sk, 1180 * _sk);
+                var line = Ui.Image(root, Art.Get("scenes/kat1_line"), 390 * _sk, 844 * _sk, "Line"); ((RectTransform)line.transform).Place(Pt(10, 330).x, Pt(10, 330).y, 390 * _sk, 844 * _sk);
+                slots = LoadSlots("kat1_slots_tablet_port", out var sc); _decorW = 192 * sc * _sk;
+            }
+            else
+            {
+                _sk = k; _sx = x0; _sy = 0;
+                var bg = Ui.Image(root, Art.Get("scenes/kat1_bg"), w, 844 * k, "Scene"); ((RectTransform)bg.transform).Place(x0, 0, w, 844 * k);
+                var line = Ui.Image(root, Art.Get("scenes/kat1_line"), w, 844 * k, "Line"); ((RectTransform)line.transform).Place(x0, 0, w, 844 * k);
+                slots = LoadSlots("kat1_slots", out _); _decorW = 192 * 0.4f * k;
+            }
+            foreach (var sl in slots)
+                if (p.Decor.TryGetValue(sl.N, out var key)) DecorAt(root, sl, key);
 
             // Vitrin: yapılan oyuncaklar duvardaki rafta birikir (ilerleme sahnede görünür)
             var made = Catalog.ToyShop.Items.Where(i => p.Toys.Contains(i.toy)).Select(i => i.toy).ToList();
             var plank = Ui.Box(root, "Vitrin", Theme.Wood, -1, -1);
-            ((RectTransform)plank.transform).Place(x0 + 196 * k, 436 * k, 178 * k, 50 * k);
+            ((RectTransform)plank.transform).Place(x0 + w - 194 * k, 436 * k, 178 * k, 50 * k);
             Ui.Depth(plank, Theme.Wood, 6);
             var prow = Ui.HStack(plank.transform, 2 * k, 0, TextAnchor.MiddleCenter); ((RectTransform)prow).Stretch(6 * k, 0, 6 * k, 0);
             foreach (var (toyKey, _) in Catalog.ToyShop.Items)
@@ -192,33 +210,13 @@ namespace MinikFabrika.Game
                 var parts = toyKey.Split('_');
                 var ic = Ui.Icon(prow, Art.Part(parts[0], parts[1]), 30 * k);
                 if (!p.Toys.Contains(toyKey)) ic.color = new Color(0.35f, 0.22f, 0.1f, 0.35f);
+                else if (p.Rare.Contains(toyKey)) Fx.Shimmer(ic);
             }
             string pose = string.IsNullOrEmpty(p.Costume) ? "idle" : p.Costume == "tulum" ? "tulum" : "kask";
             var vida = Ui.Image(root, Art.Vida(pose), 112 * k, 112 * k, "Vida");
             ((RectTransform)vida.transform).Place(x0 + 14 * k, 640 * k, 112 * k, 112 * k);
             Fx.Breathe(vida.transform);
             var vb = vida.gameObject.AddComponent<Button>(); vb.targetGraphic = vida; vb.onClick.AddListener(() => { Fx.Pop(vida.transform); Speech.Repeat(); });
-
-            // Süsleme modu: boş yuvalar parlar; dolu yuvaya dokununca değiştirilir
-            if (_decorMode)
-            {
-                foreach (var s in slots)
-                {
-                    var ss = s;
-                    var spot = Ui.Rect(root, "Spot " + s.N); spot.Place(x0 + s.X * k - 26 * k, Mathf.Max(s.Y, 92) * k - 26 * k, 52 * k, 52 * k);
-                    var hit = spot.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0);
-                    var b = spot.gameObject.AddComponent<Button>(); b.targetGraphic = hit;
-                    b.onClick.AddListener(() => DecorSheet.Open(App, ss.N, ss.Type, () => App.Nav.Show(new FactoryScreen())));
-                    if (p.Decor.ContainsKey(s.N)) continue;
-                    var ring = Ui.Image(spot, Art.Ring, 56 * k, 56 * k, "Ring"); ((RectTransform)ring.transform).anchoredPosition = Vector2.zero;
-                    DoorScreen.RingLoop(ring, (s.N % 5) * 0.2f);
-                    var plus = Ui.Box(spot, "Plus", Theme.Yellow, 34 * k, 34 * k, Art.Round);
-                    var prt = (RectTransform)plus.transform; prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f); prt.anchoredPosition = Vector2.zero;
-                    Ui.InkLine(plus, 3);
-                    var pl = Ui.Label(plus.transform, "+", (int)(26 * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)pl.transform).Stretch();
-                    plus.raycastTarget = false;
-                }
-            }
 
             // HUD
             var hud = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
@@ -235,32 +233,81 @@ namespace MinikFabrika.Game
             Ui.Label(tv, Loc.F("factory.floor_n", ("n", 1)), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft, true);
             Ui.Label(tv, Loc.T("factory.floor1_name"), (int)(24 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
 
-            // Sipariş panosu
+            // Sipariş panosu: sırada sürpriz sipariş varsa önce o; tam sürüm gerekiyorsa kilit
             int next = p.HighestUnlocked(Catalog.Floor1Levels);
             bool allDone = p.P(Profile.LevelId(Catalog.Floor1Levels)).Stars > 0;
-            var board = Ui.Box(root, "OrderBoard", Theme.Yellow);
+            int sur = Surprise.Pending(p);
+            bool locked = sur == 0 && !allDone && Rules.NeedsFull(App.Config, p, next);
+            var board = Ui.Box(root, "OrderBoard", sur > 0 ? Theme.Hex("FF9F43") : Theme.Yellow);
             Ui.InkLine(board, 6);
             ((RectTransform)board.transform).Place(x0 + w - 186 * k, 80 * k, 170 * k, 176 * k);
             board.transform.localRotation = Quaternion.Euler(0, 0, -2);
             var bv = Ui.VStack(board.transform, 4 * k, (int)(12 * k), TextAnchor.UpperLeft); bv.Stretch();
-            Ui.Label(bv, Loc.T("factory.order_board"), (int)(12 * k), Theme.Ink, TextAnchor.UpperLeft, true);
-            var lv = App.Level(next);
+            Ui.Label(bv, sur > 0 ? Loc.T("sur.title") : Loc.T("factory.order_board"), (int)(12 * k), Theme.Ink, TextAnchor.UpperLeft, true);
             var orow = Ui.HStack(bv, 8 * k, 0, TextAnchor.MiddleLeft);
-            if (lv != null) Ui.Icon(orow, Art.Part(lv.Order[0].Shape, lv.Order[0].Color), 40 * k);
-            Ui.Label(orow, Loc.F("factory.level_n", ("n", next)), (int)(22 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
-            if (lv != null) Ui.Label(bv, Loc.S.OrderItem(lv.Order[0].Shape, lv.Order[0].Color, lv.Order[0].Count), (int)(14 * k), Theme.Ink, TextAnchor.UpperLeft, true);
-            var play = Ui.Button(bv, Loc.T("common.play"), () => { _decorMode = false; StartLevel(App, next); }, Theme.Ink, Color.white, -1, 46 * k, (int)(20 * k), Art.Icon("play"));
+            if (sur > 0)
+            {
+                var slv = Surprise.Build(App.Level(sur));
+                var si = Ui.Icon(orow, Art.Part(slv.Order[0].Shape, slv.Order[0].Color), 44 * k); Fx.Shimmer(si); Fx.Breathe(si.transform, 0.08f, 0.9f);
+                Ui.Label(orow, Loc.S.OrderItem(slv.Order[0].Shape, slv.Order[0].Color, 1).Replace(" ×1", ""), (int)(16 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+                Ui.Label(bv, Loc.T("sur.board"), (int)(13 * k), Theme.Ink, TextAnchor.UpperLeft, true);
+            }
+            else
+            {
+                var lv = App.Level(next);
+                if (lv != null) Ui.Icon(orow, Art.Part(lv.Order[0].Shape, lv.Order[0].Color), 40 * k);
+                Ui.Label(orow, Loc.F("factory.level_n", ("n", next)), (int)(22 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+                if (locked) Ui.Icon(orow, Art.Icon("lock"), 26 * k);
+                if (lv != null) Ui.Label(bv, Loc.S.OrderItem(lv.Order[0].Shape, lv.Order[0].Color, lv.Order[0].Count), (int)(14 * k), Theme.Ink, TextAnchor.UpperLeft, true);
+            }
+            var play = Ui.Button(bv, Loc.T("common.play"), () =>
+            {
+                _decorMode = false;
+                if (sur > 0) StartSurprise(App, sur); else StartLevel(App, next);
+            }, Theme.Ink, Color.white, -1, 46 * k, (int)(20 * k), Art.Icon(locked ? "lock" : "play"));
             play.GetComponentInChildren<Text>().color = Color.white;
             Fx.Breathe(play.transform, 0.05f, 1.1f);
 
-            // Raf
+            // Atölye (serbest kurma) ve raf
+            bool wsOpen = Atolye.IsOpen(p);
+            var ws = Ui.Button(root, Loc.T("atl.button"), () =>
+            {
+                _decorMode = false;
+                if (wsOpen) StartWorkshop(App); else { Audio.Play("ui_locked"); App.Nav.Toast(Loc.F("atl.locked", ("n", Atolye.UnlockAfterLevel))); }
+            }, wsOpen ? Theme.Teal : Theme.Neutral, wsOpen ? Color.white : Theme.InkSoft, -1, 48 * k, (int)(17 * k), Art.Icon(wsOpen ? "badge_workshop" : "lock"));
+            if (wsOpen) ws.GetComponentInChildren<Text>().color = Color.white;
+            ((RectTransform)ws.transform).Place(x0 + 16 * k, 316 * k, 150 * k, 48 * k);
+            if (wsOpen && (allDone || locked) && !_decorMode) Fx.Breathe(ws.transform, 0.05f, 1.0f);
             var shelf = Ui.Button(root, Loc.F("factory.shelf", ("a", made.Count), ("b", Catalog.ToyShop.Items.Count)),
                 () => { _decorMode = false; App.Nav.Show(new ShelfScreen()); }, Theme.Wood, Color.white, -1, 48 * k, (int)(16 * k), Art.Icon("trophy"));
             ((RectTransform)shelf.transform).Place(x0 + 16 * k, 372 * k, 150 * k, 48 * k);
 
+            // Süsleme modu: yuvalar parlar (öğenin göründüğü yerin ortasında); dolu yuvaya dokununca değiştirilir
+            if (_decorMode)
+            {
+                foreach (var sl in slots)
+                {
+                    var ss = sl;
+                    var c = SlotCenter(sl);
+                    var spot = Ui.Rect(root, "Spot " + sl.N); spot.Place(c.x - 26 * k, c.y - 26 * k, 52 * k, 52 * k);
+                    var hit = spot.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0);
+                    var b = spot.gameObject.AddComponent<Button>(); b.targetGraphic = hit;
+                    b.onClick.AddListener(() => DecorSheet.Open(App, ss.N, ss.Type, () => App.Nav.Show(new FactoryScreen())));
+                    if (p.Decor.ContainsKey(sl.N)) continue;
+                    var ring = Ui.Image(spot, Art.Ring, 56 * k, 56 * k, "Ring"); ((RectTransform)ring.transform).anchoredPosition = Vector2.zero;
+                    DoorScreen.RingLoop(ring, (sl.N % 5) * 0.2f);
+                    var plus = Ui.Box(spot, "Plus", Theme.Yellow, 34 * k, 34 * k, Art.Round);
+                    var prt = (RectTransform)plus.transform; prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f); prt.anchoredPosition = Vector2.zero;
+                    Ui.InkLine(plus, 3);
+                    var pl = Ui.Label(plus.transform, "+", (int)(26 * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)pl.transform).Stretch();
+                    plus.raycastTarget = false;
+                }
+            }
+
             // Vida balonu: duruma göre tek cümle (sesli)
             string bubbleText = _decorMode ? Loc.T("factory.vida_decor")
-                : allDone ? Loc.T("factory.vida_all_done")
+                : sur > 0 ? Loc.T("sur.vida")
+                : allDone || locked && wsOpen ? Loc.T("atl.vida")
                 : p.Coins >= 30 && p.DecorFilled < Catalog.Slots.Length && p.StarsTotal >= 3 ? Loc.T("factory.vida_can_decor")
                 : Loc.T("factory.vida_new_order");
             var bub = Ui.Bubble(root, bubbleText, 236 * k);
@@ -284,28 +331,80 @@ namespace MinikFabrika.Game
         public static void StartLevel(App app, int n)
         {
             var p = app.Profile;
+            if (Rules.NeedsFull(app.Config, p, n)) { Analytics.Track("lock_shown", ("level", n)); app.Nav.Show(new LockScreen()); return; }
             if (BreakRules.Due(p)) { BreakRules.StartRest(p, app.Config, App.Now); app.Save(); app.Nav.Show(new BreakScreen()); return; }
             if (Catalog.NewElementIntro.TryGetValue(n, out var el) && !p.SeenIntros.Contains(el)) { app.Nav.Show(new NewElementScreen(n, el)); return; }
             app.Nav.Show(new PlanScreen(n));
         }
 
-        private List<Slot> LoadSlots()
+        public static void StartWorkshop(App app)
+        {
+            var p = app.Profile;
+            if (BreakRules.Due(p)) { BreakRules.StartRest(p, app.Config, App.Now); app.Save(); app.Nav.Show(new BreakScreen()); return; }
+            app.Nav.Show(PlanScreen.Workshop());
+        }
+
+        public static void StartSurprise(App app, int afterLevel)
+        {
+            var p = app.Profile;
+            if (BreakRules.Due(p)) { BreakRules.StartRest(p, app.Config, App.Now); app.Save(); app.Nav.Show(new BreakScreen()); return; }
+            app.Nav.Show(PlanScreen.Surprise(afterLevel, Surprise.Build(app.Level(afterLevel))));
+        }
+
+        private static List<Slot> LoadSlots(string name, out float scale)
         {
             var list = new List<Slot>();
-            var ta = Resources.Load<TextAsset>("kat1_slots");
+            scale = 0.4f;
+            var ta = Resources.Load<TextAsset>(name);
             if (ta == null) return list;
-            foreach (Dictionary<string, object> d in (List<object>)MiniJson.Parse(ta.text))
-                list.Add(new Slot { N = Convert.ToInt32(d["slot"]), Type = (string)d["type"], X = Convert.ToSingle(d["x"]), Y = Convert.ToSingle(d["y"]) });
+            var root = MiniJson.Parse(ta.text);
+            var arr = root as List<object>;
+            if (root is Dictionary<string, object> d)
+            {
+                arr = (List<object>)d["slots"];
+                if (d.TryGetValue("decor_scale", out var sc)) scale = Convert.ToSingle(sc, System.Globalization.CultureInfo.InvariantCulture);
+            }
+            foreach (Dictionary<string, object> e in arr)
+                list.Add(new Slot { N = Convert.ToInt32(e["slot"]), Type = (string)e["type"], X = Convert.ToSingle(e["x"], System.Globalization.CultureInfo.InvariantCulture), Y = Convert.ToSingle(e["y"], System.Globalization.CultureInfo.InvariantCulture) });
             return list;
         }
 
         private static readonly Dictionary<string, float> PivotY = new Dictionary<string, float> { ["zemin"] = .92f, ["oyuncak"] = .92f, ["duvar"] = .5f, ["pencere"] = .5f, ["tavan"] = 0f };
 
-        private void DecorAt(RectTransform root, Slot s, string key, float k, float x0)
+        /// <summary>Öğenin ekrandaki sol-üst köşesi (yuva noktası + tipe göre pivot).</summary>
+        private Vector2 SlotTopLeft(Slot s) { var c = Pt(s.X, s.Y); return new Vector2(c.x - _decorW / 2, c.y - _decorW * PivotY[s.Type]); }
+        private Vector2 SlotCenter(Slot s) => SlotTopLeft(s) + new Vector2(_decorW / 2, _decorW / 2);
+
+        private void DecorAt(RectTransform root, Slot s, string key)
         {
-            float w = 192 * 0.4f;
-            var img = Ui.Image(root, Art.Decor(key), w * k, w * k, "Decor " + s.N);
-            ((RectTransform)img.transform).Place(x0 + (s.X - w / 2) * k, (s.Y - w * PivotY[s.Type]) * k, w * k, w * k);
+            var img = Ui.Image(root, Art.Decor(key), _decorW, _decorW, "Decor " + s.N);
+            var tl = SlotTopLeft(s);
+            ((RectTransform)img.transform).Place(tl.x, tl.y, _decorW, _decorW);
+        }
+    }
+
+    /// <summary>Tam sürüm gerektiren bölüm: çocuğa fiyat gösterilmez; büyüğüne yönlendirilir, Atölye açık kalır.</summary>
+    public sealed class LockScreen : UiScreen
+    {
+        public override void Build(RectTransform root)
+        {
+            float k = App.K;
+            Ui.Panel(root, "Bg", Theme.SkyLight);
+            var col = Ui.VStack(root, 18 * k, (int)(24 * k), TextAnchor.MiddleCenter); col.Stretch(App.PadX, 60 * k, App.PadX, 40 * k);
+            var v = Ui.Image(col, Art.Vida("saskin"), 170 * k, 170 * k); Fx.Breathe(v.transform, 0.04f, 1.6f);
+            Ui.Icon(col, Art.Icon("lock"), 64 * k);
+            Ui.Label(col, Loc.T("lock.title"), (int)(28 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(col, Loc.T("lock.body"), (int)(18 * k), Theme.InkSoft, TextAnchor.MiddleCenter);
+            Speech.Say(Loc.T("lock.title") + ". " + Loc.T("lock.body"));
+            Ui.Spacer(col);
+            if (Atolye.IsOpen(App.Profile))
+            {
+                var wb = Ui.Button(col, Loc.T("lock.workshop"), () => FactoryScreen.StartWorkshop(App), Theme.Teal, Color.white, -1, 66 * k, (int)(24 * k), Art.Icon("badge_workshop"));
+                wb.GetComponentInChildren<Text>().color = Color.white;
+                Fx.Breathe(wb.transform, 0.04f, 1.1f);
+            }
+            Ui.Button(col, Loc.T("lock.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), Theme.Panel, Theme.Ink, -1, 56 * k, (int)(18 * k), Art.Icon("key"));
+            Ui.Button(col, Loc.T("common.back_factory"), () => App.GoHome(), Theme.A(Color.white, 0.6f), Theme.Ink, -1, 52 * k, (int)(16 * k));
         }
     }
 
@@ -452,8 +551,9 @@ namespace MinikFabrika.Game
     /// <summary>Ekran 06: sonuç. Yıldız damgaları, jeton, raf, set, nadir, kostüm.</summary>
     public sealed class ResultScreen : UiScreen
     {
-        private readonly int _n; private readonly LevelResult _r;
-        public ResultScreen(int n, LevelResult r) { _n = n; _r = r; }
+        private readonly int _n; private readonly LevelResult _r; private readonly Level _lv;
+        /// <summary>lv: sürpriz siparişte o bölümün renk değişmiş hâli (null: normal bölüm).</summary>
+        public ResultScreen(int n, LevelResult r, Level lv = null) { _n = n; _r = r; _lv = lv; }
 
         public override void Build(RectTransform root)
         {
@@ -463,7 +563,7 @@ namespace MinikFabrika.Game
             var col = Ui.VStack(root, 16 * k, (int)(20 * k), TextAnchor.UpperCenter); col.Stretch(App.PadX, 40 * k, App.PadX, 28 * k);
             Ui.Label(col, Loc.T("result.title"), (int)(40 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
             Speech.Say(Loc.T("result.title"));
-            var o = App.Level(_n).Order[0];
+            var o = (_lv ?? App.Level(_n)).Order[0];
             var hero = Ui.HStack(col, 16 * k, 0, TextAnchor.MiddleCenter);
             var p = App.Profile;
             var vida = Ui.Icon(hero, Art.Vida(_r.Costume == "tulum" || p.Costume == "tulum" ? "tulum" : "mutlu"), 120 * k);
@@ -502,7 +602,7 @@ namespace MinikFabrika.Game
                 Audio.Duck(false);
                 if (last) App.GoHome(); else FactoryScreen.StartLevel(App, _n + 1);
             }, Theme.Ink, Color.white, -1, 66 * k, (int)(26 * k)).GetComponentInChildren<Text>().color = Color.white;
-            if (_r.Stars < 3) Ui.Button(col, Loc.T("result.retry_star"), () => { Audio.Duck(false); App.Nav.Show(new PlanScreen(_n)); }, Theme.Panel, Theme.Ink, -1, 52 * k, (int)(16 * k));
+            if (_r.Stars < 3 && _lv == null) Ui.Button(col, Loc.T("result.retry_star"), () => { Audio.Duck(false); App.Nav.Show(new PlanScreen(_n)); }, Theme.Panel, Theme.Ink, -1, 52 * k, (int)(16 * k));
             Ui.Button(col, Loc.T("common.back_factory"), () => { Audio.Duck(false); App.GoHome(); }, Theme.A(Color.white, 0.6f), Theme.Ink, -1, 52 * k, (int)(16 * k));
             if (_r.Stars == 3 || _r.Costume != null) Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 40);
         }
@@ -702,11 +802,26 @@ namespace MinikFabrika.Game
             Ui.IconButton(head, Art.Icon("back"), Loc.T("common.back_factory"), () => App.GoHome(), 48 * k, Theme.Neutral);
             Ui.Label(head, Loc.T("parent.title"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
 
-            // Fabrika Kulübü (abonelik) mağaza satın alması bağlanınca burada görünür; o zamana kadar fiyatsız kart gösterilmez.
+            FullCard(col, k);
             Row(col, Loc.T("parent.mode"), Loc.T(p.Mode == PlayMode.Apprentice ? "mode.apprentice" : p.Mode == PlayMode.Engineer ? "mode.engineer" : "mode.master"), () => App.Nav.Show(new AgeScreen(true)));
-            Row(col, Loc.T("parent.language"), Loc.Lang == "tr" ? "Türkçe" : "English", () =>
+            Row(col, Loc.T("parent.language"), Loc.NativeName[Loc.Lang], () =>
             {
-                p.Settings.Lang = Loc.Lang == "tr" ? "en" : "tr"; App.Save(); Loc.Load(p.Settings.Lang); Speech.SetLang(Loc.Lang); App.Nav.Show(new ParentScreen());
+                // Dil seçimi: her dil kendi adıyla (çeviri bilmeyen ebeveyn de bulur)
+                var card = App.Nav.Modal(true);
+                foreach (var lang in Loc.Langs)
+                {
+                    var l = lang;
+                    var b = Ui.Button(card, Loc.NativeName[l], () =>
+                    {
+                        App.Nav.Close(card);
+                        p.Settings.Lang = l; App.Save(); Loc.Load(l); Speech.SetLang(l);
+                        Analytics.Track("lang_set", ("lang", l));
+                        App.Nav.Show(new ParentScreen());
+                    }, l == Loc.Lang ? Theme.Yellow : Theme.Neutral, Theme.Ink, -1, 120, 48);
+                    // Her dil adı kendi yazısıyla: Arapça adı yalnız Arapça fontta görünür
+                    var t = b.GetComponentInChildren<Text>();
+                    if (l == "ar" && !Loc.Rtl) { t.font = Resources.Load<Font>("fonts/MF-ArabicBlack"); t.text = Arabic.Visual(Arabic.Shape(Loc.NativeName[l])); }
+                }
             });
             Row(col, Loc.T("parent.break"), p.Settings.BreakEnabled ? Loc.F("parent.break_val", ("n", p.Settings.BreakMinutes)) : Loc.T("parent.off"), () =>
             {
@@ -716,6 +831,8 @@ namespace MinikFabrika.Game
                 else p.Settings.BreakMinutes = opts.First(o => o > p.Settings.BreakMinutes);
                 App.Save(); App.Nav.Show(new ParentScreen());
             });
+            if (Application.platform == RuntimePlatform.IPhonePlayer || Application.isEditor)
+                Row(col, Loc.T("parent.restore"), "", () => Shop.Restore(ok => App.Nav.Toast(Loc.T(ok ? "iap.restored" : "iap.nothing_to_restore"))));
             Row(col, Loc.T("parent.privacy"), "", () => Application.OpenURL(Links.Privacy));
             Row(col, Loc.T("parent.terms"), "", () => Application.OpenURL(Links.Terms));
             Row(col, Loc.T("parent.support"), Loc.F("parent.support_id", ("id", p.InstallId.Substring(0, 8))), () =>
@@ -734,7 +851,41 @@ namespace MinikFabrika.Game
             }, Loc.T("common.back"), null);
             Ui.Spacer(col);
             Ui.Label(col, Loc.T("parent.note"), (int)(12 * k), Theme.InkSoft, TextAnchor.MiddleCenter);
+            // Mağaza fiyatı/makbuzu sonradan gelirse kart yenilenir
+            _onShop = () => { if (!Closed && App.Nav.Current == this) App.Nav.Show(new ParentScreen()); };
+            Shop.Changed += _onShop;
         }
+
+        /// <summary>Tam sürüm kartı: açıklama + fiyatlı satın al (yalnız burada) ya da "açık" durumu.</summary>
+        private void FullCard(Transform parent, float k)
+        {
+            var p = App.Profile;
+            var card = Ui.Box(parent, "Full", p.HasFull ? Theme.Hex("DDF5EE") : Theme.Hex("FFF3CC"), -1, -1);
+            var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            v.padding = new RectOffset((int)(14 * k), (int)(14 * k), (int)(12 * k), (int)(12 * k)); v.spacing = 8 * k;
+            v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandHeight = false;
+            var head = Ui.HStack(card.transform, 8 * k, 0, TextAnchor.MiddleLeft);
+            Ui.Icon(head, Art.Icon(p.HasFull ? "check" : "star"), 26 * k);
+            var ht = Ui.Label(head, Loc.T(p.HasFull ? "parent.full_owned" : "parent.full"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(ht.gameObject, -1, -1, 1);
+            if (p.HasFull) return;
+            Ui.Label(card.transform, Loc.F("parent.full_desc", ("a", App.Config.FreeLevels + 1), ("b", Catalog.Floor1Levels)), (int)(14 * k), Theme.InkSoft);
+            bool ready = Shop.Ready && !string.IsNullOrEmpty(Shop.Price);
+            var buy = Ui.Button(card.transform, ready ? Loc.F("parent.full_buy", ("price", Shop.Price)) : Loc.T("iap.unavailable"), () =>
+            {
+                Shop.BuyFull(r =>
+                {
+                    string key = r == Shop.Result.Ok ? "ok" : r == Shop.Result.Pending ? "pending" : r == Shop.Result.Unavailable ? null : "fail";
+                    if (key == null) { App.Nav.Toast(Loc.T("iap.unavailable")); return; }
+                    App.Nav.Confirm(Loc.T($"iap.{key}_title"), Loc.T($"iap.{key}_body"), Loc.T("iap.back"), () => App.Nav.Show(new ParentScreen()), null, null);
+                    if (r == Shop.Result.Ok) Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 30);
+                });
+            }, ready ? Theme.Teal : Theme.Neutral, ready ? Color.white : Theme.InkSoft, -1, 54 * k, (int)((ready ? 19 : 14) * k));
+            if (ready) buy.GetComponentInChildren<Text>().color = Color.white;
+            buy.interactable = ready;
+        }
+
+        private Action _onShop;
+        public override void OnClose() { if (_onShop != null) Shop.Changed -= _onShop; }
 
         private void Row(Transform parent, string label, string value, Action onClick)
         {

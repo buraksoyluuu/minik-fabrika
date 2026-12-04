@@ -1,6 +1,9 @@
 {
     "name": "MinikFabrika.Game",
     "rootNamespace": "MinikFabrika.Game",
-    "references": [ "MinikFabrika.Core" ],
+    "references": [ "MinikFabrika.Core", "UnityEngine.Purchasing", "UnityEngine.Purchasing.Stores" ],
+    "versionDefines": [
+        { "name": "com.unity.purchasing", "expression": "4.0.0", "define": "MF_IAP" }
+    ],
     "autoReferenced": true
 }

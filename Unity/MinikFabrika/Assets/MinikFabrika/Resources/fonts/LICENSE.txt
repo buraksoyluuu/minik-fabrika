@@ -1,2 +1,3 @@
 Baloo 2 (Ek Type) ve Nunito (Vernon Adams ve diğerleri) – SIL Open Font License 1.1.
+MF-Arabic / MF-ArabicBlack: Baloo Bhaijaan 2 (Ek Type) türevi, sunum biçimleri eşlendi (Tools/fonts/make_arabic.py) – SIL Open Font License 1.1.
 https://openfontlicense.org

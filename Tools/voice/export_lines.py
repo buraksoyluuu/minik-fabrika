@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Seslendirme sanatçısı için replik listesi (dil başına CSV). Kayıtlar Resources/voice/{dil}/{anahtar}.ogg adıyla
+konursa oyun cihaz sesi yerine onları çalar (Speech.PlayRecorded). Yer tutuculu ({n}) satırlar cihaz sesiyle kalır."""
+import csv, json, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+LOC = os.path.join(HERE, "..", "loc")
+SPOKEN = ("onb.vida_door", "age.title", "factory.vida_", "tut.", "fail.", "newel.", "result.title", "plan.ready",
+          "plan.hint_rotate", "plan.no_", "run.fail_title", "sur.vida", "atl.hint", "atl.made", "atl.vida", "lock.", "break.title")
+for lang in ("tr", "en", "es", "de", "ar"):
+    d = json.load(open(os.path.join(LOC, f"{lang}.json"), encoding="utf-8"))
+    rows = [(k, v) for k, v in d.items() if k.startswith(SPOKEN) and "{" not in v and not k.startswith("lock.parent") and not k.startswith("lock.workshop")]
+    with open(os.path.join(HERE, f"lines_{lang}.csv"), "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["file", "text", "note"])
+        for k, v in rows:
+            w.writerow([f"{k}.ogg", v, "Vida: sıcak, neşeli, yavaş; 5–8 yaş"])
+    print(lang, len(rows))

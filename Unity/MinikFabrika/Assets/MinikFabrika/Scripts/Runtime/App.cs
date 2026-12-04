@@ -73,8 +73,19 @@ namespace MinikFabrika.Game
             BuildCanvas();
         }
 
+        private readonly List<Action> _next = new List<Action>();
+        /// <summary>Eylemi bir sonraki karede ana iş parçacığında çalıştırır (mağaza geri çağrıları).</summary>
+        public void RunNextFrame(Action a) { lock (_next) _next.Add(a); }
+        private void RunQueued()
+        {
+            if (_next.Count == 0) return;
+            Action[] list; lock (_next) { list = _next.ToArray(); _next.Clear(); }
+            foreach (var a in list) { try { a(); } catch (Exception e) { Debug.LogException(e); } }
+        }
+
         private void Start()
         {
+            Shop.Init();
             if (GameConfig.CompareVersions(Application.version, Config.MinSupportedVersion) < 0) { Nav.Show(new UpdateRequiredScreen()); return; }
 #if MF_QA
             if (GetComponent<QaProbe>() == null) gameObject.AddComponent<QaProbe>();
@@ -93,8 +104,10 @@ namespace MinikFabrika.Game
         public void ResetProfile()
         {
             var lang = Profile?.Settings.Lang;
+            bool full = Profile?.Full ?? false;   // satın alma ilerlemeyle silinmez
             Profile = new Profile();
             Profile.Settings.Lang = lang;
+            Profile.Full = full;
             Save();
         }
 
@@ -137,6 +150,7 @@ namespace MinikFabrika.Game
 
         private void Update()
         {
+            RunQueued();
             if (Application.isFocused && Profile != null && Profile.Age != AgeBand.Unset)
                 BreakRules.AddForeground(Profile, Time.unscaledDeltaTime);
         }

@@ -70,6 +70,12 @@ namespace MinikFabrika.Game
                         break;
                     }
                     case "break": p.Settings.BreakEnabled = true; p.Settings.BreakMinutes = 10; BreakRules.StartRest(p, app.Config, App.Now); break;
+                    case "full": p.Full = v == "1"; break;
+                    case "ws": { var ab = v.Split('|'); p.WorkshopA = ab[0]; p.WorkshopB = ab.Length > 1 ? ab[1] : ""; break; }
+                    case "wsdraft":
+                        p.P(Atolye.Id).Draft = new System.Collections.Generic.List<Cell> { Cell.Belt(1, 1, 'E'), Atolye.NewMachine(CellType.Cutter, 2, 1, 'E'),
+                            Atolye.NewMachine(CellType.Painter, 3, 1, 'E'), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E') };
+                        break;
                     case "screen": screen = v; break;
                 }
             }
@@ -92,6 +98,10 @@ namespace MinikFabrika.Game
                 case "settings": app.Nav.Show(new SettingsScreen()); break;
                 case "parent": app.Nav.Show(new ParentScreen()); break;
                 case "break": app.Nav.Show(new BreakScreen()); break;
+                case "factory": app.Nav.Show(new FactoryScreen()); break;
+                case "atolye": app.Nav.Show(PlanScreen.Workshop()); break;
+                case "surprise": app.Nav.Show(PlanScreen.Surprise(n, Core.Surprise.Build(app.Level(n)))); break;
+                case "lock": app.Nav.Show(new LockScreen()); break;
                 case "result":
                 {
                     var lv = app.Level(n);

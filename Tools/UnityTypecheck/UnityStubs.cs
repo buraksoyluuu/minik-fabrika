@@ -131,7 +131,7 @@ namespace UnityEngine
     {
         public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } public static void LogException(System.Exception e) { }
     }
-    public enum SystemLanguage { Turkish, English, Unknown }
+    public enum SystemLanguage { Turkish, English, Spanish, German, Arabic, Unknown }
     public struct Vector4 { public Vector4(float x, float y, float z, float w) { } public static implicit operator Vector4(Vector2 v) => default; }
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
     public class Texture : Object { public int width => 0; public int height => 0; public TextureWrapMode wrapMode { get; set; } }
@@ -300,13 +300,16 @@ namespace UnityEngine.UI
         public HorizontalWrapMode horizontalOverflow; public VerticalWrapMode verticalOverflow; public float lineSpacing;
         public bool resizeTextForBestFit; public int resizeTextMinSize, resizeTextMaxSize;
         public TextGenerator cachedTextGenerator; public float pixelsPerUnit;
+        public TextGenerationSettings GetGenerationSettings(Vector2 extents) => default;
     }
+    public struct TextGenerationSettings { }
     public struct UICharInfo { public Vector2 cursorPos; public float charWidth; }
     public struct UILineInfo { public int startCharIdx; public int height; public float topY; }
     public class TextGenerator
     {
         public int characterCount; public int fontSizeUsedForBestFit;
         public System.Collections.Generic.IList<UICharInfo> characters; public System.Collections.Generic.IList<UILineInfo> lines;
+        public float GetPreferredWidth(string s, TextGenerationSettings g) => 0;
     }
     public struct ColorBlock { public Color normalColor, highlightedColor, pressedColor, selectedColor, disabledColor; public float fadeDuration, colorMultiplier; }
     public class Selectable : UIBehaviour { public bool interactable; public Graphic targetGraphic; public ColorBlock colors; }

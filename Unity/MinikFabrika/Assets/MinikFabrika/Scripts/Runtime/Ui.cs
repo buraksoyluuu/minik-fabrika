@@ -139,30 +139,79 @@ namespace MinikFabrika.Game
         }
     }
 
-    /// <summary>Metin tablosu (Resources/loc/tr.json, en.json). Dil: ayar ya da cihaz dili (TR değilse EN).</summary>
+    /// <summary>
+    /// Metin tablosu (Resources/loc/{dil}.json). Dil: ebeveyn ayarı; yoksa cihaz dili (tr, en, es, de, ar), değilse İngilizce.
+    /// Eksik anahtar İngilizceye düşer. Arapça metinler Ui.Label'da (RtlText) biçimlenir ve sağdan sola dizilir.
+    /// </summary>
     public static class Loc
     {
+        public static readonly string[] Langs = { "tr", "en", "es", "de", "ar" };
+        public static readonly System.Collections.Generic.Dictionary<string, string> NativeName = new System.Collections.Generic.Dictionary<string, string>
+        { ["tr"] = "Türkçe", ["en"] = "English", ["es"] = "Español", ["de"] = "Deutsch", ["ar"] = "العربية" };
         public static Strings S { get; private set; }
+        private static Strings _en;
         public static string Lang => S?.Lang ?? "tr";
+        public static bool Rtl => Lang == "ar";
+        /// <summary>Metin → anahtar (stüdyo kaydı eşlemesi için).</summary>
+        public static readonly System.Collections.Generic.Dictionary<string, string> KeyOf = new System.Collections.Generic.Dictionary<string, string>();
+
+        public static string Detect()
+        {
+            switch (Application.systemLanguage)
+            {
+                case SystemLanguage.Turkish: return "tr";
+                case SystemLanguage.Spanish: return "es";
+                case SystemLanguage.German: return "de";
+                case SystemLanguage.Arabic: return "ar";
+                default: return "en";
+            }
+        }
 
         public static void Load(string forced)
         {
-            string lang = !string.IsNullOrEmpty(forced) ? forced : Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en";
+            string lang = !string.IsNullOrEmpty(forced) && System.Array.IndexOf(Langs, forced) >= 0 ? forced : Detect();
             var ta = Resources.Load<TextAsset>("loc/" + lang);
             S = new Strings(lang, ta != null ? ta.text : "{}");
+            if (_en == null) { var e = Resources.Load<TextAsset>("loc/en"); _en = new Strings("en", e != null ? e.text : "{}"); }
+            KeyOf.Clear();
+            Ui.ResetFonts();
         }
 
-        public static string T(string key) => S == null ? key : S[key];
-        public static string F(string key, params (string, object)[] a) => S == null ? key : S.F(key, a);
+        public static string T(string key)
+        {
+            if (S == null) return key;
+            var v = S.Has(key) || _en == null ? S[key] : _en[key];
+            KeyOf[v] = key;
+            return v;
+        }
+        public static string F(string key, params (string, object)[] a) => S == null ? key : S.Has(key) || _en == null ? S.F(key, a) : _en.F(key, a);
     }
 
     /// <summary>Koddan uGUI kurma yardımcıları. Tüm ekranlar bunlarla kurulur; sahne/prefab gerekmez.</summary>
     public static class Ui
     {
         private static Font _display, _body, _black;
-        public static Font Display => _display != null ? _display : (_display = Resources.Load<Font>("fonts/MF-Display") ?? Body);
-        public static Font Body => _body != null ? _body : (_body = Resources.Load<Font>("fonts/MF-Body") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
-        public static Font Black => _black != null ? _black : (_black = Resources.Load<Font>("fonts/MF-BodyBlack") ?? Body);
+        // Arapçada Latin fontlar harf taşımaz: tüm metin Baloo Bhaijaan 2 tabanlı MF-Arabic ile çizilir
+        public static Font Display => _display != null ? _display : (_display = Resources.Load<Font>(Loc.Rtl ? "fonts/MF-ArabicBlack" : "fonts/MF-Display") ?? Body);
+        public static Font Body => _body != null ? _body : (_body = Resources.Load<Font>(Loc.Rtl ? "fonts/MF-Arabic" : "fonts/MF-Body") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+        public static Font Black => _black != null ? _black : (_black = Resources.Load<Font>(Loc.Rtl ? "fonts/MF-ArabicBlack" : "fonts/MF-BodyBlack") ?? Body);
+        public static void ResetFonts() { _display = _body = _black = null; }
+
+        /// <summary>Sağdan sola dillerde sol/sağ hizayı çevirir.</summary>
+        public static TextAnchor Flip(TextAnchor a)
+        {
+            if (!Loc.Rtl) return a;
+            switch (a)
+            {
+                case TextAnchor.UpperLeft: return TextAnchor.UpperRight;
+                case TextAnchor.MiddleLeft: return TextAnchor.MiddleRight;
+                case TextAnchor.LowerLeft: return TextAnchor.LowerRight;
+                case TextAnchor.UpperRight: return TextAnchor.UpperLeft;
+                case TextAnchor.MiddleRight: return TextAnchor.MiddleLeft;
+                case TextAnchor.LowerRight: return TextAnchor.LowerLeft;
+                default: return a;
+            }
+        }
 
         public static RectTransform Rect(Transform parent, string name)
         {
@@ -234,12 +283,13 @@ namespace MinikFabrika.Game
             t.font = display ? Display : Body;
             t.fontSize = size;
             t.color = color ?? Theme.Ink;
-            t.alignment = align;
+            t.alignment = Flip(align);
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Overflow;
             t.lineSpacing = 1.05f;
             t.raycastTarget = false;
             if (width > 0) Size(rt.gameObject, width, -1);
+            if (Loc.Rtl) rt.gameObject.AddComponent<RtlText>();
             return t;
         }
 
@@ -379,6 +429,6 @@ namespace MinikFabrika.Game
 
     public static class Fmt
     {
-        public static string N(int n) => n.ToString("N0", Loc.Lang == "tr" ? new System.Globalization.CultureInfo("tr-TR") : System.Globalization.CultureInfo.InvariantCulture);
+        public static string N(int n) => n.ToString("N0", Loc.Lang == "tr" ? new System.Globalization.CultureInfo("tr-TR") : Loc.Lang == "de" || Loc.Lang == "es" ? new System.Globalization.CultureInfo(Loc.Lang) : System.Globalization.CultureInfo.InvariantCulture);
     }
 }

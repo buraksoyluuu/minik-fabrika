@@ -264,9 +264,9 @@ parent.reset_confirm,Onay,Tüm ilerleme bu cihazdan silinir. Geri alınamaz.,All
 parent.note,Alt not,"Gizlilik: veri satışı yok, 13 altında analitik anonim.",Privacy: we never sell data; analytics are anonymous under 13.,80
 iap.auto_renew,Yasal metin,Otomatik yenilenir. İstediğiniz zaman mağaza ayarlarından iptal edebilirsiniz.,Renews automatically. Cancel anytime in your store settings.,100
 iap.pending_title,Durum,Onay bekleniyor,Waiting for approval,24
-iap.pending_body,Durum,Aile düzenleyicisinin onayı istendi. Onaylanınca Kulüp kendiliğinden açılır.,We asked the family organizer to approve. The Club opens by itself once approved.,100
-iap.ok_title,Durum,Kulüp açıldı,Club unlocked,20
-iap.ok_body,Durum,Teşekkürler! Vida yeni kostümünü gösterecek.,Thank you! Vida will show off a new outfit.,60
+iap.pending_body,Durum,Aile düzenleyicisinin onayı istendi. Onaylanınca tam sürüm kendiliğinden açılır.,We asked the family organizer to approve. The full version opens by itself once approved.,100
+iap.ok_title,Durum,Tam sürüm açıldı,Full version is on,20
+iap.ok_body,Durum,Teşekkürler! Tüm siparişler artık açık.,Thank you! All orders are now open.,60
 iap.fail_title,Durum,Satın alma yapılmadı,No purchase made,24
 iap.fail_body,Durum,İptal edildi ya da ödeme alınamadı. Hiçbir şey değişmedi.,It was cancelled or payment didn't go through. Nothing changed.,80
 iap.back,Buton,Oyuna dön,Back to the game,18
@@ -355,3 +355,28 @@ break.parent_continue,v0.2,Ebeveyn: şimdi devam et,Grown-up: continue now,0
 parent.reset_done,v0.2,İlerleme sıfırlandı.,Progress reset.,0
 factory.vida_can_decor,v0.2,Jetonların var! Süsle'ye bas.,You have coins! Tap Decorate.,0
 newel.belt.1,v0.2,Bant parçayı taşır.,A belt carries the piece.,0
+atl.title,v0.3,Atölye,Workshop,0
+atl.order,v0.3,"Ne istersen yap! Sandığa dokun, malzeme seç.",Make anything! Tap a crate to pick what's inside.,0
+atl.hint,v0.3,Sandıktan sepete bir yol çiz.,Draw a path from a crate to the basket.,0
+atl.pick,v0.3,Sandıkta ne olsun?,What goes in the crate?,0
+atl.empty,v0.3,Boş,Empty,0
+atl.machine,v0.3,Makineyi ayarla,Set up the machine,0
+atl.rotate,v0.3,Çevir,Turn,0
+atl.remove,v0.3,Kaldır,Remove,0
+atl.made,v0.3,Bunu sen yaptın!,You made this!,0
+atl.again,v0.3,Devam et,Keep building,0
+atl.locked,v0.3,Atölye {n}. bölümden sonra açılır.,The Workshop opens after level {n}.,0
+atl.button,v0.3,Atölye,Workshop,0
+atl.vida,v0.3,Atölye'de istediğini yapabilirsin!,In the Workshop you can make anything!,0
+sur.title,v0.3,Sürpriz sipariş!,Surprise order!,0
+sur.board,v0.3,Parlak oyuncak ödüllü,Win a shiny toy,0
+sur.vida,v0.3,Sürpriz sipariş geldi! Bitirince parlak oyuncak senin.,A surprise order! Finish it to win a shiny toy.,0
+lock.title,v0.3,Bu siparişler tam sürümde,These orders are in the full version,0
+lock.body,v0.3,Bir büyüğüne göster. Atölye'de oynamaya devam edebilirsin!,Show a grown-up. You can keep playing in the Workshop!,0
+lock.parent,v0.3,Büyüğüme göster,Show a grown-up,0
+lock.workshop,v0.3,Atölye'ye git,Go to the Workshop,0
+parent.full,v0.3,Tam sürüm,Full version,0
+parent.full_desc,v0.3,Bölüm {a}–{b} ve gelecek katlar. Tek seferlik ödeme; abonelik ve reklam yok.,"Levels {a}–{b} and future floors. One-time payment; no subscription, no ads.",0
+parent.full_buy,v0.3,Satın al · {price},Buy · {price},0
+parent.full_owned,v0.3,Tam sürüm açık,Full version unlocked,0
+iap.unavailable,v0.3,Mağazaya şu an ulaşılamıyor. Biraz sonra tekrar deneyin.,The store can't be reached right now. Please try again later.,0

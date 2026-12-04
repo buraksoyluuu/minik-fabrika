@@ -54,7 +54,8 @@ namespace MinikFabrika.Game
             if (_tts == null || !_ready) return;
             try
             {
-                using var loc = lang == "tr" ? new AndroidJavaObject("java.util.Locale", "tr", "TR") : new AndroidJavaObject("java.util.Locale", "en", "US");
+                var (l, c) = Region(lang);
+                using var loc = new AndroidJavaObject("java.util.Locale", l, c);
                 int r = _tts.Call<int>("setLanguage", loc);
                 _langOk = r >= 0;   // LANG_MISSING_DATA = -1, LANG_NOT_SUPPORTED = -2
                 _tts.Call<int>("setSpeechRate", 0.92f);
@@ -63,20 +64,44 @@ namespace MinikFabrika.Game
             }
             catch (Exception e) { _langOk = false; Debug.LogWarning("[Speech] " + e.Message); }
 #elif UNITY_IOS && !UNITY_EDITOR
-            _langOk = MFHasVoice(lang == "tr" ? "tr-TR" : "en-US") == 1;
+            _langOk = MFHasVoice(Bcp(lang)) == 1;
 #endif
+        }
+
+        private static (string, string) Region(string lang) =>
+            lang == "tr" ? ("tr", "TR") : lang == "es" ? ("es", "ES") : lang == "de" ? ("de", "DE") : lang == "ar" ? ("ar", "SA") : ("en", "US");
+        private static string Bcp(string lang) { var (l, c) = Region(lang); return l + "-" + c; }
+
+        private static AudioSource _voice;
+
+        /// <summary>
+        /// Stüdyo kaydı: Resources/voice/{dil}/{anahtar} varsa o çalar (Tools/voice/README.md), yoksa cihaz sesi okur.
+        /// Kayıt sanatçısının replik listesi: Tools/voice/lines_{dil}.csv.
+        /// </summary>
+        private static bool PlayRecorded(string text)
+        {
+            if (!Loc.KeyOf.TryGetValue(text, out var key)) return false;
+            var clip = Resources.Load<AudioClip>($"voice/{Loc.Lang}/{key}");
+            if (clip == null) return false;
+            if (_voice == null && App.I != null) { _voice = App.I.gameObject.AddComponent<AudioSource>(); _voice.playOnAwake = false; }
+            if (_voice == null) return false;
+            Stop();
+            _voice.clip = clip; _voice.Play();
+            return true;
         }
 
         public static void Say(string text)
         {
             Last = text;
-            if (!Available || App.I == null || !App.I.Profile.Settings.Voice || string.IsNullOrEmpty(text)) return;
+            if (App.I == null || !App.I.Profile.Settings.Voice || string.IsNullOrEmpty(text)) return;
+            if (PlayRecorded(text)) return;
+            if (!Available) return;
             text = text.Replace("·", ",");
 #if UNITY_ANDROID && !UNITY_EDITOR
             try { using var b = new AndroidJavaObject("android.os.Bundle"); _tts.Call<int>("speak", text, 0, b, "mf"); }
             catch (Exception e) { Debug.LogWarning("[Speech] " + e.Message); }
 #elif UNITY_IOS && !UNITY_EDITOR
-            MFSpeak(text, _lang == "tr" ? "tr-TR" : "en-US", 0.9f, 1.12f);
+            MFSpeak(text, Bcp(_lang), 0.9f, 1.12f);
 #endif
         }
 
@@ -85,6 +110,7 @@ namespace MinikFabrika.Game
 
         public static void Stop()
         {
+            if (_voice != null && _voice.isPlaying) _voice.Stop();
 #if UNITY_ANDROID && !UNITY_EDITOR
             try { _tts?.Call<int>("stop"); } catch { }
 #elif UNITY_IOS && !UNITY_EDITOR

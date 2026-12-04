@@ -318,4 +318,77 @@ namespace MinikFabrika.Core.Tests
             { Assert.True(tr.Has(k) && en.Has(k), k); }
         }
     }
+
+    public static class V03Tests
+    {
+        [Test("SUR-01")]
+        public static void Surpriz_RenkDegisseDeCozumGecerli_VeHediyeVerir()
+        {
+            foreach (var n in Surprise.AfterLevels)
+            {
+                var s = Surprise.Build(D.L(n));
+                Assert.Equal(Surprise.Id(n), s.Id);
+                var sim = new Simulation(s, s.StartSolution.Concat(s.Solution), D.Recipes);
+                Assert.Equal(Fail.Success, sim.Run(), s.Id);
+                Assert.True(s.Order[0].Color != D.L(n).Order[0].Color || s.Order[0].Color == "none", s.Id + " renk değişti");
+            }
+            var p = new Profile();
+            Assert.Equal(0, Surprise.Pending(p));
+            p.P(Profile.LevelId(8)).Stars = 1;
+            Assert.Equal(8, Surprise.Pending(p));
+            var lv = Surprise.Build(D.L(8));
+            var r = p.Complete(lv, 99, 5, GameConfig.Default);
+            Assert.True(r.Shiny != null, "hediye yıldızdan bağımsız");
+            Assert.Equal(0, Surprise.Pending(p));
+        }
+
+        [Test("ATL-01")]
+        public static void Atolye_SepetHerSeyiAlir_MakinelerCalisir()
+        {
+            var lv = Atolye.Build("ham_none", "");
+            var pl = new List<Cell> { Cell.Belt(1, 1, 'E'), Atolye.NewMachine(CellType.Cutter, 2, 1, 'E'), Atolye.NewMachine(CellType.Painter, 3, 1, 'E'), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E') };
+            Atolye.SetBasketGoal(lv, pl);
+            Assert.Equal(Atolye.Emits, lv.Cells.First(c => c.T == CellType.Output).Count);
+            var sim = new Simulation(lv, pl, D.Recipes);
+            Assert.Equal(Fail.Success, sim.Run());
+            // boş B sandığı hiç üretmez; yolu olmayan dolu B düşer
+            var lv2 = Atolye.Build("ham_none", "top_red");
+            Atolye.SetBasketGoal(lv2, pl);
+            Assert.Equal(Fail.Dustu, new Simulation(lv2, pl, D.Recipes).Run());
+            var c = Atolye.NewMachine(CellType.Painter, 0, 0, 'E');
+            Atolye.CycleOption(c); Assert.Equal("blue", c.Color);
+        }
+
+        [Test("IAP-01")]
+        public static void TamSurum_KilitVeKayit()
+        {
+            var cfg = GameConfig.Default; var p = new Profile();
+            Assert.True(!Rules.NeedsFull(cfg, p, cfg.FreeLevels));
+            Assert.True(Rules.NeedsFull(cfg, p, cfg.FreeLevels + 1));
+            p.Full = true; p.WorkshopB = "top_red"; p.WorkshopMade.Add("top_red");
+            var q = Profile.FromJson(p.ToJson());
+            Assert.True(q.Full && q.HasFull && !Rules.NeedsFull(cfg, q, 20));
+            Assert.Equal("top_red", q.WorkshopB);
+            Assert.True(q.WorkshopMade.Contains("top_red"));
+        }
+    }
+
+    public static class ArabicTests
+    {
+        [Test("AR-01")]
+        public static void Arapca_BirlestirmeVeGorselSira()
+        {
+            // "سيارة": س baş, ي orta, ا son (sola bağlanmaz), ر yalın, ة yalın
+            Assert.Equal("\uFEB3\uFEF4\uFE8E\uFEAD\uFE93", Arabic.Shape("سيارة"));
+            Assert.Equal("\uFEFB", Arabic.Shape("لا"));            // lam-elif bağı
+            Assert.Equal("ab", Arabic.Visual("ab"));                  // Latin koşusu yönünü korur
+            Assert.Equal("بج", Arabic.Visual("جب"));
+            Assert.Equal("3 / 6 ج", Arabic.Visual("ج 3 / 6"));      // sayı koşusu yönünü korur
+            Assert.Equal("(ب)", Arabic.Visual("(ب)"));               // parantez aynalanır
+            var es = new Strings("es", "{\"order.item\":\"{shape} {color} ×{n}\",\"shape.top\":\"pelota\",\"color.red\":\"rojo\",\"color.red.top\":\"roja\",\"shape.blok\":\"bloque\"}");
+            Assert.Equal("Pelota roja ×1", es.OrderItem("top", "red", 1));
+            Assert.Equal("Bloque rojo ×2", es.OrderItem("blok", "red", 2));
+            Assert.Equal("Pelota ×1", es.OrderItem("top", "none", 1));
+        }
+    }
 }

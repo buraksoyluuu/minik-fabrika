@@ -104,7 +104,7 @@ def simulate(level, placements, recipes, cfg=None, trace=False):
                     pass
                 elif typ == "output":
                     acc = c["accepts"]
-                    if pt["shape"] != acc["shape"] or pt["color"] != acc.get("color", "none"):
+                    if acc["shape"] != "*" and (pt["shape"] != acc["shape"] or pt["color"] != acc.get("color", "none")):
                         fail("yanlis_siparis", t, tgt, pt)
                 elif typ == "splitter":
                     if side in (c["dirMatch"], c["dirElse"]):

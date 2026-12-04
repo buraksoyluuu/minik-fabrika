@@ -43,7 +43,17 @@ namespace MinikFabrika.Game
         private char? _drawInDir;   // son hücreye giriş yönü (hareket yönü)
         private bool _drawLastIsMine;
 
+        // Atölye (serbest kurma) ve sürpriz sipariş aynı ekranı kullanır
+        private readonly bool _ws;
+        private readonly Level _custom;
+        private bool IsSurprise => _custom != null && !_ws;
+        private bool _drawFromMachine;               // çizim şu an oyuncunun makinesinden geçiyor
+        private readonly List<string> _made = new List<string>();
+
         public PlanScreen(int levelNumber) { _n = levelNumber; }
+        private PlanScreen(int n, Level custom, bool ws) { _n = n; _custom = custom; _ws = ws; }
+        public static PlanScreen Workshop() => new PlanScreen(0, null, true);
+        public static PlanScreen Surprise(int afterLevel, Level lv) => new PlanScreen(afterLevel, lv, false);
 
         private PlayMode Mode => App.Profile.Mode;
         private LevelProgress Prog => App.Profile.P(_lv.Id);
@@ -51,17 +61,18 @@ namespace MinikFabrika.Game
 
         public override void Build(RectTransform root)
         {
-            _lv = App.Level(_n);
+            _lv = _ws ? Atolye.Build(App.Profile.WorkshopA, App.Profile.WorkshopB) : _custom ?? App.Level(_n);
             if (_lv == null) { States.Show(App, "level_error", () => App.Nav.Show(new PlanScreen(Math.Min(_n + 1, Catalog.Floor1Levels)))); return; }
             Audio.Track("music_planlama_loop");
-            Ui.Panel(root, "Bg", Theme.Cream);
+            Ui.Panel(root, "Bg", _ws ? Theme.SkyLight : IsSurprise ? Theme.Hex("FFF3CC") : Theme.Cream);
             float k = K, x0 = App.PadX, w = 390 * k, H = App.Height;
+            bool wide = App.Width - 390 * k > 120 * k;   // tablet: tahta tüm genişliği kullanır
 
             // Üst: geri + bölüm adı
             var top = Ui.HStack(root, 14 * k, 0, TextAnchor.MiddleLeft);
             top.Place(x0 + 16 * k, 12 * k, w - 32 * k, 52 * k);
             Ui.IconButton(top, Art.Icon("back"), Loc.T("common.back_factory"), () => { CancelRun(); App.GoHome(); }, 52 * k);
-            var title = Ui.Label(top, Loc.F("factory.level_n", ("n", _n)), (int)(28 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            var title = Ui.Label(top, _ws ? Loc.T("atl.title") : IsSurprise ? Loc.T("sur.title") : Loc.F("factory.level_n", ("n", _n)), (int)(28 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(title.gameObject, -1, -1, 1);
 
             // Sipariş kartı: ne yapılacak + parça sayacı
@@ -70,8 +81,9 @@ namespace MinikFabrika.Game
             Ui.Depth(order, Theme.Yellow, 6);
             var orow = Ui.HStack(order.transform, 10 * k, 0, TextAnchor.MiddleLeft);
             ((RectTransform)orow).Stretch(14 * k, 0, 14 * k, 0);
-            foreach (var o in _lv.Order) Ui.Icon(orow, Art.Part(o.Shape, o.Color), 44 * k);
-            var otext = Ui.Label(orow, string.Join("  ", _lv.Order.Select(o => Loc.S.OrderItem(o.Shape, o.Color, o.Count))), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            if (_ws) Ui.Icon(orow, Art.Icon("badge_workshop"), 44 * k);
+            else foreach (var o in _lv.Order) { var oi = Ui.Icon(orow, Art.Part(o.Shape, o.Color), 44 * k); if (IsSurprise) Fx.Shimmer(oi); }
+            var otext = Ui.Label(orow, _ws ? Loc.T("atl.order") : string.Join("  ", _lv.Order.Select(o => Loc.S.OrderItem(o.Shape, o.Color, o.Count))), (int)((_ws ? 15 : 18) * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(otext.gameObject, -1, -1, 1);
             if (_lv.Par > 0 && Mode != PlayMode.Apprentice)
             {
@@ -90,8 +102,9 @@ namespace MinikFabrika.Game
             float boardTop = 142, boardH = Mathf.Max(260, hPt - bottom - boardTop - 6);
 
             var boardArea = Ui.Rect(root, "BoardArea");
-            boardArea.Place(x0 + 6 * k, boardTop * k, w - 12 * k, boardH * k);
-            _board = new BoardView(boardArea, _lv, w - 12 * k, boardH * k);
+            float bx = wide ? 12 * k : x0 + 6 * k, bw = wide ? App.Width - 24 * k : w - 12 * k;
+            boardArea.Place(bx, boardTop * k, bw, boardH * k);
+            _board = new BoardView(boardArea, _lv, bw, boardH * k);
             var brt = _board.Root; brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f); brt.anchoredPosition = Vector2.zero;
             _board.OnTap = OnTap;
             _board.OnDragStart = OnBoardDragStart;
@@ -132,8 +145,13 @@ namespace MinikFabrika.Game
 
             LoadState();
             RefreshAll();
-            Guide(Loc.S.Has("tut.l" + _n) ? "tut.l" + _n : Mode == PlayMode.Apprentice ? null : "plan.hint_rotate", true);
-            if (Mode == PlayMode.Apprentice && !Loc.S.Has("tut.l" + _n)) ShowHint();
+            if (_ws) Guide(_placed.Count == 0 ? "atl.hint" : "plan.hint_rotate", true);
+            else if (IsSurprise) Guide("sur.vida", true);
+            else
+            {
+                Guide(Loc.S.Has("tut.l" + _n) ? "tut.l" + _n : Mode == PlayMode.Apprentice ? null : "plan.hint_rotate", true);
+                if (Mode == PlayMode.Apprentice && !Loc.S.Has("tut.l" + _n)) ShowHint();
+            }
             Analytics.Track("level_start", ("id", _lv.Id), ("mode", Mode), ("attempt_no", Prog.Tries + 1));
         }
 
@@ -164,6 +182,7 @@ namespace MinikFabrika.Game
 
         private void RefreshAll()
         {
+            if (_ws) Atolye.SetBasketGoal(_lv, _placed);
             _board.Render(AllPlaced, new HashSet<Pos>(_prefill.Select(p => p.P)), new HashSet<Pos>(_start.Select(s => s.P)));
             if (_piecesText != null) _piecesText.text = Loc.F("plan.pieces_val", ("a", _placed.Count), ("b", _lv.Par));
             RefreshTray();
@@ -192,7 +211,7 @@ namespace MinikFabrika.Game
 
             // Rehber halkası: ilk bölümlerde ve Çırak modunda, yol tamamlanana kadar
             Pos? pointer = null;
-            if (!ok && (_n <= 3 || Mode == PlayMode.Apprentice)) pointer = Rules.HintCell(_lv, AllPlaced);
+            if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice)) pointer = Rules.HintCell(_lv, AllPlaced);
             _board.ShowPointer(pointer);
 
             Fx.Kill(_startBtn.transform);
@@ -216,15 +235,16 @@ namespace MinikFabrika.Game
         {
             Ui.Clear(_tray);
             float k = K;
-            foreach (var kind in new[] { CellType.Belt, CellType.Corner, CellType.Bridge })
+            var kinds = _ws ? new[] { CellType.Belt, CellType.Corner }.Concat(Atolye.Machines.Where(m => Atolye.MachineOpen(App.Profile, m))).ToArray()
+                            : new[] { CellType.Belt, CellType.Corner, CellType.Bridge };
+            foreach (var kind in kinds)
             {
                 if (!_lv.Inventory.ContainsKey(kind)) continue;
                 int left = Remaining(kind);
                 bool sel = _selected == kind && left > 0;
                 var item = Ui.Box(_tray, "Tray " + kind, sel ? Theme.Yellow : left > 0 ? Theme.Hex("FFF3CC") : Theme.Neutral, -1, 76 * k);
                 Ui.Size(item.gameObject, -1, -1, 1);
-                var sample = kind == CellType.Belt ? Cell.Belt(0, 0, 'E') : kind == CellType.Corner ? Cell.Corner(0, 0, 'W', 'S') : new Cell { T = CellType.Bridge };
-                var (tile, decal) = BoardView.SpriteFor(sample);
+                var (tile, decal) = BoardView.SpriteFor(Sample(kind));
                 // Parça görseli (karo tuvali 160×200, elmas alt-orta): ortalanmış, büyük
                 var holder = Ui.Rect(item.transform, "Art");
                 holder.anchorMin = holder.anchorMax = new Vector2(0.4f, 0.5f); holder.sizeDelta = Vector2.zero;
@@ -236,7 +256,9 @@ namespace MinikFabrika.Game
                     var drt = (RectTransform)di.transform; drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f); drt.anchoredPosition = new Vector2(0, 6 * k);
                 }
                 if (left <= 0) ti.color = Theme.A(Color.white, 0.4f);
+                bool plenty = _ws && !CellType.IsMachine(kind);   // atölyede bant/köşe bol: sayaç gösterilmez
                 var badge = Ui.Box(item.transform, "Count", left > 0 ? Theme.Ink : Theme.InkSoft, 40 * k, 30 * k, Art.Pill);
+                badge.gameObject.SetActive(!plenty);
                 var brt2 = (RectTransform)badge.transform; brt2.anchorMin = brt2.anchorMax = new Vector2(1, 1); brt2.pivot = new Vector2(1, 1); brt2.anchoredPosition = new Vector2(-4 * k, -4 * k);
                 var cnt = Ui.Label(badge.transform, "×" + left, (int)(17 * k), Color.white, TextAnchor.MiddleCenter, true);
                 ((RectTransform)cnt.transform).Stretch();
@@ -249,11 +271,16 @@ namespace MinikFabrika.Game
                 drag.Move = MoveGhost;
                 drag.End = pos => { EndGhost(); if (_board.ScreenToCell(pos, out var cell) && cell.HasValue) TryPlace(kk, cell.Value); };
             }
-            Ui.IconButton(_tray, Art.Icon("undo"), Loc.T("common.undo"), Undo, 76 * k, Theme.Neutral);
+            Ui.IconButton(_tray, Art.Icon("undo"), Loc.T("common.undo"), Undo, (kinds.Length > 3 ? 60 : 76) * k, Theme.Neutral);
+            if (kinds.Length > 3) return;   // atölyede yer dar: temizleme yerine her parça tek tek kaldırılır
             var clear = Ui.IconButton(_tray, Art.Icon("trash"), Loc.T("plan.clear_hold"), () => App.Nav.Toast(Loc.T("plan.clear_hold")), 76 * k, Theme.Neutral);
             var hold = clear.gameObject.AddComponent<HoldButton>();
             hold.Seconds = 0.8f; hold.OnHold = ClearBoard;
         }
+
+        private static Cell Sample(string kind) =>
+            kind == CellType.Belt ? Cell.Belt(0, 0, 'E') : kind == CellType.Corner ? Cell.Corner(0, 0, 'W', 'S')
+            : CellType.IsMachine(kind) ? Atolye.NewMachine(kind, 0, 0, 'E') : new Cell { T = kind };
 
         private bool Running => _run != null;
         private Cell PieceAt(Pos p) => _placed.FirstOrDefault(c => c.P == p);
@@ -281,6 +308,13 @@ namespace MinikFabrika.Game
         {
             if (Running) return;
             CloseSheet();
+            if (_ws)
+            {
+                var fixedCell = _lv.FixedAt(p);
+                if (fixedCell != null && fixedCell.T == CellType.Source) { MaterialPicker(fixedCell); return; }
+                var m = PieceAt(p);
+                if (m != null && CellType.IsMachine(m.T)) { MachineSheet(m); return; }
+            }
             var mine = PieceAt(p) ?? _start.FirstOrDefault(s => s.P == p);
             if (mine != null)
             {
@@ -323,6 +357,7 @@ namespace MinikFabrika.Game
             var feed = FeedingSides(p);
             if (kind == CellType.Belt) c = Cell.Belt(p.X, p.Y, feed.Count > 0 ? Dirs.Opp(feed[0]) : 'E');
             else if (kind == CellType.Corner) { char i = feed.Count > 0 ? feed[0] : 'W'; c = Cell.Corner(p.X, p.Y, i, Dirs.Cw(i)); }
+            else if (CellType.IsMachine(kind)) c = Atolye.NewMachine(kind, p.X, p.Y, feed.Count > 0 ? Dirs.Opp(feed[0]) : 'E');
             else c = new Cell { X = p.X, Y = p.Y, T = kind };
             _placed.Add(c);
             _userActed = true; Audio.Play("piece_place"); Haptic.Medium();
@@ -337,6 +372,14 @@ namespace MinikFabrika.Game
             if (Running) return;
             CloseSheet();
             var mine = PieceAt(p);
+            _drawFromMachine = false;
+            if (_ws && mine != null && CellType.IsMachine(mine.T))
+            {
+                // Atölye: makineden sürükleyince çıkışı o yöne döner ve yol oradan çizilir
+                _drawing = true; PushUndo();
+                _drawLast = p; _drawLastIsMine = false; _drawInDir = null; _drawFromMachine = true;
+                return;
+            }
             if (mine != null && !IsPathEnd(mine))
             {
                 _dragging = mine;               // taşı
@@ -393,6 +436,13 @@ namespace MinikFabrika.Game
         private void DrawStep(Pos next)
         {
             char d = DirOf(_drawLast, next);
+            if (_drawFromMachine)
+            {
+                var mc = PieceAt(_drawLast);
+                if (mc == null || _drawInDir.HasValue && d == Dirs.Opp(_drawInDir.Value)) { _drawing = false; RefreshAll(); return; }
+                mc.Dir = d; _drawFromMachine = false;
+                Audio.Play("piece_rotate", 0.5f);
+            }
 #if MF_QA
             Debug.Log($"[QA] step {_drawLast.X},{_drawLast.Y}->{next.X},{next.Y} d={d} mine={_drawLastIsMine} in={_drawInDir} free={IsFree(next)} at={AnyAt(next)?.T}");
 #endif
@@ -421,6 +471,13 @@ namespace MinikFabrika.Game
                     bool mine = PieceAt(next) != null;
                     _drawLast = next; _drawLastIsMine = mine;
                     _drawInDir = mine ? d : OutDir(there);
+                    Audio.Note(_placed.Count + 1, 0.35f);
+                }
+                else if (_ws && there != null && CellType.IsMachine(there.T) && PieceAt(next) != null)
+                {
+                    // Atölye: yol oyuncunun makinesinin içinden geçer; çıkışı bir sonraki adımda belirlenir
+                    if (there.Dir == Dirs.Opp(d)) there.Dir = d;
+                    _drawLast = next; _drawLastIsMine = false; _drawInDir = d; _drawFromMachine = true;
                     Audio.Note(_placed.Count + 1, 0.35f);
                 }
                 else _drawing = false;
@@ -465,8 +522,7 @@ namespace MinikFabrika.Game
         private void StartGhost(string kind, Vector2 screen)
         {
             EndGhost();
-            var sample = kind == CellType.Belt ? Cell.Belt(0, 0, 'E') : Cell.Corner(0, 0, 'W', 'S');
-            _ghost = Ui.Image(App.Nav.Overlay, Art.Tile(BoardView.SpriteFor(sample).tile), _board.TileW * 1.25f, _board.TileW * 1.56f, "Ghost");
+            _ghost = Ui.Image(App.Nav.Overlay, Art.Tile(BoardView.SpriteFor(Sample(kind)).tile), _board.TileW * 1.25f, _board.TileW * 1.56f, "Ghost");
             _ghost.color = new Color(1, 1, 1, 0.85f);
             MoveGhost(screen);
         }
@@ -528,9 +584,12 @@ namespace MinikFabrika.Game
             float dur = App.Config.TickMs / 1000f * (App.Profile.Settings.Speed2x ? 0.5f : 1f);
             _board.ClearParts();
             var steps = new Dictionary<int, int>();
+            _made.Clear();
             while (!_sim.Done)
             {
+                var kinds = _sim.Parts.ToDictionary(pt => pt.Id, pt => Catalog.ToyKey(pt.Shape, pt.Color));
                 var ev = _sim.Step();
+                foreach (var e in ev) if (e.Kind == SimEventKind.Packed && kinds.TryGetValue(e.PartId, out var key)) _made.Add(key);
                 // Müzikli fabrika: her adım tek nota (karmaşa olmasın), parça ilerledikçe melodi yükselir
                 int note = -1; float vol = 0.6f;
                 foreach (var e in ev)
@@ -555,7 +614,7 @@ namespace MinikFabrika.Game
             bool ok = _sim.Result == Fail.Success;
             App.Profile.RecordRun(_lv.Id, ok);
             Analytics.Track("level_run", ("id", _lv.Id), ("pieces", _placed.Count), ("result", _sim.Result), ("ticks", _sim.ResultTick));
-            if (ok) App.StartCoroutine(SuccessMoment()); else OnFail(_sim.Result, _sim.ResultCell);
+            if (ok) App.StartCoroutine(_ws ? WorkshopSuccess() : SuccessMoment()); else OnFail(_sim.Result, _sim.ResultCell);
         }
 
         /// <summary>Durdur ya da arka plana geçiş: planlamaya dönülür. Durdur deneme sayılır, arka plan sayılmaz.</summary>
@@ -586,7 +645,100 @@ namespace MinikFabrika.Game
             App.Save();
             Analytics.Track("level_complete", ("id", _lv.Id), ("stars", result.Stars), ("pieces", _placed.Count), ("attempts", runs));
             yield return new WaitForSecondsRealtime(1.8f);
-            if (!Closed) App.Nav.Show(new ResultScreen(_n, result));
+            if (!Closed) App.Nav.Show(new ResultScreen(_n, result, IsSurprise ? _lv : null));
+        }
+
+        /// <summary>Atölye başarısı: puan yok, sergi var. Yapılan oyuncaklar gösterilir; çocuk kurmaya devam eder.</summary>
+        private IEnumerator WorkshopSuccess()
+        {
+            Audio.Play("melody_done"); Audio.Play("success", 0.7f); Haptic.Success();
+            var outCell = _lv.Cells.First(c => c.T == CellType.Output);
+            _board.Celebrate(outCell.P);
+            _guideVida.sprite = Art.Vida("mutlu");
+            Guide("atl.made", true);
+            var made = _made.Distinct().ToList();
+            var fresh = made.Where(m => !App.Profile.WorkshopMade.Contains(m)).ToList();
+            App.Profile.WorkshopMade.UnionWith(made);
+            SaveDraft();
+            Analytics.Track("ws_made", ("items", string.Join(",", made)), ("new", fresh.Count), ("pieces", _placed.Count));
+            yield return new WaitForSecondsRealtime(1.2f);
+            if (Closed) yield break;
+            var card = App.Nav.Modal(true);
+            Ui.Label(card, Loc.T("atl.made"), 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+            var row = Ui.HStack(card, 24, 0, TextAnchor.MiddleCenter);
+            foreach (var m in made.Take(4))
+            {
+                var (shape, color) = Atolye.Split(m);
+                var ic = Ui.Icon(row, Art.Part(shape, color), made.Count > 2 ? 200 : 280);
+                Fx.PopIn(ic.transform, 0.4f);
+                if (fresh.Contains(m)) Fx.Shimmer(ic);
+            }
+            Ui.Button(card, Loc.T("atl.again"), () => { App.Nav.Close(card); _board.ClearParts(); RefreshAll(); });
+            Ui.Button(card, Loc.T("common.back_factory"), () => { App.Nav.Close(card); App.GoHome(); }, Theme.Neutral, Theme.Ink);
+            Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 30);
+        }
+
+        // ---------------- atölye: malzeme ve makine ayarı ----------------
+        private void MaterialPicker(Cell source)
+        {
+            var p = App.Profile;
+            bool isA = source.P == Atolye.SourceA;
+            var card = App.Nav.Modal(true);
+            Ui.Label(card, Loc.T("atl.pick"), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
+            var options = Atolye.Materials.Where(m => Atolye.MaterialOpen(p, m)).ToList();
+            if (!isA) options.Insert(0, "");
+            RectTransform row = null; int i = 0;
+            foreach (var m in options)
+            {
+                if (i++ % 4 == 0) row = Ui.HStack(card, 18, 0, TextAnchor.MiddleCenter);
+                string cur = isA ? p.WorkshopA : p.WorkshopB;
+                var box = Ui.Box(row, "Mat " + m, m == cur ? Theme.Yellow : Theme.Neutral, 200, 170);
+                var (shape, color) = Atolye.Split(m);
+                if (shape != null) { var ic = Ui.Icon(box.transform, Art.Part(shape, color), 130); ((RectTransform)ic.transform).anchoredPosition = Vector2.zero; }
+                else { var t = Ui.Label(box.transform, Loc.T("atl.empty"), 38, Theme.InkSoft, TextAnchor.MiddleCenter, true); ((RectTransform)t.transform).Stretch(); }
+                var b = box.gameObject.AddComponent<Button>(); b.targetGraphic = box;
+                var mm = m;
+                b.onClick.AddListener(() =>
+                {
+                    Audio.Play("piece_pick");
+                    if (isA) p.WorkshopA = mm; else p.WorkshopB = mm;
+                    App.Save(); App.Nav.Close(card);
+                    var (sh, co) = Atolye.Split(mm);
+                    source.EmitShape = sh ?? "ham"; source.EmitColor = co ?? "none"; source.Count = sh == null ? 0 : Atolye.Emits;
+                    _userActed = true; _readySaid = false;
+                    RefreshAll(); _board.PulseCell(source.P);
+                });
+            }
+        }
+
+        private void MachineSheet(Cell m)
+        {
+            var card = App.Nav.Modal(true);
+            Ui.Label(card, Loc.T("machine." + m.T), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
+            if (m.T == CellType.Painter || m.T == CellType.Cutter)
+            {
+                var row = Ui.HStack(card, 18, 0, TextAnchor.MiddleCenter);
+                var opts = m.T == CellType.Painter ? Atolye.Colors : Atolye.CutTargets;
+                foreach (var o in opts)
+                {
+                    bool sel = m.T == CellType.Painter ? m.Color == o : m.To == o;
+                    var box = Ui.Box(row, "Opt " + o, sel ? Theme.Yellow : Theme.Neutral, 180, 170);
+                    var sp = m.T == CellType.Painter ? Art.Part("top", o) : Art.Part(o, "none");
+                    var ic = Ui.Icon(box.transform, sp, 120); ((RectTransform)ic.transform).anchoredPosition = Vector2.zero;
+                    var b = box.gameObject.AddComponent<Button>(); b.targetGraphic = box;
+                    var oo = o;
+                    b.onClick.AddListener(() =>
+                    {
+                        PushUndo();
+                        if (m.T == CellType.Painter) m.Color = oo; else m.To = oo;
+                        Audio.Play(m.T == CellType.Painter ? "painter" : "cutter", 0.6f);
+                        App.Nav.Close(card); SaveDraft(); RefreshAll(); _board.PulseCell(m.P);
+                    });
+                }
+            }
+            var acts = Ui.HStack(card, 18, 0, TextAnchor.MiddleCenter);
+            var rot = Ui.Button(acts, Loc.T("atl.rotate"), () => { PushUndo(); m.Dir = Dirs.Cw(m.Dir); Audio.Play("piece_rotate"); App.Nav.Close(card); SaveDraft(); RefreshAll(); _board.PulseCell(m.P); }, Theme.Yellow, Theme.Ink, 380, 130, 46, Art.Icon("undo"));
+            var del = Ui.Button(acts, Loc.T("atl.remove"), () => { PushUndo(); _placed.Remove(m); Audio.Play("piece_return"); App.Nav.Close(card); SaveDraft(); RefreshAll(); }, Theme.Neutral, Theme.Red, 380, 130, 46, Art.Icon("trash"));
         }
 
         // ---------------- hata ----------------
@@ -595,7 +747,7 @@ namespace MinikFabrika.Game
             Audio.Play("fail_soft"); Haptic.Light();
             App.Save();
             if (cell.HasValue) { _board.SetOverlay(cell.Value, "error"); _board.ZoomTo(cell, 1.18f); }
-            bool hint = Rules.HintAvailable(App.Config, Mode, Prog.FailedRunsSinceWin);
+            bool hint = !_ws && Rules.HintAvailable(App.Config, Mode, Prog.FailedRunsSinceWin);
             _guideVida.sprite = Art.Vida("saskin");
             Guide(null, true, Loc.T("fail." + kind));
             if (Mode == PlayMode.Apprentice && hint) { _board.ZoomTo(null); ShowHint(); return; }
@@ -614,7 +766,7 @@ namespace MinikFabrika.Game
             Ui.Depth(bg, Theme.Panel, 14);
             var col = Ui.VStack(_sheet, 10 * k, (int)(16 * k), TextAnchor.UpperCenter); ((RectTransform)col).Stretch(x0, 0, x0, 0);
             Ui.Label(col, Loc.T("run.fail_title"), (int)(24 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
-            Ui.Label(col, Loc.T("run.no_penalty"), (int)(15 * k), Theme.InkSoft, TextAnchor.MiddleCenter);
+            if (!_ws) Ui.Label(col, Loc.T("run.no_penalty"), (int)(15 * k), Theme.InkSoft, TextAnchor.MiddleCenter);
             var btns = Ui.HStack(col, 12 * k, 0);
             var edit = Ui.Button(btns, Loc.T("run.edit"), () => { CloseSheet(); _board.ZoomTo(null); RefreshAll(); }, Theme.Yellow, Theme.Ink, -1, 64 * k, (int)(24 * k));
             Ui.Size(edit.gameObject, -1, 64 * k, 1);
@@ -624,6 +776,7 @@ namespace MinikFabrika.Game
             }, hint ? Theme.Teal : Theme.Neutral, hint ? Color.white : Theme.InkSoft, -1, 64 * k, (int)(20 * k), Art.Icon(hint ? "hint" : "lightbulb_off"));
             Ui.Size(hb.gameObject, -1, 64 * k, 1);
             hb.interactable = hint;
+            hb.gameObject.SetActive(!_ws);
             Fx.Move(_sheet, new Vector2(0, -220 * k), Vector2.zero, 0.3f, Ease.OutCubic);
         }
 

@@ -337,6 +337,36 @@ u("parent.reset_done", "İlerleme sıfırlandı.", "Progress reset.")
 u("factory.vida_can_decor", "Jetonların var! Süsle'ye bas.", "You have coins! Tap Decorate.")
 u("newel.belt.1", "Bant parçayı taşır.", "A belt carries the piece.")
 
+# ---- v0.3: Atölye, tam sürüm, sürpriz sipariş, diller ----
+u("atl.title", "Atölye", "Workshop", "v0.3")
+u("atl.order", "Ne istersen yap! Sandığa dokun, malzeme seç.", "Make anything! Tap a crate to pick what's inside.", "v0.3")
+u("atl.hint", "Sandıktan sepete bir yol çiz.", "Draw a path from a crate to the basket.", "v0.3")
+u("atl.pick", "Sandıkta ne olsun?", "What goes in the crate?", "v0.3")
+u("atl.empty", "Boş", "Empty", "v0.3")
+u("atl.machine", "Makineyi ayarla", "Set up the machine", "v0.3")
+u("atl.rotate", "Çevir", "Turn", "v0.3")
+u("atl.remove", "Kaldır", "Remove", "v0.3")
+u("atl.made", "Bunu sen yaptın!", "You made this!", "v0.3")
+u("atl.again", "Devam et", "Keep building", "v0.3")
+u("atl.locked", "Atölye {n}. bölümden sonra açılır.", "The Workshop opens after level {n}.", "v0.3")
+u("atl.button", "Atölye", "Workshop", "v0.3")
+u("atl.vida", "Atölye'de istediğini yapabilirsin!", "In the Workshop you can make anything!", "v0.3")
+u("sur.title", "Sürpriz sipariş!", "Surprise order!", "v0.3")
+u("sur.board", "Parlak oyuncak ödüllü", "Win a shiny toy", "v0.3")
+u("sur.vida", "Sürpriz sipariş geldi! Bitirince parlak oyuncak senin.", "A surprise order! Finish it to win a shiny toy.", "v0.3")
+u("lock.title", "Bu siparişler tam sürümde", "These orders are in the full version", "v0.3")
+u("lock.body", "Bir büyüğüne göster. Atölye'de oynamaya devam edebilirsin!", "Show a grown-up. You can keep playing in the Workshop!", "v0.3")
+u("lock.parent", "Büyüğüme göster", "Show a grown-up", "v0.3")
+u("lock.workshop", "Atölye'ye git", "Go to the Workshop", "v0.3")
+u("parent.full", "Tam sürüm", "Full version", "v0.3")
+u("parent.full_desc", "Bölüm {a}–{b} ve gelecek katlar. Tek seferlik ödeme; abonelik ve reklam yok.", "Levels {a}–{b} and future floors. One-time payment; no subscription, no ads.", "v0.3")
+u("parent.full_buy", "Satın al · {price}", "Buy · {price}", "v0.3")
+u("parent.full_owned", "Tam sürüm açık", "Full version unlocked", "v0.3")
+u("iap.ok_title", "Tam sürüm açıldı", "Full version is on", "v0.3")
+u("iap.ok_body", "Teşekkürler! Tüm siparişler artık açık.", "Thank you! All orders are now open.", "v0.3")
+u("iap.pending_body", "Aile düzenleyicisinin onayı istendi. Onaylanınca tam sürüm kendiliğinden açılır.", "We asked the family organizer to approve. The full version opens by itself once approved.", "v0.3")
+u("iap.unavailable", "Mağazaya şu an ulaşılamıyor. Biraz sonra tekrar deneyin.", "The store can't be reached right now. Please try again later.", "v0.3")
+
 def main():
     keys = [k for k, *_ in S]
     assert len(keys) == len(set(keys)), "çift anahtar"
@@ -354,6 +384,19 @@ def main():
     for lang, idx in (("tr", 2), ("en", 3)):
         with open(os.path.join(HERE, f"{lang}.json"), "w", encoding="utf-8") as fh:
             json.dump({r[0]: r[idx] for r in S}, fh, ensure_ascii=False, indent=1)
+    # Çeviriler (i18n/*.json): eksik anahtar İngilizceye düşer; yer tutucular kaynakla aynı olmalı
+    en = {r[0]: r[3] for r in S}
+    for lang in ("es", "de", "ar"):
+        tr_ = json.load(open(os.path.join(HERE, "i18n", f"{lang}.json"), encoding="utf-8"))
+        for k, v in tr_.items():
+            base = en.get(k)
+            if base is None:
+                assert k.startswith("color."), (lang, "bilinmeyen anahtar", k)   # cinsiyet/çekim biçimleri (color.red.top)
+                continue
+            assert set(re.findall(r"\{\w+\}", v)) == set(re.findall(r"\{\w+\}", base)), (lang, k)
+        out = dict(en); out.update(tr_)
+        with open(os.path.join(HERE, f"{lang}.json"), "w", encoding="utf-8") as fh:
+            json.dump(out, fh, ensure_ascii=False, indent=1)
     print(len(S), "metin")
 
 if __name__ == "__main__":

@@ -182,9 +182,9 @@ namespace MinikFabrika.Core
         /// <summary>"kırmızı top ×1": renk yoksa sıfat düşer.</summary>
         public string OrderItem(string shape, string color, int n)
         {
-            var c = color == "none" || string.IsNullOrEmpty(color) ? "" : this["color." + color];
+            var c = color == "none" || string.IsNullOrEmpty(color) ? "" : Has($"color.{color}.{shape}") ? this[$"color.{color}.{shape}"] : this["color." + color];   // cinsiyet/çekim (es, de, ar)
             var s = this["shape." + shape];
-            var txt = F("order.item", ("color", c), ("shape", s), ("n", n)).Trim();
+            var txt = System.Text.RegularExpressions.Regex.Replace(F("order.item", ("color", c), ("shape", s), ("n", n)), " {2,}", " ").Trim();
             return txt.Length > 0 ? char.ToUpper(txt[0], Lang == "tr" ? new System.Globalization.CultureInfo("tr-TR") : System.Globalization.CultureInfo.InvariantCulture) + txt.Substring(1) : txt;
         }
     }

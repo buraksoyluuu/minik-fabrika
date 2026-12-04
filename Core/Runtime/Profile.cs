@@ -50,6 +50,11 @@ namespace MinikFabrika.Core
         public double PlayedSec;
         public long RestUntilUnix;
         public bool Club, NoAds;
+        /// <summary>Tam sürüm (tek seferlik satın alma; ebeveyn kapısı arkasında).</summary>
+        public bool Full;
+        public string WorkshopA = "ham_none", WorkshopB = "";
+        public HashSet<string> WorkshopMade = new HashSet<string>();
+        public bool HasFull => Full || Club;
         public string InstallId = Guid.NewGuid().ToString();
 
         public PlayMode Mode => Ages.Mode(Age);
@@ -113,6 +118,7 @@ namespace MinikFabrika.Core
             {
                 var parts = lv.Reward.Split(':');
                 if (parts[0] == "shiny" && r.Stars == 3 && Rare.Add(parts[1])) r.Shiny = parts[1];
+                if (parts[0] == "gift" && Rare.Add(parts[1])) r.Shiny = parts[1];
                 if (parts[0] == "costume" && Costumes.Add(parts[1])) { r.Costume = parts[1]; Costume = parts[1]; }
             }
             return r;
@@ -174,7 +180,8 @@ namespace MinikFabrika.Core
                     ["share"] = s.ShareEnabled.HasValue ? (object)s.ShareEnabled.Value : null,
                 },
                 ["session"] = new Dictionary<string, object> { ["playedSec"] = PlayedSec, ["restUntil"] = RestUntilUnix },
-                ["club"] = Club, ["noAds"] = NoAds, ["installId"] = InstallId,
+                ["club"] = Club, ["noAds"] = NoAds, ["full"] = Full, ["installId"] = InstallId,
+                ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(),
             };
         }
 
@@ -192,7 +199,10 @@ namespace MinikFabrika.Core
                 Coins = I(j.TryGetValue("coins", out var c) ? c : 0),
                 Toys = Set("toys"), Rare = Set("rare"), NewToys = Set("newToys"), Costumes = Set("costumes"), SeenIntros = Set("intros"),
                 Costume = j.TryGetValue("costume", out var cs) ? cs as string ?? "" : "",
-                Club = B(j, "club", false), NoAds = B(j, "noAds", false),
+                Club = B(j, "club", false), NoAds = B(j, "noAds", false), Full = B(j, "full", false),
+                WorkshopA = j.TryGetValue("wsA", out var wa) && wa is string was ? was : "ham_none",
+                WorkshopB = j.TryGetValue("wsB", out var wb) && wb is string wbs ? wbs : "",
+                WorkshopMade = Set("wsMade"),
                 InstallId = j.TryGetValue("installId", out var iid) && iid is string ids ? ids : Guid.NewGuid().ToString(),
             };
             if (j.TryGetValue("levels", out var lv) && lv is Dictionary<string, object> lvd)

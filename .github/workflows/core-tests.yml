@@ -19,12 +19,14 @@ jobs:
       - name: Birim testleri (simülasyon vektörleri, kurallar, kayıt, ebeveyn kapısı)
         run: dotnet run --project Core.Tests -c Release
       - name: Unity katmanı tip kontrolü (stub UnityEngine)
-        run: dotnet build Tools/UnityTypecheck/MinikFabrika.UnityTypecheck.csproj -c Release
+        run: |
+          dotnet build Tools/UnityTypecheck/MinikFabrika.UnityTypecheck.csproj -c Release
+          dotnet build Tools/UnityTypecheck/MinikFabrika.UnityTypecheck.csproj -c Release -p:DefineConstants=MF_IAP   # mağaza katmanı (Unity IAP imzaları)
       - name: Oyundaki veri dosyaları kaynakla aynı
         run: |
           for f in Data/levels/k1_*.json; do cmp "$f" "Unity/MinikFabrika/Assets/MinikFabrika/Resources/levels/$(basename $f)"; done
           cmp Data/recipes.json Unity/MinikFabrika/Assets/MinikFabrika/Resources/recipes.json
-          for l in tr en; do cmp Data/loc/$l.json Unity/MinikFabrika/Assets/MinikFabrika/Resources/loc/$l.json; done
+          for l in tr en es de ar; do cmp Data/loc/$l.json Unity/MinikFabrika/Assets/MinikFabrika/Resources/loc/$l.json; done
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
