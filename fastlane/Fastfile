@@ -12,6 +12,7 @@ ANDROID_ID = ENV["MF_ANDROID_PACKAGE"].to_s.empty? ? "com.kilimgames.minikfabrik
 
 platform :ios do
   lane :beta do
+    UI.user_error!("APPSTORE_KEY_ID değişkeni boş (repo Settings › Variables)") if ENV["APPSTORE_KEY_ID"].to_s.empty?
     key_path = File.expand_path("AuthKey.p8")
     # Secret yapıştırılırken satır sonları kaybolabiliyor: gövdeyi ayıklayıp PEM'i yeniden kur.
     raw = ENV.fetch("APPSTORE_P8").strip

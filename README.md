@@ -23,15 +23,24 @@ cd Tools/levels && python validate_levels.py
 ```
 Unity Hub › Add › `Unity/MinikFabrika` → menü **Minik Fabrika › Proje ayarlarını uygula** → Play.
 
-## Sürüm (Kilim ile aynı akış)
-Actions › **Beta build** › Run workflow (`android` / `ios` / `both`):
-- Android: `mf-android-apk` artifact'ı → telefona elle kurulum. AAB de üretilir.
-- iOS: Xcode projesi → fastlane → **TestFlight**.
+## Sürüm
+Minik Fabrika kendi reposunda, kendi anahtarlarıyla derlenir; başka bir projeye bağımlılığı yoktur.
 
-Gerekenler (repo Settings):
-- Secrets: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`, `APPSTORE_P8`, `APPLE_DIST_CERT` (Kilim'dekilerle aynı), `ANDROID_SIGNING` (*Setup signing* iş akışı bir kez üretir), `GOOGLE_PLAY_JSON` (isteğe bağlı).
-- Variables: `MF_BUNDLE_ID` (iOS), `MF_ANDROID_PACKAGE` (Android). Boşsa `app.minikfabrika.game` / `com.kilimgames.minikfabrika`.
-- App Store Connect'te bu bundle ID ile uygulama kaydı (TestFlight yüklemesi için şart).
+Actions › **Beta build** › Run workflow (dal ya da etiket seçilir):
+- Android: `mf-android-apk-<n>` artifact'ı → telefona elle kurulum. Play için "aab" işaretlenir.
+- iOS: Xcode projesi → fastlane → **TestFlight** ("Ekip" dahili grubuna otomatik dağıtılır).
+
+| Tür | Ad | Kaynak |
+|---|---|---|
+| Secret | `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` | Unity hesabı / `.ulf` lisans dosyası |
+| Secret | `APPSTORE_P8` | App Store Connect › Users and Access › Integrations › "Minik Fabrika CI" anahtarı |
+| Secret | `APPLE_DIST_CERT` | Boşsa ilk iOS build'i üretir (`dist-cert` artifact'ı, 1 gün) |
+| Secret | `ANDROID_SIGNING` | *Setup signing (bir kez)* iş akışı |
+| Secret | `GOOGLE_PLAY_JSON` | İsteğe bağlı, Play internal test |
+| Variable | `APPSTORE_KEY_ID` | Yukarıdaki API anahtarının kimliği |
+| Variable | `MF_BUNDLE_ID`, `MF_ANDROID_PACKAGE` | Boşsa `app.minikfabrika.game` / `com.kilimgames.minikfabrika` |
+
+Kurallar: repo private; `main` korumalı, `core-tests` geçmeden birleştirilmez; Dependabot action'ları aylık günceller.
 
 ## Çocuk güvenliği (MVP)
 Reklam SDK'sı, izleme, ATT, hesap, sohbet yok. Kayıt cihazda (A/B + CRC). Satın alma ve dış bağlantılar ebeveyn kapısının arkasında.

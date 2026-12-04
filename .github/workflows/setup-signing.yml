@@ -1,29 +1,17 @@
-# Kalıcı imza malzemesini BİR KEZ üretir (tekrar çalıştırılırsa yeni anahtar üretir, Play'e yüklendikten sonra
-# Android anahtarı değiştirilmemeli).
-#  - ANDROID_SIGNING: Android yükleme anahtarı (keystore + şifreler), yeni üretilir.
-#  - APPLE_DIST_CERT: iOS dağıtım sertifikası + özel anahtarı; cert_run_id verilirse o çalıştırmanın dist-cert
-#    artifact'ından alınır (Apple'da yeni sertifika üretilmez).
-# Çıktı: "signing-secrets" artifact'ı (1 gün). İçindeki her .txt dosyasının adı secret adıdır, içeriği değeridir.
+# Android yükleme anahtarını BİR KEZ üretir (tekrar çalıştırılırsa yeni anahtar üretir; Play'e yüklendikten
+# sonra değiştirilmemeli). Çıktı: "signing-secrets" artifact'ı (1 gün), içindeki ANDROID_SIGNING.txt içeriği
+# aynı adlı secret'a yapıştırılır, sonra artifact silinir. Repo private olmalı.
 name: Setup signing (bir kez)
 on:
   workflow_dispatch:
-    inputs:
-      cert_run_id:
-        description: "dist-cert artifact'ı olan Beta build çalıştırmasının numarası"
-        default: ""
+permissions:
+  contents: read
 jobs:
   generate:
     runs-on: ubuntu-latest
-    permissions: { contents: read, actions: read }
+    timeout-minutes: 5
     steps:
-      - if: inputs.cert_run_id != ''
-        uses: actions/download-artifact@v4
-        with:
-          name: dist-cert
-          path: dist-cert-in
-          run-id: ${{ inputs.cert_run_id }}
-          github-token: ${{ github.token }}
-      - name: Anahtarları üret
+      - name: Anahtarı üret
         run: |
           set -euo pipefail
           umask 077
@@ -39,8 +27,6 @@ jobs:
           blob = {"keystore": ks, "storepass": p, "alias": "minikfabrika-upload", "keypass": p}
           open("out/ANDROID_SIGNING.txt", "w").write(base64.b64encode(json.dumps(blob).encode()).decode())
           PY
-          if [ -f dist-cert-in/APPLE_DIST_CERT.txt ]; then cp dist-cert-in/APPLE_DIST_CERT.txt out/; fi
           keytool -list -keystore minikfabrika-upload.keystore -storepass "$pass" | grep -i "SHA-256" || true
-          ls -la out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with: { name: signing-secrets, path: out, retention-days: 1 }

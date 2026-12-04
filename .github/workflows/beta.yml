@@ -1,70 +1,70 @@
-# Test build'leri. Elle tetiklenir: Actions › Beta build › Run workflow.
-#  - Android: APK (telefona doğrudan kurulum) artifact olarak indirilir; Play anahtarı varsa AAB internal teste de gider.
-#  - iOS: Unity Xcode projesi → macOS'ta otomatik imzalama (App Store Connect API anahtarı) → TestFlight.
-# Değişkenler (vars): MF_BUNDLE_ID, MF_ANDROID_PACKAGE.
-# Secret'lar: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD; iOS: APPSTORE_P8, APPLE_DIST_CERT;
-# Android: ANDROID_SIGNING (kalıcı yükleme anahtarı), GOOGLE_PLAY_JSON (varsa AAB Play internal teste gider).
-# ANDROID_SIGNING ve APPLE_DIST_CERT "Setup signing (bir kez)" iş akışıyla üretilir.
+# Test build'leri. Elle tetiklenir: Actions › Beta build › Run workflow (dal/etiket seçilerek).
+#  - Android: APK (telefona elle kurulum) artifact olarak. AAB yalnızca "aab" işaretlenirse (Play'e çıkarken).
+#  - iOS: Unity Xcode projesi → macOS'ta elle imzalama (App Store Connect API anahtarı) → TestFlight.
+# Secret'lar: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD, APPSTORE_P8, APPLE_DIST_CERT, ANDROID_SIGNING,
+#             GOOGLE_PLAY_JSON (isteğe bağlı).
+# Değişkenler (vars): APPSTORE_KEY_ID (zorunlu), MF_BUNDLE_ID, MF_ANDROID_PACKAGE (boşsa BuildScript varsayılanı).
+# ANDROID_SIGNING "Setup signing (bir kez)" ile üretilir. APPLE_DIST_CERT boşsa ilk iOS çalıştırması üretir
+# (dist-cert artifact'ı, 1 gün) — repo private olmalı.
 name: Beta build
+run-name: "Beta ${{ inputs.platforms }} · ${{ github.ref_name }} @ ${{ github.sha }}"
 on:
   workflow_dispatch:
     inputs:
       platforms:
-        description: "android, ios ya da both"
+        description: "Platform"
+        type: choice
+        options: [both, android, ios]
         default: both
+      aab:
+        description: "Android AAB de üret (Play'e yükleme için)"
+        type: boolean
+        default: false
       ios_run_id:
-        description: "Dolu ise iOS Unity build'i atlanır, bu çalıştırmanın Xcode projesi TestFlight'a yüklenir"
+        description: "Dolu ise iOS Unity build'i atlanır, o çalıştırmanın Xcode projesi TestFlight'a yüklenir"
         default: ""
-      cert_run_id:
-        description: "APPLE_DIST_CERT secret'ı yoksa sertifikayı bu çalıştırmanın dist-cert artifact'ından al"
-        default: ""
+concurrency:
+  group: beta-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
 env:
   MF_BUILD: ${{ github.run_number }}
-  # Paket kimlikleri: Settings › Variables (yoksa BuildScript varsayılanı)
   MF_BUNDLE_ID: ${{ vars.MF_BUNDLE_ID }}
   MF_ANDROID_PACKAGE: ${{ vars.MF_ANDROID_PACKAGE }}
 jobs:
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with: { dotnet-version: '8.0.x' }
       - run: dotnet run --project Core.Tests -c Release
       - run: dotnet build Tools/UnityTypecheck/MinikFabrika.UnityTypecheck.csproj -c Release
 
-  meta:
-    runs-on: ubuntu-latest
-    outputs:
-      play: ${{ steps.m.outputs.play }}
-    steps:
-      - id: m
-        env: { PLAY: "${{ secrets.GOOGLE_PLAY_JSON }}", SIGN: "${{ secrets.ANDROID_SIGNING }}" }
-        run: echo "play=$([ -n "$PLAY" ] && [ -n "$SIGN" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
   android:
-    needs: [tests, meta]
+    needs: tests
     if: inputs.platforms != 'ios'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        kind: [apk, aab]
+        kind: ${{ inputs.aab && fromJSON('["apk","aab"]') || fromJSON('["apk"]') }}
     steps:
-      - name: Bu tür gerekli mi?
-        id: want
-        run: echo "go=true" >> "$GITHUB_OUTPUT"   # AAB her zaman: Play'e elle/otomatik yükleme için
-      - if: steps.want.outputs.go == 'true'
-        uses: jlumbroso/free-disk-space@v1.3.1
+      - uses: jlumbroso/free-disk-space@v1.3.1
         with: { tool-cache: false, android: true, large-packages: false }
-      - if: steps.want.outputs.go == 'true'
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Yükleme anahtarı (ANDROID_SIGNING)
-        if: steps.want.outputs.go == 'true'
         id: sign
         env: { SIGN: "${{ secrets.ANDROID_SIGNING }}" }
         run: |
-          if [ -z "$SIGN" ]; then echo "ANDROID_SIGNING yok: APK hata ayıklama anahtarıyla imzalanır (güncellemede önce kaldırmak gerekir)"; exit 0; fi
+          if [ -z "$SIGN" ]; then
+            if [ "${{ matrix.kind }}" = "aab" ]; then echo "::error::AAB için ANDROID_SIGNING gerekli"; exit 1; fi
+            echo "::warning::ANDROID_SIGNING yok: APK hata ayıklama anahtarıyla imzalanır (güncellemede önce kaldırmak gerekir)"; exit 0
+          fi
           python3 - <<'PY'
           import base64, json, os
           d = json.loads(base64.b64decode(os.environ["SIGN"]))
@@ -73,15 +73,14 @@ jobs:
                   if k != "alias": print(f"::add-mask::{d[k]}")
                   o.write(f"{k}={d[k]}\n")
           PY
-      - if: steps.want.outputs.go == 'true'
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: Unity/MinikFabrika/Library
-          key: Library-Android-${{ hashFiles('Unity/MinikFabrika/Packages/manifest.json') }}
+          key: Library-Android-${{ hashFiles('Unity/MinikFabrika/Packages/manifest.json', 'Unity/MinikFabrika/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-Android-
       - name: Paket kimlikleri (vars → Unity)
         run: printf "MF_BUNDLE_ID=%s\nMF_ANDROID_PACKAGE=%s\n" "$MF_BUNDLE_ID" "$MF_ANDROID_PACKAGE" > Unity/MinikFabrika/ProjectSettings/mf_ids.txt
-      - if: steps.want.outputs.go == 'true'
-        uses: game-ci/unity-builder@v4
+      - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -100,16 +99,17 @@ jobs:
           androidKeystorePass: ${{ steps.sign.outputs.storepass }}
           androidKeyaliasName: ${{ steps.sign.outputs.alias }}
           androidKeyaliasPass: ${{ steps.sign.outputs.keypass }}
-      - if: steps.want.outputs.go == 'true' && matrix.kind == 'apk'
-        uses: actions/upload-artifact@v4
-        with: { name: mf-android-apk, path: build/Android/*.apk, retention-days: 30 }
-      - if: matrix.kind == 'aab'
-        uses: actions/upload-artifact@v4
-        with: { name: mf-android-aab, path: build/Android/*.aab, retention-days: 30 }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mf-android-${{ matrix.kind }}-${{ github.run_number }}
+          path: build/Android/*.${{ matrix.kind }}
+          retention-days: 30
+          if-no-files-found: error
       - name: Google Play internal test
-        if: matrix.kind == 'aab' && needs.meta.outputs.play == 'true'
+        if: matrix.kind == 'aab'
         env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
         run: |
+          if [ -z "$GOOGLE_PLAY_JSON" ]; then echo "GOOGLE_PLAY_JSON yok: AAB yalnızca artifact olarak kaldı"; exit 0; fi
           gem install fastlane --no-document
           fastlane android internal
 
@@ -117,14 +117,16 @@ jobs:
     needs: tests
     if: inputs.platforms != 'android' && inputs.ios_run_id == ''
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: jlumbroso/free-disk-space@v1.3.1
         with: { tool-cache: false, android: true, large-packages: false }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/cache@v4
         with:
           path: Unity/MinikFabrika/Library
-          key: Library-iOS-${{ hashFiles('Unity/MinikFabrika/Packages/manifest.json') }}
+          key: Library-iOS-${{ hashFiles('Unity/MinikFabrika/Packages/manifest.json', 'Unity/MinikFabrika/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-iOS-
       - name: Paket kimlikleri (vars → Unity)
         run: printf "MF_BUNDLE_ID=%s\nMF_ANDROID_PACKAGE=%s\n" "$MF_BUNDLE_ID" "$MF_ANDROID_PACKAGE" > Unity/MinikFabrika/ProjectSettings/mf_ids.txt
       - uses: game-ci/unity-builder@v4
@@ -138,39 +140,33 @@ jobs:
           targetPlatform: iOS
           buildMethod: MinikFabrika.EditorTools.BuildScript.BuildFromCommandLine
           buildName: MinikFabrika
-      - uses: actions/upload-artifact@v4
-        with: { name: ios-xcode, path: build/iOS, retention-days: 3 }
+      - uses: actions/upload-artifact@v5
+        with: { name: ios-xcode, path: build/iOS, retention-days: 3, if-no-files-found: error }
 
   testflight:
     needs: ios
     if: always() && inputs.platforms != 'android' && (needs.ios.result == 'success' || inputs.ios_run_id != '')
     runs-on: macos-latest
-    permissions: { contents: read, actions: read }
+    timeout-minutes: 45
     steps:
       - uses: maxim-lobanov/setup-xcode@v1
         with: { xcode-version: latest-stable }
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with:
           name: ios-xcode
           path: build/iOS
           run-id: ${{ inputs.ios_run_id || github.run_id }}
           github-token: ${{ github.token }}
-      - if: inputs.cert_run_id != ''
-        uses: actions/download-artifact@v4
-        with:
-          name: dist-cert
-          path: dist-cert-in
-          run-id: ${{ inputs.cert_run_id }}
-          github-token: ${{ github.token }}
       - run: gem install fastlane --no-document
       - run: fastlane ios beta
         env:
-          APPSTORE_KEY_ID: U4H4GYWYG8                               # Kilim ile aynı ekip anahtarı (gizli değil)
+          APPSTORE_KEY_ID: ${{ vars.APPSTORE_KEY_ID }}
           APPSTORE_ISSUER_ID: 3da5eccb-1939-4eb8-9db6-8ebf7aee4c9a   # ekip kimliği (gizli değil)
           APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
           APPLE_DIST_CERT: ${{ secrets.APPLE_DIST_CERT }}
           APPLE_TEAM_ID: 3UTU4G8NGA
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: dist-cert, path: dist-cert, retention-days: 7, if-no-files-found: ignore }
+      - name: Yeni dağıtım sertifikası (yalnızca APPLE_DIST_CERT boşken üretilir)
+        if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: dist-cert, path: dist-cert, retention-days: 1, if-no-files-found: ignore }
