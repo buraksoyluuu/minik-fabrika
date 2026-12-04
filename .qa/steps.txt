@@ -1,11 +1,34 @@
-wait 40
-shot t01_kapi
-qa reset;age=7
-shot t02_fabrika
-qa reset;age=10;done=2;seen=all;screen=plan:3
-shot t03_plan
-qa reset;age=10;done=5;screen=result:6
+wait 35
+shot f01_kapi
+tap 0.5 0.783
+wait 4
+tap 0.806 0.344
+wait 4
+tap 0.75 0.292
+wait 4
+tap 0.608 0.456
+wait 1
+tap 0.38 0.94
+wait 6
+tap 0.5 0.832
+wait 4
+shot f02_l2_cirak
+path 0.285 0.432 0.608 0.506
+wait 2
+shot f03_l2_cirak_cizildi
+tap 0.38 0.94
 wait 3
-shot t04_sonuc
-qa reset;age=7;done=6;screen=shelf
-shot t05_raf
+shot f04_l2_basari
+qa reset;age=10;done=2;seen=all;screen=plan:3
+path 0.356 0.401 0.548 0.445 0.452 0.467 0.356 0.49
+wait 1
+tap 0.38 0.94
+wait 2
+shot f05_l3_calisiyor
+wait 4
+shot f06_l3_sonuc
+qa reset;age=10;done=10;screen=newel:11
+wait 3
+shot f07_birlestirici
+qa reset;lang=tr;age=6;done=3;seen=all;screen=plan:4
+shot f08_tr_cirak_l4
