@@ -186,6 +186,9 @@ namespace MinikFabrika.EditorTools
             int vi = Array.IndexOf(cl, "-androidVersionCode");
             if (vi >= 0 && vi + 1 < cl.Length && int.TryParse(cl[vi + 1], out var vcode) && vcode > 0)
                 PlayerSettings.Android.bundleVersionCode = vcode;
+            // Test APK'sı (mağazaya gitmez): emülatörde çalışsın diye x86_64 de içerir ve QA kancası (MF_QA) derlenir.
+            bool testApk = target == BuildTarget.Android && !EditorUserBuildSettings.buildAppBundle;
+            if (testApk) PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
@@ -193,6 +196,7 @@ namespace MinikFabrika.EditorTools
                 locationPathName = path,
                 target = target,
                 options = BuildOptions.None,
+                extraScriptingDefines = testApk ? new[] { "MF_QA" } : null,
             });
             Debug.Log($"[MF] Build {target}: {report.summary.result}, {report.summary.totalSize / (1024 * 1024)} MB → {path}");
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);

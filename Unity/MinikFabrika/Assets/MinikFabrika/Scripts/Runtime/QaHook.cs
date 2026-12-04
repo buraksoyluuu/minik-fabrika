@@ -1,0 +1,106 @@
+#if MF_QA
+using System;
+using System.Linq;
+using MinikFabrika.Core;
+using UnityEngine;
+
+namespace MinikFabrika.Game
+{
+    /// <summary>
+    /// Yalnız test APK'sında (MF_QA; mağaza build'lerinde derlenmez). Emülatör testi:
+    ///   adb shell am start -n PKG/ACT --es qa "reset;age=7;done=3;draft=solution:4;screen=plan:4"
+    /// Komutlar ; ile: reset | age=N | intro | done=N (1..N üç yıldızla) | coins=N | seen=all |
+    ///   draft=solution:N | draft=wrong:N | break | screen=door|age|factory|plan:N|newel:N|shelf|settings|parent|break|result:N
+    /// </summary>
+    public static class QaHook
+    {
+        public static string Read()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var act = up.GetStatic<AndroidJavaObject>("currentActivity");
+                using var intent = act.Call<AndroidJavaObject>("getIntent");
+                var qa = intent.Call<string>("getStringExtra", "qa");
+                intent.Call("removeExtra", "qa");
+                return qa;
+            }
+            catch (Exception e) { Debug.LogWarning("[QA] " + e.Message); return null; }
+#else
+            return Environment.GetEnvironmentVariable("MF_QA");
+#endif
+        }
+
+        /// <summary>Profili hazırlar; gösterilecek ekranı döndürür (null: normal akış).</summary>
+        public static string Apply(App app, string qa)
+        {
+            string screen = null;
+            foreach (var raw in qa.Split(';'))
+            {
+                var cmd = raw.Trim(); if (cmd.Length == 0) continue;
+                var kv = cmd.Split(new[] { '=' }, 2);
+                var k = kv[0]; var v = kv.Length > 1 ? kv[1] : "";
+                var p = app.Profile;
+                switch (k)
+                {
+                    case "reset": app.Store.DeleteAll(); app.ResetProfileForQa(); break;
+                    case "age": p.Age = Ages.FromAge(int.Parse(v)); p.IntroSeen = true; break;
+                    case "intro": p.IntroSeen = true; break;
+                    case "coins": p.Coins = int.Parse(v); break;
+                    case "seen": foreach (var e in Catalog.NewElementIntro.Values) p.SeenIntros.Add(e); break;
+                    case "done":
+                        for (int n = 1; n <= int.Parse(v); n++)
+                        {
+                            var lv = app.Level(n);
+                            if (lv == null) continue;
+                            p.RecordRun(lv.Id, true);
+                            p.Complete(lv, lv.Par, 1, app.Config);
+                            if (Catalog.NewElementIntro.TryGetValue(n, out var el)) p.SeenIntros.Add(el);
+                        }
+                        break;
+                    case "draft":
+                    {
+                        var parts = v.Split(':');
+                        var lv = app.Level(int.Parse(parts[1]));
+                        var cells = lv.StartSolution.Concat(lv.Solution).Select(c => c.Clone()).ToList();
+                        if (parts[0] == "wrong" && cells.Count > 0) cells[cells.Count - 1].RotateCw();
+                        p.P(lv.Id).Draft = cells;
+                        break;
+                    }
+                    case "break": p.Settings.BreakEnabled = true; p.Settings.BreakMinutes = 10; BreakRules.StartRest(p, app.Config, App.Now); break;
+                    case "screen": screen = v; break;
+                }
+            }
+            app.Save();
+            Debug.Log("[QA] uygulandı: " + qa);
+            return screen;
+        }
+
+        public static void Show(App app, string screen)
+        {
+            var parts = screen.Split(':');
+            int n = parts.Length > 1 ? int.Parse(parts[1]) : 1;
+            switch (parts[0])
+            {
+                case "door": app.Nav.Show(new DoorScreen()); break;
+                case "age": app.Nav.Show(new AgeScreen(false)); break;
+                case "plan": app.Nav.Show(new PlanScreen(n)); break;
+                case "newel": app.Nav.Show(new NewElementScreen(n, Catalog.NewElementIntro[n])); break;
+                case "shelf": app.Nav.Show(new ShelfScreen()); break;
+                case "settings": app.Nav.Show(new SettingsScreen()); break;
+                case "parent": app.Nav.Show(new ParentScreen()); break;
+                case "break": app.Nav.Show(new BreakScreen()); break;
+                case "result":
+                {
+                    var lv = app.Level(n);
+                    var r = app.Profile.Complete(lv, lv.Par, 1, app.Config);
+                    app.Nav.Show(new ResultScreen(n, r));
+                    break;
+                }
+                default: app.GoHome(); break;
+            }
+        }
+    }
+}
+#endif

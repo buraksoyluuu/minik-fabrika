@@ -64,9 +64,21 @@ namespace MinikFabrika.Game
         private void Start()
         {
             if (GameConfig.CompareVersions(Application.version, Config.MinSupportedVersion) < 0) { Nav.Show(new UpdateRequiredScreen()); return; }
+#if MF_QA
+            var qa = QaHook.Read();
+            if (!string.IsNullOrEmpty(qa))
+            {
+                var screen = QaHook.Apply(this, qa);
+                if (screen != null) { QaHook.Show(this, screen); return; }
+            }
+#endif
             GoHome(first: true);
             if (SaveWasRecovered) States.Show(this, "save_recovered", null);
         }
+
+#if MF_QA
+        public void ResetProfileForQa() { Profile = new Profile(); Profile.InstallId = Guid.NewGuid().ToString("N"); }
+#endif
 
         public void ApplySettings()
         {
