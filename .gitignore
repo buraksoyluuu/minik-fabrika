@@ -33,3 +33,7 @@ Tools/art/__pycache__/
 __pycache__/
 Tools/art/svg/
 Tools/art/png/
+Tools/loc/tr.json
+Tools/loc/en.json
+Tools/loc/strings.csv
+Tools/audio/wav/

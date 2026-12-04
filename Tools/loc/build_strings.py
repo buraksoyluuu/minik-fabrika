@@ -307,6 +307,36 @@ for i, (tr, en) in enumerate(NOUN):
     s(f"name.noun.{i:02d}", "İsim üretici isim", tr, en, 10)
 s("name.format", "Ad formatı: sıfat + isim + sayı (1–99)", "{adj} {noun} {n}", "{adj} {noun} {n}", 24)
 
+# ---- v0.2 düzeltmeleri (emülatör testi sonrası) ----
+def u(key, tr, en, ctx="v0.2", mx=0):
+    for i, row in enumerate(S):
+        if row[0] == key:
+            S[i] = (key, row[1], tr, en, row[4] if not mx else mx); return
+    S.append((key, ctx, tr, en, mx))
+u("mode.apprentice_desc", "Hazır parçalar, bol ipucu", "Ready pieces, lots of hints")
+u("mode.engineer_desc", "Boş tahta, yıldız hedefleri", "Empty board, star goals")
+u("mode.master_desc", "Az ipucu, zor hedefler", "Fewer hints, harder goals")
+u("age.privacy_note", "Yaşın sadece bu cihazda kalır.", "Your age stays only on this device.")
+u("plan.pieces_val", "{a} / {b}", "{a} / {b}")
+u("plan.hint_rotate", "Parmağınla yol çiz · Dokun: çevir", "Draw a path · Tap: turn")
+u("plan.ready", "Hazır! Başlat'a bas.", "Ready! Press Start.")
+u("plan.no_corner", "Köşe kalmadı!", "No corners left!")
+u("plan.no_belt", "Bant kalmadı!", "No belts left!")
+u("run.fail_title", "Olmadı, tekrar deneyelim!", "Not yet, let's try again!")
+u("run.no_penalty", "Ceza yok. 2. denemede ipucu açılır.", "No penalty. Hint opens on try 2.")
+u("result.star2", "Az parçayla", "Few pieces")
+u("tut.l2", "Parmağınla kutudan pakete yol çiz.", "Draw a path from the crate to the box.")
+u("tut.l3", "Yol dönüyor! Çizerken köşe kendi gelir.", "The path turns! Corners come as you draw.")
+u("tut.go", "Harika! Şimdi Başlat'a bas.", "Great! Now press Start.")
+u("factory.decorate", "Süsle", "Decorate")
+u("factory.vida_decor", "Parlayan bir yere dokun!", "Tap a glowing spot!")
+u("factory.vida_all_done", "Bu katı bitirdin! Yeni kat yolda.", "You finished this floor! A new floor is coming.")
+u("shelf.rare_note", "Üç yıldızla parlak renkler kazanırsın.", "Win shiny colors with three stars.")
+u("break.parent_continue", "Ebeveyn: şimdi devam et", "Grown-up: continue now")
+u("parent.reset_done", "İlerleme sıfırlandı.", "Progress reset.")
+u("factory.vida_can_decor", "Jetonların var! Süsle'ye bas.", "You have coins! Tap Decorate.")
+u("newel.belt.1", "Bant parçayı taşır.", "A belt carries the piece.")
+
 def main():
     keys = [k for k, *_ in S]
     assert len(keys) == len(set(keys)), "çift anahtar"

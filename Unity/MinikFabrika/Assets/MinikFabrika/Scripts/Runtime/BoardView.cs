@@ -15,7 +15,7 @@ namespace MinikFabrika.Game
     public sealed class BoardView
     {
         public readonly RectTransform Root;
-        private readonly RectTransform _cells, _parts, _fx;
+        private readonly RectTransform _cells, _trail, _parts, _fx;
         private readonly Level _lv;
         private readonly float _tw;
         private readonly Vector2 _center;
@@ -37,6 +37,7 @@ namespace MinikFabrika.Game
             Root = Ui.Rect(parent, "Board");
             Root.sizeDelta = new Vector2(maxW, maxH);
             _cells = Ui.Rect(Root, "Cells").Stretch();
+            _trail = Ui.Rect(Root, "Trail").Stretch();
             _parts = Ui.Rect(Root, "Parts").Stretch();
             _fx = Ui.Rect(Root, "Fx").Stretch();
             float cx = (lv.W - lv.H) * _tw / 4f;
@@ -228,7 +229,7 @@ namespace MinikFabrika.Game
             var target = p.HasValue ? -CellPos(p.Value) * (scale - 1f) : Vector2.zero;
             var s0 = _cells.localScale.x;
             var from0 = _cells.anchoredPosition;
-            foreach (var layer in new[] { _cells, _parts, _fx })
+            foreach (var layer in new[] { _cells, _trail, _parts, _fx })
             {
                 var l = layer;
                 Fx.To(l, 0.3f, Ease.OutCubic, k =>
@@ -241,6 +242,102 @@ namespace MinikFabrika.Game
         }
 
         public RectTransform FxLayer => _fx;
+
+        /// <summary>Hücrenin FX katmanındaki konumu (kutlama, halka).</summary>
+        public Vector2 FxPos(Pos p) => CellPos(p) + new Vector2(0, _tw * 0.12f);
+
+        // ---------------- yol önizlemesi (hayalet top) ----------------
+        private Pos? _trailFail;
+
+        /// <summary>
+        /// Başlat'a basmadan parçanın gideceği yol: hücreler arası noktalar sırayla yanıp söner.
+        /// fail: parçanın düşeceği/takılacağı hücre (kırmızı halka). Boş liste: önizleme yok.
+        /// </summary>
+        public void ShowTrail(IList<(Pos from, Pos to)> moves, Pos? fail, bool success)
+        {
+            Ui.Clear(_trail);
+            if (_trailFail.HasValue && _view.ContainsKey(_trailFail.Value)) SetOverlay(_trailFail.Value, null);
+            _trailFail = null;
+            if (moves == null) return;
+            var col = success ? Theme.Green : Theme.Yellow;
+            int i = 0;
+            foreach (var (a, b) in moves)
+            {
+                for (int k = 1; k <= 2; k++)
+                {
+                    var pos = Vector2.Lerp(PartPos(a), PartPos(b), k / 3f) - new Vector2(0, _tw * 0.16f);
+                    var d = Ui.Image(_trail, Art.Dot, _tw * 0.13f, _tw * 0.13f, "TrailDot");
+                    var rt = (RectTransform)d.transform;
+                    rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = pos;
+                    d.color = Theme.A(col, 0.9f);
+                    float phase = i * 0.12f;
+                    var img = d;
+                    Fx.To(img, 1.4f, Ease.Linear, t => { if (img != null) img.color = Theme.A(col, 0.35f + 0.6f * Mathf.Abs(Mathf.Sin((t * 1.4f - phase) * 2.2f))); }, null, 0, "trail");
+                    Breathe(img.transform, phase);
+                    i++;
+                }
+            }
+            if (fail.HasValue && !success)
+            {
+                _trailFail = fail;
+                var ring = Ui.Image(_trail, Art.Ring, _tw * 0.62f, _tw * 0.31f, "FailRing");
+                var rt = (RectTransform)ring.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = CellPos(fail.Value);
+                ring.color = Theme.A(Theme.Red, 0.9f);
+                Fx.Pulse(ring, Theme.A(Theme.Red, 0.35f), Theme.A(Theme.Red, 0.95f), 0.8f);
+            }
+        }
+
+        private static void Breathe(Transform t, float phase)
+        {
+            Fx.To(t, 1.2f, Ease.Linear, k => { if (t != null) { float s = 1f + 0.18f * Mathf.Sin((k * 1.2f + phase) * 5f); t.localScale = new Vector3(s, s, 1); } }, () => { if (t != null) Breathe(t, phase); }, 0, "br");
+        }
+
+        // ---------------- dokunma halkası (rehber) ----------------
+        private RectTransform _pointer;
+
+        /// <summary>Çocuğa "buraya dokun / buradan başla" gösteren genişleyen halka. null: gizle.</summary>
+        public void ShowPointer(Pos? p)
+        {
+            if (_pointer != null) UnityEngine.Object.Destroy(_pointer.gameObject);
+            _pointer = null;
+            if (!p.HasValue) return;
+            _pointer = Ui.Rect(_fx, "Pointer");
+            _pointer.anchorMin = _pointer.anchorMax = new Vector2(0.5f, 0.5f);
+            _pointer.anchoredPosition = CellPos(p.Value);
+            for (int i = 0; i < 2; i++)
+            {
+                var ring = Ui.Image(_pointer, Art.Ring, _tw * 0.9f, _tw * 0.45f, "Ring");
+                ((RectTransform)ring.transform).anchoredPosition = Vector2.zero;
+                var r = ring; float delay = i * 0.6f;
+                Loop(r, delay);
+            }
+            var dot = Ui.Image(_pointer, Art.Dot, _tw * 0.22f, _tw * 0.22f, "Finger");
+            dot.color = Theme.A(Color.white, 0.95f);
+            ((RectTransform)dot.transform).anchoredPosition = new Vector2(0, _tw * 0.05f);
+            Fx.Breathe(dot.transform, 0.15f, 0.9f);
+        }
+
+        private static void Loop(Image r, float delay)
+        {
+            Fx.To(r, 1.2f, Ease.OutCubic, k =>
+            {
+                if (r == null) return;
+                float s = 0.5f + 0.8f * k;
+                r.transform.localScale = new Vector3(s, s, 1);
+                r.color = new Color(1, 1, 1, 1 - k);
+            }, () => { if (r != null) Loop(r, 0); }, delay, "ring");
+        }
+
+        /// <summary>Başarı: çıkış kutusu zıplar, konfeti saçılır.</summary>
+        public void Celebrate(Pos output)
+        {
+            if (_view.TryGetValue(output, out var v)) { Fx.Pop(v.tile.transform, 1.3f, 0.45f); Fx.Pop(v.tile.transform, 1.15f, 0.35f, 0.5f); }
+            Fx.Confetti(_fx, FxPos(output), 60, 1.2f);
+            Fx.Sparkles(_fx, FxPos(output), 12, Theme.Yellow, _tw * 1.2f);
+        }
     }
 
     /// <summary>Tahta girdisi: dokunma = OnTap, sürükleme eşiği aşılınca OnDragStart/Move/End.</summary>

@@ -106,14 +106,14 @@ namespace MinikFabrika.Core
                 if (r.ToyIsNew && r.SetHave == r.SetTotal)
                 {
                     r.SetCompleted = set.Id;
-                    if (set.Costume != null && Costumes.Add(set.Costume)) r.Costume = set.Costume;
+                    if (set.Costume != null && Costumes.Add(set.Costume)) { r.Costume = set.Costume; Costume = set.Costume; }   // kazanılan kostüm hemen giyilir
                 }
             }
             if (!string.IsNullOrEmpty(lv.Reward))
             {
                 var parts = lv.Reward.Split(':');
                 if (parts[0] == "shiny" && r.Stars == 3 && Rare.Add(parts[1])) r.Shiny = parts[1];
-                if (parts[0] == "costume" && Costumes.Add(parts[1])) r.Costume = parts[1];
+                if (parts[0] == "costume" && Costumes.Add(parts[1])) { r.Costume = parts[1]; Costume = parts[1]; }
             }
             return r;
         }
