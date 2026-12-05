@@ -186,7 +186,7 @@ namespace MinikFabrika.Game
                 _sk = Mathf.Max(App.Width / 820f, App.Height / 1180f);
                 _sx = (App.Width - 820 * _sk) / 2f; _sy = App.Height - 1180 * _sk;   // alta hizalı: zemin ve hat görünür, gökyüzü kırpılır
                 var bg = Ui.Image(root, Art.Get("scenes/kat1_bg_tablet_port"), 820 * _sk, 1180 * _sk, "Scene"); ((RectTransform)bg.transform).Place(_sx, _sy, 820 * _sk, 1180 * _sk);
-                var line = Ui.Image(root, Art.Get("scenes/kat1_line"), 390 * _sk, 844 * _sk, "Line"); ((RectTransform)line.transform).Place(Pt(10, 330).x, Pt(10, 330).y, 390 * _sk, 844 * _sk);
+                var line = Ui.Image(root, Art.Get("scenes/kat1_line"), 390 * _sk, 844 * _sk, "Line"); ((RectTransform)line.transform).Place(Pt(170, 150).x, Pt(170, 150).y, 390 * _sk, 844 * _sk);   // hat zeminde, Vida ve balonun üstünde kalır
                 slots = LoadSlots("kat1_slots_tablet_port", out var sc); _decorW = 192 * sc * _sk;
             }
             else
