@@ -15,16 +15,16 @@ namespace MinikFabrika.Game
     /// </summary>
     public sealed class ShopScreen : UiScreen
     {
-        private float k, x0, Hd;
+        private float k, x0, Hd, _custY;
         private RectTransform _stage, _bubble, _orderRow, _pieceRt, _custRt, _dots;
-        private Image _piece, _customer, _hint, _guideVida;
+        private Image _piece, _customer, _hint, _glow, _guideVida, _sim;
         private Text _coins, _guide;
         private readonly Dictionary<string, RectTransform> _stations = new Dictionary<string, RectTransform>();
         private int _day, _index;
         private List<string> _order = new List<string>();
         private List<bool> _done = new List<bool>();
         private string _animal, _shape = "ham", _color = "none", _hintAt;
-        private bool _busy, _wrong, _dragging;
+        private bool _busy, _wrong, _dragging, _shiny;
         private float _idle;
         private Vector2 _home;
         private static readonly HashSet<string> Said = new HashSet<string>();
@@ -52,20 +52,35 @@ namespace MinikFabrika.Game
             _stage.anchorMin = _stage.anchorMax = new Vector2(0, 1); _stage.pivot = new Vector2(0, 1);
             _stage.sizeDelta = new Vector2(App.Width, App.Height); _stage.anchoredPosition = Vector2.zero;
 
-            float benchTop = Mathf.Max(360, Hd - 470);
-            float yB = benchTop + 120;                 // parçanın durduğu yer
-            float yPaint = Hd - 150;                   // kovalar
-            var bench = Ui.Image(_stage, Art.Get("dukkan/tezgah"), 0, 0, "Bench"); bench.preserveAspect = false;
-            var brt = (RectTransform)bench.transform; brt.anchorMin = brt.anchorMax = new Vector2(0, 1); brt.pivot = new Vector2(0, 1);
+            float benchTop = Mathf.Max(430, Hd - 414);
+            float yB = benchTop + 100;                 // parçanın durduğu yer
+            float yPaint = Hd - 140;                   // kovalar
+            _custY = Mathf.Min(292, benchTop - 138);
+            var body = Ui.Box(_stage, "Bench", Theme.Hex("D9A86C"));
+            var brt = (RectTransform)body.transform; brt.anchorMin = brt.anchorMax = new Vector2(0, 1); brt.pivot = new Vector2(0, 1);
             brt.sizeDelta = new Vector2(App.Width + 16 * k, (Hd - benchTop + 30) * k); brt.anchoredPosition = new Vector2(-8 * k, -benchTop * k);
+            Ui.InkLine(body, 4);
+            var lip = Ui.Box(_stage, "Lip", Theme.Hex("EBC08A"));
+            var lrt = (RectTransform)lip.transform; lrt.anchorMin = lrt.anchorMax = new Vector2(0, 1); lrt.pivot = new Vector2(0, 1);
+            lrt.sizeDelta = new Vector2(App.Width + 16 * k, 20 * k); lrt.anchoredPosition = new Vector2(-8 * k, -benchTop * k);
+            Ui.InkLine(lip, 4);
+
+            // Üst raf: yapılan oyuncaklar birikir (koleksiyon görünür)
+            float shelfY = 150f / 844f * Hd;
+            var made = P.ShopToys.OrderBy(x => x).ToList();
+            for (int i = 0; i < made.Count && i < 8; i++)
+            {
+                var (sh0, co0) = Atolye.Split(Dukkan.Base(made[made.Count - 1 - i]));
+                var ti = Ui.Image(_stage, Art.Part(sh0, co0), 0, 0, "Shelf"); At((RectTransform)ti.transform, V(28 + i * 47, shelfY - 20), 42 * k, 42 * k);
+            }
 
             // ---- müşteri + sipariş balonu ----
             _customer = Ui.Image(_stage, null, 0, 0, "Customer"); _customer.raycastTarget = true;
-            _custRt = (RectTransform)_customer.transform; At(_custRt, V(-140, 235), 210 * k, 210 * k);
+            _custRt = (RectTransform)_customer.transform; At(_custRt, V(-160, _custY), 250 * k, 250 * k);
             var cb = _customer.gameObject.AddComponent<Button>(); cb.transition = Selectable.Transition.None; cb.onClick.AddListener(() => Give());
             _stations["customer"] = _custRt;
             var bub = Ui.Box(_stage, "Bubble", Theme.Panel); Ui.InkLine(bub, 5);
-            _bubble = (RectTransform)bub.transform; At(_bubble, V(292, 190), 170 * k, 110 * k);
+            _bubble = (RectTransform)bub.transform; At(_bubble, V(292, _custY - 20), 178 * k, 128 * k);
             _orderRow = Ui.HStack(_bubble, 6 * k, (int)(8 * k), TextAnchor.MiddleCenter); _orderRow.Stretch();
             _bubble.gameObject.SetActive(false);
 
@@ -74,32 +89,45 @@ namespace MinikFabrika.Game
             for (int i = 0; i < shapes.Length; i++)
             {
                 var sh = shapes[i];
-                float y = yB + (i - (shapes.Length - 1) / 2f) * 88;
-                Station("cut:" + sh, 58, y, 78, Art.Part(sh, "none"), Theme.Hex("DDF5EE"), () => Cut(sh), Art.Get("dukkan/kesici"));
+                float y = yB + (i - (shapes.Length - 1) / 2f) * (shapes.Length > 2 ? 78 : 88);
+                Station("cut:" + sh, 58, y, shapes.Length > 2 ? 72 : 80, Art.Part(sh, "none"), Theme.Hex("DDF5EE"), () => Cut(sh), Art.Get("dukkan/kesici"));
             }
-            // ---- tekerlek + yeni parça ----
-            if (Dukkan.Cars(_day)) Station("wheel", 332, yB - 46, 78, Art.Part("teker", null), Theme.Hex("E8EDF6"), Wheel, null);
-            Station("reset", 332, yB + (Dukkan.Cars(_day) ? 46 : 0), 66, Art.Icon("undo"), Theme.A(Color.white, 0.75f), () => { if (!_busy) NewPiece(true); }, null);
+            // ---- sağ sütun: tekerlek, sim, yeni parça ----
+            var right = new List<string>();
+            if (Dukkan.Cars(_day)) right.Add("wheel");
+            if (Dukkan.Glitter(_day)) right.Add("glitter");
+            right.Add("reset");
+            for (int i = 0; i < right.Count; i++)
+            {
+                float y = yB + (i - (right.Count - 1) / 2f) * 86;
+                if (right[i] == "wheel") Station("wheel", 332, y, 78, Art.Part("teker", null), Theme.Hex("E8EDF6"), Wheel, null);
+                else if (right[i] == "glitter") Station("glitter", 332, y, 78, Art.Get("dukkan/sim"), Theme.Hex("F1E6FF"), Glitter, null);
+                else Station("reset", 332, y, 62, Art.Icon("undo"), Theme.A(Color.white, 0.75f), () => { if (!_busy) NewPiece(true); }, null);
+            }
             // ---- kovalar ----
             var buckets = Dukkan.Buckets(_day).Concat(Dukkan.Mixing(_day) ? new[] { "su" } : new string[0]).ToArray();
             for (int i = 0; i < buckets.Length; i++)
             {
                 var c = buckets[i];
-                float x = 195 + (i - (buckets.Length - 1) / 2f) * (buckets.Length > 3 ? 92 : 104);
-                Station("paint:" + c, x, yPaint, 96, Art.Get("dukkan/kova_" + c), new Color(0, 0, 0, 0), () => Paint(c), null);
+                float x = 195 + (i - (buckets.Length - 1) / 2f) * (buckets.Length > 3 ? 92 : 116);
+                Station("paint:" + c, x, yPaint, buckets.Length > 3 ? 98 : 112, Art.Get("dukkan/kova_" + c), new Color(0, 0, 0, 0), () => Paint(c), null);
             }
 
             // ---- parça ----
             _home = V(195, yB);
             _piece = Ui.Image(_stage, Art.Part("ham", null), 0, 0, "Piece"); _piece.raycastTarget = true;
-            _pieceRt = (RectTransform)_piece.transform; At(_pieceRt, _home, 132 * k, 132 * k);
+            _pieceRt = (RectTransform)_piece.transform; At(_pieceRt, _home, 150 * k, 150 * k);
+            _sim = Ui.Image(_pieceRt, Art.Get("dukkan/sim"), 46 * k, 46 * k, "Sim");
+            var simRt = (RectTransform)_sim.transform; simRt.anchorMin = simRt.anchorMax = new Vector2(1, 1); simRt.anchoredPosition = new Vector2(-14 * k, -14 * k);
+            _sim.gameObject.SetActive(false); Fx.Breathe(_sim.transform, 0.12f, 0.7f);
             var drag = _piece.gameObject.AddComponent<TrayDrag>();
             drag.Begin = s => { if (_busy) return false; _dragging = true; _idle = 0; Audio.Play("piece_pick", 0.6f); _pieceRt.SetAsLastSibling(); Fx.Scale(_pieceRt, 1f, 1.15f, 0.12f, Ease.OutQuad); return true; };
             drag.Move = s => { if (Local(s, out var l)) _pieceRt.anchoredPosition = l; };
             drag.End = s => { _dragging = false; Fx.Scale(_pieceRt, 1.15f, 1f, 0.12f, Ease.OutQuad); Drop(); };
 
-            _hint = Ui.Image(_stage, Art.Ring, 0, 0, "Hint"); At((RectTransform)_hint.transform, _home, 96 * k, 96 * k);
-            _hint.color = Theme.Yellow; _hint.gameObject.SetActive(false); DoorScreen.RingLoop(_hint, 0);
+            _hint = Ui.Image(_stage, Art.Glow, 0, 0, "Hint"); At((RectTransform)_hint.transform, _home, 150 * k, 150 * k);
+            _hint.gameObject.SetActive(false); Fx.Pulse(_hint, Theme.A(Theme.Yellow, 0.95f), Theme.A(Theme.Yellow, 0.25f), 0.7f);
+            Fx.Breathe(_hint.transform, 0.12f, 0.7f);
 
             // ---- üst bar ----
             var hud = Ui.HStack(root, 6 * k, 0, TextAnchor.MiddleLeft);
@@ -156,7 +184,7 @@ namespace MinikFabrika.Game
             _busy = true;
             NewPiece(false);
             Audio.Play("ui_open", 0.6f);
-            Fx.Move(_custRt, V(-140, 235), V(112, 235), 0.55f, Ease.OutBack, 0.15f, () =>
+            Fx.Move(_custRt, V(-160, _custY), V(118, _custY), 0.55f, Ease.OutBack, 0.15f, () =>
             {
                 if (Closed) return;
                 DrawOrder(); _bubble.gameObject.SetActive(true); Fx.PopIn(_bubble, 0.3f); Audio.Play("new_item", 0.6f);
@@ -173,8 +201,14 @@ namespace MinikFabrika.Game
             Ui.Clear(_orderRow);
             for (int i = 0; i < _order.Count; i++)
             {
-                var (shape, color) = Atolye.Split(_order[i]);
-                var ic = Ui.Icon(_orderRow, Art.Part(shape, color), (_order.Count > 1 ? 70 : 88) * k);
+                var (shape, color) = Atolye.Split(Dukkan.Base(_order[i]));
+                var ic = Ui.Icon(_orderRow, Art.Part(shape, color), (_order.Count > 1 ? 78 : 104) * k);
+                if (Dukkan.Shiny(_order[i]))
+                {
+                    Fx.Shimmer(ic);
+                    var sp = Ui.Image(ic.transform, Art.Get("dukkan/sim"), 36 * k, 36 * k, "Sim");
+                    var srt = (RectTransform)sp.transform; srt.anchorMin = srt.anchorMax = new Vector2(1, 1); srt.anchoredPosition = new Vector2(-6 * k, -6 * k);
+                }
                 if (_done[i])
                 {
                     ic.color = new Color(1, 1, 1, 0.35f);
@@ -196,15 +230,28 @@ namespace MinikFabrika.Game
 
         private void NewPiece(bool sound)
         {
-            _shape = "ham"; _color = "none";
-            _piece.sprite = Art.Part("ham", null); _piece.enabled = true;
+            _shape = "ham"; _color = "none"; SetShiny(false);
+            _piece.sprite = Art.Part("ham", null); _piece.enabled = true; _pieceRt.localScale = Vector3.one;
             _pieceRt.anchoredPosition = _home; _pieceRt.localRotation = Quaternion.identity;
             Fx.PopIn(_pieceRt, 0.25f);
             if (sound) { Audio.Play("piece_return", 0.6f); Advise(false); }
         }
 
-        private string Key => Catalog.ToyKey(_shape, _color);
-        private int MatchIndex() { for (int i = 0; i < _order.Count; i++) if (!_done[i] && _order[i] == Key) return i; return -1; }
+        private string Key => Catalog.ToyKey(_shape, _color) + (_shiny ? "!" : "");
+        private int MatchIndex() { for (int i = 0; i < _order.Count; i++) if (!_done[i] && Dukkan.Matches(_order[i], Key)) return i; return -1; }
+        private void SetShiny(bool on) { _shiny = on; if (_sim != null) _sim.gameObject.SetActive(on); }
+
+        private void Glitter()
+        {
+            if (_busy) return;
+            if (_shape == "ham") { Refuse("shop.cut_first"); return; }
+            Visit("glitter", () =>
+            {
+                SetShiny(true); Audio.Play("rare", 0.7f); Haptic.Light();
+                Fx.Sparkles(_stage, _pieceRt.anchoredPosition, 16, Theme.Yellow, 130 * k);
+                Fx.Flash(_stage, _pieceRt.anchoredPosition, 240 * k, Theme.Hex("FFF3CC"), 0.45f);
+            });
+        }
 
         // ---------------- istasyonlar ----------------
         private void Drop()
@@ -220,6 +267,7 @@ namespace MinikFabrika.Game
             if (best == null) { Fx.Move(_pieceRt, _pieceRt.anchoredPosition, _home, 0.2f, Ease.OutBack); return; }
             if (best == "customer") Give();
             else if (best == "wheel") Wheel();
+            else if (best == "glitter") Glitter();
             else if (best.StartsWith("cut:")) Cut(best.Substring(4));
             else Paint(best.Substring(6));
         }
@@ -251,7 +299,7 @@ namespace MinikFabrika.Game
             if (_busy) return;
             Visit("cut:" + shape, () =>
             {
-                _shape = shape; _color = "none"; _piece.sprite = Art.Part(shape, "none");
+                _shape = shape; _color = "none"; SetShiny(false); _piece.sprite = Art.Part(shape, "none");
                 Audio.Play("cutter", 0.8f); Haptic.Light();
                 Fx.Sparkles(_stage, _pieceRt.anchoredPosition, 8, Theme.Teal, 90 * k);
             });
@@ -265,6 +313,7 @@ namespace MinikFabrika.Game
             {
                 string before = _color;
                 _color = bucket == "su" ? "none" : Dukkan.Paint(_color, bucket, Dukkan.Mixing(_day));
+                if (bucket == "su") SetShiny(false);
                 _piece.sprite = Art.Part(_shape, _color);
                 Audio.Play(bucket == "su" ? "piece_return" : "painter", 0.8f); Haptic.Light();
                 var col = Tint(_color == "none" ? "su" : _color);
@@ -304,6 +353,7 @@ namespace MinikFabrika.Game
             {
                 if (Closed) return;
                 Fx.Kill(_custRt); _custRt.localScale = Vector3.one;
+                _sim.gameObject.SetActive(false);
                 if (shape != "govde" && P.ShopToys.Add(key)) Analytics.Track("shop_new_toy", ("toy", key));
                 if (m >= 0) Right(m, shape, hand); else Wrong(hand);
             });
@@ -317,7 +367,7 @@ namespace MinikFabrika.Game
             _customer.sprite = Art.Get($"musteri/{_animal}_mutlu");
             Audio.Play("success", 0.8f); Haptic.Success();
             Fx.Move(_custRt, _custRt.anchoredPosition, _custRt.anchoredPosition + new Vector2(0, 26 * k), 0.16f, Ease.OutQuad, 0, () =>
-                Fx.Move(_custRt, _custRt.anchoredPosition, V(112, 235), 0.2f, Ease.InQuad));
+                Fx.Move(_custRt, _custRt.anchoredPosition, V(118, _custY), 0.2f, Ease.InQuad));
             for (int i = 0; i < 3; i++) Heart(_custRt.anchoredPosition + new Vector2((i - 1) * 46 * k, 70 * k), i * 0.08f);
             Fx.Confetti(_stage, hand, 18, 0.7f);
             _guideVida.sprite = Art.Vida("mutlu"); Guide("shop.right", _day == 1 && _index < 2);
@@ -386,7 +436,7 @@ namespace MinikFabrika.Game
             App.Save(); DrawDots();
             Analytics.Track("shop_customer", ("day", _day), ("index", _index), ("perfect", !_wrong));
             _bubble.gameObject.SetActive(false);
-            Fx.Move(_custRt, _custRt.anchoredPosition, V(-160, 235), 0.45f, Ease.InBack, 0.5f, () =>
+            Fx.Move(_custRt, _custRt.anchoredPosition, V(-170, _custY), 0.45f, Ease.InBack, 0.5f, () =>
             {
                 if (Closed) return;
                 if (_index >= Dukkan.CustomersPerDay) DayEnd(); else NextCustomer();
@@ -432,7 +482,7 @@ namespace MinikFabrika.Game
             int i = _done.FindIndex(d => !d);
             if (i < 0) return (null, null);
             if (MatchIndex() >= 0) return ("customer", "shop.step_give");
-            var (shape, color) = Atolye.Split(_order[i]);
+            var (shape, color) = Atolye.Split(Dukkan.Base(_order[i]));
             string cut = shape == "araba" ? "govde" : shape;
             bool shapeOk = _shape == cut || shape == "araba" && _shape == "araba";
             if (!shapeOk) return ("cut:" + cut, "shop.step_cut");
@@ -447,7 +497,9 @@ namespace MinikFabrika.Game
                 }
                 return _stations.ContainsKey("paint:su") ? ("paint:su", "shop.step_wash") : ("paint:" + color, "shop.step_paint");
             }
-            return shape == "araba" ? ("wheel", "shop.step_wheel") : ("customer", "shop.step_give");
+            if (shape == "araba" && _shape != "araba") return ("wheel", "shop.step_wheel");
+            if (Dukkan.Shiny(_order[i]) && !_shiny) return ("glitter", "shop.step_glitter");
+            return ("customer", "shop.step_give");
         }
 
         private static (string a, string b) Parts(string mixed) =>
@@ -462,12 +514,13 @@ namespace MinikFabrika.Game
             if (!(first && Said.Contains("shop.intro") && _shape == "ham" && _guide.text == Loc.T("shop.intro"))) Guide(key, first && Said.Add("step:" + key));
             if (_guideVida.sprite != Art.Vida("idle") && key != "shop.step_give") _guideVida.sprite = Art.Vida("idle");
             _hintAt = st;
+            if (st == "customer") { pointer = true; Fx.Pop(_bubble, 1.12f, 0.35f); }   // hazır: müşteri her zaman parlar
             _hint.gameObject.SetActive(pointer && st != null && _stations.ContainsKey(st));
             if (pointer && st != null && _stations.TryGetValue(st, out var rt))
             {
                 var hr = (RectTransform)_hint.transform; hr.anchoredPosition = rt.anchoredPosition;
-                float s = Mathf.Max(rt.sizeDelta.x, 90 * k) * 1.05f; hr.sizeDelta = new Vector2(s, s);
-                hr.SetAsLastSibling(); _pieceRt.SetAsLastSibling();
+                float s = Mathf.Max(rt.sizeDelta.x, 90 * k) * 1.7f; hr.sizeDelta = new Vector2(s, s);
+                hr.SetSiblingIndex(rt.GetSiblingIndex());   // ışık istasyonun arkasında parlar
             }
             _idle = 0;
         }
@@ -498,7 +551,7 @@ namespace MinikFabrika.Game
             var srow = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter);
             for (int i = 0; i < 3; i++)
             {
-                var st = Ui.Icon(srow, Art.Icon(i < stars ? "star" : "star_empty"), 150);
+                var st = Ui.Icon(srow, Art.Icon(i < stars ? "star" : "star_empty"), 190);
                 if (i < stars) { Fx.PopIn(st.transform, 0.4f, 0.25f + i * 0.25f); int n = i + 1; Fx.To(st, 0.01f, Ease.Linear, _ => { }, () => Audio.Play("star_" + n, 0.8f), 0.25f + i * 0.25f, "snd"); }
             }
             var crow = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
@@ -511,15 +564,16 @@ namespace MinikFabrika.Game
                 var icons = tomorrow == "yellow" ? new[] { Art.Get("dukkan/kova_yellow") }
                     : tomorrow == "mix" ? new[] { Art.Part("top", "orange"), Art.Part("blok", "purple"), Art.Part("top", "green") }
                     : tomorrow == "car" ? new[] { Art.Part("araba", "red"), Art.Part("araba", "blue") }
+                    : tomorrow == "glitter" ? new[] { Art.Get("dukkan/sim"), Art.Part("top", "purple") }
                     : new[] { Art.Part("top", "red"), Art.Part("araba", "yellow") };
-                foreach (var sp in icons) { var ic = Ui.Icon(trow, sp, 170); Fx.Shimmer(ic); Fx.Breathe(ic.transform, 0.05f, 1.2f); }
+                foreach (var sp in icons) { var ic = Ui.Icon(trow, sp, 230); Fx.Shimmer(ic); Fx.Breathe(ic.transform, 0.05f, 1.2f); }
                 Ui.Label(card, Loc.T("shop.new." + tomorrow), 50, Theme.Ink, TextAnchor.MiddleCenter, true);
             }
             else
             {
                 var trow = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
                 var next = Art.Get($"musteri/{Dukkan.Customer(day + 1, 0)}_mutlu");
-                var ic = Ui.Icon(trow, next, 220); Fx.Breathe(ic.transform, 0.04f, 1.2f);
+                var ic = Ui.Icon(trow, next, 300); Fx.Breathe(ic.transform, 0.04f, 1.2f);
             }
             var go = Ui.Button(card, Loc.T("shop.next_day"), () =>
             {
@@ -558,6 +612,7 @@ namespace MinikFabrika.Game
             room.anchorMin = room.anchorMax = new Vector2(0, 1); room.pivot = new Vector2(0, 1);
             room.sizeDelta = new Vector2(App.Width, App.Height); room.anchoredPosition = Vector2.zero;
 
+            ToyBody.All.Clear();
             var toys = p.ShopToys.OrderBy(x => x).ToList();
             if (toys.Count == 0)
             {
@@ -567,14 +622,16 @@ namespace MinikFabrika.Game
             float floorY = (Hd - 150) * k;
             for (int i = 0; i < toys.Count && i < 30; i++)
             {
-                var (shape, color) = Atolye.Split(toys[i]);
+                var (shape, color) = Atolye.Split(Dukkan.Base(toys[i]));
                 var img = Ui.Image(room, Art.Part(shape, color), 0, 0, toys[i]); img.raycastTarget = true;
+                if (Dukkan.Shiny(toys[i])) Fx.Shimmer(img, 1.8f, 0.7f);
                 var rt = (RectTransform)img.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0, 1); rt.pivot = new Vector2(0.5f, 0.5f);
-                float size = 92 * k; rt.sizeDelta = new Vector2(size, size);
+                float size = (toys.Count > 14 ? 96 : 124) * k; rt.sizeDelta = new Vector2(size, size);
                 rt.anchoredPosition = new Vector2(App.Width * (0.12f + 0.76f * ((i * 37) % 100) / 100f), -(120 * k + (i % 5) * 70 * k));
                 var b = img.gameObject.AddComponent<ToyBody>();
-                b.Init(room, shape, size * 0.42f, App.Width, floorY, i);
+                b.Init(room, shape, size * 0.4f, App.Width, floorY, i);
+                ToyBody.All.Add(b);
             }
 
             var head = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
@@ -601,6 +658,9 @@ namespace MinikFabrika.Game
         private Vector2 _v, _lastPos;
         private float _r, _w, _floorY, _bounce, _roll, _spin;
         private bool _held; private int _note;
+        /// <summary>Odadaki tüm oyuncaklar (birbirini iter).</summary>
+        public static readonly List<ToyBody> All = new List<ToyBody>();
+        private void OnDestroy() { All.Remove(this); }
 
         public void Init(RectTransform room, string shape, float radius, float width, float floorY, int note)
         {
@@ -628,6 +688,16 @@ namespace MinikFabrika.Game
             if (p.x < _r) { p.x = _r; _v.x = Mathf.Abs(_v.x) * 0.7f; }
             if (p.x > _w - _r) { p.x = _w - _r; _v.x = -Mathf.Abs(_v.x) * 0.7f; }
             if (p.y > -_r) { p.y = -_r; _v.y = -Mathf.Abs(_v.y) * 0.5f; }
+            // oyuncaklar üst üste binmez: yakın olanı yana iter
+            foreach (var o in All)
+            {
+                if (o == this || o == null || o._rt == null) continue;
+                var d = p - o._rt.anchoredPosition; float min = _r + o._r, dist = d.magnitude;
+                if (dist >= min || dist < 0.01f) continue;
+                var nrm = d / dist; float push = (min - dist) * 0.5f;
+                p += nrm * push; _v += nrm * push * 18f;
+                if (!o._held) o._v -= nrm * push * 18f;
+            }
             _rt.anchoredPosition = p;
             if (_spin > 0) _rt.localRotation = Quaternion.Euler(0, 0, -p.x / _r * 57.3f * 0.5f);
         }

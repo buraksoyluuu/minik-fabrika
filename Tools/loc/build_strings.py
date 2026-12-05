@@ -399,6 +399,8 @@ u("shop.vida_car", "Bugün araba yapıyoruz! Gövdeyi kes, tekerlek tak.", "Toda
 u("shop.vida_two", "Bu müşteri iki oyuncak istiyor!", "This customer wants two toys!", "v0.4")
 u("color.orange", "turuncu", "orange", "v0.4")
 u("color.purple", "mor", "purple", "v0.4")
+u("shop.new.glitter", "Sim tozu", "Glitter", "v0.4")
+u("shop.step_glitter", "Simle parlat!", "Add some glitter!", "v0.4")
 
 def main():
     keys = [k for k, *_ in S]

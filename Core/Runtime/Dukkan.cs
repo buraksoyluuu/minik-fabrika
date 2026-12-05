@@ -20,6 +20,12 @@ namespace MinikFabrika.Core
         public static bool Mixing(int day) => day >= 3;
         public static bool Cars(int day) => day >= 4;
         public static bool TwoToys(int day) => day >= 5;
+        public static bool Glitter(int day) => day >= 6;
+        /// <summary>Simli oyuncak anahtarı "top_red!" biçimindedir.</summary>
+        public static bool Shiny(string key) => key.EndsWith("!");
+        public static string Base(string key) => key.TrimEnd('!');
+        /// <summary>Verilen oyuncak siparişi karşılar mı: şekil+renk aynı; sim istendiyse simli olmalı (fazladan sim sorun değil).</summary>
+        public static bool Matches(string want, string given) => Base(want) == Base(given) && (!Shiny(want) || Shiny(given));
         public static int AnimalsOpen(int day) => Math.Min(Animals.Length, 2 + day);
 
         public static string[] Buckets(int day) => Yellow(day) ? Primary : new[] { "red", "blue" };
@@ -71,7 +77,9 @@ namespace MinikFabrika.Core
             if (day <= 1 && index == 0) return new List<string> { "top_red" };   // ilk oyuncak: kes + boya
             var r = Rng(day, index);
             var pool = index == 0 ? Showcase(day) : Makeable(day);
-            var first = pool[r.Next(pool.Count)];
+            int pick = r.Next(pool.Count);
+            if (index > 0 && pool.Count > 1 && pool[pick] == Base(Order(day, index - 1)[0])) pick = (pick + 1) % pool.Count;   // art arda aynı sipariş gelmez
+            var first = pool[pick];
             var o = new List<string> { first };
             bool two = TwoToys(day) && (index == 0 && day == 5 || r.Next(100) < Math.Min(60, 25 + (day - 5) * 5));
             if (two)
@@ -79,21 +87,26 @@ namespace MinikFabrika.Core
                 var rest = Makeable(day).Where(k => k != first).ToList();
                 o.Add(rest[r.Next(rest.Count)]);
             }
+            if (Glitter(day))
+                for (int i = 0; i < o.Count; i++)
+                    if (day == 6 && index == 0 && i == 0 || r.Next(100) < 35) o[i] += "!";
             return o;
         }
 
         public static string Customer(int day, int index)
         {
             int open = AnimalsOpen(day);
-            if (index == 0 && day >= 2 && day <= 4) return Animals[open - 1];   // yeni açılan müşteri günü başlatır
-            return Animals[Rng(day, index + 50).Next(open)];
+            if (index == 0) return day >= 2 && day <= 4 ? Animals[open - 1] : Animals[Rng(day, 50).Next(open)];   // yeni açılan müşteri günü başlatır
+            int pick = Rng(day, index + 50).Next(open);
+            if (Animals[pick] == Customer(day, index - 1)) pick = (pick + 1) % open;   // art arda aynı müşteri gelmez
+            return Animals[pick];
         }
 
-        /// <summary>Gün sonunda yarın ne açılacak (ekranda gösterilir): "yellow" | "mix" | "car" | "two" | "animal:x" | null.</summary>
+        /// <summary>Gün sonunda yarın ne açılacak (ekranda gösterilir): "yellow" | "mix" | "car" | "two" | "glitter" | null.</summary>
         public static string Tomorrow(int day)
         {
             int n = day + 1;
-            return n == 2 ? "yellow" : n == 3 ? "mix" : n == 4 ? "car" : n == 5 ? "two" : null;
+            return n == 2 ? "yellow" : n == 3 ? "mix" : n == 4 ? "car" : n == 5 ? "two" : n == 6 ? "glitter" : null;
         }
 
         public static int Stars(int perfect) => perfect >= CustomersPerDay ? 3 : perfect >= 3 ? 2 : 1;

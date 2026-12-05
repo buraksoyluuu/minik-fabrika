@@ -402,7 +402,9 @@ namespace MinikFabrika.Core.Tests
                 for (int i = 0; i < Dukkan.CustomersPerDay; i++)
                 {
                     var o = Dukkan.Order(day, i); var can = Dukkan.Makeable(day);
-                    Assert.True(o.Count >= 1 && o.Count <= 2 && o.All(can.Contains), $"gün {day} müşteri {i}");
+                    Assert.True(o.Count >= 1 && o.Count <= 2 && o.All(x => can.Contains(Dukkan.Base(x))), $"gün {day} müşteri {i}");
+                    Assert.True(Dukkan.Glitter(day) || !o.Any(Dukkan.Shiny), "sim 6. günden önce yok");
+                    if (i > 0) { Assert.True(Dukkan.Base(o[0]) != Dukkan.Base(Dukkan.Order(day, i - 1)[0]), $"aynı sipariş art arda gün {day}"); Assert.True(Dukkan.Customer(day, i) != Dukkan.Customer(day, i - 1), "aynı müşteri art arda"); }
                     Assert.True(o.Count == 1 || Dukkan.TwoToys(day) && o[0] != o[1], $"çift sipariş gün {day}");
                     Assert.True(Array.IndexOf(Dukkan.Animals, Dukkan.Customer(day, i)) < Dukkan.AnimalsOpen(day), "müşteri açık");
                     Assert.Equal(string.Join(",", o), string.Join(",", Dukkan.Order(day, i)));   // deterministik
@@ -410,6 +412,8 @@ namespace MinikFabrika.Core.Tests
             Assert.True(Dukkan.Order(2, 0)[0].EndsWith("_yellow"), "2. gün sarı");
             Assert.True(Dukkan.Order(4, 0)[0].StartsWith("araba_"), "4. gün araba");
             Assert.Equal(2, Dukkan.Order(5, 0).Count);
+            Assert.True(Dukkan.Shiny(Dukkan.Order(6, 0)[0]), "6. gün sim");
+            Assert.True(Dukkan.Matches("top_red", "top_red!") && Dukkan.Matches("top_red!", "top_red!") && !Dukkan.Matches("top_red!", "top_red") && !Dukkan.Matches("top_red", "top_blue"), "eşleşme");
             Assert.True(!Dukkan.Makeable(1).Any(k => k.Contains("yellow") || k.Contains("araba")), "1. gün sade");
         }
 

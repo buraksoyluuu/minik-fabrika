@@ -147,3 +147,7 @@ bench = (f'<rect x="4" y="18" width="382" height="150" rx="18" fill="{G.C["wood"
          + "".join(f'<path d="M{30+i*60},60 q10,40 0,90" fill="none" stroke="{G.C["wood"][1]}" stroke-width="3" opacity=".6"/>' for i in range(6)))
 write("dukkan", "tezgah", 390, 172, bench, 3)
 print("ok")
+jar = (f'<ellipse cx="48" cy="86" rx="26" ry="5" fill="{INK}" opacity=".16"/><rect x="24" y="30" width="48" height="54" rx="12" fill="#FFF3CC" stroke="{INK}" stroke-width="4"/>'
+       f'<rect x="28" y="16" width="40" height="16" rx="5" fill="{G.C["purple"][0]}" stroke="{INK}" stroke-width="4"/>'
+       + "".join(f'<path d="M{x},{y} l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 l7,-3z" fill="{c}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="round"/>' for x, y, c in ((40, 40, "#FFC531"), (58, 52, "#FF5A7A"), (42, 62, "#2F7BF6"), (60, 34, "#3DBE6A"))))
+write("dukkan", "sim", 96, 96, jar, 2.5)
