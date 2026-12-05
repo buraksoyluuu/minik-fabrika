@@ -1,13 +1,42 @@
-wait 40
-qa reset;age=10;done=10;coins=500;seen=all;screen=factory
+wait 38
+shot d01_ilk_acilis
+tap 0.169 0.560
+wait 2
+shot d02_kesildi
+tap 0.374 0.8325
+wait 2
+shot d03_boyandi
+tap 0.299 0.320
+wait 1
+shot d04_verildi
 wait 5
-shot t01_fabrika
-tap 0.8 0.944
-wait 3
-shot t02_susle
-qa reset;age=10;done=5;seen=all;screen=plan:6
+shot d05_ikinci_musteri
+drag 0.5 0.609 0.169 0.658
+wait 2
+drag 0.5 0.609 0.626 0.8325
+wait 2
+shot d06_surukle
+drag 0.5 0.609 0.299 0.320
+wait 6
+shot d07_surukle_ver
+tap 0.374 0.8325
+wait 2
+shot d08_once_kes_uyari
+qa reset;shopday=5;screen=shop
+wait 5
+shot d09_gun5
+qa reset;shopday=3;shopserved=5;screen=shop
+wait 5
+shot d10_gun_sonu
+qa reset;shopday=4;shoptoys=top_red,araba_blue,blok_purple,top_orange,blok_yellow,araba_green;screen=playroom
 wait 4
-shot t03_plan
-qa reset;lang=ar;age=10;done=5;seen=all;screen=factory
-wait 4
-shot t05_ar_fabrika
+shot d11_oyun_odasi
+tap 0.5 0.8
+wait 1
+shot d12_oyun_odasi_zipla
+qa reset;lang=ar;shopday=4;screen=shop
+wait 5
+shot d13_ar_dukkan
+qa reset;lang=en;shopday=2;screen=shop
+wait 5
+shot d14_en_gun2
