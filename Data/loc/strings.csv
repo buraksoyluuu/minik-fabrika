@@ -380,3 +380,34 @@ parent.full_desc,v0.3,Bölüm {a}–{b} ve gelecek katlar. Tek seferlik ödeme; 
 parent.full_buy,v0.3,Satın al · {price},Buy · {price},0
 parent.full_owned,v0.3,Tam sürüm açık,Full version unlocked,0
 iap.unavailable,v0.3,Mağazaya şu an ulaşılamıyor. Biraz sonra tekrar deneyin.,The store can't be reached right now. Please try again later.,0
+shop.title,v0.4,Oyuncak Dükkânı,Toy Shop,0
+shop.day,v0.4,Gün {n},Day {n},0
+shop.intro,v0.4,Müşterimiz geldi! Balondaki oyuncağı yapalım.,A customer is here! Let's make the toy in the bubble.,0
+shop.step_cut,v0.4,"Kalıba dokun, parçayı kes.",Tap a shape to cut the piece.,0
+shop.step_paint,v0.4,Şimdi boyaya batır.,Now dip it in paint.,0
+shop.step_mix,v0.4,İki rengi karıştır!,Mix two colors!,0
+shop.step_wash,v0.4,"Suya batır, rengi temizle.",Dip it in water to wash the color off.,0
+shop.step_wheel,v0.4,Tekerlekleri tak.,Put the wheels on.,0
+shop.step_give,v0.4,Hazır! Müşteriye ver.,Ready! Give it to the customer.,0
+shop.cut_first,v0.4,Önce parçayı kes.,Cut the piece first.,0
+shop.need_body,v0.4,Tekerlek için araba gövdesi lazım.,Wheels need a car body.,0
+shop.right,v0.4,Yaşasın! Çok sevdi.,Hooray! They love it.,0
+shop.wrong,v0.4,Bu da güzel! Ama o başka bir şey istiyor.,That's nice too! But they want something else.,0
+shop.day_done,v0.4,Gün bitti!,Day done!,0
+shop.day_bonus,v0.4,Gün ödülü,Day bonus,0
+shop.tomorrow,v0.4,Yarın yeni bir şey var:,Something new tomorrow:,0
+shop.new.yellow,v0.4,Sarı boya,Yellow paint,0
+shop.new.mix,v0.4,Renk karıştırma,Color mixing,0
+shop.new.car,v0.4,Arabalar,Cars,0
+shop.new.two,v0.4,Çift sipariş,Double orders,0
+shop.next_day,v0.4,Yeni gün,Next day,0
+shop.playroom,v0.4,Oyun odası,Playroom,0
+shop.playroom_hint,v0.4,"Oyuncaklara dokun, sürükle, fırlat!","Tap, drag and toss the toys!",0
+shop.playroom_empty,v0.4,Henüz oyuncak yok. Dükkânda yapınca burada oynarsın.,No toys yet. Make some in the shop and play with them here.,0
+shop.factory,v0.4,Fabrika bulmacaları,Factory puzzles,0
+shop.back,v0.4,Dükkâna dön,Back to the shop,0
+shop.vida_mix,v0.4,Kırmızı ile sarı turuncu olur. Dene!,Red and yellow make orange. Try it!,0
+shop.vida_car,v0.4,"Bugün araba yapıyoruz! Gövdeyi kes, tekerlek tak.","Today we make cars! Cut a body, then add wheels.",0
+shop.vida_two,v0.4,Bu müşteri iki oyuncak istiyor!,This customer wants two toys!,0
+color.orange,v0.4,turuncu,orange,0
+color.purple,v0.4,mor,purple,0

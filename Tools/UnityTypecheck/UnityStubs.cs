@@ -40,7 +40,8 @@ namespace UnityEngine
         public object Current => null; public bool MoveNext() => keepWaiting; public void Reset() { }
     }
     public sealed class GameObject : Object
-    { public bool activeInHierarchy => true; public int layer;
+    {
+        public bool activeSelf => true; public bool activeInHierarchy => true; public int layer;
         public GameObject(string name, params Type[] components) { }
         public Transform transform => null;
         public T AddComponent<T>() where T : Component => default;
@@ -79,7 +80,8 @@ namespace UnityEngine
         public override int GetHashCode() => 0;
     }
     public struct Vector2
-    { public static Vector2 operator /(Vector2 a, float d) => a;
+    {
+        public static float Distance(Vector2 a, Vector2 b) => 0; public static Vector2 ClampMagnitude(Vector2 v, float m) => v; public static Vector2 operator /(Vector2 a, float d) => a;
         public float x, y;
         public Vector2(float x, float y) { this.x = x; this.y = y; }
         public static Vector2 operator -(Vector2 a) => a;
@@ -312,7 +314,7 @@ namespace UnityEngine.UI
         public float GetPreferredWidth(string s, TextGenerationSettings g) => 0;
     }
     public struct ColorBlock { public Color normalColor, highlightedColor, pressedColor, selectedColor, disabledColor; public float fadeDuration, colorMultiplier; }
-    public class Selectable : UIBehaviour { public bool interactable; public Graphic targetGraphic; public ColorBlock colors; }
+    public class Selectable : UIBehaviour { public enum Transition { None, ColorTint } public Transition transition; public bool interactable; public Graphic targetGraphic; public ColorBlock colors; }
     public sealed class Button : Selectable { public UnityEngine.Events.UnityEvent onClick = new UnityEngine.Events.UnityEvent(); }
     public sealed class CanvasScaler : UIBehaviour
     {

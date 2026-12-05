@@ -16,7 +16,7 @@ namespace MinikFabrika.Core
         public int WorkshopFreeSlots = 3, WorkshopClubSlots = 30, WorkshopPublishDaily = 10;
         public int MaxWalls = 6, MaxMachines = 8;
         /// <summary>Ücretsiz bölüm sayısı; sonrası tam sürüm ister.</summary>
-        public int FreeLevels = 10;
+        public int FreeLevels = 99;   // v0.4: gelir modeli reklam + reklamsız satın alma; bölüm kilidi yok
         public int ReportHideThreshold = 3;
         public bool Rewarded13Plus = true;
         public int RewardedDaily = 5;

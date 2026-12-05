@@ -118,12 +118,22 @@ namespace MinikFabrika.Game
             Audio.SetMusic(s.Music);
         }
 
-        /// <summary>Kapı / yaş / paydos / fabrika: o an hangisi gerekiyorsa.</summary>
+        /// <summary>Son "ev" fabrika mıydı (bulmaca modu) yoksa dükkân mı. Geri düğmeleri buna göre döner.</summary>
+        public static bool HomeIsFactory;
+
+        /// <summary>Ev: paydos gerekiyorsa o; yoksa dükkân (ana oyun) ya da en son fabrikadaysa fabrika.</summary>
         public void GoHome(bool first = false)
         {
-            if (!Profile.IntroSeen) { Nav.Show(new DoorScreen()); return; }
-            if (Profile.Age == AgeBand.Unset) { Nav.Show(new AgeScreen(false)); return; }
             if (BreakRules.RestSecondsLeft(Profile, Config, Now) > 0) { Nav.Show(new BreakScreen()); return; }
+            if (HomeIsFactory && !first) { GoFactory(); return; }
+            Nav.Show(new ShopScreen());
+        }
+
+        /// <summary>Fabrika bulmacaları (büyük çocuklar): yaş/mod seçilmemişse önce o sorulur.</summary>
+        public void GoFactory()
+        {
+            HomeIsFactory = true;
+            if (Profile.Age == AgeBand.Unset) { Nav.Show(new AgeScreen(false)); return; }
             Nav.Show(new FactoryScreen());
         }
 
@@ -151,7 +161,7 @@ namespace MinikFabrika.Game
         private void Update()
         {
             RunQueued();
-            if (Application.isFocused && Profile != null && Profile.Age != AgeBand.Unset)
+            if (Application.isFocused && Profile != null)
                 BreakRules.AddForeground(Profile, Time.unscaledDeltaTime);
         }
 

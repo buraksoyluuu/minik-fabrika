@@ -174,6 +174,7 @@ namespace MinikFabrika.Game
 
         public override void Build(RectTransform root)
         {
+            App.HomeIsFactory = true;
             float k = App.K;
             var p = App.Profile;
             bool tab = App.Width - 390 * k > 120 * k;   // tablet: sahne tüm ekranı kaplar, düğmeler kenarlara yayılır
@@ -224,6 +225,7 @@ namespace MinikFabrika.Game
             Ui.Pill(hud, Art.Icon("coin"), Fmt.N(p.Coins), 110 * k, 40 * k);
             Ui.Pill(hud, Art.Icon("star"), p.StarsTotal.ToString(), 90 * k, 40 * k);
             Ui.Spacer(hud);
+            Ui.IconButton(hud, Art.Icon("home"), Loc.T("shop.back"), () => { _decorMode = false; App.Nav.Show(new ShopScreen()); }, 48 * k, Theme.Yellow);
             Ui.IconButton(hud, Art.Icon("gear"), Loc.T("factory.settings"), () => App.Nav.Show(new SettingsScreen()), 48 * k);
             Ui.IconButton(hud, Art.Icon("key"), Loc.T("factory.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), 48 * k);
 
@@ -806,7 +808,7 @@ namespace MinikFabrika.Game
             Ui.IconButton(head, Art.Icon("back"), Loc.T("common.back_factory"), () => App.GoHome(), 48 * k, Theme.Neutral);
             Ui.Label(head, Loc.T("parent.title"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
 
-            FullCard(col, k);
+            if (Ads.Enabled) FullCard(col, k);   // reklam sağlayıcısı bağlanınca "reklamsız" satın alma görünür
             Row(col, Loc.T("parent.mode"), Loc.T(p.Mode == PlayMode.Apprentice ? "mode.apprentice" : p.Mode == PlayMode.Engineer ? "mode.engineer" : "mode.master"), () => App.Nav.Show(new AgeScreen(true)));
             Row(col, Loc.T("parent.language"), Loc.NativeName[Loc.Lang], () =>
             {
@@ -835,7 +837,7 @@ namespace MinikFabrika.Game
                 else p.Settings.BreakMinutes = opts.First(o => o > p.Settings.BreakMinutes);
                 App.Save(); App.Nav.Show(new ParentScreen());
             });
-            if (Application.platform == RuntimePlatform.IPhonePlayer || Application.isEditor)
+            if (Ads.Enabled && (Application.platform == RuntimePlatform.IPhonePlayer || Application.isEditor))
                 Row(col, Loc.T("parent.restore"), "", () => Shop.Restore(ok => App.Nav.Toast(Loc.T(ok ? "iap.restored" : "iap.nothing_to_restore"))));
             Row(col, Loc.T("parent.privacy"), "", () => Application.OpenURL(Links.Privacy));
             Row(col, Loc.T("parent.terms"), "", () => Application.OpenURL(Links.Terms));

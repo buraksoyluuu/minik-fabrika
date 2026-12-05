@@ -391,4 +391,42 @@ namespace MinikFabrika.Core.Tests
             Assert.Equal("Pelota ×1", es.OrderItem("top", "none", 1));
         }
     }
+
+    public static class DukkanTests
+    {
+        [Test("DUK-01")]
+        public static void Dukkan_SiparislerYapilabilir_VeAcilimlarSirayla()
+        {
+            Assert.Equal("top_red", Dukkan.Order(1, 0)[0]);
+            for (int day = 1; day <= 30; day++)
+                for (int i = 0; i < Dukkan.CustomersPerDay; i++)
+                {
+                    var o = Dukkan.Order(day, i); var can = Dukkan.Makeable(day);
+                    Assert.True(o.Count >= 1 && o.Count <= 2 && o.All(can.Contains), $"gün {day} müşteri {i}");
+                    Assert.True(o.Count == 1 || Dukkan.TwoToys(day) && o[0] != o[1], $"çift sipariş gün {day}");
+                    Assert.True(Array.IndexOf(Dukkan.Animals, Dukkan.Customer(day, i)) < Dukkan.AnimalsOpen(day), "müşteri açık");
+                    Assert.Equal(string.Join(",", o), string.Join(",", Dukkan.Order(day, i)));   // deterministik
+                }
+            Assert.True(Dukkan.Order(2, 0)[0].EndsWith("_yellow"), "2. gün sarı");
+            Assert.True(Dukkan.Order(4, 0)[0].StartsWith("araba_"), "4. gün araba");
+            Assert.Equal(2, Dukkan.Order(5, 0).Count);
+            Assert.True(!Dukkan.Makeable(1).Any(k => k.Contains("yellow") || k.Contains("araba")), "1. gün sade");
+        }
+
+        [Test("DUK-02")]
+        public static void Dukkan_BoyaKarisimi_VeKayit()
+        {
+            Assert.Equal("red", Dukkan.Paint("none", "red", true));
+            Assert.Equal("orange", Dukkan.Paint("red", "yellow", true));
+            Assert.Equal("green", Dukkan.Paint("yellow", "blue", true));
+            Assert.Equal("purple", Dukkan.Paint("blue", "red", true));
+            Assert.Equal("yellow", Dukkan.Paint("red", "yellow", false));   // karışım kapalıyken üstüne boyar
+            Assert.Equal("blue", Dukkan.Paint("orange", "blue", true));     // karışmış rengin üstüne boyar
+            Assert.Equal(3, Dukkan.Stars(5)); Assert.Equal(2, Dukkan.Stars(3)); Assert.Equal(1, Dukkan.Stars(0));
+            var p = new Profile { ShopDay = 4, ShopServed = 2, ShopPerfect = 1 }; p.ShopToys.Add("araba_purple");
+            var q = Profile.FromJson(p.ToJson());
+            Assert.Equal(4, q.ShopDay); Assert.Equal(2, q.ShopServed); Assert.True(q.ShopToys.Contains("araba_purple"));
+            Assert.Equal(1, Profile.FromJson(new Profile().ToJson()).ShopDay);
+        }
+    }
 }

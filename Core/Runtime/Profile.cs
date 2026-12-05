@@ -55,6 +55,9 @@ namespace MinikFabrika.Core
         public string WorkshopA = "ham_none", WorkshopB = "";
         public HashSet<string> WorkshopMade = new HashSet<string>();
         public bool HasFull => Full || Club;
+        // Oyuncak Dükkânı
+        public int ShopDay = 1, ShopServed, ShopPerfect, ShopBestCombo;
+        public HashSet<string> ShopToys = new HashSet<string>();
         public string InstallId = Guid.NewGuid().ToString();
 
         public PlayMode Mode => Ages.Mode(Age);
@@ -181,6 +184,7 @@ namespace MinikFabrika.Core
                 },
                 ["session"] = new Dictionary<string, object> { ["playedSec"] = PlayedSec, ["restUntil"] = RestUntilUnix },
                 ["club"] = Club, ["noAds"] = NoAds, ["full"] = Full, ["installId"] = InstallId,
+                ["shopDay"] = ShopDay, ["shopServed"] = ShopServed, ["shopPerfect"] = ShopPerfect, ["shopToys"] = ShopToys.OrderBy(x => x).Cast<object>().ToList(),
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(),
             };
         }
@@ -200,6 +204,8 @@ namespace MinikFabrika.Core
                 Toys = Set("toys"), Rare = Set("rare"), NewToys = Set("newToys"), Costumes = Set("costumes"), SeenIntros = Set("intros"),
                 Costume = j.TryGetValue("costume", out var cs) ? cs as string ?? "" : "",
                 Club = B(j, "club", false), NoAds = B(j, "noAds", false), Full = B(j, "full", false),
+                ShopDay = Math.Max(1, I(j.TryGetValue("shopDay", out var shD) ? shD : 1)), ShopServed = I(j.TryGetValue("shopServed", out var shS) ? shS : 0),
+                ShopPerfect = I(j.TryGetValue("shopPerfect", out var shP) ? shP : 0), ShopToys = Set("shopToys"),
                 WorkshopA = j.TryGetValue("wsA", out var wa) && wa is string was ? was : "ham_none",
                 WorkshopB = j.TryGetValue("wsB", out var wb) && wb is string wbs ? wbs : "",
                 WorkshopMade = Set("wsMade"),

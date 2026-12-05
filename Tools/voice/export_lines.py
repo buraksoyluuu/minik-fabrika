@@ -5,7 +5,8 @@ import csv, json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOC = os.path.join(HERE, "..", "loc")
 SPOKEN = ("onb.vida_door", "age.title", "factory.vida_", "tut.", "fail.", "newel.", "result.title", "plan.ready",
-          "plan.hint_rotate", "plan.no_", "run.fail_title", "sur.vida", "atl.hint", "atl.made", "atl.vida", "lock.", "break.title")
+          "plan.hint_rotate", "plan.no_", "run.fail_title", "sur.vida", "atl.hint", "atl.made", "atl.vida", "lock.", "break.title",
+          "shop.intro", "shop.step_", "shop.cut_first", "shop.need_body", "shop.right", "shop.wrong", "shop.day_done", "shop.vida_", "shop.playroom_hint")
 for lang in ("tr", "en", "es", "de", "ar"):
     d = json.load(open(os.path.join(LOC, f"{lang}.json"), encoding="utf-8"))
     rows = [(k, v) for k, v in d.items() if k.startswith(SPOKEN) and "{" not in v and not k.startswith("lock.parent") and not k.startswith("lock.workshop")]
