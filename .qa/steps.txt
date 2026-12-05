@@ -1,42 +1,35 @@
 wait 38
-shot d01_ilk_acilis
-tap 0.169 0.560
+shot e01_ilk_acilis
+tap 0.169 0.600
 wait 2
-shot d02_kesildi
-tap 0.374 0.8325
+tap 0.360 0.8437
 wait 2
-shot d03_boyandi
-tap 0.299 0.320
+shot e02_hazir
+tap 0.314 0.384
 wait 1
-shot d04_verildi
+shot e03_verildi
 wait 5
-shot d05_ikinci_musteri
-drag 0.5 0.609 0.169 0.658
+drag 0.5 0.6495 0.169 0.699
 wait 2
-drag 0.5 0.609 0.626 0.8325
+drag 0.5 0.6495 0.640 0.8437
 wait 2
-shot d06_surukle
-drag 0.5 0.609 0.299 0.320
+drag 0.5 0.6495 0.314 0.384
 wait 6
-shot d07_surukle_ver
-tap 0.374 0.8325
+shot e04_ucuncu_musteri
+tap 0.169 0.600
 wait 2
-shot d08_once_kes_uyari
-qa reset;shopday=5;screen=shop
+tap 0.314 0.384
+wait 3
+shot e05_yanlis_verildi
+qa reset;shopday=6;shoptoys=top_red,araba_blue,blok_purple,top_orange!,blok_yellow;screen=shop
 wait 5
-shot d09_gun5
-qa reset;shopday=3;shopserved=5;screen=shop
+shot e06_gun6_sim
+qa reset;shopday=5;shopserved=5;screen=shop
 wait 5
-shot d10_gun_sonu
-qa reset;shopday=4;shoptoys=top_red,araba_blue,blok_purple,top_orange,blok_yellow,araba_green;screen=playroom
-wait 4
-shot d11_oyun_odasi
-tap 0.5 0.8
-wait 1
-shot d12_oyun_odasi_zipla
-qa reset;lang=ar;shopday=4;screen=shop
+shot e07_gun_sonu
+qa reset;shopday=7;shoptoys=top_red,araba_blue,blok_purple,top_orange!,blok_yellow,araba_green,top_blue,blok_red!,araba_purple;screen=playroom
 wait 5
-shot d13_ar_dukkan
-qa reset;lang=en;shopday=2;screen=shop
+shot e08_oyun_odasi
+qa reset;lang=tr;shopday=3;screen=shop
 wait 5
-shot d14_en_gun2
+shot e09_tr_gun3
