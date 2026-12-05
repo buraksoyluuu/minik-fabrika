@@ -103,15 +103,17 @@ namespace MinikFabrika.Game
         private static string Bcp(string lang) { var (l, c) = Region(lang); return l + "-" + c; }
 
         private static AudioSource _voice;
+        /// <summary>Bu dilde kayıtlı Vida sesi var mı (cihaz sesi olmasa da anlatım çalışır).</summary>
+        public static bool HasRecorded => Resources.Load<AudioClip>($"voice/{Loc.Lang}/result_title") != null;
 
         /// <summary>
-        /// Stüdyo kaydı: Resources/voice/{dil}/{anahtar} varsa o çalar (Tools/voice/README.md), yoksa cihaz sesi okur.
+        /// Stüdyo kaydı: Resources/voice/{dil}/{anahtar, nokta yerine _} varsa o çalar (Tools/voice/README.md), yoksa cihaz sesi okur.
         /// Kayıt sanatçısının replik listesi: Tools/voice/lines_{dil}.csv.
         /// </summary>
         private static bool PlayRecorded(string text)
         {
             if (!Loc.KeyOf.TryGetValue(text, out var key)) return false;
-            var clip = Resources.Load<AudioClip>($"voice/{Loc.Lang}/{key}");
+            var clip = Resources.Load<AudioClip>($"voice/{Loc.Lang}/{key.Replace('.', '_')}");
             if (clip == null) return false;
             if (_voice == null && App.I != null) { _voice = App.I.gameObject.AddComponent<AudioSource>(); _voice.playOnAwake = false; }
             if (_voice == null) return false;

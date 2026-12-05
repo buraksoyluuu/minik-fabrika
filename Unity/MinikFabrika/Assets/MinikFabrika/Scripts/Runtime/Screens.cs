@@ -709,7 +709,7 @@ namespace MinikFabrika.Game
             Ui.Label(head, Loc.T("settings.title"), (int)(28 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Toggle(col, "settings.music", "music", s.Music, v => { s.Music = v; Audio.SetMusic(v); });
             Toggle(col, "settings.sfx", "sound_on", s.Sfx, v => { s.Sfx = v; Audio.Sfx = v; });
-            if (Speech.Available) Toggle(col, "settings.voice", "voice", s.Voice, v => s.Voice = v);
+            if (Speech.Available || Speech.HasRecorded) Toggle(col, "settings.voice", "voice", s.Voice, v => s.Voice = v);
             Toggle(col, "settings.speed", "speed2x", s.Speed2x, v => s.Speed2x = v, on => Loc.F("plan.speed", ("n", on ? 2 : 1)));
             Ui.Button(col, Loc.T("settings.book"), MachineBook, Theme.Panel, Theme.Ink, -1, 60 * k, (int)(18 * k), Art.Icon("book"));
             Ui.Spacer(col);
