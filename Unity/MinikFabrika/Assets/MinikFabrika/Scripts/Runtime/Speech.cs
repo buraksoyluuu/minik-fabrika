@@ -104,7 +104,7 @@ namespace MinikFabrika.Game
 
         private static AudioSource _voice;
         /// <summary>Bu dilde kayıtlı Vida sesi var mı (cihaz sesi olmasa da anlatım çalışır).</summary>
-        public static bool HasRecorded => Resources.Load<AudioClip>($"voice/{Loc.Lang}/result_title") != null;
+        public static bool HasRecorded => Resources.Load<AudioClip>($"voice/{Loc.Lang}/onb_vida_door") != null;
 
         /// <summary>
         /// Stüdyo kaydı: Resources/voice/{dil}/{anahtar, nokta yerine _} varsa o çalar (Tools/voice/README.md), yoksa cihaz sesi okur.

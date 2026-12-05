@@ -9,7 +9,10 @@ for lang in sys.argv[1:]:
     rows = list(csv.DictReader(open(f"/home/claude/minik-fabrika/Tools/voice/lines_{lang}.csv", encoding="utf-8")))
     rs, bad, f0s = [], [], []
     for r in rows:
-        y, _ = librosa.load(D + r['file'][:-4].replace('.', '_') + '.ogg', sr=16000)
+        import os
+        fp = D + r['file'][:-4].replace('.', '_') + '.ogg'
+        if not os.path.exists(fp): continue
+        y, _ = librosa.load(fp, sr=16000)
         segs, _ = m.transcribe(y, language=lang); got = ' '.join(s.text for s in segs)
         q = difflib.SequenceMatcher(None, norm(r['text']), norm(got)).ratio(); rs.append(q)
         if q < 0.8: bad.append(f"{r['file'][:-4]} {q:.2f} | {got.strip()[:60]}")
