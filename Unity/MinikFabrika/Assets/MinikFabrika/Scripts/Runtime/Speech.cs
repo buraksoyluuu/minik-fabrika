@@ -46,6 +46,35 @@ namespace MinikFabrika.Game
 #endif
         }
 
+        // Vida küçük bir robot: ses ince ve çocuksu, biraz yavaş (okuma bilmeyenler takip edebilsin)
+        private const float Pitch = 1.42f, Rate = 0.94f;
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        /// <summary>Cihazda o dil için kurulu en kaliteli çevrimdışı sesi seçer (varsayılan ses çoğu zaman en düşük kalitedir).</summary>
+        private static void PickBestVoice(string lang)
+        {
+            try
+            {
+                using var set = _tts.Call<AndroidJavaObject>("getVoices");
+                if (set == null) return;
+                var voices = set.Call<AndroidJavaObject[]>("toArray");
+                AndroidJavaObject best = null; int bestQ = -1;
+                foreach (var v in voices)
+                {
+                    using var vl = v.Call<AndroidJavaObject>("getLocale");
+                    if (vl.Call<string>("getLanguage") != lang) continue;
+                    if (v.Call<bool>("isNetworkConnectionRequired")) continue;   // çevrimdışı ve veri göndermeyen ses
+                    using var feats = v.Call<AndroidJavaObject>("getFeatures");
+                    if (feats != null && feats.Call<bool>("contains", "notInstalled")) continue;
+                    int q = v.Call<int>("getQuality");
+                    if (q > bestQ) { bestQ = q; best = v; }
+                }
+                if (best != null) { _tts.Call<int>("setVoice", best); Debug.Log($"[Speech] ses: {best.Call<string>("getName")} kalite {bestQ}"); }
+            }
+            catch (Exception e) { Debug.LogWarning("[Speech] ses seçimi: " + e.Message); }
+        }
+#endif
+
         /// <summary>Dil değişince (ebeveyn köşesi) çağrılır.</summary>
         public static void SetLang(string lang)
         {
@@ -58,8 +87,9 @@ namespace MinikFabrika.Game
                 using var loc = new AndroidJavaObject("java.util.Locale", l, c);
                 int r = _tts.Call<int>("setLanguage", loc);
                 _langOk = r >= 0;   // LANG_MISSING_DATA = -1, LANG_NOT_SUPPORTED = -2
-                _tts.Call<int>("setSpeechRate", 0.92f);
-                _tts.Call<int>("setPitch", 1.12f);
+                if (_langOk) PickBestVoice(l);
+                _tts.Call<int>("setSpeechRate", Rate);
+                _tts.Call<int>("setPitch", Pitch);
                 Debug.Log($"[Speech] {lang} {(_langOk ? "hazır" : "ses yok")}");
             }
             catch (Exception e) { _langOk = false; Debug.LogWarning("[Speech] " + e.Message); }
@@ -94,14 +124,15 @@ namespace MinikFabrika.Game
         {
             Last = text;
             if (App.I == null || !App.I.Profile.Settings.Voice || string.IsNullOrEmpty(text)) return;
-            if (PlayRecorded(text)) return;
+            if (PlayRecorded(text)) { Audio.DuckForVoice(_voice.clip.length + 0.2f); return; }
             if (!Available) return;
+            Audio.DuckForVoice(0.6f + text.Length * 0.075f);
             text = text.Replace("·", ",");
 #if UNITY_ANDROID && !UNITY_EDITOR
             try { using var b = new AndroidJavaObject("android.os.Bundle"); _tts.Call<int>("speak", text, 0, b, "mf"); }
             catch (Exception e) { Debug.LogWarning("[Speech] " + e.Message); }
 #elif UNITY_IOS && !UNITY_EDITOR
-            MFSpeak(text, Bcp(_lang), 0.9f, 1.12f);
+            MFSpeak(text, Bcp(_lang), Rate, Pitch);
 #endif
         }
 

@@ -130,12 +130,23 @@ namespace MinikFabrika.Game
             }, 0, "vol");
         }
 
-        /// <summary>Sonuç ekranı ve metin okuma sırasında müzik kısılır.</summary>
+        private static bool _ducked;
+        /// <summary>Sonuç ekranında müzik kısılır.</summary>
         public static void Duck(bool on)
         {
+            _ducked = on;
             if (_musicSrc == null) return;
             float from = _musicSrc.volume, to = on ? MusicVolume * 0.35f : MusicVolume;
             Fx.To(_musicSrc, 0.25f, Ease.Linear, k => _musicSrc.volume = Mathf.Lerp(from, to, k), null, 0, "duck");
+        }
+
+        /// <summary>Vida konuşurken müzik geri çekilir (söz müziğin altında kalmasın), süre bitince geri gelir.</summary>
+        public static void DuckForVoice(float seconds)
+        {
+            if (_musicSrc == null) return;
+            float from = _musicSrc.volume, low = MusicVolume * 0.22f;
+            Fx.To(_musicSrc, 0.15f, Ease.Linear, k => _musicSrc.volume = Mathf.Lerp(from, low, k), () =>
+                Fx.To(_musicSrc, 0.5f, Ease.Linear, k => _musicSrc.volume = Mathf.Lerp(low, _ducked ? MusicVolume * 0.35f : MusicVolume, k), null, seconds, "duck"), 0, "duck");
         }
     }
 
