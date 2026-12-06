@@ -1,33 +1,34 @@
 wait 38
-shot g01_ilk
-tap 0.169 0.600
-wait 2
-tap 0.360 0.8437
-wait 2
-tap 0.314 0.384
-wait 6
-tap 0.169 0.600
-wait 2
-tap 0.314 0.384
-wait 1
-shot g02_yeni_oyuncak
 qa reset;shopday=3;coins=300;shopowned=sapka_tac,sus_saksi,sus_flama;hurry=1;screen=shop
 wait 5
-shot g03_gun3_sapka_acele
-wait 8
-shot g04_acele_azaldi
-tap 0.510 0.097
+shot h01_acele
+wait 6
+shot h02_acele_azaldi
+tap 0.169 0.699
+wait 2
+tap 0.640 0.8437
+wait 2
+tap 0.780 0.8437
+wait 2
+tap 0.314 0.384
+wait 2
+shot h03_teslim
+wait 6
+tap 0.383 0.097
 wait 3
-shot g05_susle
-tap 0.186 0.47
+shot h04_susle
+tap 0.186 0.457
 wait 4
-shot g06_satin_alindi
-qa reset;shopday=4;hurry=0;shoptoys=top_red,araba_blue,blok_purple,top_orange!,blok_yellow,govde_none;screen=playroom
+shot h05_satin_alindi
+wait 9
+shot h06_ipucu_7sn
+qa reset;lang=tr;shopday=2;coins=10;hurry=0;screen=shop
 wait 5
-shot g07_oyun_odasi
-qa reset;shopday=2;screen=parent
-wait 4
-shot g08_ebeveyn
+tap 0.383 0.097
+wait 3
+tap 0.186 0.457
+wait 1
+shot h07_yetersiz_tr
 qa reset;lang=ar;shopday=3;coins=80;shopowned=sapka_kep;hurry=1;screen=shop
-wait 5
-shot g09_ar
+wait 6
+shot h08_ar
