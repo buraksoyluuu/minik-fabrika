@@ -711,6 +711,26 @@ namespace MinikFabrika.Game
                 var next = Art.Get($"musteri/{Dukkan.Customer(day + 1, 0)}_mutlu");
                 var ic = Ui.Icon(trow, next, 300); Fx.Breathe(ic.transform, 0.04f, 1.2f);
             }
+            // ×2 jeton: reklamsız alanlara bedava, diğerlerine isteğe bağlı ödüllü reklamla
+            if (bonus > 0 && (Ads.RewardReady || (Ads.Enabled && Ads.Off)))
+            {
+                Button dbl = null;
+                dbl = Ui.Button(card, Loc.F("shop.double", ("n", bonus)), () =>
+                {
+                    dbl.interactable = false;
+                    void Give()
+                    {
+                        int f = P.Coins; P.Coins += bonus; App.Save();
+                        Fx.Count(_coins, f, P.Coins, 0.6f, Fmt.N); Fx.Count(ct, bonus, bonus * 2, 0.6f, n => Loc.T("shop.day_bonus") + "  +" + n);
+                        Audio.Play("coins", 0.9f); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 24); UpgradeNudge();
+                        Analytics.Track("shop_double", ("day", day), ("free", Ads.Off));
+                        UnityEngine.Object.Destroy(dbl.gameObject);
+                    }
+                    if (Ads.Off) Give();
+                    else Ads.Rewarded("day_double", ok => { if (ok) Give(); else if (dbl != null) dbl.interactable = true; });
+                }, Theme.Yellow, Theme.Ink, -1, 130, 50, Art.Icon(Ads.Off ? "coin" : "ad_reward"));
+                Fx.Breathe(dbl.transform, 0.05f, 0.9f);
+            }
             var go = Ui.Button(card, Loc.T("shop.next_day"), () =>
             {
                 Audio.Duck(false); App.Nav.Close(card);
@@ -723,6 +743,12 @@ namespace MinikFabrika.Game
             go.GetComponentInChildren<Text>().color = Color.white;
             Fx.Breathe(go.transform, 0.04f, 1.1f);
             Ui.Button(card, Loc.T("shop.playroom"), () => { Audio.Duck(false); App.Nav.Close(card); App.Nav.Show(new PlayroomScreen()); }, Theme.Neutral, Theme.Ink, -1, 120, 44, Art.Get("dukkan/oyun_odasi"));
+            if (Ads.Enabled && !Ads.Off && day + 1 >= Ads.FirstDayWithAds)
+            {
+                // ebeveyne küçük bağlantı: reklamsız oyna → ebeveyn kapısı → ebeveyn köşesi (satın alma yalnız orada)
+                var na = Ui.Button(card, Loc.T("shop.noads_link"), () => ParentGateModal.Open(App, () => { App.Nav.Close(card); Audio.Duck(false); App.Nav.Show(new ParentScreen()); }),
+                    new Color(0, 0, 0, 0), Theme.InkSoft, -1, 60, 30, Art.Icon("key"));
+            }
             Fx.Count(_coins, fromCoins, P.Coins, 0.8f, Fmt.N, 0.9f);
         }
 
@@ -859,23 +885,58 @@ namespace MinikFabrika.Game
     /// ilk gün hiç) çalışacak biçimde tasarlandı. Sağlayıcı (AdMob vb.) bağlanana kadar hiçbir şey göstermez;
     /// "reklamsız" satın alındıysa da göstermez.
     /// </summary>
+    /// <summary>
+    /// Reklam kapısı. Kurallar (çocuk dostu): 1. gün reklam yok; geçiş reklamı yalnız gün sonunda ve en az 150 sn arayla;
+    /// ödüllü reklam yalnız çocuğun seçtiği "×2 jeton" düğmesinde. Reklamsız satın alan hiçbir reklam görmez.
+    /// </summary>
     public static class Ads
     {
-        public interface IProvider { bool Ready { get; } void Show(Action done); }
+        public interface IProvider
+        {
+            bool Ready { get; }
+            bool RewardReady { get; }
+            void Show(Action done);
+            void ShowRewarded(Action<bool> done);
+        }
         public static IProvider Provider;
         public static bool Enabled => Provider != null;
+        /// <summary>Reklamsız (satın alındı) ya da sağlayıcı yok.</summary>
+        public static bool Off => !Enabled || App.I == null || App.I.Profile.NoAds || App.I.Profile.HasFull;
+        public static event Action Changed;
+        public static void RaiseChanged() => Changed?.Invoke();
         private static long _lastShown;
-        public const int MinGapSec = 180, FirstDayWithAds = 2;
+        public const int MinGapSec = 150, FirstDayWithAds = 2;
 
         public static void Interstitial(string placement, int day, Action done)
         {
-            var p = App.I.Profile;
-            bool show = Enabled && !p.NoAds && !p.HasFull && day >= FirstDayWithAds && Provider.Ready && App.Now - _lastShown >= MinGapSec;
+            bool show = !Off && day >= FirstDayWithAds && Provider.Ready && App.Now - _lastShown >= MinGapSec;
             if (!show) { done(); return; }
             _lastShown = App.Now;
             Analytics.Track("ad_show", ("placement", placement), ("day", day));
-            Audio.SetMusic(false);
-            Provider.Show(() => { Audio.SetMusic(App.I.Profile.Settings.Music); done(); });
+            Pause();
+            Provider.Show(() => { Resume(); done(); });
         }
+
+        /// <summary>Ödüllü reklam hazır mı (reklamsız alanlarda ödül zaten bedava verilir, düğme gerekmez).</summary>
+        public static bool RewardReady => !Off && Provider.RewardReady;
+
+        public static void Rewarded(string placement, Action<bool> done)
+        {
+            if (!RewardReady) { done(false); return; }
+            Analytics.Track("ad_reward_start", ("placement", placement));
+            Pause();
+            Provider.ShowRewarded(ok =>
+            {
+                Resume();
+                Analytics.Track(ok ? "ad_reward_done" : "ad_reward_skip", ("placement", placement));
+                done(ok);
+            });
+        }
+
+        public static void Paid(string format, double value, string currency) =>
+            Analytics.Track("ad_paid", ("format", format), ("value", value), ("currency", currency));
+
+        private static void Pause() { Audio.SetMusic(false); AudioListener.pause = true; }
+        private static void Resume() { AudioListener.pause = false; Audio.SetMusic(App.I.Profile.Settings.Music); Speech.RefreshAudio(); }
     }
 }

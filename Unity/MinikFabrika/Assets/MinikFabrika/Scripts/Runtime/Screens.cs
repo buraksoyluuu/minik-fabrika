@@ -873,9 +873,9 @@ namespace MinikFabrika.Game
             v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandHeight = false;
             var head = Ui.HStack(card.transform, 8 * k, 0, TextAnchor.MiddleLeft);
             Ui.Icon(head, Art.Icon(p.HasFull ? "check" : "star"), 26 * k);
-            var ht = Ui.Label(head, Loc.T(p.HasFull ? "parent.full_owned" : "parent.full"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(ht.gameObject, -1, -1, 1);
+            var ht = Ui.Label(head, Loc.T(p.HasFull ? "parent.noads_owned" : "parent.noads_title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(ht.gameObject, -1, -1, 1);
             if (p.HasFull) return;
-            Ui.Label(card.transform, Loc.F("parent.full_desc", ("a", App.Config.FreeLevels + 1), ("b", Catalog.Floor1Levels)), (int)(14 * k), Theme.InkSoft);
+            Ui.Label(card.transform, Loc.T("parent.noads_desc"), (int)(14 * k), Theme.InkSoft);
             bool ready = Shop.Ready && !string.IsNullOrEmpty(Shop.Price);
             if (!ready) { Ui.Label(card.transform, Loc.T("iap.unavailable"), (int)(13 * k), Theme.InkSoft); return; }
             var buy = Ui.Button(card.transform, Loc.F("parent.full_buy", ("price", Shop.Price)), () =>

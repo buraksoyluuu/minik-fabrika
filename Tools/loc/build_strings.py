@@ -408,6 +408,11 @@ u("shop.fast", "Hızlı!", "Fast!", "v0.5")
 u("shop.collection", "Koleksiyon {a}/{b}", "Collection {a}/{b}", "v0.5")
 u("shop.need_coins", "{n} jeton daha lazım", "{n} more coins needed", "v0.5")
 u("shop.factory_big", "Fabrika bulmacaları (büyük çocuklar)", "Factory puzzles (older kids)", "v0.5")
+u("shop.double", "×2 jeton (+{n})", "×2 coins (+{n})", "v0.6")
+u("shop.noads_link", "Reklamsız oyna", "Play without ads", "v0.6")
+u("parent.noads_title", "Reklamsız Minik Fabrika", "Minik Fabrika without ads", "v0.6")
+u("parent.noads_desc", "Tek seferlik ödeme: tüm reklamlar kalkar, gün sonu jetonları hep ×2. Abonelik yok.", "One-time payment: all ads removed, end-of-day coins always ×2. No subscription.", "v0.6")
+u("parent.noads_owned", "Reklamsız sürüm açık", "Ad-free version unlocked", "v0.6")
 
 def main():
     keys = [k for k, *_ in S]

@@ -419,5 +419,10 @@
  "shop.fast": "Fast!",
  "shop.collection": "Collection {a}/{b}",
  "shop.need_coins": "{n} more coins needed",
- "shop.factory_big": "Factory puzzles (older kids)"
+ "shop.factory_big": "Factory puzzles (older kids)",
+ "shop.double": "×2 coins (+{n})",
+ "shop.noads_link": "Play without ads",
+ "parent.noads_title": "Minik Fabrika without ads",
+ "parent.noads_desc": "One-time payment: all ads removed, end-of-day coins always ×2. No subscription.",
+ "parent.noads_owned": "Ad-free version unlocked"
 }

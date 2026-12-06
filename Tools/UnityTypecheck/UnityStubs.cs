@@ -176,6 +176,7 @@ namespace UnityEngine
     public static class Input { public static bool GetKeyDown(KeyCode k) => false; public static bool GetMouseButtonDown(int b) => false; public static Vector3 mousePosition; }
     public enum KeyCode { Escape }
     public class TextAsset : Object { public string text => ""; }
+    public static class AudioListener { public static bool pause; public static float volume = 1; }
     public class Font : Object { }
     public static class Resources
     {

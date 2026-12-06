@@ -419,5 +419,10 @@
  "shop.fast": "Hızlı!",
  "shop.collection": "Koleksiyon {a}/{b}",
  "shop.need_coins": "{n} jeton daha lazım",
- "shop.factory_big": "Fabrika bulmacaları (büyük çocuklar)"
+ "shop.factory_big": "Fabrika bulmacaları (büyük çocuklar)",
+ "shop.double": "×2 jeton (+{n})",
+ "shop.noads_link": "Reklamsız oyna",
+ "parent.noads_title": "Reklamsız Minik Fabrika",
+ "parent.noads_desc": "Tek seferlik ödeme: tüm reklamlar kalkar, gün sonu jetonları hep ×2. Abonelik yok.",
+ "parent.noads_owned": "Reklamsız sürüm açık"
 }

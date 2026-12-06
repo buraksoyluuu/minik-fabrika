@@ -18,6 +18,15 @@ namespace MinikFabrika.EditorTools
             var file = Path.Combine(path, "src", "main", "AndroidManifest.xml");
             if (!File.Exists(file)) { Debug.LogWarning("[MF] manifest yok: " + file); return; }
             var xml = File.ReadAllText(file);
+            // Çocuklara yönelik uygulama: reklam kimliği (AD_ID) izni kaldırılır (Play Aileler politikası). Reklam SDK'sı ekler, birleştirmede silinir.
+            if (!xml.Contains("permission.AD_ID"))
+            {
+                if (!xml.Contains("xmlns:tools")) xml = xml.Replace("<manifest ", "<manifest xmlns:tools=\"http://schemas.android.com/tools\" ");
+                int m = xml.IndexOf("<application", System.StringComparison.Ordinal);
+                if (m > 0) xml = xml.Insert(m, "  <uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" tools:node=\"remove\" />\n");
+                File.WriteAllText(file, xml);
+                Debug.Log("[MF] AD_ID izni kaldırma kuralı eklendi");
+            }
             if (xml.Contains("android.intent.action.TTS_SERVICE")) return;
             const string q = "  <queries>\n    <intent>\n      <action android:name=\"android.intent.action.TTS_SERVICE\" />\n    </intent>\n  </queries>\n";
             int i = xml.IndexOf("<application", System.StringComparison.Ordinal);

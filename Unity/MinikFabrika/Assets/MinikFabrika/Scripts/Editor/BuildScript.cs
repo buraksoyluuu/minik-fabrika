@@ -48,7 +48,7 @@ namespace MinikFabrika.EditorTools
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, AndroidPackage);
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, BundleId);
             var version = Environment.GetEnvironmentVariable("MF_VERSION");
-            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "0.5.0" : version;
+            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "0.6.0" : version;
             int build = int.TryParse(Environment.GetEnvironmentVariable("MF_BUILD"), out var b) ? b : 1;
             PlayerSettings.Android.bundleVersionCode = build;
             PlayerSettings.iOS.buildNumber = build.ToString();
@@ -72,11 +72,34 @@ namespace MinikFabrika.EditorTools
             var team = Environment.GetEnvironmentVariable("APPLE_TEAM_ID");
             PlayerSettings.iOS.appleDeveloperTeamID = string.IsNullOrEmpty(team) ? "3UTU4G8NGA" : team;
 
+            ConfigureAds();
             SetActiveInputHandlingBoth();
             SetIcon();
             EnsureScene();
             AssetDatabase.SaveAssets();
             Debug.Log("[MF] Proje ayarları uygulandı");
+        }
+
+        /// <summary>
+        /// AdMob uygulama kimlikleri → GoogleMobileAdsSettings (iç sınıf, yansıma ile). Kaynak: Resources/ads.json.
+        /// Eklenti yoksa (paket çözülmediyse) sessizce atlanır.
+        /// </summary>
+        private static void ConfigureAds()
+        {
+            const string path = "Assets/MinikFabrika/Resources/ads.json";
+            var json = File.Exists(path) ? File.ReadAllText(path) : "";
+            string Get(string k, string test)
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(json, "\"" + k + "\"\\s*:\\s*\"([^\"]+)\"");
+                return m.Success ? m.Groups[1].Value : test;
+            }
+            var t = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("GoogleMobileAds.Editor.GoogleMobileAdsSettings")).FirstOrDefault(x => x != null);
+            var inst = t?.GetMethod("LoadInstance", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)?.Invoke(null, null);
+            if (inst == null) { Debug.LogWarning("[MF] GoogleMobileAdsSettings bulunamadı (reklam paketi yok?)"); return; }
+            t.GetProperty("GoogleMobileAdsAndroidAppId")?.SetValue(inst, Get("android_app", "ca-app-pub-3940256099942544~3347511713"));
+            t.GetProperty("GoogleMobileAdsIOSAppId")?.SetValue(inst, Get("ios_app", "ca-app-pub-3940256099942544~1458002511"));
+            EditorUtility.SetDirty((UnityEngine.Object)inst);
+            Debug.Log("[MF] AdMob kimlikleri yazıldı");
         }
 
         /// <summary>Play "yerel hata ayıklama sembolü yok" uyarısı: sembol tablosunu AAB içine koy (Unity 6, yansıma ile; API yoksa atla).</summary>
