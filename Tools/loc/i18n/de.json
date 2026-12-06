@@ -307,5 +307,12 @@
 "color.purple.govde": "lila",
 "color.purple.araba": "lila",
 "shop.new.glitter": "Glitzer",
-"shop.step_glitter": "Streu Glitzer drauf!"
+"shop.step_glitter": "Streu Glitzer drauf!",
+"shop.upgrades": "Laden schmücken",
+"shop.hurry": "Dieser Kunde hat es eilig! Sei schnell, dann gibt es einen Bonus.",
+"shop.new_toy": "Neues Spielzeug!",
+"shop.fast": "Schnell!",
+"shop.collection": "Sammlung {a}/{b}",
+"shop.need_coins": "Noch {n} Münzen",
+"shop.factory_big": "Fabrik-Rätsel (ältere Kinder)"
 }

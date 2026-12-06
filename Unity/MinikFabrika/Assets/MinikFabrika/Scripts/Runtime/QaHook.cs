@@ -75,6 +75,7 @@ namespace MinikFabrika.Game
                     case "shopday": p.ShopDay = int.Parse(v); p.ShopServed = 0; p.ShopPerfect = 0; break;
                     case "shopserved": p.ShopServed = int.Parse(v); p.ShopPerfect = int.Parse(v); break;
                     case "shoptoys": foreach (var t in v.Split(',')) p.ShopToys.Add(t); break;
+                    case "shopowned": foreach (var t in v.Split(',')) p.ShopOwned.Add(t); break;
                     case "ws": { var ab = v.Split(','); p.WorkshopA = ab[0]; p.WorkshopB = ab.Length > 1 ? ab[1] : ""; break; }
                     case "wsdraft":
                         p.P(Atolye.Id).Draft = new System.Collections.Generic.List<Cell> { Cell.Belt(1, 1, 'E'), Atolye.NewMachine(CellType.Cutter, 2, 1, 'E'),

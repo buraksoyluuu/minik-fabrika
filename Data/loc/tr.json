@@ -412,5 +412,12 @@
  "color.orange": "turuncu",
  "color.purple": "mor",
  "shop.new.glitter": "Sim tozu",
- "shop.step_glitter": "Simle parlat!"
+ "shop.step_glitter": "Simle parlat!",
+ "shop.upgrades": "Dükkânı süsle",
+ "shop.hurry": "Bu müşterinin acelesi var! Çabuk olursan bonus kazanırsın.",
+ "shop.new_toy": "Yeni oyuncak!",
+ "shop.fast": "Hızlı!",
+ "shop.collection": "Koleksiyon {a}/{b}",
+ "shop.need_coins": "{n} jeton daha lazım",
+ "shop.factory_big": "Fabrika bulmacaları (büyük çocuklar)"
 }

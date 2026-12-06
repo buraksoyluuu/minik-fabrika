@@ -413,3 +413,10 @@ color.orange,v0.4,turuncu,orange,0
 color.purple,v0.4,mor,purple,0
 shop.new.glitter,v0.4,Sim tozu,Glitter,0
 shop.step_glitter,v0.4,Simle parlat!,Add some glitter!,0
+shop.upgrades,v0.5,Dükkânı süsle,Dress up the shop,0
+shop.hurry,v0.5,Bu müşterinin acelesi var! Çabuk olursan bonus kazanırsın.,This customer is in a hurry! Be quick for a bonus.,0
+shop.new_toy,v0.5,Yeni oyuncak!,New toy!,0
+shop.fast,v0.5,Hızlı!,Fast!,0
+shop.collection,v0.5,Koleksiyon {a}/{b},Collection {a}/{b},0
+shop.need_coins,v0.5,{n} jeton daha lazım,{n} more coins needed,0
+shop.factory_big,v0.5,Fabrika bulmacaları (büyük çocuklar),Factory puzzles (older kids),0

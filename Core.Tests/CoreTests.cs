@@ -431,6 +431,20 @@ namespace MinikFabrika.Core.Tests
             var q = Profile.FromJson(p.ToJson());
             Assert.Equal(4, q.ShopDay); Assert.Equal(2, q.ShopServed); Assert.True(q.ShopToys.Contains("araba_purple"));
             Assert.Equal(1, Profile.FromJson(new Profile().ToJson()).ShopDay);
+            p.ShopOwned.Add("sapka_tac"); p.ShopOwned.Add("sus_saksi");
+            Assert.True(Profile.FromJson(p.ToJson()).ShopOwned.Contains("sapka_tac"));
+            Assert.Equal("sapka_tac", Dukkan.Hat(p.ShopOwned, 3, 1)); Assert.True(Dukkan.Hat(new string[0], 3, 1) == null);
+            // huylar: tilki hep acele eder (2. günden sonra); 1. gün kimse acele etmez; kurbağa çoğunlukla yeşil ister
+            int foxes = 0, green = 0, frogs = 0;
+            for (int day = 1; day <= 40; day++)
+                for (int i = 0; i < Dukkan.CustomersPerDay; i++)
+                {
+                    string a = Dukkan.Customer(day, i);
+                    if (day == 1) Assert.True(!Dukkan.Hurry(day, i), "1. gün acele yok");
+                    if (a == "tilki" && day >= 2) { foxes++; Assert.True(Dukkan.Hurry(day, i), "tilki acele eder"); Assert.True(Dukkan.HurrySeconds(day, i) >= 13, "süre"); }
+                    if (a == "kurbaga" && i > 0 && day >= 3) { frogs++; if (Dukkan.Order(day, i)[0].Contains("green")) green++; }
+                }
+            Assert.True(foxes > 5 && frogs > 5 && green * 2 > frogs, $"kurbağa yeşil sever: {green}/{frogs}");
         }
     }
 }

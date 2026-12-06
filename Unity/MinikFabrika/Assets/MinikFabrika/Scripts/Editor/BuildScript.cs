@@ -48,10 +48,11 @@ namespace MinikFabrika.EditorTools
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, AndroidPackage);
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, BundleId);
             var version = Environment.GetEnvironmentVariable("MF_VERSION");
-            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "0.4.0" : version;
+            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "0.5.0" : version;
             int build = int.TryParse(Environment.GetEnvironmentVariable("MF_BUILD"), out var b) ? b : 1;
             PlayerSettings.Android.bundleVersionCode = build;
             PlayerSettings.iOS.buildNumber = build.ToString();
+            PlayerSettings.SplashScreen.show = false;   // Unity 6: açılış logosu isteğe bağlı; çocuk 4 sn siyah ekran beklemesin
 
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.allowedAutorotateToLandscapeLeft = false;

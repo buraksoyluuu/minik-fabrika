@@ -307,5 +307,12 @@
 "color.purple.top": "بنفسجية",
 "color.purple.araba": "بنفسجية",
 "shop.new.glitter": "بريق لامع",
-"shop.step_glitter": "أضف البريق!"
+"shop.step_glitter": "أضف البريق!",
+"shop.upgrades": "زيّن المتجر",
+"shop.hurry": "هذا الزبون مستعجل! أسرع لتربح مكافأة.",
+"shop.new_toy": "لعبة جديدة!",
+"shop.fast": "سريع!",
+"shop.collection": "المجموعة {a}/{b}",
+"shop.need_coins": "تحتاج {n} عملة أخرى",
+"shop.factory_big": "ألغاز المصنع (للأطفال الأكبر)"
 }

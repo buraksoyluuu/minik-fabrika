@@ -412,5 +412,12 @@
  "color.orange": "orange",
  "color.purple": "purple",
  "shop.new.glitter": "Glitter",
- "shop.step_glitter": "Add some glitter!"
+ "shop.step_glitter": "Add some glitter!",
+ "shop.upgrades": "Dress up the shop",
+ "shop.hurry": "This customer is in a hurry! Be quick for a bonus.",
+ "shop.new_toy": "New toy!",
+ "shop.fast": "Fast!",
+ "shop.collection": "Collection {a}/{b}",
+ "shop.need_coins": "{n} more coins needed",
+ "shop.factory_big": "Factory puzzles (older kids)"
 }

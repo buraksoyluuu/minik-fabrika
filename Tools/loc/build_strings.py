@@ -401,6 +401,13 @@ u("color.orange", "turuncu", "orange", "v0.4")
 u("color.purple", "mor", "purple", "v0.4")
 u("shop.new.glitter", "Sim tozu", "Glitter", "v0.4")
 u("shop.step_glitter", "Simle parlat!", "Add some glitter!", "v0.4")
+u("shop.upgrades", "Dükkânı süsle", "Dress up the shop", "v0.5")
+u("shop.hurry", "Bu müşterinin acelesi var! Çabuk olursan bonus kazanırsın.", "This customer is in a hurry! Be quick for a bonus.", "v0.5")
+u("shop.new_toy", "Yeni oyuncak!", "New toy!", "v0.5")
+u("shop.fast", "Hızlı!", "Fast!", "v0.5")
+u("shop.collection", "Koleksiyon {a}/{b}", "Collection {a}/{b}", "v0.5")
+u("shop.need_coins", "{n} jeton daha lazım", "{n} more coins needed", "v0.5")
+u("shop.factory_big", "Fabrika bulmacaları (büyük çocuklar)", "Factory puzzles (older kids)", "v0.5")
 
 def main():
     keys = [k for k, *_ in S]

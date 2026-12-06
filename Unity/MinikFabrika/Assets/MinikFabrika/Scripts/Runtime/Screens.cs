@@ -809,6 +809,7 @@ namespace MinikFabrika.Game
             Ui.Label(head, Loc.T("parent.title"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
 
             if (Ads.Enabled) FullCard(col, k);   // reklam sağlayıcısı bağlanınca "reklamsız" satın alma görünür
+            Row(col, Loc.T("shop.factory_big"), "", () => App.GoFactory());
             Row(col, Loc.T("parent.mode"), Loc.T(p.Mode == PlayMode.Apprentice ? "mode.apprentice" : p.Mode == PlayMode.Engineer ? "mode.engineer" : "mode.master"), () => App.Nav.Show(new AgeScreen(true)));
             Row(col, Loc.T("parent.language"), Loc.NativeName[Loc.Lang], () =>
             {

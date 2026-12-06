@@ -12,7 +12,31 @@ namespace MinikFabrika.Core
     public static class Dukkan
     {
         public const int CustomersPerDay = 5;
-        public const int CoinsRight = 5, CoinsFirstTry = 3, CoinsWrong = 1, CoinsDay = 10;
+        public const int CoinsRight = 5, CoinsFirstTry = 3, CoinsWrong = 1, CoinsDay = 10, CoinsHurry = 5, CoinsNewToy = 3;
+        /// <summary>Koleksiyondaki olası oyuncak sayısı: 4 şekil × 7 renk (boyasız dahil) × simli/simsiz.</summary>
+        public const int TotalToys = 4 * 7 * 2;
+
+        /// <summary>Jetonla alınanlar: müşteri şapkaları ve dükkân süsleri (id, fiyat).</summary>
+        public static readonly (string id, int cost)[] Upgrades =
+        {
+            ("sapka_parti", 30), ("sapka_kep", 50), ("sus_saksi", 60), ("sapka_fiyonk", 80),
+            ("sus_flama", 100), ("sapka_cicek", 120), ("sapka_tac", 160), ("sapka_sihir", 200),
+        };
+        public static bool IsHat(string id) => id.StartsWith("sapka_");
+
+        /// <summary>Müşterinin taktığı şapka (sahip olunanlardan; yoksa null). Her müşteride değişir.</summary>
+        public static string Hat(IEnumerable<string> owned, int day, int index)
+        {
+            var hats = owned.Where(IsHat).OrderBy(x => x).ToList();
+            return hats.Count == 0 ? null : hats[Rng(day, index + 70).Next(hats.Count)];
+        }
+
+        /// <summary>Müşterinin huyu: sevdiği renk (kurbağa yeşil, penguen mavi, tilki turuncu); diğerlerinde null.</summary>
+        public static string Favorite(string animal) => animal == "kurbaga" ? "green" : animal == "penguen" ? "blue" : animal == "tilki" ? "orange" : null;
+
+        /// <summary>Aceleci müşteri: tilki her zaman; 3. günden sonra ara sıra başkaları. Süre dolarsa ceza yok, bonus kaçar.</summary>
+        public static bool Hurry(int day, int index) => day >= 2 && (Customer(day, index) == "tilki" || day >= 3 && Rng(day, index + 90).Next(100) < 20);
+        public static float HurrySeconds(int day, int index) => 13 + 8 * (Order(day, index).Count - 1) + (Cars(day) ? 3 : 0) + (Glitter(day) ? 2 : 0);
         public static readonly string[] Animals = { "kedi", "ayi", "tavsan", "kurbaga", "penguen", "tilki" };
         public static readonly string[] Primary = { "red", "blue", "yellow" };
 
@@ -80,6 +104,13 @@ namespace MinikFabrika.Core
             int pick = r.Next(pool.Count);
             if (index > 0 && pool.Count > 1 && pool[pick] == Base(Order(day, index - 1)[0])) pick = (pick + 1) % pool.Count;   // art arda aynı sipariş gelmez
             var first = pool[pick];
+            // huy: bu müşteri sevdiği rengi ister (o gün yapılabiliyorsa ve bir önceki siparişle aynı olmayacaksa)
+            string fav = index > 0 ? Favorite(Customer(day, index)) : null;
+            if (fav != null && r.Next(100) < 75)
+            {
+                string alt = first.Substring(0, first.LastIndexOf('_') + 1) + fav;
+                if (Makeable(day).Contains(alt) && alt != Base(Order(day, index - 1)[0])) first = alt;
+            }
             var o = new List<string> { first };
             bool two = TwoToys(day) && (index == 0 && day == 5 || r.Next(100) < Math.Min(60, 25 + (day - 5) * 5));
             if (two)

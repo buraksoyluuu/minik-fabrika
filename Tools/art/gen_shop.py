@@ -151,3 +151,30 @@ jar = (f'<ellipse cx="48" cy="86" rx="26" ry="5" fill="{INK}" opacity=".16"/><re
        f'<rect x="28" y="16" width="40" height="16" rx="5" fill="{G.C["purple"][0]}" stroke="{INK}" stroke-width="4"/>'
        + "".join(f'<path d="M{x},{y} l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 l7,-3z" fill="{c}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="round"/>' for x, y, c in ((40, 40, "#FFC531"), (58, 52, "#FF5A7A"), (42, 62, "#2F7BF6"), (60, 34, "#3DBE6A"))))
 write("dukkan", "sim", 96, 96, jar, 2.5)
+
+# ---- şapkalar (jetonla alınır; müşteriler takar) ----
+def hat(kind):
+    Y, R, B, P = G.C["yellow"][0], G.C["red"][0], G.C["blue"][0], G.C["purple"][0]
+    if kind == "parti":
+        return (f'<path d="M48,8 l26,66 h-52z" fill="{B}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/><path d="M38,34 l22,-8 M32,50 l36,-12 M26,66 l46,-14" stroke="{Y}" stroke-width="5" stroke-linecap="round"/>'
+                f'<circle cx="48" cy="9" r="8" fill="{R}" stroke="{INK}" stroke-width="4"/><ellipse cx="48" cy="76" rx="30" ry="7" fill="#fff" stroke="{INK}" stroke-width="4"/>')
+    if kind == "kep":
+        return (f'<path d="M20,66 q0,-40 28,-40 q28,0 28,40z" fill="{R}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/><path d="M20,66 h56 q16,2 18,12 q-30,-6 -74,-4z" fill="{G.C["red"][2]}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>'
+                f'<circle cx="48" cy="26" r="5" fill="{Y}" stroke="{INK}" stroke-width="3"/><path d="M48,30 v34" stroke="{INK}" stroke-width="2" opacity=".4"/>')
+    if kind == "fiyonk":
+        return (f'<path d="M48,54 l-34,-20 q-6,20 0,40z" fill="#FF7FA8" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/><path d="M48,54 l34,-20 q6,20 0,40z" fill="#FF7FA8" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>'
+                f'<circle cx="48" cy="54" r="10" fill="#FF5A7A" stroke="{INK}" stroke-width="4"/>')
+    if kind == "cicek":
+        s = "".join(f'<circle cx="{48+22*__import__("math").cos(a*1.0472):.1f}" cy="{48+22*__import__("math").sin(a*1.0472):.1f}" r="13" fill="#fff" stroke="{INK}" stroke-width="4"/>' for a in range(6))
+        return s + f'<circle cx="48" cy="48" r="13" fill="{Y}" stroke="{INK}" stroke-width="4"/><path d="M48,74 q-4,10 2,16" fill="none" stroke="{G.C["green"][0]}" stroke-width="5" stroke-linecap="round"/>'
+    if kind == "tac":
+        return (f'<path d="M16,74 l-4,-44 l18,18 l18,-30 l18,30 l18,-18 l-4,44z" fill="{Y}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/><rect x="16" y="66" width="64" height="12" rx="4" fill="{G.C["yellow"][2]}" stroke="{INK}" stroke-width="4"/>'
+                f'<circle cx="48" cy="52" r="6" fill="{R}" stroke="{INK}" stroke-width="3"/><circle cx="28" cy="56" r="4" fill="{B}" stroke="{INK}" stroke-width="3"/><circle cx="68" cy="56" r="4" fill="{B}" stroke="{INK}" stroke-width="3"/>')
+    if kind == "sihir":
+        return (f'<path d="M26,70 l10,-58 h24 l10,58z" fill="{P}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="48" cy="72" rx="40" ry="9" fill="{G.C["purple"][2]}" stroke="{INK}" stroke-width="4"/>'
+                f'<path d="M31,52 h34 l2,12 h-38z" fill="{Y}" stroke="{INK}" stroke-width="3"/>'
+                + "".join(f'<path d="M{x},{y} l2,5 l5,2 l-5,2 l-2,5 l-2,-5 l-5,-2 l5,-2z" fill="{Y}"/>' for x, y in ((42, 22), (56, 36), (40, 40))))
+for h in ("parti", "kep", "fiyonk", "cicek", "tac", "sihir"):
+    write("dukkan", f"sapka_{h}", 96, 96, hat(h), 2.5)
+bolt = f'<path d="M54,8 l-30,44 h20 l-8,36 l32,-48 h-20z" fill="{G.C["yellow"][0]}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+write("dukkan", "acele", 96, 96, bolt, 2)
