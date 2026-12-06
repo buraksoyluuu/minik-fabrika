@@ -1,11 +1,4 @@
 wait 38
-qa reset;shopday=3;coins=0;hurry=1;screen=shop
-tap 0.169 0.699
-tap 0.388 0.8437
-tap 0.610 0.8437
-tap 0.314 0.384
-shot k01_hizli
-wait 1
-shot k02_sonra
-wait 5
-shot k03_ikinci_musteri
+qa reset;shopday=2;coins=20;screen=shop
+wait 30
+shot a01_dukkan
