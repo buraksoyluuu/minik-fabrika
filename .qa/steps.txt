@@ -1,35 +1,11 @@
-wait 38
-shot e01_ilk_acilis
-tap 0.169 0.600
-wait 2
-tap 0.360 0.8437
-wait 2
-shot e02_hazir
-tap 0.314 0.384
-wait 1
-shot e03_verildi
+wait 40
+shot f01_dukkan
+qa reset;shopday=6;shoptoys=top_red,araba_blue,blok_purple;screen=shop
 wait 5
-drag 0.5 0.6495 0.169 0.699
-wait 2
-drag 0.5 0.6495 0.640 0.8437
-wait 2
-drag 0.5 0.6495 0.314 0.384
-wait 6
-shot e04_ucuncu_musteri
-tap 0.169 0.600
-wait 2
-tap 0.314 0.384
-wait 3
-shot e05_yanlis_verildi
-qa reset;shopday=6;shoptoys=top_red,araba_blue,blok_purple,top_orange!,blok_yellow;screen=shop
+shot f02_gun6
+qa reset;shopday=7;shoptoys=top_red,araba_blue,blok_purple,top_orange!,blok_yellow,araba_green;screen=playroom
 wait 5
-shot e06_gun6_sim
-qa reset;shopday=5;shopserved=5;screen=shop
+shot f03_oyun_odasi
+qa reset;age=10;done=5;screen=factory
 wait 5
-shot e07_gun_sonu
-qa reset;shopday=7;shoptoys=top_red,araba_blue,blok_purple,top_orange!,blok_yellow,araba_green,top_blue,blok_red!,araba_purple;screen=playroom
-wait 5
-shot e08_oyun_odasi
-qa reset;lang=tr;shopday=3;screen=shop
-wait 5
-shot e09_tr_gun3
+shot f04_fabrika
