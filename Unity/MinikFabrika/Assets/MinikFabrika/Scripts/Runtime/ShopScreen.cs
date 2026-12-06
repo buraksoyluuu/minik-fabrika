@@ -32,6 +32,8 @@ namespace MinikFabrika.Game
         private float _idle;
         private Vector2 _home;
         private static readonly HashSet<string> Said = new HashSet<string>();
+        /// <summary>Yalnız test: her müşteri aceleci.</summary>
+        public static bool QaHurry;
 
         private Profile P => App.Profile;
         private float X(float x) => x0 + x * k;
@@ -202,7 +204,7 @@ namespace MinikFabrika.Game
             _customer.sprite = Art.Get($"musteri/{_animal}_idle"); _customer.enabled = true;
             string hat = Dukkan.Hat(P.ShopOwned, _day, _index);
             _hat.enabled = hat != null; if (hat != null) _hat.sprite = Art.Get("dukkan/" + hat);
-            _hurry = Dukkan.Hurry(_day, _index); _hurryTotal = _hurryLeft = _hurry ? Dukkan.HurrySeconds(_day, _index) : 0;
+            _hurry = Dukkan.Hurry(_day, _index) || QaHurry; _hurryTotal = _hurryLeft = _hurry ? Mathf.Max(13f, Dukkan.HurrySeconds(_day, _index)) : 0;
             _hurryBar.SetActive(false);
             _bubble.gameObject.SetActive(false);
             _busy = true;
