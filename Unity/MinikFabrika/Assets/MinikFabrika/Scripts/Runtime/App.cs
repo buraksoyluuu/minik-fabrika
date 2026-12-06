@@ -167,7 +167,8 @@ namespace MinikFabrika.Game
 
         private void OnApplicationPause(bool paused)
         {
-            if (!paused || Profile == null) return;
+            if (!paused) { Speech.RefreshAudio(); return; }
+            if (Profile == null) return;
             (Nav?.Current as PlanScreen)?.CancelRun();
             Save();
         }

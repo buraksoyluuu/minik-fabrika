@@ -20,6 +20,7 @@ namespace MinikFabrika.Game
         [DllImport("__Internal")] private static extern int MFHasVoice(string lang);
         [DllImport("__Internal")] private static extern void MFSpeak(string text, string lang, float rate, float pitch);
         [DllImport("__Internal")] private static extern void MFStopSpeaking();
+        [DllImport("__Internal")] private static extern void MFAudioSetup();
 #endif
 #if UNITY_ANDROID && !UNITY_EDITOR
         private static AndroidJavaObject _tts;
@@ -94,6 +95,7 @@ namespace MinikFabrika.Game
             }
             catch (Exception e) { _langOk = false; Debug.LogWarning("[Speech] " + e.Message); }
 #elif UNITY_IOS && !UNITY_EDITOR
+            MFAudioSetup();   // ses oturumu: sessiz moddan bağımsız çal, kesintiden sonra geri gel
             _langOk = MFHasVoice(Bcp(lang)) == 1;
 #endif
         }
@@ -120,6 +122,14 @@ namespace MinikFabrika.Game
             Stop();
             _voice.clip = clip; _voice.Play();
             return true;
+        }
+
+        /// <summary>Uygulama öne geldiğinde ses oturumunu tazeler (iOS).</summary>
+        public static void RefreshAudio()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            MFAudioSetup();
+#endif
         }
 
         public static void Say(string text)
