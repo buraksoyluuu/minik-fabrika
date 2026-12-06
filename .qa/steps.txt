@@ -1,11 +1,33 @@
-wait 40
-shot f01_dukkan
-qa reset;shopday=6;shoptoys=top_red,araba_blue,blok_purple;screen=shop
+wait 38
+shot g01_ilk
+tap 0.169 0.600
+wait 2
+tap 0.360 0.8437
+wait 2
+tap 0.314 0.384
+wait 6
+tap 0.169 0.600
+wait 2
+tap 0.314 0.384
+wait 1
+shot g02_yeni_oyuncak
+qa reset;shopday=3;coins=300;shopowned=sapka_tac,sus_saksi,sus_flama;hurry=1;screen=shop
 wait 5
-shot f02_gun6
-qa reset;shopday=7;shoptoys=top_red,araba_blue,blok_purple,top_orange!,blok_yellow,araba_green;screen=playroom
+shot g03_gun3_sapka_acele
+wait 8
+shot g04_acele_azaldi
+tap 0.510 0.097
+wait 3
+shot g05_susle
+tap 0.186 0.47
+wait 4
+shot g06_satin_alindi
+qa reset;shopday=4;hurry=0;shoptoys=top_red,araba_blue,blok_purple,top_orange!,blok_yellow,govde_none;screen=playroom
 wait 5
-shot f03_oyun_odasi
-qa reset;age=10;done=5;screen=factory
+shot g07_oyun_odasi
+qa reset;shopday=2;screen=parent
+wait 4
+shot g08_ebeveyn
+qa reset;lang=ar;shopday=3;coins=80;shopowned=sapka_kep;hurry=1;screen=shop
 wait 5
-shot f04_fabrika
+shot g09_ar
