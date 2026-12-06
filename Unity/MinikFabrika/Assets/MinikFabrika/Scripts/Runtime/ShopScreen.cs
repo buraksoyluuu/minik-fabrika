@@ -77,7 +77,7 @@ namespace MinikFabrika.Game
 
             // ---- jetonla alınan süsler ----
             if (P.ShopOwned.Contains("sus_saksi")) { var d1 = Ui.Image(_stage, Art.Decor("zemin_saksi"), 0, 0, "Saksi"); At((RectTransform)d1.transform, V(352, benchTop - 34), 84 * k, 84 * k); }
-            if (P.ShopOwned.Contains("sus_flama")) { var d2 = Ui.Image(_stage, Art.Decor("tavan_flama"), 0, 0, "Flama"); At((RectTransform)d2.transform, V(262, 96), 150 * k, 150 * k); }
+            if (P.ShopOwned.Contains("sus_flama")) { var d2 = Ui.Image(_stage, Art.Decor("tavan_flama"), 0, 0, "Flama"); At((RectTransform)d2.transform, V(300, 116), 104 * k, 104 * k); }
 
             // ---- müşteri + sipariş balonu ----
             _customer = Ui.Image(_stage, null, 0, 0, "Customer"); _customer.raycastTarget = true;
@@ -157,7 +157,7 @@ namespace MinikFabrika.Game
             Ui.IconButton(hud, Art.Icon("gear"), Loc.T("factory.settings"), () => App.Nav.Show(new SettingsScreen()), 46 * k);
             Ui.IconButton(hud, Art.Icon("key"), Loc.T("factory.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), 46 * k);
             var row2 = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
-            row2.Place(x0 + 12 * k, 62 * k, 260 * k, 28 * k);
+            row2.Place(x0 + 12 * k, 74 * k, 260 * k, 28 * k);
             var dl = Ui.Label(row2, Loc.F("shop.day", ("n", _day)), (int)(16 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             _dots = Ui.HStack(row2, 4 * k, 0, TextAnchor.MiddleLeft);
             DrawDots();
