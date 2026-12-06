@@ -8,6 +8,7 @@ def norm(s):
     return re.sub(r"[^\w\s]", " ", s, flags=re.U).split()
 for lang in sys.argv[1:]:
     rows = list(csv.DictReader(open(f"/home/claude/minik-fabrika/Tools/voice/lines_{lang}.csv", encoding="utf-8")))
+    rows = [r for r in rows if r["file"].startswith(os.environ.get("ONLY", ""))]
     bad = []
     for r in rows:
         f = f"/home/claude/vo/raw/{lang}/{r['file'][:-4]}.wav"

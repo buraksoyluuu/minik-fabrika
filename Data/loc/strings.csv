@@ -387,7 +387,7 @@ shop.step_cut,v0.4,"Kalıba dokun, parçayı kes.",Tap a shape to cut the piece.
 shop.step_paint,v0.4,Şimdi boyaya batır.,Now dip it in paint.,0
 shop.step_mix,v0.4,İki rengi karıştır!,Mix two colors!,0
 shop.step_wash,v0.4,"Suya batır, rengi temizle.",Dip it in water to wash the color off.,0
-shop.step_wheel,v0.4,Tekerlekleri tak.,Put the wheels on.,0
+shop.step_wheel,v0.4,Şimdi tekerlekleri takalım.,Put the wheels on.,0
 shop.step_give,v0.4,Hazır! Müşteriye ver.,Ready! Give it to the customer.,0
 shop.cut_first,v0.4,Önce parçayı kes.,Cut the piece first.,0
 shop.need_body,v0.4,Tekerlek için araba gövdesi lazım.,Wheels need a car body.,0

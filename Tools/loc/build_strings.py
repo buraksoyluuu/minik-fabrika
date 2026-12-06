@@ -375,7 +375,7 @@ u("shop.step_cut", "Kalıba dokun, parçayı kes.", "Tap a shape to cut the piec
 u("shop.step_paint", "Şimdi boyaya batır.", "Now dip it in paint.", "v0.4")
 u("shop.step_mix", "İki rengi karıştır!", "Mix two colors!", "v0.4")
 u("shop.step_wash", "Suya batır, rengi temizle.", "Dip it in water to wash the color off.", "v0.4")
-u("shop.step_wheel", "Tekerlekleri tak.", "Put the wheels on.", "v0.4")
+u("shop.step_wheel", "Şimdi tekerlekleri takalım.", "Put the wheels on.", "v0.4")
 u("shop.step_give", "Hazır! Müşteriye ver.", "Ready! Give it to the customer.", "v0.4")
 u("shop.cut_first", "Önce parçayı kes.", "Cut the piece first.", "v0.4")
 u("shop.need_body", "Tekerlek için araba gövdesi lazım.", "Wheels need a car body.", "v0.4")

@@ -5,6 +5,7 @@ m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
 # kullanım: gen.py DİL TOHUM [anahtar ...]  (anahtar verilirse yalnız onlar yeniden üretilir)
 lang, seed, keys = sys.argv[1], int(sys.argv[2]), set(sys.argv[3:])
 rows = list(csv.DictReader(open(f"/home/claude/minik-fabrika/Tools/voice/lines_{lang}.csv", encoding="utf-8")))
+rows = [r for r in rows if r["file"].startswith(os.environ.get("ONLY", ""))]
 os.makedirs(f"/home/claude/vo/raw/{lang}", exist_ok=True)
 for i, r in enumerate(rows):
     key = r["file"][:-4]

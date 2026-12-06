@@ -16,7 +16,7 @@ namespace MinikFabrika.Game
     public sealed class ShopScreen : UiScreen
     {
         private float k, x0, Hd, _custY;
-        private RectTransform _stage, _bubble, _orderRow, _pieceRt, _custRt, _dots;
+        private RectTransform _stage, _bubble, _orderRow, _pieceRt, _custRt, _dots, _shelf;
         private Image _piece, _customer, _hint, _glow, _guideVida, _sim;
         private Text _coins, _guide;
         private readonly Dictionary<string, RectTransform> _stations = new Dictionary<string, RectTransform>();
@@ -65,14 +65,9 @@ namespace MinikFabrika.Game
             lrt.sizeDelta = new Vector2(App.Width + 16 * k, 20 * k); lrt.anchoredPosition = new Vector2(-8 * k, -benchTop * k);
             Ui.InkLine(lip, 4);
 
-            // Üst raf: yapılan oyuncaklar birikir (koleksiyon görünür)
-            float shelfY = 150f / 844f * Hd;
-            var made = P.ShopToys.OrderBy(x => x).ToList();
-            for (int i = 0; i < made.Count && i < 8; i++)
-            {
-                var (sh0, co0) = Atolye.Split(Dukkan.Base(made[made.Count - 1 - i]));
-                var ti = Ui.Image(_stage, Art.Part(sh0, co0), 0, 0, "Shelf"); At((RectTransform)ti.transform, V(28 + i * 47, shelfY - 20), 42 * k, 42 * k);
-            }
+            _shelf = Ui.Rect(_stage, "Shelf"); _shelf.anchorMin = _shelf.anchorMax = new Vector2(0, 1); _shelf.pivot = new Vector2(0, 1);
+            _shelf.sizeDelta = Vector2.zero; _shelf.anchoredPosition = Vector2.zero;
+            DrawShelf(false);
 
             // ---- müşteri + sipariş balonu ----
             _customer = Ui.Image(_stage, null, 0, 0, "Customer"); _customer.raycastTarget = true;
@@ -126,7 +121,7 @@ namespace MinikFabrika.Game
             drag.End = s => { _dragging = false; Fx.Scale(_pieceRt, 1.15f, 1f, 0.12f, Ease.OutQuad); Drop(); };
 
             _hint = Ui.Image(_stage, Art.Glow, 0, 0, "Hint"); At((RectTransform)_hint.transform, _home, 150 * k, 150 * k);
-            _hint.gameObject.SetActive(false); Fx.Pulse(_hint, Theme.A(Theme.Yellow, 0.95f), Theme.A(Theme.Yellow, 0.25f), 0.7f);
+            _hint.gameObject.SetActive(false); Fx.Pulse(_hint, Theme.A(Theme.Yellow, 1f), Theme.A(Theme.Yellow, 0.5f), 0.7f);
             Fx.Breathe(_hint.transform, 0.12f, 0.7f);
 
             // ---- üst bar ----
@@ -217,6 +212,21 @@ namespace MinikFabrika.Game
                 }
             }
         }
+
+        /// <summary>Üst raf: en son yapılan oyuncaklar birikir (koleksiyon görünür).</summary>
+        private void DrawShelf(bool popNewest)
+        {
+            Ui.Clear(_shelf);
+            float shelfY = 150f / 844f * Hd;
+            var made = _recent.Count > 0 ? _recent : P.ShopToys.OrderBy(x => x).ToList();
+            for (int i = 0; i < made.Count && i < 8; i++)
+            {
+                var (sh, co) = Atolye.Split(Dukkan.Base(made[made.Count - 1 - i]));
+                var ti = Ui.Image(_shelf, Art.Part(sh, co), 0, 0, "Toy"); At((RectTransform)ti.transform, V(28 + i * 47, shelfY - 20), 42 * k, 42 * k);
+                if (i == 0 && popNewest) Fx.PopIn(ti.transform, 0.35f);
+            }
+        }
+        private readonly List<string> _recent = new List<string>();
 
         private void DrawDots()
         {
@@ -354,7 +364,12 @@ namespace MinikFabrika.Game
                 if (Closed) return;
                 Fx.Kill(_custRt); _custRt.localScale = Vector3.one;
                 _sim.gameObject.SetActive(false);
-                if (shape != "govde" && P.ShopToys.Add(key)) Analytics.Track("shop_new_toy", ("toy", key));
+                if (shape != "govde")
+                {
+                    if (P.ShopToys.Add(key)) Analytics.Track("shop_new_toy", ("toy", key));
+                    if (_recent.Count == 0) _recent.AddRange(P.ShopToys.Where(t => t != key).OrderBy(x => x));
+                    _recent.Remove(key); _recent.Add(key); DrawShelf(true);
+                }
                 if (m >= 0) Right(m, shape, hand); else Wrong(hand);
             });
         }
