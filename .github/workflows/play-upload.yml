@@ -1,0 +1,23 @@
+# Var olan bir derlemenin AAB'sini Google Play dahili teste yükler (yeniden derlemeden).
+# Gerekli secret: GOOGLE_PLAY_JSON (mf-play-upload servis hesabı).
+name: Play dahili teste yükle
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'AAB üreten Beta run id', required: true }
+permissions: { contents: read, actions: read }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { pattern: "mf-android-aab-*", run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: build/Android, merge-multiple: true }
+      - name: Play'e yükle
+        env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
+        run: |
+          [ -n "$GOOGLE_PLAY_JSON" ] || { echo "::error::GOOGLE_PLAY_JSON secret yok"; exit 1; }
+          ls -la build/Android
+          sudo gem install fastlane --no-document
+          fastlane android internal

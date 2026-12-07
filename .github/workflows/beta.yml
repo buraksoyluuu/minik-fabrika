@@ -114,7 +114,7 @@ jobs:
         env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
         run: |
           if [ -z "$GOOGLE_PLAY_JSON" ]; then echo "GOOGLE_PLAY_JSON yok: AAB yalnızca artifact olarak kaldı"; exit 0; fi
-          gem install fastlane --no-document
+          sudo gem install fastlane --no-document
           fastlane android internal
 
   ios:
