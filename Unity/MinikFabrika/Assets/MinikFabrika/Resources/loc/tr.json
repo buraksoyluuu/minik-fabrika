@@ -32,7 +32,7 @@
  "age.privacy_note": "Yaşın sadece bu cihazda kalır.",
  "factory.floor_n": "{n}. KAT",
  "factory.floor1_name": "Oyuncakçı",
- "factory.floor2_name": "Araba Atölyesi",
+ "factory.floor2_name": "Şekerci",
  "factory.order_board": "SİPARİŞ PANOSU",
  "factory.level_n": "Bölüm {n}",
  "factory.shelf": "Raf {a}/{b}",
@@ -475,5 +475,14 @@
  "shop.new.three": "Üçlü sipariş",
  "play.goal_n": "Sepete at: {a}/{b}",
  "play.round_done": "Tur {n} tamam!",
- "play.round_say": "Harika! Şimdi sepet kayıyor, yakalayabilir misin?"
+ "play.round_say": "Harika! Şimdi sepet kayıyor, yakalayabilir misin?",
+ "factory.lift": "Asansör",
+ "factory.lift_locked": "Önce {n}. katı bitir!",
+ "factory.vida_lift": "Bu kat bitti! Asansörle yukarı çıkalım mı?",
+ "factory.new_floor": "Yeni kat açıldı!",
+ "factory.new_floor_2": "Şekerci katında renk ayırıcı seni bekliyor: kırmızılar bir yana, maviler öbür yana!",
+ "factory.go_up": "Yukarı çık",
+ "factory.stay": "Şimdi değil",
+ "newel.splitter.1": "Ayırıcı parçanın rengine bakar: rengi tutarsa düz gider, tutmazsa yana döner.",
+ "tut.l21": "Ayırıcıya dokunma, sadece yolları kur: kırmızılar sağa, maviler aşağı!"
 }

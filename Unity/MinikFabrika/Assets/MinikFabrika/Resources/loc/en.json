@@ -32,7 +32,7 @@
  "age.privacy_note": "Your age stays only on this device.",
  "factory.floor_n": "FLOOR {n}",
  "factory.floor1_name": "Toy Shop",
- "factory.floor2_name": "Car Works",
+ "factory.floor2_name": "Candy Floor",
  "factory.order_board": "ORDER BOARD",
  "factory.level_n": "Level {n}",
  "factory.shelf": "Shelf {a}/{b}",
@@ -475,5 +475,14 @@
  "shop.new.three": "Triple orders",
  "play.goal_n": "Into the basket: {a}/{b}",
  "play.round_done": "Round {n} done!",
- "play.round_say": "Great! Now the basket moves. Can you catch it?"
+ "play.round_say": "Great! Now the basket moves. Can you catch it?",
+ "factory.lift": "Elevator",
+ "factory.lift_locked": "Finish floor {n} first!",
+ "factory.vida_lift": "This floor is done! Shall we take the elevator up?",
+ "factory.new_floor": "A new floor is open!",
+ "factory.new_floor_2": "The candy floor has a color sorter: reds go one way, blues go the other!",
+ "factory.go_up": "Go up",
+ "factory.stay": "Not now",
+ "newel.splitter.1": "The sorter checks the color: a match goes straight, anything else turns aside.",
+ "tut.l21": "Just build the paths: reds go right, blues go down!"
 }

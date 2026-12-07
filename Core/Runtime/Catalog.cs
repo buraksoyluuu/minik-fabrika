@@ -11,6 +11,18 @@ namespace MinikFabrika.Core
     public static class Catalog
     {
         public const int Floor1Levels = 20;
+        /// <summary>Fabrika katları: numara, ilk bölüm, bölüm sayısı, ad anahtarı, sahne. Bölüm numaraları katlar boyunca sürer (21 = Kat 2'nin 1. bölümü).</summary>
+        public static readonly (int floor, int first, int count, string name, string scene, string id)[] Floors =
+        {
+            (1, 1, 20, "factory.floor1_name", "kat1", "k1"),
+            (2, 21, 12, "factory.floor2_name", "kat2", "k2"),
+        };
+        public static int TotalLevels => Floors.Sum(f => f.count);
+        public static int FloorOf(int n) { foreach (var f in Floors) if (n >= f.first && n < f.first + f.count) return f.floor; return Floors[Floors.Length - 1].floor; }
+        public static (int floor, int first, int count, string name, string scene, string id) Floor(int f) => Floors.First(x => x.floor == f);
+        public static int LastOf(int f) { var x = Floor(f); return x.first + x.count - 1; }
+        /// <summary>Ekranda gösterilen bölüm numarası: katın içindeki sıra (Kat 2'nin ilki "Bölüm 1").</summary>
+        public static int Display(int n) => n - Floor(FloorOf(n)).first + 1;
         public const int WorkshopUnlockLevel = 20;
 
         public static readonly ToySet ToyShop = new ToySet
@@ -52,7 +64,7 @@ namespace MinikFabrika.Core
         /// <summary>Bir yeni öğe, ilk geçtiği bölümden önce tanıtılır.</summary>
         public static readonly Dictionary<int, string> NewElementIntro = new Dictionary<int, string>
         {
-            [3] = "corner", [4] = "cutter", [6] = "painter", [9] = "wall", [11] = "joiner",
+            [3] = "corner", [4] = "cutter", [6] = "painter", [9] = "wall", [11] = "joiner", [21] = "splitter",
         };
     }
 }

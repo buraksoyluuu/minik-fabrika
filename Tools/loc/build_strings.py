@@ -464,6 +464,16 @@ u("shop.new.three", "Üçlü sipariş", "Triple orders", "v0.8")
 u("play.goal_n", "Sepete at: {a}/{b}", "Into the basket: {a}/{b}", "v0.8")
 u("play.round_done", "Tur {n} tamam!", "Round {n} done!", "v0.8")
 u("play.round_say", "Harika! Şimdi sepet kayıyor, yakalayabilir misin?", "Great! Now the basket moves. Can you catch it?", "v0.8")
+u("factory.floor2_name", "Şekerci", "Candy Floor", "v0.8")
+u("factory.lift", "Asansör", "Elevator", "v0.8")
+u("factory.lift_locked", "Önce {n}. katı bitir!", "Finish floor {n} first!", "v0.8")
+u("factory.vida_lift", "Bu kat bitti! Asansörle yukarı çıkalım mı?", "This floor is done! Shall we take the elevator up?", "v0.8")
+u("factory.new_floor", "Yeni kat açıldı!", "A new floor is open!", "v0.8")
+u("factory.new_floor_2", "Şekerci katında renk ayırıcı seni bekliyor: kırmızılar bir yana, maviler öbür yana!", "The candy floor has a color sorter: reds go one way, blues go the other!", "v0.8")
+u("factory.go_up", "Yukarı çık", "Go up", "v0.8")
+u("factory.stay", "Şimdi değil", "Not now", "v0.8")
+u("newel.splitter.1", "Ayırıcı parçanın rengine bakar: rengi tutarsa düz gider, tutmazsa yana döner.", "The sorter checks the color: a match goes straight, anything else turns aside.", "v0.8")
+u("tut.l21", "Ayırıcıya dokunma, sadece yolları kur: kırmızılar sağa, maviler aşağı!", "Just build the paths: reds go right, blues go down!", "v0.8")
 
 def main():
     keys = [k for k, *_ in S]

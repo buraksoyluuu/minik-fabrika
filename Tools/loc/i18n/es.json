@@ -31,7 +31,7 @@
  "age.privacy_note": "Tu edad se queda solo en este dispositivo.",
  "factory.floor_n": "PLANTA {n}",
  "factory.floor1_name": "Juguetería",
- "factory.floor2_name": "Taller de coches",
+ "factory.floor2_name": "Dulcería",
  "factory.order_board": "PEDIDOS",
  "factory.level_n": "Nivel {n}",
  "factory.shelf": "Estante {a}/{b}",
@@ -365,5 +365,14 @@
  "shop.new.three": "Pedidos triples",
  "play.goal_n": "A la cesta: {a}/{b}",
  "play.round_done": "¡Ronda {n} completa!",
- "play.round_say": "¡Genial! Ahora la cesta se mueve. ¿Puedes atinarle?"
+ "play.round_say": "¡Genial! Ahora la cesta se mueve. ¿Puedes atinarle?",
+ "factory.lift": "Ascensor",
+ "factory.lift_locked": "¡Primero termina la planta {n}!",
+ "factory.vida_lift": "¡Esta planta está lista! ¿Subimos en ascensor?",
+ "factory.new_floor": "¡Nueva planta abierta!",
+ "factory.new_floor_2": "En la dulcería te espera un separador de colores: ¡los rojos a un lado y los azules al otro!",
+ "factory.go_up": "Subir",
+ "factory.stay": "Ahora no",
+ "newel.splitter.1": "El separador mira el color: si coincide sigue recto, si no gira a un lado.",
+ "tut.l21": "Solo construye los caminos: ¡rojos a la derecha, azules abajo!"
 }

@@ -464,6 +464,22 @@ namespace MinikFabrika.Core.Tests
             finally { Dukkan.Tier = 1; }
         }
 
+        [Test("KAT-01")]
+        public static void Katlar_Asansor_VeYuvalar()
+        {
+            Assert.Equal("k1_020", Profile.LevelId(20)); Assert.Equal("k2_001", Profile.LevelId(21)); Assert.Equal("k2_012", Profile.LevelId(32));
+            Assert.Equal(2, Catalog.FloorOf(25)); Assert.Equal(32, Catalog.TotalLevels);
+            var p = new Profile();
+            Assert.False(p.FloorOpen(2)); Assert.Equal(21, p.NextIn(2));
+            p.P("k1_020").Stars = 2; Assert.True(p.FloorOpen(2));
+            p.P("k2_001").Stars = 3; Assert.Equal(22, p.NextIn(2));
+            p.Coins = 500; var slotType = Catalog.Slots[0].Type; var item = Catalog.ItemsFor(slotType).First().Key;
+            Assert.Equal(Profile.DecorBuy.Ok, p.PlaceDecor(Profile.SlotKey(2, Catalog.Slots[0].Number), item, out _));
+            Assert.Equal(1, p.DecorFilledOn(2)); Assert.Equal(0, p.DecorFilledOn(1));
+            p.Floor = 2; Assert.Equal(2, Profile.FromJson(p.ToJson()).Floor);
+            foreach (var n in Enumerable.Range(21, 12)) Assert.True(System.IO.File.Exists(D.Path($"levels/{Profile.LevelId(n)}.json")), Profile.LevelId(n));
+        }
+
         [Test("PIN-01")]
         public static void EbeveynSifresi_OzetKilitVeKayit()
         {

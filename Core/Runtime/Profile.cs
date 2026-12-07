@@ -89,7 +89,27 @@ namespace MinikFabrika.Core
             return n;
         }
 
-        public static string LevelId(int n) => $"k1_{n:000}";
+        public static string LevelId(int n)
+        {
+            var f = Catalog.Floor(Catalog.FloorOf(n));
+            return $"{f.id}_{n - f.first + 1:000}";
+        }
+
+        /// <summary>Fabrikada şu an bakılan kat (asansörle değişir).</summary>
+        public int Floor = 1;
+        /// <summary>Kat açık mı: 1. kat hep; diğerleri bir alttaki katın son bölümü bitince (asansör).</summary>
+        public bool FloorOpen(int f) => f <= 1 || P(LevelId(Catalog.LastOf(f - 1))).Stars > 0;
+        public bool FloorDone(int f) => P(LevelId(Catalog.LastOf(f))).Stars > 0;
+        /// <summary>Kat içindeki sıradaki bölüm (bitirilen en yüksek + 1, katın sonunu aşmaz).</summary>
+        public int NextIn(int f)
+        {
+            var fl = Catalog.Floor(f); int n = fl.first;
+            for (int i = fl.first; i < fl.first + fl.count; i++) if (P(LevelId(i)).Stars > 0) n = Math.Min(fl.first + fl.count - 1, i + 1);
+            return n;
+        }
+        /// <summary>Dekor yuvası kat kat ayrıdır: kat 2'nin 3. yuvası = 103.</summary>
+        public static int SlotKey(int floor, int slot) => (floor - 1) * 100 + slot;
+        public int DecorFilledOn(int floor) => Decor.Keys.Count(k => k / 100 == floor - 1);
 
         public void RecordRun(string id, bool success)
         {
@@ -146,7 +166,7 @@ namespace MinikFabrika.Core
         {
             need = 0;
             var item = Catalog.Item(itemKey) ?? throw new ArgumentException(itemKey);
-            if (Catalog.Slots.First(s => s.Number == slot).Type != item.SlotType) throw new ArgumentException("yuva tipi");
+            if (Catalog.Slots.First(s => s.Number == slot % 100).Type != item.SlotType) throw new ArgumentException("yuva tipi");
             Decor.TryGetValue(slot, out var cur);
             if (cur == itemKey) return DecorBuy.Same;
             int refund = cur != null ? Catalog.Item(cur).Cost : 0;
@@ -195,7 +215,7 @@ namespace MinikFabrika.Core
                 ["session"] = new Dictionary<string, object> { ["playedSec"] = PlayedSec, ["restUntil"] = RestUntilUnix },
                 ["club"] = Club, ["noAds"] = NoAds, ["full"] = Full, ["installId"] = InstallId,
                 ["shopDay"] = ShopDay, ["shopServed"] = ShopServed, ["shopPerfect"] = ShopPerfect, ["shopToys"] = ShopToys.OrderBy(x => x).Cast<object>().ToList(), ["shopOwned"] = ShopOwned.OrderBy(x => x).Cast<object>().ToList(),
-                ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
+                ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["floor"] = Floor, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
             };
         }
@@ -217,7 +237,7 @@ namespace MinikFabrika.Core
                 Club = B(j, "club", false), NoAds = B(j, "noAds", false), Full = B(j, "full", false),
                 ShopDay = Math.Max(1, I(j.TryGetValue("shopDay", out var shD) ? shD : 1)), ShopServed = I(j.TryGetValue("shopServed", out var shS) ? shS : 0),
                 ShopPerfect = I(j.TryGetValue("shopPerfect", out var shP) ? shP : 0), ShopToys = Set("shopToys"), ShopOwned = Set("shopOwned"),
-                ShopMixed = I(j.TryGetValue("shopMixed", out var smx) ? smx : 0), KidAge = I(j.TryGetValue("kidAge", out var kag) ? kag : 0), PlayBest = I(j.TryGetValue("playBest", out var pbs) ? pbs : 0),
+                ShopMixed = I(j.TryGetValue("shopMixed", out var smx) ? smx : 0), KidAge = I(j.TryGetValue("kidAge", out var kag) ? kag : 0), Floor = Math.Max(1, I(j.TryGetValue("floor", out var flr) ? flr : 1)), PlayBest = I(j.TryGetValue("playBest", out var pbs) ? pbs : 0),
                 PlayCoins = I(j.TryGetValue("playCoins", out var pcs) ? pcs : 0), PlayCoinsDate = j.TryGetValue("playCoinsDate", out var pcd) && pcd is string pcds ? pcds : "",
                 ParentPin = j.TryGetValue("pin", out var pin) && pin is string pins ? pins : "",
                 WorkshopA = j.TryGetValue("wsA", out var wa) && wa is string was ? was : "ham_none",

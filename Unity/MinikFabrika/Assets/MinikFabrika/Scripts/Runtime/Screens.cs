@@ -178,6 +178,9 @@ namespace MinikFabrika.Game
             App.HomeIsFactory = true;
             float k = App.K;
             var p = App.Profile;
+            if (!p.FloorOpen(p.Floor)) p.Floor = 1;
+            int floor = p.Floor;
+            string scene = Catalog.Floor(floor).scene;
             bool tab = App.Width - 390 * k > 120 * k;   // tablet: sahne tüm ekranı kaplar, düğmeler kenarlara yayılır
             float x0 = tab ? 0 : App.PadX, w = tab ? App.Width : 390 * k;
             Audio.Track("music_fabrika_loop");
@@ -187,19 +190,19 @@ namespace MinikFabrika.Game
             {
                 _sk = Mathf.Max(App.Width / 820f, App.Height / 1180f);
                 _sx = (App.Width - 820 * _sk) / 2f; _sy = App.Height - 1180 * _sk;   // alta hizalı: zemin ve hat görünür, gökyüzü kırpılır
-                var bg = Ui.Image(root, Art.Get("scenes/kat1_bg_tablet_port"), 820 * _sk, 1180 * _sk, "Scene"); ((RectTransform)bg.transform).Place(_sx, _sy, 820 * _sk, 1180 * _sk);
+                var bg = Ui.Image(root, Art.Get($"scenes/{scene}_bg_tablet_port"), 820 * _sk, 1180 * _sk, "Scene"); ((RectTransform)bg.transform).Place(_sx, _sy, 820 * _sk, 1180 * _sk);
                 var line = Ui.Image(root, Art.Get("scenes/kat1_line"), 390 * _sk, 844 * _sk, "Line"); ((RectTransform)line.transform).Place(Pt(170, 150).x, Pt(170, 150).y, 390 * _sk, 844 * _sk);   // hat zeminde, Vida ve balonun üstünde kalır
                 slots = LoadSlots("kat1_slots_tablet_port", out var sc); _decorW = 192 * sc * _sk;
             }
             else
             {
                 _sk = k; _sx = x0; _sy = 0;
-                var bg = Ui.Image(root, Art.Get("scenes/kat1_bg"), w, 844 * k, "Scene"); ((RectTransform)bg.transform).Place(x0, 0, w, 844 * k);
+                var bg = Ui.Image(root, Art.Get($"scenes/{scene}_bg"), w, 844 * k, "Scene"); ((RectTransform)bg.transform).Place(x0, 0, w, 844 * k);
                 var line = Ui.Image(root, Art.Get("scenes/kat1_line"), w, 844 * k, "Line"); ((RectTransform)line.transform).Place(x0, 0, w, 844 * k);
                 slots = LoadSlots("kat1_slots", out _); _decorW = 192 * 0.4f * k;
             }
             foreach (var sl in slots)
-                if (p.Decor.TryGetValue(sl.N, out var key)) DecorAt(root, sl, key);
+                if (p.Decor.TryGetValue(Profile.SlotKey(floor, sl.N), out var key)) DecorAt(root, sl, key);
 
             // Vitrin: yapılan oyuncaklar duvardaki rafta birikir (ilerleme sahnede görünür)
             var made = Catalog.ToyShop.Items.Where(i => p.Toys.Contains(i.toy)).Select(i => i.toy).ToList();
@@ -233,17 +236,17 @@ namespace MinikFabrika.Game
             var titleBox = Ui.Box(root, "FloorName", Theme.Panel);
             ((RectTransform)titleBox.transform).Place(x0 + 16 * k, 76 * k, 150 * k, 58 * k);
             var tv = Ui.VStack(titleBox.transform, 0, (int)(8 * k), TextAnchor.MiddleLeft); tv.Stretch();
-            Ui.Label(tv, Loc.F("factory.floor_n", ("n", 1)), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft, true);
-            var fn = Ui.Label(tv, Loc.T("factory.floor1_name"), (int)(24 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Label(tv, Loc.F("factory.floor_n", ("n", floor)), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft, true);
+            var fn = Ui.Label(tv, Loc.T(Catalog.Floor(floor).name), (int)(24 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             // Uzun adlar (Spielzeugladen) kutuya sığacak kadar küçülür
             fn.resizeTextForBestFit = true; fn.resizeTextMinSize = (int)(13 * k); fn.resizeTextMaxSize = (int)(24 * k);
             fn.horizontalOverflow = HorizontalWrapMode.Wrap; fn.verticalOverflow = VerticalWrapMode.Truncate;
             Ui.Size(fn.gameObject, -1, 30 * k);
 
             // Sipariş panosu: sırada sürpriz sipariş varsa önce o; tam sürüm gerekiyorsa kilit
-            int next = p.HighestUnlocked(Catalog.Floor1Levels);
-            bool allDone = p.P(Profile.LevelId(Catalog.Floor1Levels)).Stars > 0;
-            int sur = Surprise.Pending(p);
+            int next = p.NextIn(floor);
+            bool allDone = p.FloorDone(floor);
+            int sur = floor == 1 ? Surprise.Pending(p) : 0;
             bool locked = sur == 0 && !allDone && Rules.NeedsFull(App.Config, p, next);
             var board = Ui.Box(root, "OrderBoard", sur > 0 ? Theme.Hex("FF9F43") : Theme.Yellow);
             Ui.InkLine(board, 6);
@@ -263,7 +266,7 @@ namespace MinikFabrika.Game
             {
                 var lv = App.Level(next);
                 if (lv != null) Ui.Icon(orow, Art.Part(lv.Order[0].Shape, lv.Order[0].Color), 40 * k);
-                Ui.Label(orow, Loc.F("factory.level_n", ("n", next)), (int)(22 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+                Ui.Label(orow, Loc.F("factory.level_n", ("n", Catalog.Display(next))), (int)(22 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
                 if (locked) Ui.Icon(orow, Art.Icon("lock"), 26 * k);
                 if (lv != null) Ui.Label(bv, Loc.S.OrderItem(lv.Order[0].Shape, lv.Order[0].Color, lv.Order[0].Count), (int)(14 * k), Theme.Ink, TextAnchor.UpperLeft, true);
             }
@@ -289,6 +292,14 @@ namespace MinikFabrika.Game
                 () => { _decorMode = false; App.Nav.Show(new ShelfScreen()); }, Theme.Wood, Color.white, -1, 48 * k, (int)(16 * k), Art.Icon("trophy"));
             ((RectTransform)shelf.transform).Place(x0 + 16 * k, 372 * k, 150 * k, 48 * k);
 
+            // Asansör: katlar arasında gezinme. Üst kat açıldıysa düğme zıplar; açılmadıysa kilit ve "Kat N'i bitir".
+            int maxFloor = Catalog.Floors.Max(f => f.floor);
+            bool upOpen = floor < maxFloor && p.FloorOpen(floor + 1);
+            var lift = Ui.Button(root, Loc.T("factory.lift"), () => { _decorMode = false; Elevator(); }, upOpen ? Theme.Hex("FF8FB1") : Theme.Panel, Theme.Ink, -1, 48 * k, (int)(17 * k), Art.Icon(floor < maxFloor && !upOpen ? "lock" : "play"));
+            ((RectTransform)lift.transform).Place(x0 + 16 * k, 428 * k, 150 * k, 48 * k);
+            if (upOpen && !p.SeenIntros.Contains("floor" + (floor + 1))) Fx.Breathe(lift.transform, 0.07f, 0.8f);
+            if (upOpen && !p.SeenIntros.Contains("floor" + (floor + 1)) && !_decorMode) App.RunNextFrame(() => NewFloorModal(floor + 1));
+
             // Süsleme modu: yuvalar parlar (öğenin göründüğü yerin ortasında); dolu yuvaya dokununca değiştirilir
             if (_decorMode)
             {
@@ -299,8 +310,8 @@ namespace MinikFabrika.Game
                     var spot = Ui.Rect(root, "Spot " + sl.N); spot.Place(c.x - 26 * k, c.y - 26 * k, 52 * k, 52 * k);
                     var hit = spot.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0);
                     var b = spot.gameObject.AddComponent<Button>(); b.targetGraphic = hit;
-                    b.onClick.AddListener(() => DecorSheet.Open(App, ss.N, ss.Type, () => App.Nav.Show(new FactoryScreen())));
-                    if (p.Decor.ContainsKey(sl.N)) continue;
+                    b.onClick.AddListener(() => DecorSheet.Open(App, Profile.SlotKey(floor, ss.N), ss.Type, () => App.Nav.Show(new FactoryScreen())));
+                    if (p.Decor.ContainsKey(Profile.SlotKey(floor, sl.N))) continue;
                     // boş yuva: oraya ne konabileceğinin soluk önizlemesi + fiyatı (çocuk "ne olacak" görsün)
                     var first = Catalog.ItemsFor(sl.Type).OrderBy(i => i.Cost).First();
                     var ghost = Ui.Image(spot, Art.Decor(first.Key), 62 * k, 62 * k, "Ghost"); ghost.color = new Color(1, 1, 1, 0.45f);
@@ -320,8 +331,9 @@ namespace MinikFabrika.Game
             // Vida balonu: duruma göre tek cümle (sesli)
             string bubbleText = _decorMode ? Loc.T("factory.vida_decor")
                 : sur > 0 ? Loc.T("sur.vida")
+                : allDone && upOpen ? Loc.T("factory.vida_lift")
                 : allDone || locked && wsOpen ? Loc.T("atl.vida")
-                : p.Coins >= 30 && p.DecorFilled < Catalog.Slots.Length && p.StarsTotal >= 3 ? Loc.T("factory.vida_can_decor")
+                : p.Coins >= 30 && p.DecorFilledOn(floor) < Catalog.Slots.Length && p.StarsTotal >= 3 ? Loc.T("factory.vida_can_decor")
                 : Loc.T("factory.vida_new_order");
             var bub = Ui.Bubble(root, bubbleText, 236 * k);
             bub.fontSize = (int)(16 * k);
@@ -333,12 +345,68 @@ namespace MinikFabrika.Game
             ((RectTransform)deco.transform).Place(x0 + 16 * k, 760 * k, w - 32 * k, 68 * k);
             var dr = Ui.HStack(deco.transform, 12 * k, (int)(10 * k), TextAnchor.MiddleLeft); ((RectTransform)dr).Stretch();
             var dv = Ui.VStack(dr, 6 * k, 0, TextAnchor.MiddleLeft); Ui.Size(dv.gameObject, -1, -1, 1);
-            Ui.Label(dv, Loc.T("factory.decor_progress") + $"  {p.DecorFilled}/{Catalog.Slots.Length}", (int)(15 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
-            Ui.Bar(dv, 12 * k, Theme.Teal, Theme.Neutral)((float)p.DecorFilled / Catalog.Slots.Length);
+            Ui.Label(dv, Loc.T("factory.decor_progress") + $"  {p.DecorFilledOn(floor)}/{Catalog.Slots.Length}", (int)(15 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Bar(dv, 12 * k, Theme.Teal, Theme.Neutral)((float)p.DecorFilledOn(floor) / Catalog.Slots.Length);
             var dec = Ui.Button(dr, _decorMode ? Loc.T("common.done") : Loc.T("factory.decorate"), () => { _decorMode = !_decorMode; App.Nav.Show(new FactoryScreen()); },
                 _decorMode ? Theme.Teal : Theme.Yellow, _decorMode ? Color.white : Theme.Ink, 150 * k, 50 * k, (int)(19 * k), Art.Icon(_decorMode ? "check" : "palette"));
             if (_decorMode) dec.GetComponentInChildren<Text>().color = Color.white;
-            if (!_decorMode && p.Coins >= 30 && p.DecorFilled < Catalog.Slots.Length) Fx.Breathe(dec.transform, 0.05f, 1.0f);
+            if (!_decorMode && p.Coins >= 30 && p.DecorFilledOn(floor) < Catalog.Slots.Length) Fx.Breathe(dec.transform, 0.05f, 1.0f);
+        }
+
+        /// <summary>Asansör: katlar listesi; açık kata dokununca oraya çıkılır/inilir.</summary>
+        private void Elevator()
+        {
+            var p = App.Profile;
+            var card = App.Nav.Modal(true);
+            Ui.Label(card, Loc.T("factory.lift"), 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+            foreach (var f in Catalog.Floors.OrderByDescending(x => x.floor))
+            {
+                var fl = f; bool open = p.FloorOpen(fl.floor), here = fl.floor == p.Floor;
+                int done = Enumerable.Range(fl.first, fl.count).Count(n => p.P(Profile.LevelId(n)).Stars > 0);
+                string label = Loc.F("factory.floor_n", ("n", fl.floor)) + " · " + Loc.T(fl.name) + (open ? $"  {done}/{fl.count}" : "");
+                var b = Ui.Button(card, label, () =>
+                {
+                    if (!open) { Audio.Play("ui_locked"); App.Nav.Toast(Loc.F("factory.lift_locked", ("n", fl.floor - 1))); return; }
+                    App.Nav.Close(card);
+                    if (here) return;
+                    GoFloor(fl.floor);
+                }, here ? Theme.Yellow : open ? Theme.Panel : Theme.Neutral, open ? Theme.Ink : Theme.InkSoft, -1, 130, 46, Art.Icon(open ? (here ? "check" : "play") : "lock"));
+            }
+        }
+
+        /// <summary>Kata geç: kısa asansör animasyonu (ekran kayar) ve ding.</summary>
+        private void GoFloor(int f)
+        {
+            var p = App.Profile;
+            bool up = f > p.Floor;
+            p.Floor = f; p.SeenIntros.Add("floor" + f); App.Save();
+            Analytics.Track("floor_go", ("floor", f));
+            Audio.Play("run_start", 0.7f);
+            var cover = Ui.Panel(App.Nav.Overlay, "Lift", Theme.Hex("5A6690"));
+            var t = Ui.Label(cover, (up ? "▲ " : "▼ ") + Loc.F("factory.floor_n", ("n", f)), 90, Color.white, TextAnchor.MiddleCenter, true); ((RectTransform)t.transform).Stretch();
+            var g = cover.gameObject.AddComponent<CanvasGroup>();
+            Fx.Fade(g, 0, 1, 0.25f, 0, () =>
+            {
+                App.Nav.Show(new FactoryScreen());
+                Audio.Play("melody_done", 0.6f);
+                Fx.Fade(g, 1, 0, 0.35f, 0.5f, () => { if (cover != null) UnityEngine.Object.Destroy(cover.gameObject); });
+            });
+        }
+
+        /// <summary>Üst kat ilk kez açıldı: Vida duyurur, asansöre biner.</summary>
+        private void NewFloorModal(int f)
+        {
+            if (Closed || App.Nav.HasModal) return;
+            var card = App.Nav.Modal(false);
+            Ui.Label(card, Loc.T("factory.new_floor"), 64, Theme.Ink, TextAnchor.MiddleCenter, true);
+            var v = Ui.Icon(card, Art.Vida("mutlu"), 300); Fx.Breathe(v.transform, 0.05f, 1f);
+            Ui.Label(card, Loc.F("factory.floor_n", ("n", f)) + " · " + Loc.T(Catalog.Floor(f).name), 50, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("factory.new_floor_" + f), 40, Theme.InkSoft, TextAnchor.MiddleCenter);
+            Speech.Say(Loc.T("factory.new_floor") + " " + Loc.T("factory.new_floor_" + f));
+            Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40); Audio.Play("melody_done");
+            var go = Ui.Button(card, Loc.T("factory.go_up"), () => { App.Nav.Close(card); GoFloor(f); }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
+            go.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(go.transform, 0.05f, 1f);
+            Ui.Button(card, Loc.T("factory.stay"), () => { App.Profile.SeenIntros.Add("floor" + f); App.Save(); App.Nav.Close(card); }, Theme.Neutral, Theme.Ink, -1, 110, 40);
         }
 
         public static void StartLevel(App app, int n)
@@ -465,8 +533,8 @@ namespace MinikFabrika.Game
                 {
                     Analytics.Track("decor_earn_go", ("need", lack));
                     app.Nav.Close(card);
-                    int next = p.HighestUnlocked(Catalog.Floor1Levels);
-                    bool allDone = p.P(Profile.LevelId(Catalog.Floor1Levels)).Stars > 0;
+                    int next = p.NextIn(p.Floor);
+                    bool allDone = p.FloorDone(p.Floor);
                     if (allDone) app.Nav.Show(new ShopScreen());           // bölümler bitti: dükkânda kazan
                     else FactoryScreen.StartLevel(app, next);
                     return;
@@ -501,7 +569,7 @@ namespace MinikFabrika.Game
             Ui.Label(col, Loc.T("machine." + _el), (int)(40 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
             // Canlı gösterim: parça makineye girer, değişip çıkar (yazı okumadan anlaşılır)
             _stage = Ui.Rect(col, "Stage"); Ui.Size(_stage.gameObject, -1, 300 * k);
-            var spr = _el == "corner" ? Art.Get("tiles/corner_SW") : _el == "wall" ? Art.Get("tiles/wall") : _el == "painter" ? Art.Get("machines/painter_red") : Art.Get("machines/" + _el);
+            var spr = _el == "corner" ? Art.Get("tiles/corner_SW") : _el == "wall" ? Art.Get("tiles/wall") : _el == "painter" ? Art.Get("machines/painter_red") : _el == "splitter" ? Art.Get("machines/splitter_red") : Art.Get("machines/" + _el);
             var img = Ui.Image(_stage, spr, 230 * k, 288 * k, "Machine");
             var irt = (RectTransform)img.transform; irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f); irt.anchoredPosition = new Vector2(0, -10 * k);
             Fx.PopIn(img.transform);
@@ -622,11 +690,12 @@ namespace MinikFabrika.Game
             if (_r.Shiny != null) Badge(card, Loc.T("result.rare"), "rare", k, Theme.Teal);
             if (_r.Costume != null) Badge(card, Loc.T("result.costume"), "set_complete", k, Theme.Blue);
             Ui.Spacer(col);
-            bool last = _n >= Catalog.Floor1Levels;
+            bool last = _n >= Catalog.TotalLevels;
             Ui.Button(col, Loc.T("result.next"), () =>
             {
                 Audio.Duck(false);
-                if (last) App.GoHome(); else FactoryScreen.StartLevel(App, _n + 1);
+                // katın son bölümü: fabrikaya dön (asansör töreni orada); yoksa sıradaki bölüm
+                if (last || _n == Catalog.LastOf(Catalog.FloorOf(_n))) App.GoFactory(); else FactoryScreen.StartLevel(App, _n + 1);
             }, Theme.Ink, Color.white, -1, 66 * k, (int)(26 * k)).GetComponentInChildren<Text>().color = Color.white;
             if (_r.Stars < 3 && _lv == null) Ui.Button(col, Loc.T("result.retry_star"), () => { Audio.Duck(false); App.Nav.Show(new PlanScreen(_n)); }, Theme.Panel, Theme.Ink, -1, 52 * k, (int)(16 * k));
             Ui.Button(col, Loc.T("common.back_factory"), () => { Audio.Duck(false); App.GoHome(); }, Theme.A(Color.white, 0.6f), Theme.Ink, -1, 52 * k, (int)(16 * k));
@@ -760,7 +829,7 @@ namespace MinikFabrika.Game
         {
             var card = App.Nav.Modal(true);
             Ui.Label(card, Loc.T("settings.book"), 56, Theme.Ink, TextAnchor.MiddleCenter, true);
-            int reached = App.Profile.HighestUnlocked(Catalog.Floor1Levels);
+            int reached = App.Profile.HighestUnlocked(Catalog.TotalLevels);
             foreach (var (el, lvl) in new[] { ("belt", 1), ("corner", 3), ("cutter", 4), ("painter", 6), ("wall", 9), ("joiner", 11) })
             {
                 if (lvl > reached) continue;

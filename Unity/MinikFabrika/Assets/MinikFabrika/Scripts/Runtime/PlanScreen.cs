@@ -72,7 +72,7 @@ namespace MinikFabrika.Game
                 else _lv = Atolye.Build(App.Profile.WorkshopA, App.Profile.WorkshopB);
             }
             else _lv = _custom ?? App.Level(_n);
-            if (_lv == null) { States.Show(App, "level_error", () => App.Nav.Show(new PlanScreen(Math.Min(_n + 1, Catalog.Floor1Levels)))); return; }
+            if (_lv == null) { States.Show(App, "level_error", () => App.Nav.Show(new PlanScreen(Math.Min(_n + 1, Catalog.TotalLevels)))); return; }
             Audio.Track("music_planlama_loop");
             Ui.Panel(root, "Bg", _ws ? Theme.SkyLight : IsSurprise ? Theme.Hex("FFF3CC") : Theme.Cream);
             float k = K, x0 = App.PadX, w = 390 * k, H = App.Height;
@@ -82,7 +82,7 @@ namespace MinikFabrika.Game
             var top = Ui.HStack(root, 14 * k, 0, TextAnchor.MiddleLeft);
             top.Place(x0 + 16 * k, 12 * k, w - 32 * k, 52 * k);
             Ui.IconButton(top, Art.Icon("back"), Loc.T("common.back_factory"), () => { CancelRun(); App.GoHome(); }, 52 * k);
-            var title = Ui.Label(top, _ws ? (_mission != null ? Loc.F("atl.mission_n", ("n", Atolye.MissionNo(_mission)), ("m", Atolye.Missions.Length)) : Loc.T("atl.title")) : IsSurprise ? Loc.T("sur.title") : Loc.F("factory.level_n", ("n", _n)), (int)(28 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            var title = Ui.Label(top, _ws ? (_mission != null ? Loc.F("atl.mission_n", ("n", Atolye.MissionNo(_mission)), ("m", Atolye.Missions.Length)) : Loc.T("atl.title")) : IsSurprise ? Loc.T("sur.title") : Loc.F("factory.level_n", ("n", Catalog.Display(_n))), (int)(28 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(title.gameObject, -1, -1, 1);
 
             // Sipariş kartı: ne yapılacak + parça sayacı
