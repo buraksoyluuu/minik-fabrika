@@ -1,53 +1,12 @@
 wait 40
-shot v01_ana_ekran
-qa reset;shopday=1;screen=shop
-wait 5
-tap 0.169 0.600
-tap 0.360 0.8437
-drag 0.5 0.6495 0.735 0.362
-wait 2
-shot v02_balona_birak
-qa reset;shopday=3;mixed=0;screen=shop
-wait 7
-shot v03_gun3_tarif_ok
-tap 0.169 0.600
-wait 1
-shot v04_tarif_ilk_kova
-qa reset;shopday=4;screen=shop
-wait 7
-shot v05_gun4_araba_oklari
-qa reset;shopday=2;screen=shop
-wait 6
-tap 0.169 0.600
-tap 0.220 0.8437
-tap 0.314 0.384
-wait 4
-tap 0.169 0.600
-tap 0.220 0.8437
-tap 0.314 0.384
-wait 5
-shot v06_iki_yanlis_birlikte
-qa reset;shoptoys=top_red,top_blue,blok_yellow,araba_red,top_green;screen=playroom
-wait 5
-drag 0.3 0.85 0.55 0.2
-wait 1
-shot v07_oyun_odasi
-qa reset;pin=2580;screen=gate
+qa reset;shopday=3;screen=shop
 wait 3
-shot v08_sifre
-qa reset;screen=atolye
-wait 5
-shot v09_atolye_gorev1
-tap 0.276 0.354
-tap 0.425 0.354
-tap 0.575 0.354
-tap 0.724 0.354
-tap 0.724 0.423
-wait 1
-shot v10_atolye_yol
-qa reset;screen=plan:7
-wait 6
-shot v11_bolum7_tahta
-qa reset;lang=ar;shopday=3;screen=shop
-wait 7
-shot v12_ar
+shot w01_gun3_3sn
+wait 3
+shot w02_gun3_6sn
+qa reset;shopday=2;screen=shop
+wait 4
+shot w03_gun2
+qa reset;shopday=4;screen=shop
+wait 4
+shot w04_gun4
