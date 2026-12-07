@@ -1,0 +1,171 @@
+{
+ "id": "k2_008",
+ "v": 1,
+ "w": 5,
+ "h": 5,
+ "order": [
+  {
+   "shape": "araba",
+   "color": "red",
+   "count": 1
+  },
+  {
+   "shape": "govde",
+   "color": "blue",
+   "count": 1
+  }
+ ],
+ "cells": [
+  {
+   "x": 0,
+   "y": 1,
+   "t": "source",
+   "dir": "E",
+   "emit": {
+    "shape": "govde",
+    "color": "red"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true
+  },
+  {
+   "x": 1,
+   "y": 4,
+   "t": "source",
+   "dir": "N",
+   "emit": {
+    "shape": "govde",
+    "color": "blue"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true,
+   "start": 2
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "t": "splitter",
+   "color": "red",
+   "dirMatch": "E",
+   "dirElse": "S",
+   "locked": true
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "t": "joiner",
+   "dir": "E",
+   "recipe": "araba",
+   "locked": true
+  },
+  {
+   "x": 3,
+   "y": 4,
+   "t": "source",
+   "dir": "N",
+   "emit": {
+    "shape": "teker",
+    "color": "none"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true,
+   "start": 1
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "t": "output",
+   "accepts": {
+    "shape": "araba",
+    "color": "red"
+   },
+   "count": 1,
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "t": "output",
+   "accepts": {
+    "shape": "govde",
+    "color": "blue"
+   },
+   "count": 1,
+   "locked": true
+  }
+ ],
+ "inventory": {
+  "belt": 7
+ },
+ "par": 7,
+ "ustaPar": 5,
+ "solution": [
+  {
+   "x": 1,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "t": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "t": "belt",
+   "dir": "S"
+  }
+ ],
+ "prefill": [
+  {
+   "x": 1,
+   "y": 1
+  },
+  {
+   "x": 3,
+   "y": 3
+  },
+  {
+   "x": 1,
+   "y": 3
+  },
+  {
+   "x": 3,
+   "y": 2
+  }
+ ],
+ "newElement": "split_join",
+ "beat": "practice",
+ "reward": null,
+ "ticksToSolve": 9
+}

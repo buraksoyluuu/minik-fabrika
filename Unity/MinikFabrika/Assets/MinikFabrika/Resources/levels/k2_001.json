@@ -1,0 +1,123 @@
+{
+ "id": "k2_001",
+ "v": 1,
+ "w": 5,
+ "h": 4,
+ "order": [
+  {
+   "shape": "top",
+   "color": "red",
+   "count": 2
+  },
+  {
+   "shape": "top",
+   "color": "blue",
+   "count": 2
+  }
+ ],
+ "cells": [
+  {
+   "x": 0,
+   "y": 1,
+   "t": "source",
+   "dir": "E",
+   "emit": {
+    "shape": "top",
+    "color": "red"
+   },
+   "count": 2,
+   "every": 4,
+   "locked": true
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "t": "source",
+   "dir": "N",
+   "emit": {
+    "shape": "top",
+    "color": "blue"
+   },
+   "count": 2,
+   "every": 4,
+   "locked": true,
+   "start": 2
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "t": "splitter",
+   "color": "red",
+   "dirMatch": "E",
+   "dirElse": "S",
+   "locked": true
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "t": "output",
+   "accepts": {
+    "shape": "top",
+    "color": "red"
+   },
+   "count": 2,
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "t": "output",
+   "accepts": {
+    "shape": "top",
+    "color": "blue"
+   },
+   "count": 2,
+   "locked": true
+  }
+ ],
+ "inventory": {
+  "belt": 4
+ },
+ "par": 4,
+ "ustaPar": 4,
+ "solution": [
+  {
+   "x": 1,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "t": "belt",
+   "dir": "S"
+  }
+ ],
+ "prefill": [
+  {
+   "x": 1,
+   "y": 1
+  },
+  {
+   "x": 1,
+   "y": 2
+  }
+ ],
+ "newElement": "splitter",
+ "beat": "teach",
+ "reward": null,
+ "ticksToSolve": 11
+}

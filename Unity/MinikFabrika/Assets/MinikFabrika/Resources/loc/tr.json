@@ -436,7 +436,7 @@
  "shop.co.glitter": "Yeni: sim tozu! Yıldızlı oyuncak istenirse simle parlat.",
  "home.play": "Dükkânı aç",
  "home.vida": "Merhaba! Dükkânı açıp oyuncak yapalım mı?",
- "play.goal": "Oyuncağı fırlat! Sepete girerse 3, duvara çarparsa 1 puan.",
+ "play.goal": "Oyuncağı fırlat, sepete at! Sepet 3 puan, duvar 1 puan.",
  "play.coin": "jeton",
  "pin.row": "Ebeveyn şifresi",
  "pin.none": "Yok (öneririz)",
@@ -472,5 +472,8 @@
  "atl.try_again": "Tekrar dene",
  "decor.need_go": "{n} jeton daha · Kazanmaya git ▶",
  "shop.co.three": "Bu müşteri üç oyuncak istiyor! Sırayla yap, sırayla ver.",
- "shop.new.three": "Üçlü sipariş"
+ "shop.new.three": "Üçlü sipariş",
+ "play.goal_n": "Sepete at: {a}/{b}",
+ "play.round_done": "Tur {n} tamam!",
+ "play.round_say": "Harika! Şimdi sepet kayıyor, yakalayabilir misin?"
 }

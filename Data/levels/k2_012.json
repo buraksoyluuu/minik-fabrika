@@ -1,0 +1,232 @@
+{
+ "id": "k2_012",
+ "v": 1,
+ "w": 7,
+ "h": 6,
+ "order": [
+  {
+   "shape": "blok",
+   "color": "red",
+   "count": 2
+  },
+  {
+   "shape": "blok",
+   "color": "blue",
+   "count": 2
+  },
+  {
+   "shape": "blok",
+   "color": "yellow",
+   "count": 2
+  }
+ ],
+ "cells": [
+  {
+   "x": 0,
+   "y": 1,
+   "t": "source",
+   "dir": "E",
+   "emit": {
+    "shape": "blok",
+    "color": "red"
+   },
+   "count": 2,
+   "every": 6,
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 5,
+   "t": "source",
+   "dir": "N",
+   "emit": {
+    "shape": "blok",
+    "color": "blue"
+   },
+   "count": 2,
+   "every": 6,
+   "locked": true,
+   "start": 2
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "t": "source",
+   "dir": "S",
+   "emit": {
+    "shape": "blok",
+    "color": "yellow"
+   },
+   "count": 2,
+   "every": 6,
+   "locked": true,
+   "start": 4
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "t": "splitter",
+   "color": "red",
+   "dirMatch": "E",
+   "dirElse": "S",
+   "locked": true
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "t": "splitter",
+   "color": "blue",
+   "dirMatch": "S",
+   "dirElse": "E",
+   "locked": true
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "t": "output",
+   "accepts": {
+    "shape": "blok",
+    "color": "red"
+   },
+   "count": 2,
+   "locked": true
+  },
+  {
+   "x": 3,
+   "y": 5,
+   "t": "output",
+   "accepts": {
+    "shape": "blok",
+    "color": "blue"
+   },
+   "count": 2,
+   "locked": true
+  },
+  {
+   "x": 6,
+   "y": 3,
+   "t": "output",
+   "accepts": {
+    "shape": "blok",
+    "color": "yellow"
+   },
+   "count": 2,
+   "locked": true
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "t": "wall",
+   "locked": true
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "t": "wall",
+   "locked": true
+  }
+ ],
+ "inventory": {
+  "belt": 12
+ },
+ "par": 11,
+ "ustaPar": 9,
+ "solution": [
+  {
+   "x": 1,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "t": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 3,
+   "y": 4,
+   "t": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 5,
+   "y": 3,
+   "t": "belt",
+   "dir": "E"
+  }
+ ],
+ "prefill": [
+  {
+   "x": 1,
+   "y": 1
+  },
+  {
+   "x": 2,
+   "y": 1
+  },
+  {
+   "x": 2,
+   "y": 4
+  },
+  {
+   "x": 2,
+   "y": 3
+  },
+  {
+   "x": 4,
+   "y": 1
+  },
+  {
+   "x": 2,
+   "y": 2
+  }
+ ],
+ "newElement": null,
+ "beat": "boss",
+ "reward": "costume:kask",
+ "ticksToSolve": 17
+}

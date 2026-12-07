@@ -367,5 +367,8 @@
  "atl.try_again": "Nochmal versuchen",
  "decor.need_go": "Noch {n} Münzen · Los, verdienen ▶",
  "shop.co.three": "Dieser Kunde will drei Spielzeuge! Mach sie nacheinander.",
- "shop.new.three": "Dreifach-Bestellungen"
+ "shop.new.three": "Dreifach-Bestellungen",
+ "play.goal_n": "In den Korb: {a}/{b}",
+ "play.round_done": "Runde {n} geschafft!",
+ "play.round_say": "Super! Jetzt bewegt sich der Korb. Triffst du ihn?"
 }

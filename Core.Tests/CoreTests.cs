@@ -20,7 +20,7 @@ namespace MinikFabrika.Core.Tests
         public static void Vektorler_PythonReferansiylaBirebir()
         {
             var vecs = (List<object>)MiniJson.Parse(File.ReadAllText(D.Path("vectors.json")));
-            Assert.Equal(40, vecs.Count, "vektör sayısı");
+            Assert.Equal(64, vecs.Count, "vektör sayısı (kat 1: 40, kat 2: 24)");
             foreach (Dictionary<string, object> v in vecs)
             {
                 var lv = D.L((string)v["level"]);

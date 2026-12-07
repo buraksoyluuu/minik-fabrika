@@ -880,12 +880,13 @@ namespace MinikFabrika.Game
     public sealed class PlayroomScreen : UiScreen
     {
         private float k, x0, Hd;
-        private RectTransform _room, _basket;
-        private Text _score, _best;
-        private int _points, _coinsGiven;
+        private RectTransform _room, _basket, _fxLayer;
+        private Text _score, _best, _goalText;
+        private Image _goalFill;
+        private int _points, _coinsGiven, _inBasket, _goal = 5, _round = 1;
         private float _t, _basketX = 0.5f;
         private readonly Dictionary<ToyBody, float> _prevY = new Dictionary<ToyBody, float>();
-        private const float BasketY = 300f, BasketW = 130f;
+        private const float BasketY = 330f, BasketW = 150f, TopLimit = 190f;
         public const int CoinsPerDay = 10;
 
         public override void Build(RectTransform root)
@@ -896,15 +897,12 @@ namespace MinikFabrika.Game
             Ui.Panel(root, "Sky", Theme.SkyLight);
             var floor = Ui.Box(root, "Floor", Theme.Hex("E9C99A")); ((RectTransform)floor.transform).Place(0, (Hd - 150) * k, App.Width, 150 * k);
             var line = Ui.Box(root, "Line", Theme.Wood); ((RectTransform)line.transform).Place(0, (Hd - 154) * k, App.Width, 8 * k);
+            // oyun alanının tavanı: tabela altında ince çizgi
+            var ceil = Ui.Box(root, "Ceiling", Theme.A(Theme.Wood, 0.35f)); ((RectTransform)ceil.transform).Place(0, (TopLimit - 4) * k, App.Width, 4 * k);
 
             _room = Ui.Rect(root, "Room");
             _room.anchorMin = _room.anchorMax = new Vector2(0, 1); _room.pivot = new Vector2(0, 1);
             _room.sizeDelta = new Vector2(App.Width, App.Height); _room.anchoredPosition = Vector2.zero;
-
-            // sepet (oyuncakların arkasında)
-            var bimg = Ui.Image(_room, Art.Get("dukkan/sepet"), BasketW * k, BasketW * 0.75f * k, "Basket");
-            _basket = (RectTransform)bimg.transform; _basket.anchorMin = _basket.anchorMax = new Vector2(0, 1); _basket.pivot = new Vector2(0.5f, 0.85f);
-            PlaceBasket();
 
             ToyBody.All.Clear();
             var toys = p.ShopToys.OrderBy(x => x).ToList();
@@ -925,9 +923,16 @@ namespace MinikFabrika.Game
                 rt.anchoredPosition = new Vector2(App.Width * (0.12f + 0.76f * ((i * 37) % 100) / 100f), -(floorY - size));
                 var b = img.gameObject.AddComponent<ToyBody>();
                 b.Init(_room, shape, size * 0.4f, App.Width, floorY, i);
+                b.Ceiling = -TopLimit * k;
                 b.WallHit = side => Wall(b, side);
                 ToyBody.All.Add(b);
             }
+
+            // sepet oyuncakların ÖNÜNDE: içine düşen oyuncak sepetin içinde kaybolur
+            var bimg = Ui.Image(_room, Art.Get("dukkan/sepet"), BasketW * k, BasketW * 0.75f * k, "Basket");
+            _basket = (RectTransform)bimg.transform; _basket.anchorMin = _basket.anchorMax = new Vector2(0, 1); _basket.pivot = new Vector2(0.5f, 0.5f);
+            PlaceBasket();
+            _fxLayer = Ui.Rect(_basket, "Fx"); _fxLayer.anchorMin = _fxLayer.anchorMax = new Vector2(0.5f, 0.5f); _fxLayer.sizeDelta = Vector2.zero;
 
             var head = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
             head.Place(x0 + 12 * k, 12 * k, 390 * k - 24 * k, 50 * k);
@@ -935,22 +940,33 @@ namespace MinikFabrika.Game
             var title = Ui.Label(head, Loc.T("shop.playroom"), (int)(22 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(title.gameObject, -1, -1, 1);
             Ui.Pill(head, Art.Get("dukkan/sandik"), $"{toys.Count}/{Dukkan.TotalToys}", 104 * k, 40 * k);
 
-            // puan tabelası
+            // puan + rekor + sepet hedefi
             var sb = Ui.HStack(root, 10 * k, 0, TextAnchor.MiddleCenter);
-            sb.Place(x0 + 20 * k, 70 * k, 350 * k, 52 * k);
-            _score = Ui.Pill(sb, Art.Icon("star"), "0", 120 * k, 48 * k);
-            _best = Ui.Pill(sb, Art.Icon("trophy"), p.PlayBest.ToString(), 110 * k, 48 * k);
-            if (toys.Count > 0)
-            {
-                var hint = Ui.Label(root, Loc.T("play.goal"), (int)(16 * k), Theme.InkSoft, TextAnchor.MiddleCenter, true);
-                ((RectTransform)hint.transform).Place(x0 + 20 * k, 128 * k, 350 * k, 44 * k);
-                if (ShopSaid.Add("playroom")) Speech.Say(Loc.T("play.goal"));
-            }
+            sb.Place(x0 + 20 * k, 68 * k, 350 * k, 48 * k);
+            _score = Ui.Pill(sb, Art.Icon("star"), "0", 110 * k, 46 * k);
+            _best = Ui.Pill(sb, Art.Icon("trophy"), p.PlayBest.ToString(), 100 * k, 46 * k);
+            var gbox = Ui.Box(root, "Goal", Theme.Panel, 0, 0, Art.Pill); Ui.InkLine(gbox, 3);
+            ((RectTransform)gbox.transform).Place(x0 + 40 * k, 124 * k, 310 * k, 52 * k);
+            var gfill = Ui.Box(gbox.transform, "Fill", Theme.A(Theme.Yellow, 0.9f), 0, 0, Art.Pill);
+            var gfr = (RectTransform)gfill.transform; gfr.anchorMin = Vector2.zero; gfr.anchorMax = new Vector2(0, 1); gfr.pivot = new Vector2(0, 0.5f); gfr.offsetMin = Vector2.zero; gfr.offsetMax = Vector2.zero;
+            _goalFill = gfill;
+            var grow = Ui.HStack(gbox.transform, 8 * k, 0, TextAnchor.MiddleCenter); ((RectTransform)grow).Stretch();
+            Ui.Icon(grow, Art.Get("dukkan/sepet"), 40 * k);
+            _goalText = Ui.Label(grow, "", (int)(19 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            DrawGoal();
+            if (toys.Count > 0 && ShopSaid.Add("playroom")) Speech.Say(Loc.T("play.goal"));
             var today = System.DateTime.Now.ToString("yyyy-MM-dd");
             if (p.PlayCoinsDate != today) { p.PlayCoinsDate = today; p.PlayCoins = 0; }
         }
 
-        private void PlaceBasket() => _basket.anchoredPosition = new Vector2(x0 + (40 + _basketX * 310) * k, -BasketY * k);
+        private void DrawGoal()
+        {
+            _goalText.text = Loc.F("play.goal_n", ("a", _inBasket), ("b", _goal));
+            float f = Mathf.Clamp01((float)_inBasket / _goal);
+            ((RectTransform)_goalFill.transform).anchorMax = new Vector2(f, 1);
+        }
+
+        private void PlaceBasket() => _basket.anchoredPosition = new Vector2(x0 + (50 + _basketX * 290) * k, -BasketY * k);
 
         private void Leave()
         {
@@ -958,54 +974,100 @@ namespace MinikFabrika.Game
             App.Save(); App.Nav.Show(new HomeScreen());
         }
 
-        private void Add(int n, Vector2 at, Color c)
+        /// <summary>Puan ekle; her 10 puanda 1 jeton (günlük sınır).</summary>
+        private void Add(int n)
         {
             _points += n; _score.text = _points.ToString(); Fx.Pop(_score.transform.parent, 1.15f, 0.2f);
-            var t = Ui.Label(_room, "+" + n, (int)((n > 1 ? 34 : 22) * k), c, TextAnchor.MiddleCenter, true);
-            var rt = (RectTransform)t.transform; rt.anchorMin = rt.anchorMax = new Vector2(0, 1); rt.sizeDelta = new Vector2(90 * k, 50 * k);
-            t.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2 * k, -2 * k);
-            Fx.Move(rt, at, at + new Vector2(0, 70 * k), 0.8f, Ease.OutCubic, 0, () => { if (t != null) UnityEngine.Object.Destroy(t.gameObject); });
             var p = App.Profile;
             if (_points > p.PlayBest) { p.PlayBest = _points; _best.text = _points.ToString(); }
-            // her 10 puanda 1 jeton (günlük sınır)
             int due = _points / 10;
-            while (_coinsGiven < due && p.PlayCoins < CoinsPerDay)
-            {
-                _coinsGiven++; p.PlayCoins++; p.Coins++;
-                App.Nav.Toast("+1 " + Loc.T("play.coin"), 1.2f); Audio.Play("coins", 0.6f);
-            }
+            while (_coinsGiven < due && p.PlayCoins < CoinsPerDay) { _coinsGiven++; p.PlayCoins++; p.Coins++; App.Nav.Toast("+1 " + Loc.T("play.coin"), 1.0f); Audio.Play("coins", 0.6f); }
             if (_coinsGiven < due) _coinsGiven = due;
+        }
+
+        /// <summary>Kısa süreli büyük yazı (oda üstünde).</summary>
+        private void Float(RectTransform parent, string text, Vector2 at, int size, Color color)
+        {
+            var t = Ui.Label(parent, text, (int)(size * k), color, TextAnchor.MiddleCenter, true);
+            var rt = (RectTransform)t.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.sizeDelta = new Vector2(140 * k, 60 * k);
+            t.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3 * k, -3 * k);
+            Fx.PopIn(rt, 0.25f);
+            Fx.Move(rt, at, at + new Vector2(0, 80 * k), 0.9f, Ease.OutCubic, 0, () => { if (t != null) UnityEngine.Object.Destroy(t.gameObject); });
         }
 
         private void Wall(ToyBody b, int side)
         {
-            var pos = b.Pos;
-            Add(1, new Vector2(side < 0 ? 50 * k : App.Width - 50 * k, pos.y), Color.white);
-            Audio.Play("tick_belt", 0.4f);
+            // yalnız çocuğun fırlattığı oyuncak ve fırlatış başına bir kez (zıplayıp duran oyuncaklar puan yağdırmaz)
+            if (b.WallUsed || Time.unscaledTime - b.ThrownAt > 2.5f) return;
+            b.WallUsed = true;
+            Add(1);
+            Audio.Play("tick_belt", 0.5f);
+            var y = b.Pos.y;
+            var holder = Ui.Rect(_room, "WallFx"); holder.anchorMin = holder.anchorMax = new Vector2(0, 1); holder.sizeDelta = Vector2.zero;
+            holder.anchoredPosition = new Vector2(side < 0 ? 60 * k : App.Width - 60 * k, y);
+            Float(holder, "+1", Vector2.zero, 30, Color.white);
+            Fx.To(holder, 1.2f, Ease.Linear, _ => { }, () => { if (holder != null) UnityEngine.Object.Destroy(holder.gameObject); });
+        }
+
+        /// <summary>Sepete girdi: oyuncak ağızdan içine kayar ve kaybolur, sepet zıplar, "+3" ve parıltı; sonra oyuncak sepetten fırlar.</summary>
+        private void Scored(ToyBody b)
+        {
+            b.Frozen = true;
+            var rt = (RectTransform)b.transform;
+            var mouth = _basket.anchoredPosition + new Vector2(0, _basket.sizeDelta.y * 0.25f);
+            var inside = _basket.anchoredPosition - new Vector2(0, _basket.sizeDelta.y * 0.15f);
+            rt.SetSiblingIndex(_basket.GetSiblingIndex());   // sepetin arkasına geç: içine düşer gibi görünür
+            Fx.Move(rt, rt.anchoredPosition, mouth, 0.08f, Ease.OutQuad, 0, () =>
+                Fx.Move(rt, mouth, inside, 0.22f, Ease.InQuad, 0, null));
+            Fx.Scale(rt, 1f, 0.7f, 0.3f, Ease.InQuad);
+            Fx.Pop(_basket, 1.22f, 0.35f, 0.25f);
+            Audio.Play("box_in", 0.9f); Audio.Play("success", 0.6f); Haptic.Success();
+            Fx.Sparkles(_fxLayer, new Vector2(0, _basket.sizeDelta.y * 0.3f), 12, Theme.Yellow, 130 * k);
+            Fx.Confetti(_fxLayer, new Vector2(0, _basket.sizeDelta.y * 0.3f), 18, 0.7f);
+            Float(_fxLayer, "+3", new Vector2(0, _basket.sizeDelta.y * 0.6f), 44, Theme.YellowDark);
+            Add(3);
+            _inBasket++;
+            if (_inBasket >= _goal) RoundDone(); else DrawGoal();
+            // 0.7 sn sonra sepetten fırlar (oyun sürer)
+            float side = rt.anchoredPosition.x < App.Width / 2 ? 1f : -1f;
+            Fx.To(rt, 0.7f, Ease.Linear, _ => { }, () =>
+            {
+                if (rt == null || Closed) return;
+                rt.SetAsLastSibling(); _basket.SetAsLastSibling();
+                b.PopOut(_basket.anchoredPosition + new Vector2(0, _basket.sizeDelta.y * 0.5f), side);
+                _prevY[b] = b.Pos.y;
+            }, 0, "out");
+        }
+
+        /// <summary>Hedef tamam: kutlama + 2 jeton, sepet kaymaya başlar / hızlanır, hedef büyür.</summary>
+        private void RoundDone()
+        {
+            var p = App.Profile;
+            Audio.Play("melody_done"); Haptic.Success();
+            Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40);
+            int bonus = Mathf.Min(2, CoinsPerDay - p.PlayCoins);
+            if (bonus > 0) { p.PlayCoins += bonus; p.Coins += bonus; }
+            App.Nav.Toast(Loc.F("play.round_done", ("n", _round)) + (bonus > 0 ? $"  +{bonus} " + Loc.T("play.coin") : ""), 2f);
+            Speech.Say(Loc.T("play.round_say"));
+            _round++; _inBasket = 0; _goal = Mathf.Min(10, _goal + 2);
+            DrawGoal(); App.Save();
         }
 
         public override void Tick()
         {
             if (Closed || _basket == null) return;
             float dt = Time.unscaledDeltaTime; _t += dt;
-            if (_points >= 10) { _basketX = 0.5f + 0.45f * Mathf.Sin(_t * (_points >= 30 ? 1.1f : 0.6f)); PlaceBasket(); }
-            float mouthY = -BasketY * k + _basket.sizeDelta.y * 0.6f;        // sepet ağzı (üst kenarın biraz altı)
-            float bx = _basket.anchoredPosition.x, half = BasketW * 0.36f * k;
+            if (_round >= 2) { _basketX = 0.5f + 0.45f * Mathf.Sin(_t * (0.5f + 0.25f * Mathf.Min(_round - 2, 3))); PlaceBasket(); }
+            float mouthY = _basket.anchoredPosition.y + _basket.sizeDelta.y * 0.25f;   // sepet ağzı
+            float bx = _basket.anchoredPosition.x, half = BasketW * 0.34f * k;
             foreach (var b in ToyBody.All)
             {
-                if (b == null) continue;
+                if (b == null || b.Frozen) continue;
                 var p = b.Pos;
                 float prev = _prevY.TryGetValue(b, out var py) ? py : p.y;
                 _prevY[b] = p.y;
                 if (b.Held || b.Vel.y >= 0) continue;
-                if (prev > mouthY && p.y <= mouthY && Mathf.Abs(p.x - bx) < half)
-                {
-                    Add(3, new Vector2(bx, mouthY + 40 * k), Theme.YellowDark);
-                    Audio.Play("success", 0.7f); Haptic.Success(); Fx.Confetti(_room, new Vector2(bx, mouthY), 14, 0.6f);
-                    Fx.Pop(_basket, 1.15f, 0.3f);
-                    b.Drop(new Vector2(Mathf.Clamp(bx + UnityEngine.Random.Range(-120f, 120f) * k, 60 * k, App.Width - 60 * k), mouthY - 30 * k));
-                    _prevY[b] = mouthY - 30 * k;
-                }
+                if (prev > mouthY && p.y <= mouthY && Mathf.Abs(p.x - bx) < half) Scored(b);
             }
         }
 
@@ -1024,6 +1086,12 @@ namespace MinikFabrika.Game
         public static readonly List<ToyBody> All = new List<ToyBody>();
         private void OnDestroy() { All.Remove(this); }
         public Vector2 Pos => _rt.anchoredPosition;
+        /// <summary>Tavan (oda koordinatında, negatif): puan tabelasının altında kalır, oyuncak yazıların üstüne çıkmaz.</summary>
+        public float Ceiling = 0;
+        /// <summary>Son fırlatma zamanı; duvar puanı yalnız fırlatıştan sonra ve fırlatış başına bir kez.</summary>
+        public float ThrownAt = -10f; public bool WallUsed;
+        /// <summary>Sepete girme animasyonu sırasında fizik durur.</summary>
+        public bool Frozen;
         public Vector2 Vel => _v;
         public bool Held => _held;
         /// <summary>Hızla yan duvara çarpınca (-1 sol, +1 sağ).</summary>
@@ -1031,6 +1099,8 @@ namespace MinikFabrika.Game
         private float _wallCool;
         /// <summary>Sepetten düşer gibi: yeni yerde, hafif aşağı hızla.</summary>
         public void Drop(Vector2 at) { _rt.anchoredPosition = at; _v = new Vector2(UnityEngine.Random.Range(-200f, 200f), -200f); Fx.PopIn(transform, 0.25f); }
+        /// <summary>Sepetten zıplayarak çıkar (yana ve yukarı).</summary>
+        public void PopOut(Vector2 at, float side) { Frozen = false; _rt.anchoredPosition = at; _rt.localScale = Vector3.one; _v = new Vector2(side * 520f, 1300f); ThrownAt = -10f; }
 
         public void Init(RectTransform room, string shape, float radius, float width, float floorY, int note)
         {
@@ -1043,7 +1113,7 @@ namespace MinikFabrika.Game
 
         private void Update()
         {
-            if (_held || _rt == null) return;
+            if (_held || Frozen || _rt == null) return;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.033f);
             _v.y -= 2600f * dt;
             var p = _rt.anchoredPosition + _v * dt;
@@ -1058,7 +1128,7 @@ namespace MinikFabrika.Game
             _wallCool -= dt;
             if (p.x < _r) { if (_v.x < -700f && _wallCool <= 0) { _wallCool = 0.3f; WallHit?.Invoke(-1); } p.x = _r; _v.x = Mathf.Abs(_v.x) * 0.7f; }
             if (p.x > _w - _r) { if (_v.x > 700f && _wallCool <= 0) { _wallCool = 0.3f; WallHit?.Invoke(1); } p.x = _w - _r; _v.x = -Mathf.Abs(_v.x) * 0.7f; }
-            if (p.y > -_r) { p.y = -_r; _v.y = -Mathf.Abs(_v.y) * 0.5f; }
+            if (p.y > Ceiling - _r) { p.y = Ceiling - _r; _v.y = -Mathf.Abs(_v.y) * 0.5f; }
             // oyuncaklar üst üste binmez: yakın olanı yana iter
             foreach (var o in All)
             {
@@ -1087,7 +1157,7 @@ namespace MinikFabrika.Game
             _v = Vector2.Lerp(_v, (l - _lastPos) / dt, 0.5f);
             _lastPos = l; _rt.anchoredPosition = l;
         }
-        public void OnEndDrag(PointerEventData e) { _held = false; _v = Vector2.ClampMagnitude(_v, 3200f); }
+        public void OnEndDrag(PointerEventData e) { _held = false; _v = Vector2.ClampMagnitude(_v, 3200f); if (_v.magnitude > 500f) { ThrownAt = Time.unscaledTime; WallUsed = false; } }
     }
 
     /// <summary>

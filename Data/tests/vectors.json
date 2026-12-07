@@ -1008,5 +1008,707 @@
     0
    ]
   }
+ },
+ {
+  "level": "k2_001",
+  "placements": [
+   {
+    "x": 1,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 1,
+    "y": 2,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 3,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 2,
+    "t": "belt",
+    "dir": "S"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 11
+  }
+ },
+ {
+  "level": "k2_001",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "level": "k2_002",
+  "placements": [
+   {
+    "x": 1,
+    "y": 2,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 1,
+    "y": 4,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 4,
+    "t": "corner",
+    "in": "W",
+    "out": "N"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 3,
+    "y": 2,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 1,
+    "t": "belt",
+    "dir": "N"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 10
+  }
+ },
+ {
+  "level": "k2_002",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "level": "k2_003",
+  "placements": [
+   {
+    "x": 1,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 3,
+    "t": "corner",
+    "in": "W",
+    "out": "N"
+   },
+   {
+    "x": 3,
+    "y": 2,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 4,
+    "y": 2,
+    "t": "belt",
+    "dir": "S"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 14
+  }
+ },
+ {
+  "level": "k2_003",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "level": "k2_004",
+  "placements": [
+   {
+    "x": 1,
+    "y": 0,
+    "t": "corner",
+    "in": "W",
+    "out": "S"
+   },
+   {
+    "x": 1,
+    "y": 1,
+    "t": "belt",
+    "dir": "S"
+   },
+   {
+    "x": 1,
+    "y": 2,
+    "t": "corner",
+    "in": "N",
+    "out": "E"
+   },
+   {
+    "x": 1,
+    "y": 4,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 2,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "t": "belt",
+    "dir": "S"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 6
+  }
+ },
+ {
+  "level": "k2_004",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "level": "k2_005",
+  "placements": [
+   {
+    "x": 2,
+    "y": 2,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 3,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 4,
+    "y": 2,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 1,
+    "t": "belt",
+    "dir": "N"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 11
+  }
+ },
+ {
+  "level": "k2_005",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 3,
+   "cell": [
+    2,
+    2
+   ]
+  }
+ },
+ {
+  "level": "k2_006",
+  "placements": [
+   {
+    "x": 1,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 4,
+    "t": "belt",
+    "dir": "S"
+   },
+   {
+    "x": 2,
+    "y": 2,
+    "t": "belt",
+    "dir": "S"
+   },
+   {
+    "x": 3,
+    "y": 3,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 4,
+    "y": 3,
+    "t": "corner",
+    "in": "W",
+    "out": "N"
+   },
+   {
+    "x": 4,
+    "y": 2,
+    "t": "belt",
+    "dir": "N"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 13
+  }
+ },
+ {
+  "level": "k2_006",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "level": "k2_007",
+  "placements": [
+   {
+    "x": 1,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 2,
+    "y": 2,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 3,
+    "y": 2,
+    "t": "belt",
+    "dir": "S"
+   },
+   {
+    "x": 4,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 4,
+    "y": 3,
+    "t": "belt",
+    "dir": "E"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 7
+  }
+ },
+ {
+  "level": "k2_007",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "level": "k2_008",
+  "placements": [
+   {
+    "x": 1,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 3,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 3,
+    "y": 2,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 1,
+    "y": 2,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 2,
+    "y": 2,
+    "t": "belt",
+    "dir": "S"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "t": "belt",
+    "dir": "S"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 9
+  }
+ },
+ {
+  "level": "k2_008",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "level": "k2_009",
+  "placements": [
+   {
+    "x": 1,
+    "y": 0,
+    "t": "corner",
+    "in": "W",
+    "out": "S"
+   },
+   {
+    "x": 1,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 1,
+    "y": 2,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 3,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 2,
+    "t": "belt",
+    "dir": "S"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 7
+  }
+ },
+ {
+  "level": "k2_009",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "level": "k2_010",
+  "placements": [
+   {
+    "x": 1,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 1,
+    "y": 2,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 3,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "t": "belt",
+    "dir": "S"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 10
+  }
+ },
+ {
+  "level": "k2_010",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "level": "k2_011",
+  "placements": [
+   {
+    "x": 2,
+    "y": 2,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 3,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 4,
+    "y": 2,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 1,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 5,
+    "y": 3,
+    "t": "belt",
+    "dir": "S"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 13
+  }
+ },
+ {
+  "level": "k2_011",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 3,
+   "cell": [
+    2,
+    2
+   ]
+  }
+ },
+ {
+  "level": "k2_012",
+  "placements": [
+   {
+    "x": 1,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 4,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 4,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 2,
+    "y": 2,
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 5,
+    "y": 1,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 2,
+    "t": "belt",
+    "dir": "S"
+   },
+   {
+    "x": 4,
+    "y": 3,
+    "t": "belt",
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 4,
+    "t": "belt",
+    "dir": "S"
+   },
+   {
+    "x": 5,
+    "y": 3,
+    "t": "belt",
+    "dir": "E"
+   }
+  ],
+  "expect": {
+   "result": "success",
+   "tick": 17
+  }
+ },
+ {
+  "level": "k2_012",
+  "placements": [],
+  "expect": {
+   "result": "dustu",
+   "tick": 1,
+   "cell": [
+    1,
+    1
+   ]
+  }
  }
 ]

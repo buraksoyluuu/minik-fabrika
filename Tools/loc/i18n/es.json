@@ -362,5 +362,8 @@
  "atl.try_again": "Inténtalo otra vez",
  "decor.need_go": "Faltan {n} monedas · ¡A ganarlas! ▶",
  "shop.co.three": "¡Este cliente quiere tres juguetes! Hazlos uno a uno.",
- "shop.new.three": "Pedidos triples"
+ "shop.new.three": "Pedidos triples",
+ "play.goal_n": "A la cesta: {a}/{b}",
+ "play.round_done": "¡Ronda {n} completa!",
+ "play.round_say": "¡Genial! Ahora la cesta se mueve. ¿Puedes atinarle?"
 }

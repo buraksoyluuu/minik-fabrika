@@ -1,0 +1,142 @@
+{
+ "id": "k2_004",
+ "v": 1,
+ "w": 5,
+ "h": 5,
+ "order": [
+  {
+   "shape": "top",
+   "color": "green",
+   "count": 1
+  },
+  {
+   "shape": "top",
+   "color": "yellow",
+   "count": 1
+  }
+ ],
+ "cells": [
+  {
+   "x": 0,
+   "y": 0,
+   "t": "source",
+   "dir": "E",
+   "emit": {
+    "shape": "top",
+    "color": "green"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true
+  },
+  {
+   "x": 0,
+   "y": 4,
+   "t": "source",
+   "dir": "E",
+   "emit": {
+    "shape": "top",
+    "color": "yellow"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true,
+   "start": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "t": "splitter",
+   "color": "green",
+   "dirMatch": "E",
+   "dirElse": "S",
+   "locked": true
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "t": "output",
+   "accepts": {
+    "shape": "top",
+    "color": "green"
+   },
+   "count": 1,
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "t": "output",
+   "accepts": {
+    "shape": "top",
+    "color": "yellow"
+   },
+   "count": 1,
+   "locked": true
+  }
+ ],
+ "inventory": {
+  "corner": 3,
+  "belt": 4
+ },
+ "par": 6,
+ "ustaPar": 5,
+ "solution": [
+  {
+   "x": 1,
+   "y": 0,
+   "t": "corner",
+   "in": "W",
+   "out": "S"
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "t": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "t": "corner",
+   "in": "N",
+   "out": "E"
+  },
+  {
+   "x": 1,
+   "y": 4,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "t": "belt",
+   "dir": "S"
+  }
+ ],
+ "prefill": [
+  {
+   "x": 1,
+   "y": 0
+  },
+  {
+   "x": 1,
+   "y": 1
+  },
+  {
+   "x": 1,
+   "y": 2
+  }
+ ],
+ "newElement": null,
+ "beat": "rest",
+ "reward": null,
+ "ticksToSolve": 6
+}

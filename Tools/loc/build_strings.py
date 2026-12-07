@@ -424,7 +424,7 @@ u("shop.co.two", "Bu müşteri iki oyuncak istiyor! Birini ver, sonra ötekini y
 u("shop.co.glitter", "Yeni: sim tozu! Yıldızlı oyuncak istenirse simle parlat.", "New: glitter! If the toy has a sparkle, make it shine.", "v0.7")
 u("home.play", "Dükkânı aç", "Open the shop", "v0.7")
 u("home.vida", "Merhaba! Dükkânı açıp oyuncak yapalım mı?", "Hi! Shall we open the shop and make toys?", "v0.7")
-u("play.goal", "Oyuncağı fırlat! Sepete girerse 3, duvara çarparsa 1 puan.", "Throw a toy! Into the basket: 3 points. Hit the wall: 1 point.", "v0.7")
+u("play.goal", "Oyuncağı fırlat, sepete at! Sepet 3 puan, duvar 1 puan.", "Throw a toy! Into the basket: 3 points. Hit the wall: 1 point.", "v0.7")
 u("play.coin", "jeton", "coin", "v0.7")
 u("pin.row", "Ebeveyn şifresi", "Grown-up PIN", "v0.7")
 u("pin.none", "Yok (öneririz)", "None (recommended)", "v0.7")
@@ -461,6 +461,9 @@ u("atl.try_again", "Tekrar dene", "Try again", "v0.7")
 u("decor.need_go", "{n} jeton daha · Kazanmaya git ▶", "{n} more coins · Go earn them ▶", "v0.7")
 u("shop.co.three", "Bu müşteri üç oyuncak istiyor! Sırayla yap, sırayla ver.", "This customer wants three toys! Make them one by one.", "v0.8")
 u("shop.new.three", "Üçlü sipariş", "Triple orders", "v0.8")
+u("play.goal_n", "Sepete at: {a}/{b}", "Into the basket: {a}/{b}", "v0.8")
+u("play.round_done", "Tur {n} tamam!", "Round {n} done!", "v0.8")
+u("play.round_say", "Harika! Şimdi sepet kayıyor, yakalayabilir misin?", "Great! Now the basket moves. Can you catch it?", "v0.8")
 
 def main():
     keys = [k for k, *_ in S]
