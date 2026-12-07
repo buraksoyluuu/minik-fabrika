@@ -459,6 +459,8 @@ u("atl.free", "Serbest atölye", "Free building", "v0.7")
 u("atl.mission_hint", "Ama görev başka bir oyuncak istiyor. Üstteki resme bak.", "But the task wants a different toy. Look at the picture at the top.", "v0.7")
 u("atl.try_again", "Tekrar dene", "Try again", "v0.7")
 u("decor.need_go", "{n} jeton daha · Kazanmaya git ▶", "{n} more coins · Go earn them ▶", "v0.7")
+u("shop.co.three", "Bu müşteri üç oyuncak istiyor! Sırayla yap, sırayla ver.", "This customer wants three toys! Make them one by one.", "v0.8")
+u("shop.new.three", "Üçlü sipariş", "Triple orders", "v0.8")
 
 def main():
     keys = [k for k, *_ in S]

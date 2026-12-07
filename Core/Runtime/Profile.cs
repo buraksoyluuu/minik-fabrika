@@ -62,6 +62,8 @@ namespace MinikFabrika.Core
         public HashSet<string> ShopToys = new HashSet<string>(), ShopOwned = new HashSet<string>();
         /// <summary>Tamamlanan karışık renk siparişi sayısı (ilk birkaçında tarif oku hep yanar).</summary>
         public int ShopMixed;
+        /// <summary>Çocuğun seçtiği yaş (0 = sorulmadı). Dükkânın zorluk katmanı buna göre.</summary>
+        public int KidAge;
         /// <summary>Oyun odası: en iyi puan; bugünkü oyun odası jetonu (günlük sınır).</summary>
         public int PlayBest, PlayCoins; public string PlayCoinsDate = "";
         /// <summary>Ebeveyn şifresi: yalnız tuzlu özet saklanır (boşsa şifre yok).</summary>
@@ -193,7 +195,7 @@ namespace MinikFabrika.Core
                 ["session"] = new Dictionary<string, object> { ["playedSec"] = PlayedSec, ["restUntil"] = RestUntilUnix },
                 ["club"] = Club, ["noAds"] = NoAds, ["full"] = Full, ["installId"] = InstallId,
                 ["shopDay"] = ShopDay, ["shopServed"] = ShopServed, ["shopPerfect"] = ShopPerfect, ["shopToys"] = ShopToys.OrderBy(x => x).Cast<object>().ToList(), ["shopOwned"] = ShopOwned.OrderBy(x => x).Cast<object>().ToList(),
-                ["shopMixed"] = ShopMixed, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
+                ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
             };
         }
@@ -215,7 +217,7 @@ namespace MinikFabrika.Core
                 Club = B(j, "club", false), NoAds = B(j, "noAds", false), Full = B(j, "full", false),
                 ShopDay = Math.Max(1, I(j.TryGetValue("shopDay", out var shD) ? shD : 1)), ShopServed = I(j.TryGetValue("shopServed", out var shS) ? shS : 0),
                 ShopPerfect = I(j.TryGetValue("shopPerfect", out var shP) ? shP : 0), ShopToys = Set("shopToys"), ShopOwned = Set("shopOwned"),
-                ShopMixed = I(j.TryGetValue("shopMixed", out var smx) ? smx : 0), PlayBest = I(j.TryGetValue("playBest", out var pbs) ? pbs : 0),
+                ShopMixed = I(j.TryGetValue("shopMixed", out var smx) ? smx : 0), KidAge = I(j.TryGetValue("kidAge", out var kag) ? kag : 0), PlayBest = I(j.TryGetValue("playBest", out var pbs) ? pbs : 0),
                 PlayCoins = I(j.TryGetValue("playCoins", out var pcs) ? pcs : 0), PlayCoinsDate = j.TryGetValue("playCoinsDate", out var pcd) && pcd is string pcds ? pcds : "",
                 ParentPin = j.TryGetValue("pin", out var pin) && pin is string pins ? pins : "",
                 WorkshopA = j.TryGetValue("wsA", out var wa) && wa is string was ? was : "ham_none",

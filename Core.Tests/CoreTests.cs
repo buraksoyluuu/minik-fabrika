@@ -443,6 +443,27 @@ namespace MinikFabrika.Core.Tests
             Assert.Equal(Atolye.Missions.Length, Profile.FromJson(p.ToJson()).WorkshopStage);
         }
 
+        [Test("DUK-03")]
+        public static void Dukkan_YasKatmani()
+        {
+            try
+            {
+                Assert.Equal(0, Dukkan.TierFor(5)); Assert.Equal(1, Dukkan.TierFor(8)); Assert.Equal(2, Dukkan.TierFor(11)); Assert.Equal(1, Dukkan.TierFor(0));
+                Dukkan.Tier = 0;
+                Assert.False(Dukkan.Yellow(2)); Assert.True(Dukkan.Yellow(3)); Assert.False(Dukkan.Hurry(5, 1));
+                for (int d = 1; d <= 20; d++) for (int i = 0; i < 5; i++) Assert.Equal(1, Dukkan.Order(d, i).Count);   // 5–6 yaş: hep tek oyuncak
+                Dukkan.Tier = 2;
+                Assert.True(Dukkan.Yellow(1)); Assert.True(Dukkan.Mixing(2)); Assert.True(Dukkan.Cars(3));
+                Assert.True(Dukkan.Order(Dukkan.CarsDay, 0)[0].StartsWith("araba_"));
+                Assert.Equal(3, Dukkan.Order(Dukkan.ThreeDay, 0).Count);
+                int three = 0; for (int d = 6; d <= 30; d++) for (int i = 0; i < 5; i++) { var o = Dukkan.Order(d, i); if (o.Count == 3) three++; Assert.True(o.Distinct().Count() == o.Count); }
+                Assert.True(three > 3);
+                foreach (var t in new[] { 0, 1, 2 }) { Dukkan.Tier = t; for (int d = 1; d <= 12; d++) for (int i = 0; i < 5; i++) foreach (var k in Dukkan.Order(d, i)) Assert.True(Dukkan.Makeable(d).Contains(Dukkan.Base(k)), k); }
+                var p = new Profile { KidAge = 11 }; Assert.Equal(11, Profile.FromJson(p.ToJson()).KidAge);
+            }
+            finally { Dukkan.Tier = 1; }
+        }
+
         [Test("PIN-01")]
         public static void EbeveynSifresi_OzetKilitVeKayit()
         {

@@ -470,5 +470,7 @@
  "atl.free": "Serbest atölye",
  "atl.mission_hint": "Ama görev başka bir oyuncak istiyor. Üstteki resme bak.",
  "atl.try_again": "Tekrar dene",
- "decor.need_go": "{n} jeton daha · Kazanmaya git ▶"
+ "decor.need_go": "{n} jeton daha · Kazanmaya git ▶",
+ "shop.co.three": "Bu müşteri üç oyuncak istiyor! Sırayla yap, sırayla ver.",
+ "shop.new.three": "Üçlü sipariş"
 }

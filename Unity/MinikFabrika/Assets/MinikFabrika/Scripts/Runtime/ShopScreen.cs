@@ -34,6 +34,7 @@ namespace MinikFabrika.Game
         /// <summary>Üst üste iki yanlıştan sonra: müşteri bitene kadar her adımda ışık ve ses (birlikte yapalım).</summary>
         private bool _guided;
         private RectTransform _recipe;
+        private bool _recipeOpen;
         private readonly Dictionary<string, GameObject> _callouts = new Dictionary<string, GameObject>();
         private Vector2 _home;
         private static readonly HashSet<string> Said = new HashSet<string>();
@@ -53,6 +54,7 @@ namespace MinikFabrika.Game
         public override void Build(RectTransform root)
         {
             App.HomeIsFactory = false;
+            Dukkan.Tier = Dukkan.TierFor(P.KidAge);
             k = App.K; x0 = App.PadX; Hd = App.Height / k;
             _day = Math.Max(1, P.ShopDay); _index = Mathf.Clamp(P.ShopServed, 0, Dukkan.CustomersPerDay);
             Audio.Track("music_fabrika_loop");
@@ -207,7 +209,7 @@ namespace MinikFabrika.Game
         // ---------------- müşteri akışı ----------------
         private void NextCustomer()
         {
-            _order = Dukkan.Order(_day, _index); _done = _order.Select(_ => false).ToList(); _wrong = false; _wrongStreak = 0; _guided = false;
+            _order = Dukkan.Order(_day, _index); _done = _order.Select(_ => false).ToList(); _wrong = false; _wrongStreak = 0; _guided = false; _recipeOpen = false;
             _animal = Dukkan.Customer(_day, _index);
             _customer.sprite = Art.Get($"musteri/{_animal}_idle"); _customer.enabled = true;
             string hat = Dukkan.Hat(P.ShopOwned, _day, _index);
@@ -238,7 +240,7 @@ namespace MinikFabrika.Game
             for (int i = 0; i < _order.Count; i++)
             {
                 var (shape, color) = Atolye.Split(Dukkan.Base(_order[i]));
-                var ic = Ui.Icon(_orderRow, Art.Part(shape, color), (_order.Count > 1 ? 78 : 104) * k);
+                var ic = Ui.Icon(_orderRow, Art.Part(shape, color), (_order.Count > 2 ? 52 : _order.Count > 1 ? 78 : 104) * k);
                 if (Dukkan.Shiny(_order[i]))
                 {
                     Fx.Shimmer(ic);
@@ -268,10 +270,12 @@ namespace MinikFabrika.Game
             Ui.Clear(_recipe);
             var row = Ui.HStack(_recipe, 4 * k, (int)(4 * k), TextAnchor.MiddleCenter); row.Stretch();
             var (a, b) = Parts(color);
-            if (_color == b) (a, b) = (b, a);            // çocuk diğerinden başladıysa sırayı ona göre göster
+            if (_color == b) (a, b) = (b, a);
+            bool hide = Dukkan.Tier == 2 && P.ShopMixed >= 3 && !_guided && !_recipeOpen;            // çocuk diğerinden başladıysa sırayı ona göre göster
             bool aDone = _color == a || _color == color, bDone = _color == color;
             Image Step(string bucket, bool done)
             {
+                if (hide && !done) { var q = Ui.Label(row, "?", (int)(32 * k), Theme.Ink, TextAnchor.MiddleCenter, true); Ui.Size(q.gameObject, 44 * k, 44 * k); return Ui.Icon(row, null, 1); }
                 var ic = Ui.Icon(row, Art.Get("dukkan/kova_" + bucket), 44 * k);
                 if (done) { var ck = Ui.Image(ic.transform, Art.Icon("check"), 26 * k, 26 * k, "Ok"); var cr = (RectTransform)ck.transform; cr.anchorMin = cr.anchorMax = new Vector2(1, 0); cr.anchoredPosition = new Vector2(-4 * k, 6 * k); }
                 return ic;
@@ -289,11 +293,15 @@ namespace MinikFabrika.Game
         /// <summary>Yeni açılan şey: üstünde zıplayan ok + "YENİ" etiketi, Vida söyler. Çocuk oraya dokununca kaybolur.</summary>
         private void Introduce()
         {
-            if (_day == 2) { Callout("paint:yellow"); Say("shop.co.yellow"); }
-            else if (_day == 3) { Callout("recipe"); Say("shop.co.mix"); }
-            else if (_day == 4) { Callout("cut:govde"); Callout("wheel"); Say("shop.co.car"); }
-            else if (_day == 5 && _order.Count > 1) { Callout("bubble"); Say("shop.co.two"); }
-            else if (_day == 6) { Callout("glitter"); Say("shop.co.glitter"); }
+            // katmana göre aynı gün birden çok şey açılabilir (10–12 yaş): hepsinin oku çıkar, Vida en yenisini söyler
+            string say = null;
+            if (_day == Dukkan.YellowDay && _day > 1) { Callout("paint:yellow"); say = "shop.co.yellow"; }
+            if (_day == Dukkan.MixDay) { Callout("recipe"); say = "shop.co.mix"; }
+            if (_day == Dukkan.CarsDay) { Callout("cut:govde"); Callout("wheel"); say = "shop.co.car"; }
+            if (_day == Dukkan.TwoDay && _order.Count > 1) { Callout("bubble"); say = "shop.co.two"; }
+            if (_day == Dukkan.GlitterDay) { Callout("glitter"); say ??= "shop.co.glitter"; }
+            if (_day == Dukkan.ThreeDay && _order.Count > 2) { Callout("bubble"); say = "shop.co.three"; }
+            if (say != null) Say(say);
             void Say(string key) { Guide(key, true); _guideVida.sprite = Art.Vida("mutlu"); _guideHide = 7f; }
         }
 
@@ -731,7 +739,9 @@ namespace MinikFabrika.Game
             if (key == null) return;
             // ışık şu durumlarda hep yanar: birlikte-yap modu, ilk karışımlar, bir adımın ilk kez gerekmesi (gövde, tekerlek, sim, yeni parça)
             bool firstTime = st != null && (st == "cut:govde" || st == "wheel" || st == "glitter" || st == "reset") && Said.Add("first:" + st);
-            bool mixHelp = key == "shop.step_mix" && P.ShopMixed < 6;
+            bool mixHelp = key == "shop.step_mix" && P.ShopMixed < 6 && Dukkan.Tier != 2;
+            if (Dukkan.Tier == 0 && _day > 1) pointer = true;                          // 5–6 yaş: ışık hep açık
+            if (pointer && key == "shop.step_mix" && !_recipeOpen) { _recipeOpen = true; DrawRecipe(); }   // takılınca tarif açılır
             if (_guided || firstTime || mixHelp) { pointer = true; if (_day > 1) Guide(key, speak || firstTime || _guided && Said.Add("g:" + _index + key)); }
             bool first = _day == 1 && _index == 0;
             if (_day <= 1)
@@ -767,7 +777,7 @@ namespace MinikFabrika.Game
             }
             if (_busy || _dragging) return;
             _idle += dt;
-            if (_idle > 7f && !_hint.gameObject.activeSelf) Advise(true);   // takılan çocuğa ipucu
+            if (_idle > (Dukkan.Tier == 2 ? 12f : 7f) && !_hint.gameObject.activeSelf) Advise(true);   // takılan çocuğa ipucu (büyüklere daha geç)
         }
 
         // ---------------- gün sonu ----------------
@@ -804,6 +814,7 @@ namespace MinikFabrika.Game
                     : tomorrow == "mix" ? new[] { Art.Part("top", "orange"), Art.Part("blok", "purple"), Art.Part("top", "green") }
                     : tomorrow == "car" ? new[] { Art.Part("araba", "red"), Art.Part("araba", "blue") }
                     : tomorrow == "glitter" ? new[] { Art.Get("dukkan/sim"), Art.Part("top", "purple") }
+                    : tomorrow == "three" ? new[] { Art.Part("top", "red"), Art.Part("blok", "blue"), Art.Part("araba", "yellow") }
                     : new[] { Art.Part("top", "red"), Art.Part("araba", "yellow") };
                 foreach (var sp in icons) { var ic = Ui.Icon(trow, sp, 230); Fx.Shimmer(ic); Fx.Breathe(ic.transform, 0.05f, 1.2f); }
                 Ui.Label(card, Loc.T("shop.new." + tomorrow), 50, Theme.Ink, TextAnchor.MiddleCenter, true);

@@ -126,6 +126,9 @@ namespace MinikFabrika.Game
         {
             if (BreakRules.RestSecondsLeft(Profile, Config, Now) > 0) { Nav.Show(new BreakScreen()); return; }
             if (HomeIsFactory && !first) { GoFactory(); return; }
+            // yaş bir kez sorulur (dükkânın zorluğu da buna göre); eski kayıtlarda yaş grubundan tahmin edilir
+            if (Profile.KidAge == 0 && Profile.Age != AgeBand.Unset) { Profile.KidAge = Profile.Age == AgeBand.Age5to8 ? 7 : Profile.Age == AgeBand.Age9to12 ? 10 : 13; Save(); }
+            if (Profile.KidAge == 0) { Nav.Show(new AgeScreen(false, toHome: true)); return; }
             Nav.Show(new HomeScreen());
         }
 

@@ -35,16 +35,32 @@ namespace MinikFabrika.Core
         public static string Favorite(string animal) => animal == "kurbaga" ? "green" : animal == "penguen" ? "blue" : animal == "tilki" ? "orange" : null;
 
         /// <summary>Aceleci müşteri: tilki her zaman; 3. günden sonra ara sıra başkaları. Süre dolarsa ceza yok, bonus kaçar.</summary>
-        public static bool Hurry(int day, int index) => day >= 2 && (Customer(day, index) == "tilki" || day >= 3 && Rng(day, index + 90).Next(100) < 20);
-        public static float HurrySeconds(int day, int index) => 13 + 8 * (Order(day, index).Count - 1) + (Cars(day) ? 3 : 0) + (Glitter(day) ? 2 : 0);
+        public static bool Hurry(int day, int index) => Tier != 0 && day >= 2 && (Customer(day, index) == "tilki" || day >= 3 && Rng(day, index + 90).Next(100) < (Tier == 2 ? 40 : 20));
+        public static float HurrySeconds(int day, int index) => (13 + 8 * (Order(day, index).Count - 1) + (Cars(day) ? 3 : 0) + (Glitter(day) ? 2 : 0)) * (Tier == 2 ? 0.85f : 1f);
         public static readonly string[] Animals = { "kedi", "ayi", "tavsan", "kurbaga", "penguen", "tilki" };
         public static readonly string[] Primary = { "red", "blue", "yellow" };
 
-        public static bool Yellow(int day) => day >= 2;
-        public static bool Mixing(int day) => day >= 3;
-        public static bool Cars(int day) => day >= 4;
-        public static bool TwoToys(int day) => day >= 5;
-        public static bool Glitter(int day) => day >= 6;
+        /// <summary>
+        /// Yaş katmanı: 0 = 5–6 (yavaş açılım, tek oyuncak, ışık hep açık, acele yok), 1 = 7–9 (standart),
+        /// 2 = 10–12 (hızlı açılım, çift/üçlü sipariş, sık acele, tarif zamanla gizlenir). Dükkân açılırken profilden ayarlanır.
+        /// </summary>
+        public static int Tier = 1;
+        public static int TierFor(int kidAge) => kidAge <= 0 ? 1 : kidAge <= 6 ? 0 : kidAge <= 9 ? 1 : 2;
+
+        // yeniliklerin ilk açıldığı gün (katmana göre)
+        public static int YellowDay => Tier == 0 ? 3 : Tier == 2 ? 1 : 2;
+        public static int MixDay => Tier == 0 ? 5 : Tier == 2 ? 2 : 3;
+        public static int CarsDay => Tier == 0 ? 7 : Tier == 2 ? 3 : 4;
+        public static int TwoDay => Tier == 0 ? int.MaxValue : Tier == 2 ? 4 : 5;
+        public static int GlitterDay => Tier == 0 ? 9 : Tier == 2 ? 4 : 6;
+        public static int ThreeDay => Tier == 2 ? 6 : int.MaxValue;
+
+        public static bool Yellow(int day) => day >= YellowDay;
+        public static bool Mixing(int day) => day >= MixDay;
+        public static bool Cars(int day) => day >= CarsDay;
+        public static bool TwoToys(int day) => day >= TwoDay;
+        public static bool Glitter(int day) => day >= GlitterDay;
+        public static bool ThreeToys(int day) => day >= ThreeDay;
         /// <summary>Simli oyuncak anahtarı "top_red!" biçimindedir.</summary>
         public static bool Shiny(string key) => key.EndsWith("!");
         public static string Base(string key) => key.TrimEnd('!');
@@ -87,9 +103,9 @@ namespace MinikFabrika.Core
         private static List<string> Showcase(int day)
         {
             var all = Makeable(day);
-            if (day == 2) return all.Where(k => k.EndsWith("_yellow")).ToList();
-            if (day == 3) return all.Where(k => k.EndsWith("_orange") || k.EndsWith("_purple") || k.EndsWith("_green")).ToList();
-            if (day == 4) return all.Where(k => k.StartsWith("araba_")).ToList();
+            if (day == CarsDay) return all.Where(k => k.StartsWith("araba_")).ToList();
+            if (day == MixDay) return all.Where(k => k.EndsWith("_orange") || k.EndsWith("_purple") || k.EndsWith("_green")).ToList();
+            if (day == YellowDay && day > 1) return all.Where(k => k.EndsWith("_yellow")).ToList();
             return all;
         }
 
@@ -112,15 +128,20 @@ namespace MinikFabrika.Core
                 if (Makeable(day).Contains(alt) && alt != Base(Order(day, index - 1)[0])) first = alt;
             }
             var o = new List<string> { first };
-            bool two = TwoToys(day) && (index == 0 && day == 5 || r.Next(100) < Math.Min(60, 25 + (day - 5) * 5));
+            bool two = TwoToys(day) && (index == 0 && day == TwoDay || r.Next(100) < Math.Min(Tier == 2 ? 75 : 60, 25 + (day - TwoDay) * (Tier == 2 ? 10 : 5)));
             if (two)
             {
                 var rest = Makeable(day).Where(k => k != first).ToList();
                 o.Add(rest[r.Next(rest.Count)]);
+                if (ThreeToys(day) && (index == 0 && day == ThreeDay || r.Next(100) < 30))
+                {
+                    rest = rest.Where(k => k != o[1]).ToList();
+                    o.Add(rest[r.Next(rest.Count)]);
+                }
             }
             if (Glitter(day))
                 for (int i = 0; i < o.Count; i++)
-                    if (day == 6 && index == 0 && i == 0 || r.Next(100) < 35) o[i] += "!";
+                    if (day == GlitterDay && index == 0 && i == 0 && day != CarsDay || r.Next(100) < 35) o[i] += "!";
             return o;
         }
 
@@ -137,7 +158,7 @@ namespace MinikFabrika.Core
         public static string Tomorrow(int day)
         {
             int n = day + 1;
-            return n == 2 ? "yellow" : n == 3 ? "mix" : n == 4 ? "car" : n == 5 ? "two" : n == 6 ? "glitter" : null;
+            return n == CarsDay ? "car" : n == MixDay ? "mix" : n == YellowDay ? "yellow" : n == TwoDay ? "two" : n == GlitterDay ? "glitter" : n == ThreeDay ? "three" : null;
         }
 
         public static int Stars(int perfect) => perfect >= CustomersPerDay ? 3 : perfect >= 3 ? 2 : 1;

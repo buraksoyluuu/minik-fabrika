@@ -470,5 +470,7 @@
  "atl.free": "Free building",
  "atl.mission_hint": "But the task wants a different toy. Look at the picture at the top.",
  "atl.try_again": "Try again",
- "decor.need_go": "{n} more coins · Go earn them ▶"
+ "decor.need_go": "{n} more coins · Go earn them ▶",
+ "shop.co.three": "This customer wants three toys! Make them one by one.",
+ "shop.new.three": "Triple orders"
 }

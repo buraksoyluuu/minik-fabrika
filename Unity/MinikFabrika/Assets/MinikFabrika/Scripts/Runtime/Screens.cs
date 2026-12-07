@@ -113,8 +113,8 @@ namespace MinikFabrika.Game
     /// <summary>Ekran 02: yaş seçimi. Yaş cihazda kalır (ageBand); ebeveyn köşesinden de açılır.</summary>
     public sealed class AgeScreen : UiScreen
     {
-        private readonly bool _fromParent;
-        public AgeScreen(bool fromParent) { _fromParent = fromParent; }
+        private readonly bool _fromParent, _toHome;
+        public AgeScreen(bool fromParent, bool toHome = false) { _fromParent = fromParent; _toHome = toHome; }
 
         public override void Build(RectTransform root)
         {
@@ -154,10 +154,11 @@ namespace MinikFabrika.Game
         private void Pick(int age)
         {
             App.Profile.Age = Ages.FromAge(age);
+            App.Profile.KidAge = age;   // dükkânın zorluk katmanı (5–6 / 7–9 / 10–12)
             App.Profile.IntroSeen = true;
             App.Save();
-            Analytics.Track("onboarding_step", ("step", "age"));
-            if (_fromParent) App.Nav.Show(new ParentScreen()); else App.Nav.Show(new FactoryScreen());
+            Analytics.Track("onboarding_step", ("step", "age"), ("age", age));
+            if (_fromParent) App.Nav.Show(new ParentScreen()); else if (_toHome) App.Nav.Show(new HomeScreen()); else App.Nav.Show(new FactoryScreen());
         }
     }
 
@@ -943,7 +944,7 @@ namespace MinikFabrika.Game
             if (_d == null) { var ta = Resources.Load<TextAsset>("backend"); _d = ta != null ? (Dictionary<string, object>)MiniJson.Parse(ta.text) : new Dictionary<string, object>(); }
             return _d.TryGetValue(k, out var v) && v is string s && s.Length > 0 ? s : def;
         }
-        public static string Base => Get("base", "https://minikfabrika.workers.dev");
+        public static string Base => Get("base", "https://minikfabrika.kilimgame.workers.dev");
         public static string Privacy => Base + (Loc.Lang == "tr" ? "/gizlilik" : "/privacy");
         public static string Terms => Base + (Loc.Lang == "tr" ? "/kosullar" : "/terms");
         public static string SupportMail => Get("support", "minikfabrika.destek@gmail.com");

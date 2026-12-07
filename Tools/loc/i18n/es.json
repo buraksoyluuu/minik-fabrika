@@ -360,5 +360,7 @@
  "atl.free": "Taller libre",
  "atl.mission_hint": "Pero la tarea pide otro juguete. Mira la imagen de arriba.",
  "atl.try_again": "Inténtalo otra vez",
- "decor.need_go": "Faltan {n} monedas · ¡A ganarlas! ▶"
+ "decor.need_go": "Faltan {n} monedas · ¡A ganarlas! ▶",
+ "shop.co.three": "¡Este cliente quiere tres juguetes! Hazlos uno a uno.",
+ "shop.new.three": "Pedidos triples"
 }

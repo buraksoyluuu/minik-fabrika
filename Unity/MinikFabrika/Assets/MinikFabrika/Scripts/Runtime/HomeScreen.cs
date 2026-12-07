@@ -40,10 +40,11 @@ namespace MinikFabrika.Game
             // Oyun merkezleri: hepsi ana ekranda, resimli büyük kartlar
             // 1) Oyuncak Dükkânı (ana oyun, en büyük)
             var shop = Card(root, x0 + 16 * k, 236 * k, 358 * k, 150 * k, Theme.Teal, () => App.Nav.Show(new ShopScreen()));
-            var sl = Ui.Label(shop.transform, Loc.T("shop.title"), (int)(26 * k), Color.white, TextAnchor.UpperLeft, true);
-            ((RectTransform)sl.transform).Place(16 * k, 14 * k, 200 * k, 34 * k);
+            var sl = Ui.Label(shop.transform, Loc.T("shop.title"), (int)(24 * k), Color.white, TextAnchor.UpperLeft, true);
+            ((RectTransform)sl.transform).Place(16 * k, 12 * k, 214 * k, 30 * k);
+            sl.resizeTextForBestFit = true; sl.resizeTextMinSize = (int)(14 * k); sl.resizeTextMaxSize = (int)(24 * k); sl.horizontalOverflow = HorizontalWrapMode.Wrap; sl.verticalOverflow = VerticalWrapMode.Truncate;
             var sd = Ui.Label(shop.transform, Loc.F("shop.day", ("n", day)) + "  ▶", (int)(20 * k), Theme.Hex("FFF3CC"), TextAnchor.UpperLeft, true);
-            ((RectTransform)sd.transform).Place(16 * k, 52 * k, 200 * k, 30 * k);
+            ((RectTransform)sd.transform).Place(16 * k, 50 * k, 200 * k, 28 * k);
             var cust = Ui.Image(shop.transform, Art.Get($"musteri/{Dukkan.Customer(day, 0)}_mutlu"), 120 * k, 120 * k, "Cust");
             ((RectTransform)cust.transform).Place(228 * k, 14 * k, 120 * k, 120 * k);
             for (int i = 0; i < 3; i++)

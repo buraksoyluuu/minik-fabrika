@@ -45,7 +45,7 @@ namespace MinikFabrika.Game
                 switch (k)
                 {
                     case "reset": app.Store.DeleteAll(); app.ResetProfile(); break;
-                    case "age": p.Age = Ages.FromAge(int.Parse(v)); p.IntroSeen = true; break;
+                    case "age": p.Age = Ages.FromAge(int.Parse(v)); p.KidAge = int.Parse(v); p.IntroSeen = true; break;
                     case "intro": p.IntroSeen = true; break;
                     case "lang": p.Settings.Lang = v; Loc.Load(v); Speech.SetLang(v); break;
                     case "coins": p.Coins = int.Parse(v); break;

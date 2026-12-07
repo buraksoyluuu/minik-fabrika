@@ -1,0 +1,7 @@
+# Minik Fabrika web sayfaları (gizlilik, koşullar): yalnız statik dosya, veri yok.
+# Adres: https://minikfabrika.kilimgame.workers.dev  (Kilim ile aynı Cloudflare hesabı, ayrı worker)
+name = "minikfabrika"
+compatibility_date = "2024-11-01"
+
+[assets]
+directory = "./public"
