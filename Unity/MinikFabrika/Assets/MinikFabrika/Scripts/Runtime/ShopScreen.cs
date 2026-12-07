@@ -289,7 +289,6 @@ namespace MinikFabrika.Game
         /// <summary>Yeni açılan şey: üstünde zıplayan ok + "YENİ" etiketi, Vida söyler. Çocuk oraya dokununca kaybolur.</summary>
         private void Introduce()
         {
-            Debug.Log($"[Shop] introduce day={_day} index={_index}");
             if (_day == 2) { Callout("paint:yellow"); Say("shop.co.yellow"); }
             else if (_day == 3) { Callout("recipe"); Say("shop.co.mix"); }
             else if (_day == 4) { Callout("cut:govde"); Callout("wheel"); Say("shop.co.car"); }
@@ -301,29 +300,32 @@ namespace MinikFabrika.Game
         private void Callout(string target)
         {
             RectTransform trt = target == "recipe" ? _recipe : target == "bubble" ? _bubble : _stations.TryGetValue(target, out var st) ? st : null;
-            Debug.Log($"[Shop] callout {target} found={trt != null}");
             if (trt == null || _callouts.ContainsKey(target)) return;
             var holder = Ui.Rect(_stage, "New:" + target);
             holder.anchorMin = holder.anchorMax = new Vector2(0, 1); holder.pivot = new Vector2(0.5f, 0f);
             holder.sizeDelta = new Vector2(110 * k, 120 * k);
-            var basePos = trt.anchoredPosition + new Vector2(0, trt.sizeDelta.y * 0.5f + 2 * k);
+            // tarif şeridinde ok alttan yukarı bakar (balondaki siparişi örtmesin)
+            bool below = target == "recipe";
+            var basePos = trt.anchoredPosition + new Vector2(0, (below ? -1 : 1) * (trt.sizeDelta.y * 0.5f + 2 * k));
             holder.anchoredPosition = basePos;
+            if (below) holder.localRotation = Quaternion.Euler(0, 0, 180);
             var ar = Ui.Image(holder, Art.Icon("arrow"), 66 * k, 66 * k, "Arrow");
             var art = (RectTransform)ar.transform; art.anchorMin = art.anchorMax = new Vector2(0.5f, 0f); art.pivot = new Vector2(0.5f, 0f); art.anchoredPosition = Vector2.zero;
             var tag = Ui.Box(holder, "Tag", Theme.Red, 0, 0, Art.Pill); Ui.InkLine(tag, 3);
             var tr = (RectTransform)tag.transform; tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0f); tr.pivot = new Vector2(0.5f, 0f);
             tr.sizeDelta = new Vector2(96 * k, 34 * k); tr.anchoredPosition = new Vector2(0, 68 * k);
             var tl = Ui.Label(tr, Loc.T("shop.new_badge"), (int)(17 * k), Color.white, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();
+            if (below) tr.localRotation = Quaternion.Euler(0, 0, 180);
             Fx.PopIn(holder, 0.35f, 0.2f);
             void Bob(bool up)
             {
                 if (holder == null) return;
-                var a = basePos + new Vector2(0, (up ? 0 : 16) * k); var b = basePos + new Vector2(0, (up ? 16 : 0) * k);
+                float dir = below ? -1 : 1;
+                var a = basePos + new Vector2(0, (up ? 0 : 16) * k * dir); var b = basePos + new Vector2(0, (up ? 16 : 0) * k * dir);
                 Fx.Move(holder, a, b, 0.42f, Ease.InOutQuad, 0, () => Bob(!up));
             }
             Bob(true);
             _callouts[target] = holder.gameObject;
-            Fx.To(holder, 14f, Ease.Linear, _ => { }, () => Uncall(target), 0, "life");
         }
 
         private void Uncall(string target)
@@ -586,6 +588,7 @@ namespace MinikFabrika.Game
 
         private void CustomerDone()
         {
+            foreach (var key in _callouts.Keys.ToList()) Uncall(key);
             P.ShopServed = ++_index; if (!_wrong) P.ShopPerfect++;
             App.Save(); DrawDots();
             Analytics.Track("shop_customer", ("day", _day), ("index", _index), ("perfect", !_wrong));
