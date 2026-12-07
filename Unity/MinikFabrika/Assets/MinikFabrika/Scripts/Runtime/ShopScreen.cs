@@ -289,6 +289,7 @@ namespace MinikFabrika.Game
         /// <summary>Yeni açılan şey: üstünde zıplayan ok + "YENİ" etiketi, Vida söyler. Çocuk oraya dokununca kaybolur.</summary>
         private void Introduce()
         {
+            Debug.Log($"[Shop] introduce day={_day} index={_index}");
             if (_day == 2) { Callout("paint:yellow"); Say("shop.co.yellow"); }
             else if (_day == 3) { Callout("recipe"); Say("shop.co.mix"); }
             else if (_day == 4) { Callout("cut:govde"); Callout("wheel"); Say("shop.co.car"); }
@@ -300,6 +301,7 @@ namespace MinikFabrika.Game
         private void Callout(string target)
         {
             RectTransform trt = target == "recipe" ? _recipe : target == "bubble" ? _bubble : _stations.TryGetValue(target, out var st) ? st : null;
+            Debug.Log($"[Shop] callout {target} found={trt != null}");
             if (trt == null || _callouts.ContainsKey(target)) return;
             var holder = Ui.Rect(_stage, "New:" + target);
             holder.anchorMin = holder.anchorMax = new Vector2(0, 1); holder.pivot = new Vector2(0.5f, 0f);
