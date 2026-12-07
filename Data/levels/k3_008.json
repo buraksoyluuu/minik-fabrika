@@ -1,0 +1,152 @@
+{
+ "id": "k3_008",
+ "v": 1,
+ "w": 6,
+ "h": 5,
+ "order": [
+  {
+   "shape": "araba",
+   "color": "blue",
+   "count": 1
+  },
+  {
+   "shape": "teker",
+   "color": "none",
+   "count": 1
+  }
+ ],
+ "cells": [
+  {
+   "x": 0,
+   "y": 2,
+   "t": "source",
+   "dir": "E",
+   "emit": {
+    "shape": "govde",
+    "color": "blue"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "t": "source",
+   "dir": "S",
+   "emit": {
+    "shape": "teker",
+    "color": "none"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true,
+   "start": 1
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "t": "joiner",
+   "dir": "E",
+   "recipe": "araba",
+   "locked": true
+  },
+  {
+   "x": 4,
+   "y": 4,
+   "t": "source",
+   "dir": "N",
+   "emit": {
+    "shape": "teker",
+    "color": "none"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true,
+   "start": 1
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "t": "output",
+   "accepts": {
+    "shape": "araba",
+    "color": "blue"
+   },
+   "count": 1,
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "t": "output",
+   "accepts": {
+    "shape": "teker",
+    "color": "none"
+   },
+   "count": 1,
+   "locked": true
+  }
+ ],
+ "inventory": {
+  "belt": 5,
+  "bridge": 1
+ },
+ "par": 6,
+ "ustaPar": 6,
+ "solution": [
+  {
+   "x": 1,
+   "y": 2,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "t": "bridge"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "t": "belt",
+   "dir": "S"
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "t": "belt",
+   "dir": "S"
+  }
+ ],
+ "prefill": [
+  {
+   "x": 1,
+   "y": 2
+  },
+  {
+   "x": 2,
+   "y": 2
+  },
+  {
+   "x": 2,
+   "y": 1
+  }
+ ],
+ "newElement": "bridge_join",
+ "beat": "practice",
+ "reward": null,
+ "ticksToSolve": 5
+}

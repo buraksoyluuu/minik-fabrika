@@ -16,6 +16,7 @@ namespace MinikFabrika.Core
         {
             (1, 1, 20, "factory.floor1_name", "kat1", "k1"),
             (2, 21, 12, "factory.floor2_name", "kat2", "k2"),
+            (3, 33, 12, "factory.floor3_name", "kat3", "k3"),
         };
         public static int TotalLevels => Floors.Sum(f => f.count);
         public static int FloorOf(int n) { foreach (var f in Floors) if (n >= f.first && n < f.first + f.count) return f.floor; return Floors[Floors.Length - 1].floor; }
@@ -24,6 +25,11 @@ namespace MinikFabrika.Core
         /// <summary>Ekranda gösterilen bölüm numarası: katın içindeki sıra (Kat 2'nin ilki "Bölüm 1").</summary>
         public static int Display(int n) => n - Floor(FloorOf(n)).first + 1;
         public const int WorkshopUnlockLevel = 20;
+        /// <summary>Yıldız kapısı: katın en çok yıldızının üçte ikisi (12 bölüm → 24★). Ödül bir kez.</summary>
+        public static int StarGoal(int f) => Floor(f).count * 2;
+        public const int StarGateCoins = 40;
+        /// <summary>Oyun odası temaları: kimlik, jeton bedeli (oda = varsayılan, ücretsiz).</summary>
+        public static readonly (string id, int cost)[] PlayThemes = { ("oda", 0), ("orman", 40), ("deniz", 60), ("uzay", 80) };
 
         public static readonly ToySet ToyShop = new ToySet
         {
@@ -64,7 +70,7 @@ namespace MinikFabrika.Core
         /// <summary>Bir yeni öğe, ilk geçtiği bölümden önce tanıtılır.</summary>
         public static readonly Dictionary<int, string> NewElementIntro = new Dictionary<int, string>
         {
-            [3] = "corner", [4] = "cutter", [6] = "painter", [9] = "wall", [11] = "joiner", [21] = "splitter",
+            [3] = "corner", [4] = "cutter", [6] = "painter", [9] = "wall", [11] = "joiner", [21] = "splitter", [33] = "bridge",
         };
     }
 }

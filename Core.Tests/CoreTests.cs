@@ -20,7 +20,7 @@ namespace MinikFabrika.Core.Tests
         public static void Vektorler_PythonReferansiylaBirebir()
         {
             var vecs = (List<object>)MiniJson.Parse(File.ReadAllText(D.Path("vectors.json")));
-            Assert.Equal(64, vecs.Count, "vektör sayısı (kat 1: 40, kat 2: 24)");
+            Assert.Equal(88, vecs.Count, "vektör sayısı (kat 1: 40, kat 2: 24, kat 3: 24)");
             foreach (Dictionary<string, object> v in vecs)
             {
                 var lv = D.L((string)v["level"]);
@@ -402,10 +402,10 @@ namespace MinikFabrika.Core.Tests
                 for (int i = 0; i < Dukkan.CustomersPerDay; i++)
                 {
                     var o = Dukkan.Order(day, i); var can = Dukkan.Makeable(day);
-                    Assert.True(o.Count >= 1 && o.Count <= 2 && o.All(x => can.Contains(Dukkan.Base(x))), $"gün {day} müşteri {i}");
+                    Assert.True(o.Count >= 1 && (o.Count <= 2 || Dukkan.IsBig(day, i)) && o.All(x => can.Contains(Dukkan.Base(x))), $"gün {day} müşteri {i}");
                     Assert.True(Dukkan.Glitter(day) || !o.Any(Dukkan.Shiny), "sim 6. günden önce yok");
                     if (i > 0) { Assert.True(Dukkan.Base(o[0]) != Dukkan.Base(Dukkan.Order(day, i - 1)[0]), $"aynı sipariş art arda gün {day}"); Assert.True(Dukkan.Customer(day, i) != Dukkan.Customer(day, i - 1), "aynı müşteri art arda"); }
-                    Assert.True(o.Count == 1 || Dukkan.TwoToys(day) && o[0] != o[1], $"çift sipariş gün {day}");
+                    Assert.True(o.Count == 1 || Dukkan.IsBig(day, i) && o.Distinct().Count() == o.Count || Dukkan.TwoToys(day) && o[0] != o[1], $"çift sipariş gün {day}");
                     Assert.True(Array.IndexOf(Dukkan.Animals, Dukkan.Customer(day, i)) < Dukkan.AnimalsOpen(day), "müşteri açık");
                     Assert.Equal(string.Join(",", o), string.Join(",", Dukkan.Order(day, i)));   // deterministik
                 }
@@ -451,7 +451,7 @@ namespace MinikFabrika.Core.Tests
                 Assert.Equal(0, Dukkan.TierFor(5)); Assert.Equal(1, Dukkan.TierFor(8)); Assert.Equal(2, Dukkan.TierFor(11)); Assert.Equal(1, Dukkan.TierFor(0));
                 Dukkan.Tier = 0;
                 Assert.False(Dukkan.Yellow(2)); Assert.True(Dukkan.Yellow(3)); Assert.False(Dukkan.Hurry(5, 1));
-                for (int d = 1; d <= 20; d++) for (int i = 0; i < 5; i++) Assert.Equal(1, Dukkan.Order(d, i).Count);   // 5–6 yaş: hep tek oyuncak
+                for (int d = 1; d <= 20; d++) for (int i = 0; i < 5; i++) Assert.Equal(Dukkan.IsBig(d, i) ? 2 : 1, Dukkan.Order(d, i).Count);   // 5–6 yaş: tek oyuncak (büyük siparişte 2)
                 Dukkan.Tier = 2;
                 Assert.True(Dukkan.Yellow(1)); Assert.True(Dukkan.Mixing(2)); Assert.True(Dukkan.Cars(3));
                 Assert.True(Dukkan.Order(Dukkan.CarsDay, 0)[0].StartsWith("araba_"));
@@ -468,7 +468,7 @@ namespace MinikFabrika.Core.Tests
         public static void Katlar_Asansor_VeYuvalar()
         {
             Assert.Equal("k1_020", Profile.LevelId(20)); Assert.Equal("k2_001", Profile.LevelId(21)); Assert.Equal("k2_012", Profile.LevelId(32));
-            Assert.Equal(2, Catalog.FloorOf(25)); Assert.Equal(32, Catalog.TotalLevels);
+            Assert.Equal(2, Catalog.FloorOf(25)); Assert.Equal(44, Catalog.TotalLevels); Assert.Equal("k3_001", Profile.LevelId(33)); Assert.Equal(3, Catalog.FloorOf(44));
             var p = new Profile();
             Assert.False(p.FloorOpen(2)); Assert.Equal(21, p.NextIn(2));
             p.P("k1_020").Stars = 2; Assert.True(p.FloorOpen(2));
@@ -477,7 +477,7 @@ namespace MinikFabrika.Core.Tests
             Assert.Equal(Profile.DecorBuy.Ok, p.PlaceDecor(Profile.SlotKey(2, Catalog.Slots[0].Number), item, out _));
             Assert.Equal(1, p.DecorFilledOn(2)); Assert.Equal(0, p.DecorFilledOn(1));
             p.Floor = 2; Assert.Equal(2, Profile.FromJson(p.ToJson()).Floor);
-            foreach (var n in Enumerable.Range(21, 12)) Assert.True(System.IO.File.Exists(D.Path($"levels/{Profile.LevelId(n)}.json")), Profile.LevelId(n));
+            foreach (var n in Enumerable.Range(21, 24)) Assert.True(System.IO.File.Exists(D.Path($"levels/{Profile.LevelId(n)}.json")), Profile.LevelId(n));
         }
 
         [Test("PIN-01")]
@@ -523,10 +523,57 @@ namespace MinikFabrika.Core.Tests
                 {
                     string a = Dukkan.Customer(day, i);
                     if (day == 1) Assert.True(!Dukkan.Hurry(day, i), "1. gün acele yok");
-                    if (a == "tilki" && day >= 2) { foxes++; Assert.True(Dukkan.Hurry(day, i), "tilki acele eder"); Assert.True(Dukkan.HurrySeconds(day, i) >= 13, "süre"); }
+                    if (a == "tilki" && day >= 2 && !Dukkan.IsBig(day, i)) { foxes++; Assert.True(Dukkan.Hurry(day, i), "tilki acele eder"); Assert.True(Dukkan.HurrySeconds(day, i) >= 13, "süre"); }
                     if (a == "kurbaga" && i > 0 && day >= 3) { frogs++; if (Dukkan.Order(day, i)[0].Contains("green")) green++; }
                 }
             Assert.True(foxes > 5 && frogs > 5 && green * 2 > frogs, $"kurbağa yeşil sever: {green}/{frogs}");
+        }
+    
+        [Test("DUK-04")]
+        public static void BuyukSiparis_FabrikaKolisi_YildizKapisi_Temalar()
+        {
+            Dukkan.Tier = 1;
+            Assert.False(Dukkan.IsBig(3, 4)); Assert.True(Dukkan.IsBig(4, 4)); Assert.False(Dukkan.IsBig(4, 3)); Assert.True(Dukkan.IsBig(7, 4));
+            var big = Dukkan.Order(4, 4);
+            Assert.Equal(3, big.Count, "büyük sipariş 3 oyuncak"); Assert.Equal(3, big.Distinct().Count());
+            Assert.False(Dukkan.Hurry(4, 4), "büyük müşteri acele etmez");
+            Dukkan.Tier = 0; Assert.Equal(2, Dukkan.Order(6, 4).Count, "5–6 yaş: 2 oyuncak"); Dukkan.Tier = 1;
+            // fabrika kolisi: ilk bitirişte renkli çıktı koliye; tekrar bitirince eklenmez; renksiz giremez
+            Assert.True(Dukkan.CrateOk("top_red")); Assert.False(Dukkan.CrateOk("blok_none")); Assert.False(Dukkan.CrateOk("govde_red"));
+            var p = new Profile();
+            var lv = D.L("k2_001");
+            var r = p.Complete(lv, lv.Par, 1, GameConfig.Default);
+            Assert.True(r.CrateToys.Count > 0, "koliye oyuncak geldi");
+            int c1 = p.CrateCount;
+            p.Complete(lv, lv.Par, 1, GameConfig.Default);
+            Assert.Equal(c1, p.CrateCount, "tekrar bitirişte gelmez");
+            var key = r.CrateToys[0];
+            Assert.True(p.TakeFromCrate(key)); Assert.Equal(c1 - 1, p.CrateCount);
+            var q = Profile.FromJson(p.ToJson()); Assert.Equal(p.CrateCount, q.CrateCount);
+            // yıldız kapısı
+            var g = new Profile();
+            Assert.Equal(24, Catalog.StarGoal(2)); Assert.False(g.StarGateReady(2));
+            for (int n = 21; n <= 28; n++) g.P(Profile.LevelId(n)).Stars = 3;
+            Assert.True(g.StarGateReady(2)); int coins = g.Coins;
+            Assert.True(g.ClaimStarGate(2)); Assert.Equal(coins + Catalog.StarGateCoins, g.Coins); Assert.False(g.ClaimStarGate(2), "bir kez");
+            Assert.True(Profile.FromJson(g.ToJson()).StarGates.Contains(2));
+            // temalar
+            var t = new Profile { Coins = 50 };
+            Assert.False(t.BuyTheme("deniz"), "yetmez"); Assert.True(t.BuyTheme("orman")); Assert.Equal(10, t.Coins); Assert.Equal("orman", t.PlayTheme);
+            Assert.True(t.BuyTheme("oda")); Assert.Equal("oda", t.PlayTheme); Assert.True(t.BuyTheme("orman")); Assert.Equal(10, t.Coins, "sahip olunan bedava");
+            var tt = Profile.FromJson(t.ToJson()); Assert.Equal("orman", tt.PlayTheme); Assert.True(tt.PlayThemes.Contains("orman"));
+        }
+
+        [Test("KAT-03")]
+        public static void Kat3_KopruBolumleri()
+        {
+            for (int n = 33; n <= 44; n++)
+            {
+                var lv = D.L(Profile.LevelId(n));
+                Assert.True(lv.Par > 0, lv.Id);
+            }
+            Assert.Equal("bridge", Catalog.NewElementIntro[33]);
+            Assert.Equal(24, Catalog.StarGoal(3));
         }
     }
 }

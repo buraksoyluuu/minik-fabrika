@@ -1,0 +1,124 @@
+{
+ "id": "k3_009",
+ "v": 1,
+ "w": 5,
+ "h": 5,
+ "order": [
+  {
+   "shape": "blok",
+   "color": "green",
+   "count": 1
+  },
+  {
+   "shape": "blok",
+   "color": "red",
+   "count": 1
+  }
+ ],
+ "cells": [
+  {
+   "x": 0,
+   "y": 2,
+   "t": "source",
+   "dir": "E",
+   "emit": {
+    "shape": "blok",
+    "color": "green"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "t": "source",
+   "dir": "N",
+   "emit": {
+    "shape": "blok",
+    "color": "red"
+   },
+   "count": 1,
+   "every": 2,
+   "locked": true,
+   "start": 2
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "t": "output",
+   "accepts": {
+    "shape": "blok",
+    "color": "green"
+   },
+   "count": 1,
+   "locked": true
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "t": "output",
+   "accepts": {
+    "shape": "blok",
+    "color": "red"
+   },
+   "count": 1,
+   "locked": true
+  }
+ ],
+ "inventory": {
+  "belt": 5,
+  "bridge": 1
+ },
+ "par": 5,
+ "ustaPar": 5,
+ "solution": [
+  {
+   "x": 1,
+   "y": 2,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "t": "bridge"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "t": "belt",
+   "dir": "E"
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "t": "belt",
+   "dir": "N"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "t": "belt",
+   "dir": "N"
+  }
+ ],
+ "prefill": [
+  {
+   "x": 1,
+   "y": 2
+  },
+  {
+   "x": 2,
+   "y": 2
+  },
+  {
+   "x": 3,
+   "y": 2
+  }
+ ],
+ "newElement": null,
+ "beat": "rest",
+ "reward": null,
+ "ticksToSolve": 6
+}

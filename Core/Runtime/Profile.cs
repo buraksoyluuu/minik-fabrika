@@ -28,6 +28,8 @@ namespace MinikFabrika.Core
         public bool ToyIsNew;
         public string SetCompleted, Costume, Shiny;
         public int SetHave, SetTotal;
+        /// <summary>Fabrikadan dükkânın kolisine gönderilen oyuncaklar (ilk bitirişte).</summary>
+        public List<string> CrateToys = new List<string>();
     }
 
     /// <summary>Cihazda kalan tüm oyuncu verisi (Spec 1 §9). Kurallar burada; Unity yalnız gösterir.</summary>
@@ -66,6 +68,12 @@ namespace MinikFabrika.Core
         public int KidAge;
         /// <summary>Oyun odası: en iyi puan; bugünkü oyun odası jetonu (günlük sınır).</summary>
         public int PlayBest, PlayCoins; public string PlayCoinsDate = "";
+        /// <summary>Fabrika kolisi: fabrikada yapılan oyuncaklar dükkâna gelir (anahtar → adet).</summary>
+        public Dictionary<string, int> Crate = new Dictionary<string, int>();
+        /// <summary>Ödülü alınmış yıldız kapıları (kat numarası).</summary>
+        public HashSet<int> StarGates = new HashSet<int>();
+        /// <summary>Oyun odası teması ve sahip olunan temalar.</summary>
+        public string PlayTheme = "oda"; public HashSet<string> PlayThemes = new HashSet<string> { "oda" };
         /// <summary>Ebeveyn şifresi: yalnız tuzlu özet saklanır (boşsa şifre yok).</summary>
         public string ParentPin = "";
         public string InstallId = Guid.NewGuid().ToString();
@@ -111,6 +119,37 @@ namespace MinikFabrika.Core
         public static int SlotKey(int floor, int slot) => (floor - 1) * 100 + slot;
         public int DecorFilledOn(int floor) => Decor.Keys.Count(k => k / 100 == floor - 1);
 
+        // ---- Yıldız kapısı: katta yeterli yıldız toplanınca bir kez hediye ----
+        public int FloorStars(int f) { var fl = Catalog.Floor(f); int n = 0; for (int i = fl.first; i < fl.first + fl.count; i++) n += P(LevelId(i)).Stars; return n; }
+        public bool StarGateReady(int f) => !StarGates.Contains(f) && FloorStars(f) >= Catalog.StarGoal(f);
+        public bool ClaimStarGate(int f)
+        {
+            if (!StarGateReady(f)) return false;
+            StarGates.Add(f);
+            Coins += Catalog.StarGateCoins;
+            return true;
+        }
+
+        // ---- Fabrika kolisi ----
+        public int CrateCount => Crate.Values.Sum();
+        public bool TakeFromCrate(string key)
+        {
+            if (!Crate.TryGetValue(key, out var n) || n <= 0) return false;
+            if (n == 1) Crate.Remove(key); else Crate[key] = n - 1;
+            return true;
+        }
+
+        // ---- Oyun odası temaları ----
+        public bool BuyTheme(string id)
+        {
+            var t = Catalog.PlayThemes.FirstOrDefault(x => x.id == id);
+            if (t.id == null) return false;
+            if (PlayThemes.Contains(id)) { PlayTheme = id; return true; }
+            if (Coins < t.cost) return false;
+            Coins -= t.cost; PlayThemes.Add(id); PlayTheme = id;
+            return true;
+        }
+
         public void RecordRun(string id, bool success)
         {
             var p = P(id);
@@ -131,6 +170,15 @@ namespace MinikFabrika.Core
             p.FailedRunsSinceWin = 0;
             p.Draft.Clear();
 
+            if (r.OldStars == 0)
+                foreach (var oo in lv.Order)
+                {
+                    var key = Catalog.ToyKey(oo.Shape, oo.Color);
+                    if (!Dukkan.CrateOk(key)) continue;
+                    int n = Math.Min(2, Math.Max(1, oo.Count));
+                    Crate[key] = (Crate.TryGetValue(key, out var have) ? have : 0) + n;
+                    for (int i = 0; i < n; i++) r.CrateToys.Add(key);
+                }
             var o = lv.Order[0];
             r.Toy = Catalog.ToyKey(o.Shape, o.Color);
             r.ToyIsNew = Toys.Add(r.Toy);
@@ -217,6 +265,8 @@ namespace MinikFabrika.Core
                 ["shopDay"] = ShopDay, ["shopServed"] = ShopServed, ["shopPerfect"] = ShopPerfect, ["shopToys"] = ShopToys.OrderBy(x => x).Cast<object>().ToList(), ["shopOwned"] = ShopOwned.OrderBy(x => x).Cast<object>().ToList(),
                 ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["floor"] = Floor, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
+                ["crate"] = Crate.ToDictionary(k => k.Key, k => (object)k.Value), ["starGates"] = StarGates.OrderBy(x => x).Cast<object>().ToList(),
+                ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(),
             };
         }
 
@@ -245,6 +295,13 @@ namespace MinikFabrika.Core
                 WorkshopMade = Set("wsMade"), WorkshopStage = I(j.TryGetValue("wsStage", out var wst) ? wst : 0),
                 InstallId = j.TryGetValue("installId", out var iid) && iid is string ids ? ids : Guid.NewGuid().ToString(),
             };
+            if (j.TryGetValue("crate", out var cr) && cr is Dictionary<string, object> crd)
+                foreach (var kv in crd) { int n = I(kv.Value); if (n > 0) p.Crate[kv.Key] = n; }
+            if (j.TryGetValue("starGates", out var sg) && sg is List<object> sgl)
+                foreach (var g in sgl) p.StarGates.Add(I(g));
+            if (j.TryGetValue("playTheme", out var pt) && pt is string pts) p.PlayTheme = pts;
+            foreach (var t in Set("playThemes")) p.PlayThemes.Add(t);
+            if (!p.PlayThemes.Contains(p.PlayTheme)) p.PlayTheme = "oda";
             if (j.TryGetValue("levels", out var lv) && lv is Dictionary<string, object> lvd)
                 foreach (var kv in lvd)
                 {

@@ -84,6 +84,8 @@ namespace MinikFabrika.Game
                         p.P(Atolye.Id).Draft = new System.Collections.Generic.List<Cell> { Cell.Belt(1, 1, 'E'), Atolye.NewMachine(CellType.Cutter, 2, 1, 'E'),
                             Atolye.NewMachine(CellType.Painter, 3, 1, 'E'), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E') };
                         break;
+                    case "floor": p.Floor = int.Parse(v); break;
+                    case "theme": p.PlayThemes.Add(v); p.PlayTheme = v; break;
                     case "screen": screen = v; break;
                 }
             }

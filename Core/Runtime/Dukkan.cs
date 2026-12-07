@@ -12,6 +12,16 @@ namespace MinikFabrika.Core
     public static class Dukkan
     {
         public const int CustomersPerDay = 5;
+        /// <summary>Büyük sipariş: belirli günlerde günün son müşterisi kalabalık bir sipariş getirir (bol jeton).</summary>
+        public const int CoinsBig = 15;
+        public static int BigDay => Tier == 0 ? 6 : 4;
+        public static bool IsBig(int day, int index) => day >= BigDay && day % 3 == BigDay % 3 && index == CustomersPerDay - 1;
+        /// <summary>Fabrika kolisine girebilen oyuncak: dükkânda yapılabilen biçim ve renkte olmalı.</summary>
+        public static bool CrateOk(string key)
+        {
+            var (shape, color) = Atolye.Split(key);
+            return (shape == "top" || shape == "blok" || shape == "araba") && color != null && color != "none";
+        }
         public const int CoinsRight = 5, CoinsFirstTry = 3, CoinsWrong = 1, CoinsDay = 10, CoinsHurry = 5, CoinsNewToy = 3;
         /// <summary>Koleksiyondaki olası oyuncak sayısı: 4 şekil × 7 renk (boyasız dahil) × simli/simsiz.</summary>
         public const int TotalToys = 4 * 7 * 2;
@@ -35,7 +45,7 @@ namespace MinikFabrika.Core
         public static string Favorite(string animal) => animal == "kurbaga" ? "green" : animal == "penguen" ? "blue" : animal == "tilki" ? "orange" : null;
 
         /// <summary>Aceleci müşteri: tilki her zaman; 3. günden sonra ara sıra başkaları. Süre dolarsa ceza yok, bonus kaçar.</summary>
-        public static bool Hurry(int day, int index) => Tier != 0 && day >= 2 && (Customer(day, index) == "tilki" || day >= 3 && Rng(day, index + 90).Next(100) < (Tier == 2 ? 40 : 20));
+        public static bool Hurry(int day, int index) => Tier != 0 && !IsBig(day, index) && day >= 2 && (Customer(day, index) == "tilki" || day >= 3 && Rng(day, index + 90).Next(100) < (Tier == 2 ? 40 : 20));
         public static float HurrySeconds(int day, int index) => (13 + 8 * (Order(day, index).Count - 1) + (Cars(day) ? 3 : 0) + (Glitter(day) ? 2 : 0)) * (Tier == 2 ? 0.85f : 1f);
         public static readonly string[] Animals = { "kedi", "ayi", "tavsan", "kurbaga", "penguen", "tilki" };
         public static readonly string[] Primary = { "red", "blue", "yellow" };
@@ -115,6 +125,16 @@ namespace MinikFabrika.Core
         public static List<string> Order(int day, int index)
         {
             if (day <= 1 && index == 0) return new List<string> { "top_red" };   // ilk oyuncak: kes + boya
+            if (IsBig(day, index))
+            {
+                // büyük sipariş: 3 oyuncak (5–6 yaş: 2), parlak yok; o güne kadar yapılabilenlerden farklı üçü
+                var rb = Rng(day, index + 300);
+                var bpool = Makeable(day).ToList();
+                var big = new List<string>();
+                int want = Tier == 0 ? 2 : 3;
+                while (big.Count < want && bpool.Count > 0) { int i = rb.Next(bpool.Count); big.Add(bpool[i]); bpool.RemoveAt(i); }
+                return big;
+            }
             var r = Rng(day, index);
             var pool = index == 0 ? Showcase(day) : Makeable(day);
             int pick = r.Next(pool.Count);

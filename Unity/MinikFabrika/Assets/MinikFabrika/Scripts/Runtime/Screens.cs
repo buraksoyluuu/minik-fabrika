@@ -300,6 +300,26 @@ namespace MinikFabrika.Game
             if (upOpen && !p.SeenIntros.Contains("floor" + (floor + 1))) Fx.Breathe(lift.transform, 0.07f, 0.8f);
             if (upOpen && !p.SeenIntros.Contains("floor" + (floor + 1)) && !_decorMode) App.RunNextFrame(() => NewFloorModal(floor + 1));
 
+            // Yıldız kapısı: katta yeterli yıldız (★ hedefi) toplanınca bir kez hediye; 3 yıldız için tekrar oynamaya teşvik
+            int fs = p.FloorStars(floor), goal = Catalog.StarGoal(floor);
+            bool claimed = p.StarGates.Contains(floor), ready = p.StarGateReady(floor);
+            var gate = Ui.Button(root, claimed ? Loc.T("factory.gate_done") : $"{fs}/{goal}", () =>
+            {
+                _decorMode = false;
+                if (p.ClaimStarGate(floor))
+                {
+                    App.Save(); Audio.Play("star_3"); Haptic.Success();
+                    Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 60);
+                    Speech.Say(Loc.T("factory.gate_open"));
+                    App.Nav.Toast(Loc.F("factory.gate_reward", ("n", Catalog.StarGateCoins)), 2.6f);
+                    App.Nav.Show(new FactoryScreen());
+                }
+                else if (claimed) App.Nav.Toast(Loc.T("factory.gate_done"));
+                else { Audio.Play("ui_locked"); App.Nav.Toast(Loc.F("factory.gate_need", ("n", goal - fs)), 2.6f); }
+            }, ready ? Theme.Yellow : Theme.Panel, Theme.Ink, -1, 44 * k, (int)(16 * k), Art.Icon("star"));
+            ((RectTransform)gate.transform).Place(x0 + 16 * k, 484 * k, 150 * k, 44 * k);
+            if (ready && !_decorMode) { Fx.Breathe(gate.transform, 0.08f, 0.7f); Fx.Shimmer(gate.targetGraphic as Image); }
+
             // Süsleme modu: yuvalar parlar (öğenin göründüğü yerin ortasında); dolu yuvaya dokununca değiştirilir
             if (_decorMode)
             {
@@ -569,7 +589,7 @@ namespace MinikFabrika.Game
             Ui.Label(col, Loc.T("machine." + _el), (int)(40 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
             // Canlı gösterim: parça makineye girer, değişip çıkar (yazı okumadan anlaşılır)
             _stage = Ui.Rect(col, "Stage"); Ui.Size(_stage.gameObject, -1, 300 * k);
-            var spr = _el == "corner" ? Art.Get("tiles/corner_SW") : _el == "wall" ? Art.Get("tiles/wall") : _el == "painter" ? Art.Get("machines/painter_red") : _el == "splitter" ? Art.Get("machines/splitter_red") : Art.Get("machines/" + _el);
+            var spr = _el == "corner" ? Art.Get("tiles/corner_SW") : _el == "wall" ? Art.Get("tiles/wall") : _el == "painter" ? Art.Get("machines/painter_red") : _el == "splitter" ? Art.Get("machines/splitter_red") : _el == "bridge" ? Art.Get("tiles/bridge") : Art.Get("machines/" + _el);
             var img = Ui.Image(_stage, spr, 230 * k, 288 * k, "Machine");
             var irt = (RectTransform)img.transform; irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f); irt.anchoredPosition = new Vector2(0, -10 * k);
             Fx.PopIn(img.transform);
@@ -689,6 +709,15 @@ namespace MinikFabrika.Game
             if (_r.SetTotal > 0) Ui.Label(card, Loc.F("result.shelf", ("toy", Loc.S.OrderItem(o.Shape, o.Color, 1).Replace(" ×1", "")), ("a", _r.SetHave), ("b", _r.SetTotal)), (int)(14 * k), Theme.InkSoft);
             if (_r.Shiny != null) Badge(card, Loc.T("result.rare"), "rare", k, Theme.Teal);
             if (_r.Costume != null) Badge(card, Loc.T("result.costume"), "set_complete", k, Theme.Blue);
+            if (_r.CrateToys.Count > 0)
+            {
+                // fabrika ↔ dükkân: yapılan oyuncaklar dükkânın kolisine gider
+                var crow = Ui.HStack(card, 6 * k, 0, TextAnchor.MiddleLeft);
+                Ui.Icon(crow, Art.Get("dukkan/sandik"), 34 * k);
+                var ct = Ui.Label(crow, Loc.F("result.crate", ("n", _r.CrateToys.Count)), (int)(15 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(ct.gameObject, -1, -1, 1);
+                foreach (var key in _r.CrateToys.Distinct().Take(3)) { var (sh, co) = Atolye.Split(key); Ui.Icon(crow, Art.Part(sh, co), 34 * k); }
+                Fx.PopIn(crow, 0.35f, 1.9f);
+            }
             Ui.Spacer(col);
             bool last = _n >= Catalog.TotalLevels;
             Ui.Button(col, Loc.T("result.next"), () =>

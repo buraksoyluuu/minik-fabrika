@@ -475,6 +475,28 @@ u("factory.stay", "Şimdi değil", "Not now", "v0.8")
 u("newel.splitter.1", "Ayırıcı parçanın rengine bakar: rengi tutarsa düz gider, tutmazsa yana döner.", "The sorter checks the color: a match goes straight, anything else turns aside.", "v0.8")
 u("tut.l21", "Ayırıcıya dokunma, sadece yolları kur: kırmızılar sağa, maviler aşağı!", "Just build the paths: reds go right, blues go down!", "v0.8")
 
+u("factory.floor3_name", "Tren Atölyesi", "Train Works", "v0.9")
+u("factory.new_floor_3", "Tren atölyesinde köprü var: iki yol birbirinin üstünden geçebilir!", "The train works has a bridge: two paths can cross over each other!", "v0.9")
+u("newel.bridge.1", "Köprü iki yolu kesiştirir: biri üstten, biri alttan geçer, birbirine karışmaz.", "A bridge lets two paths cross: one goes over, one goes under, and they never mix.", "v0.9")
+u("tut.l33", "İki yol ortada buluşuyor. Ortaya köprü koy!", "Two paths meet in the middle. Put a bridge there!", "v0.9")
+u("factory.gate_done", "Hediye alındı", "Gift collected", "v0.9")
+u("factory.gate_open", "Yıldız kapısı açıldı! Hediyen hazır!", "The star gate is open! Your gift is ready!", "v0.9")
+u("factory.gate_reward", "Yıldız kapısı: +{n} jeton!", "Star gate: +{n} coins!", "v0.9")
+u("factory.gate_need", "{n} yıldız daha topla, hediye kapısı açılsın!", "Collect {n} more stars to open the gift gate!", "v0.9")
+u("result.crate", "Dükkân kolisine {n} oyuncak gitti!", "{n} toys went to the shop crate!", "v0.9")
+u("shop.crate_none", "Kolide bu oyuncak yok. Fabrikada yapınca buraya gelir!", "This toy isn't in the crate. Make it in the factory and it comes here!", "v0.9")
+u("shop.crate_from", "Fabrikadan!", "From the factory!", "v0.9")
+u("shop.crate_use", "Fabrikada yaptığın oyuncaklar kolide! Dokun, hazır oyuncak gelsin.", "The toys you made in the factory are in the crate! Tap it to get a ready toy.", "v0.9")
+u("shop.big", "BÜYÜK SİPARİŞ!", "BIG ORDER!", "v0.9")
+u("shop.big_say", "Büyük sipariş geldi! Hepsini yap, çok jeton kazan!", "A big order is here! Make them all and win lots of coins!", "v0.9")
+u("shop.big_done", "Büyük sipariş tamam!", "Big order done!", "v0.9")
+u("play.themes", "Oda teması", "Room theme", "v0.9")
+u("play.theme.oda", "Oda", "Room", "v0.9")
+u("play.theme.orman", "Orman", "Forest", "v0.9")
+u("play.theme.deniz", "Deniz", "Sea", "v0.9")
+u("play.theme.uzay", "Uzay", "Space", "v0.9")
+u("play.theme_own", "Senin", "Yours", "v0.9")
+
 def main():
     keys = [k for k, *_ in S]
     assert len(keys) == len(set(keys)), "çift anahtar"
