@@ -22,38 +22,52 @@ namespace MinikFabrika.Game
             var bg = Ui.Image(root, Art.Get("dukkan/bg"), 0, 0, "Bg"); bg.preserveAspect = false; ((RectTransform)bg.transform).Stretch();
             Ui.Panel(root, "Soft", Theme.A(Theme.Hex("FFF6E4"), 0.35f));
 
-            var title = Ui.Label(root, Loc.T("app.name"), (int)(46 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
-            ((RectTransform)title.transform).Place(x0, 70 * k, 390 * k, 70 * k);
+            var title = Ui.Label(root, Loc.T("app.name"), (int)(40 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
+            ((RectTransform)title.transform).Place(x0, 64 * k, 390 * k, 56 * k);
             title.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -3 * k);
 
-            // Vida ortada, iki yanda müşteriler
+            // Vida + konuşma
             int day = System.Math.Max(1, p.ShopDay);
-            var left = Ui.Image(root, Art.Get($"musteri/{Dukkan.Customer(day, 0)}_mutlu"), 120 * k, 120 * k, "L");
-            ((RectTransform)left.transform).Place(x0 + 14 * k, 250 * k, 120 * k, 120 * k);
-            var right = Ui.Image(root, Art.Get($"musteri/{Dukkan.Customer(day, 1)}_idle"), 120 * k, 120 * k, "R");
-            ((RectTransform)right.transform).Place(x0 + 256 * k, 250 * k, 120 * k, 120 * k);
-            Fx.Breathe(left.transform, 0.04f, 1.3f); Fx.Breathe(right.transform, 0.04f, 1.6f);
-            var vida = Ui.Image(root, Art.Vida("mutlu"), 190 * k, 190 * k, "Vida"); vida.raycastTarget = true;
-            ((RectTransform)vida.transform).Place(x0 + 100 * k, 170 * k, 190 * k, 190 * k);
+            var vida = Ui.Image(root, Art.Vida("mutlu"), 96 * k, 96 * k, "Vida"); vida.raycastTarget = true;
+            ((RectTransform)vida.transform).Place(x0 + 18 * k, 124 * k, 96 * k, 96 * k);
             Fx.Breathe(vida.transform, 0.05f, 1.2f);
             var vb = vida.gameObject.AddComponent<Button>(); vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(() => { Speech.Say(Loc.T("home.vida")); Fx.Pop(vida.transform, 1.1f, 0.25f); });
+            var bubble = Ui.Bubble(root, Loc.T("home.vida"), 240 * k); bubble.fontSize = (int)(16 * k);
+            ((RectTransform)bubble.transform.parent).Place(x0 + 124 * k, 136 * k, 248 * k, 72 * k);
             if (!_greeted) { _greeted = true; Speech.Say(Loc.T("home.vida")); }
 
-            // büyük oyna düğmesi
-            var play = Ui.Button(root, Loc.T("home.play") + "\n" + Loc.F("shop.day", ("n", day)), () => App.Nav.Show(new ShopScreen()), Theme.Teal, Color.white, -1, 150, 56, Art.Icon("play"));
-            ((RectTransform)play.transform).Place(x0 + 40 * k, 420 * k, 310 * k, 96 * k);
-            play.GetComponentInChildren<Text>().color = Color.white;
-            Fx.Breathe(play.transform, 0.04f, 1.1f);
+            // Oyun merkezleri: hepsi ana ekranda, resimli büyük kartlar
+            // 1) Oyuncak Dükkânı (ana oyun, en büyük)
+            var shop = Card(root, x0 + 16 * k, 236 * k, 358 * k, 150 * k, Theme.Teal, () => App.Nav.Show(new ShopScreen()));
+            var sl = Ui.Label(shop.transform, Loc.T("shop.title"), (int)(26 * k), Color.white, TextAnchor.UpperLeft, true);
+            ((RectTransform)sl.transform).Place(16 * k, 14 * k, 200 * k, 34 * k);
+            var sd = Ui.Label(shop.transform, Loc.F("shop.day", ("n", day)) + "  ▶", (int)(20 * k), Theme.Hex("FFF3CC"), TextAnchor.UpperLeft, true);
+            ((RectTransform)sd.transform).Place(16 * k, 52 * k, 200 * k, 30 * k);
+            var cust = Ui.Image(shop.transform, Art.Get($"musteri/{Dukkan.Customer(day, 0)}_mutlu"), 120 * k, 120 * k, "Cust");
+            ((RectTransform)cust.transform).Place(228 * k, 14 * k, 120 * k, 120 * k);
+            for (int i = 0; i < 3; i++)
+            {
+                var toy = Ui.Image(shop.transform, Art.Part(new[] { "top", "blok", "araba" }[i], new[] { "red", "purple", "blue" }[i]), 40 * k, 40 * k, "Toy");
+                ((RectTransform)toy.transform).Place((16 + i * 46) * k, 96 * k, 40 * k, 40 * k);
+            }
+            Fx.Breathe(shop.transform, 0.025f, 1.3f);
 
-            var room = Ui.Button(root, Loc.T("shop.playroom"), () => App.Nav.Show(new PlayroomScreen()), Theme.Yellow, Theme.Ink, -1, 150, 44, Art.Get("dukkan/oyun_odasi"));
-            ((RectTransform)room.transform).Place(x0 + 40 * k, 534 * k, 310 * k, 76 * k);
+            // 2) Fabrika bulmacaları, 3) Atölye, 4) Oyun odası
+            float cw = 112 * k, cy = 398 * k, ch = 150 * k;
+            Small(root, x0 + 16 * k, cy, cw, ch, Theme.Yellow, Art.Get("dukkan/fabrika"), Loc.T("shop.factory"), () => App.GoFactory());
+            Small(root, x0 + 139 * k, cy, cw, ch, Theme.Hex("BDE7F7"), Art.Icon("badge_workshop"), Loc.T("atl.button"), () =>
+            {
+                if (!Atolye.IsOpen(p)) { App.Nav.Toast(Loc.F("atl.locked", ("n", Atolye.UnlockAfterLevel))); App.GoFactory(); return; }
+                FactoryScreen.StartWorkshop(App);
+            }, !Atolye.IsOpen(p));
+            Small(root, x0 + 262 * k, cy, cw, ch, Theme.Hex("FFD6E0"), Art.Get("dukkan/oyun_odasi"), Loc.T("shop.playroom"), () => App.Nav.Show(new PlayroomScreen()));
 
-            // jeton + koleksiyon
+            // jeton + koleksiyon + rekor
             var stats = Ui.HStack(root, 12 * k, 0, TextAnchor.MiddleCenter);
-            stats.Place(x0 + 20 * k, 630 * k, 350 * k, 48 * k);
-            Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 130 * k, 44 * k);
-            Ui.Pill(stats, Art.Get("dukkan/sandik"), $"{p.ShopToys.Count}/{Dukkan.TotalToys}", 130 * k, 44 * k);
+            stats.Place(x0 + 20 * k, 566 * k, 350 * k, 48 * k);
+            Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 120 * k, 44 * k);
+            Ui.Pill(stats, Art.Get("dukkan/sandik"), $"{p.ShopToys.Count}/{Dukkan.TotalToys}", 120 * k, 44 * k);
             if (p.PlayBest > 0) Ui.Pill(stats, Art.Icon("trophy"), p.PlayBest.ToString(), 90 * k, 44 * k);
 
             // küçük: ayarlar, ebeveyn
@@ -63,6 +77,28 @@ namespace MinikFabrika.Game
             Ui.IconButton(bottom, Art.Icon("key"), Loc.T("factory.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), 52 * k);
         }
 
-        public override bool OnBack() => false;   // ana ekranda geri: sistem (uygulamadan çıkış)
+        public override bool OnBack() => false;
+
+        private static Image Card(RectTransform root, float x, float y, float w, float h, Color bg, System.Action onTap)
+        {
+            var box = Ui.Box(root, "Card", bg); Ui.Depth(box, bg, 6); Ui.InkLine(box, 4);
+            ((RectTransform)box.transform).Place(x, y, w, h);
+            var b = box.gameObject.AddComponent<Button>(); b.targetGraphic = box;
+            b.onClick.AddListener(() => { Audio.Click(); Haptic.Tick(); onTap(); });
+            return box;
+        }
+
+        /// <summary>Küçük oyun merkezi kartı: büyük resim + ad (okumayan çocuk resimden tanır).</summary>
+        private void Small(RectTransform root, float x, float y, float w, float h, Color bg, Sprite icon, string label, System.Action onTap, bool locked = false)
+        {
+            float k = App.K;
+            var c = Card(root, x, y, w, h, bg, onTap);
+            var ic = Ui.Image(c.transform, icon, 78 * k, 78 * k, "Icon");
+            ((RectTransform)ic.transform).Place((w / k - 78) / 2 * k, 14 * k, 78 * k, 78 * k);
+            if (locked) { ic.color = new Color(1, 1, 1, 0.5f); var lk = Ui.Image(c.transform, Art.Icon("lock"), 30 * k, 30 * k, "Lock"); ((RectTransform)lk.transform).Place(w - 38 * k, 8 * k, 30 * k, 30 * k); }
+            var t = Ui.Label(c.transform, label, (int)(15 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
+            ((RectTransform)t.transform).Place(4 * k, 96 * k, w - 8 * k, h - 100 * k);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = (int)(11 * k); t.resizeTextMaxSize = (int)(15 * k);
+        }   // ana ekranda geri: sistem (uygulamadan çıkış)
     }
 }
