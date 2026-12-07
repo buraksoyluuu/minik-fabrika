@@ -11,7 +11,7 @@ IOS_ID = ENV["MF_BUNDLE_ID"].to_s.empty? ? "app.minikfabrika.game" : ENV["MF_BUN
 ANDROID_ID = ENV["MF_ANDROID_PACKAGE"].to_s.empty? ? "com.kilimgames.minikfabrika" : ENV["MF_ANDROID_PACKAGE"]
 
 platform :ios do
-  lane :beta do
+  def asc_key
     UI.user_error!("APPSTORE_KEY_ID değişkeni boş (repo Settings › Variables)") if ENV["APPSTORE_KEY_ID"].to_s.empty?
     key_path = File.expand_path("AuthKey.p8")
     # Secret yapıştırılırken satır sonları kaybolabiliyor: gövdeyi ayıklayıp PEM'i yeniden kur.
@@ -26,7 +26,21 @@ platform :ios do
     rescue => e
       UI.user_error!("APPSTORE_P8 okunamadı (#{e.message}); gövde #{body.length} karakter, AuthKey_*.p8 dosyasının tamamını yapıştır")
     end
-    api_key = app_store_connect_api_key(key_id: ENV.fetch("APPSTORE_KEY_ID"), issuer_id: ENV.fetch("APPSTORE_ISSUER_ID"), key_filepath: key_path)
+    [app_store_connect_api_key(key_id: ENV.fetch("APPSTORE_KEY_ID"), issuer_id: ENV.fetch("APPSTORE_ISSUER_ID"), key_filepath: key_path), key_path]
+  end
+
+  # Salt okunur: son TestFlight derlemelerinin durumu ve test grupları.
+  lane :tf_status do
+    asc_key
+    app = Spaceship::ConnectAPI::App.find(IOS_ID)
+    Spaceship::ConnectAPI::Build.all(app_id: app.id, sort: "-uploadedDate", limit: 5).each do |b|
+      UI.message("BUILD #{b.app_version} (#{b.version}) durum=#{b.processing_state} sifreleme=#{b.uses_non_exempt_encryption.inspect} yuklenme=#{b.uploaded_date} sure_doldu=#{b.expired}")
+    end
+    app.get_beta_groups.each { |g| UI.message("GRUP #{g.name} dahili=#{g.is_internal_group} herkese_acik_link=#{g.public_link_enabled}") }
+  end
+
+  lane :beta do
+    api_key, key_path = asc_key
     setup_ci
     project = Dir[File.expand_path("../build/iOS/**/Unity-iPhone.xcodeproj", __dir__)].first
     UI.user_error!("Xcode projesi bulunamadı") unless project
