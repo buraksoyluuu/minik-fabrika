@@ -488,7 +488,7 @@
  "factory.floor3_name": "Train Works",
  "factory.new_floor_3": "The train works has a bridge: two paths can cross over each other!",
  "newel.bridge.1": "A bridge lets two paths cross: one goes over, one goes under, and they never mix.",
- "tut.l33": "Two paths meet in the middle. Put a bridge there!",
+ "tut.l33": "Draw the second path right across the first: the bridge builds itself!",
  "factory.gate_done": "Gift collected",
  "factory.gate_open": "The star gate is open! Your gift is ready!",
  "factory.gate_reward": "Star gate: +{n} coins!",

@@ -488,7 +488,7 @@
  "factory.floor3_name": "Tren Atölyesi",
  "factory.new_floor_3": "Tren atölyesinde köprü var: iki yol birbirinin üstünden geçebilir!",
  "newel.bridge.1": "Köprü iki yolu kesiştirir: biri üstten, biri alttan geçer, birbirine karışmaz.",
- "tut.l33": "İki yol ortada buluşuyor. Ortaya köprü koy!",
+ "tut.l33": "İkinci yolu birincinin üstünden çiz: köprü kendiliğinden kurulur!",
  "factory.gate_done": "Hediye alındı",
  "factory.gate_open": "Yıldız kapısı açıldı! Hediyen hazır!",
  "factory.gate_reward": "Yıldız kapısı: +{n} jeton!",

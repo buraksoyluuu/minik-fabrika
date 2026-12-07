@@ -62,6 +62,7 @@ namespace MinikFabrika.Core
 
         public static Cell Belt(int x, int y, char d) => new Cell { X = x, Y = y, T = CellType.Belt, Dir = d };
         public static Cell Corner(int x, int y, char i, char o) => new Cell { X = x, Y = y, T = CellType.Corner, In = i, Out = o };
+        public static Cell Bridge(int x, int y) => new Cell { X = x, Y = y, T = CellType.Bridge };
 
         /// <summary>Köşenin 8 yönelimi (giriş, çıkış); dokunuş sıradakine geçer. Sıra çözücüdeki ile aynı.</summary>
         public static readonly (char In, char Out)[] CornerOrients =

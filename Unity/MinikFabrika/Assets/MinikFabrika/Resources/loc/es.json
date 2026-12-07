@@ -488,7 +488,7 @@
  "factory.floor3_name": "Taller de trenes",
  "factory.new_floor_3": "¡El taller de trenes tiene un puente: dos caminos pueden cruzarse!",
  "newel.bridge.1": "Un puente cruza dos caminos: uno pasa por encima, otro por debajo, y nunca se mezclan.",
- "tut.l33": "Dos caminos se encuentran en el medio. ¡Pon un puente ahí!",
+ "tut.l33": "Dibuja el segundo camino encima del primero: ¡el puente se construye solo!",
  "factory.gate_done": "Regalo recogido",
  "factory.gate_open": "¡La puerta de estrellas está abierta! ¡Tu regalo está listo!",
  "factory.gate_reward": "Puerta de estrellas: ¡+{n} monedas!",

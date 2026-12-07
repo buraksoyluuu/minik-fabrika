@@ -476,7 +476,9 @@ namespace MinikFabrika.Game
 #if MF_QA
             Debug.Log($"[QA] step {_drawLast.X},{_drawLast.Y}->{next.X},{next.Y} d={d} mine={_drawLastIsMine} in={_drawInDir} free={IsFree(next)} at={AnyAt(next)?.T}");
 #endif
-            if (_drawLastIsMine)
+            // köprünün üstünden dönülmez: parça köprüde geldiği yönde devam eder
+            if (AnyAt(_drawLast)?.T == CellType.Bridge && _drawInDir.HasValue && d != _drawInDir.Value) { _drawing = false; RefreshAll(); return; }
+            if (_drawLastIsMine && PieceAt(_drawLast)?.T != CellType.Bridge)
             {
                 var prev = PieceAt(_drawLast);
                 if (prev != null && !OrientToward(prev, _drawInDir, d)) { _drawing = false; RefreshAll(); return; }
@@ -494,6 +496,19 @@ namespace MinikFabrika.Game
                 // Var olan yol parçasının (hazır/kilitli, başlangıç ya da oyuncunun) üstünden geçerek devam et;
                 // makineye, çıkışa ya da duvara ulaşınca çizim biter.
                 var there = AnyAt(next);
+                // Köprü: var olan köprünün üstünden düz geç; kendi düz bandını dik kesince (köprü varsa) oraya köprü kur
+                if (there != null && there.T == CellType.Bridge)
+                {
+                    _drawLast = next; _drawLastIsMine = false; _drawInDir = d;
+                    Audio.Note(_placed.Count + 1, 0.35f); RefreshAll(); return;
+                }
+                if (there != null && there.T == CellType.Belt && there.Dir != d && there.Dir != Dirs.Opp(d) && PieceAt(next) != null && Remaining(CellType.Bridge) > 0)
+                {
+                    _placed.Remove(PieceAt(next)); _placed.Add(Cell.Bridge(next.X, next.Y));
+                    _drawLast = next; _drawLastIsMine = true; _drawInDir = d;
+                    Audio.Play("rare", 0.6f); Haptic.Light(); _userActed = true;
+                    RefreshAll(); return;
+                }
                 bool pathPiece = there != null && (there.T == CellType.Belt || there.T == CellType.Corner);
                 bool accepts = pathPiece && (there.T == CellType.Belt ? there.Dir != Dirs.Opp(d) : there.In == Dirs.Opp(d));
                 if (pathPiece && accepts)
