@@ -225,7 +225,7 @@ namespace MinikFabrika.Game
             Ui.Pill(hud, Art.Icon("coin"), Fmt.N(p.Coins), 110 * k, 40 * k);
             Ui.Pill(hud, Art.Icon("star"), p.StarsTotal.ToString(), 90 * k, 40 * k);
             Ui.Spacer(hud);
-            Ui.IconButton(hud, Art.Icon("home"), Loc.T("shop.back"), () => { _decorMode = false; App.Nav.Show(new ShopScreen()); }, 48 * k, Theme.Yellow);
+            Ui.IconButton(hud, Art.Icon("home"), Loc.T("shop.back"), () => { _decorMode = false; App.Nav.Show(new HomeScreen()); }, 48 * k, Theme.Yellow);
             Ui.IconButton(hud, Art.Icon("gear"), Loc.T("factory.settings"), () => App.Nav.Show(new SettingsScreen()), 48 * k);
             Ui.IconButton(hud, Art.Icon("key"), Loc.T("factory.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), 48 * k);
 
@@ -300,13 +300,19 @@ namespace MinikFabrika.Game
                     var b = spot.gameObject.AddComponent<Button>(); b.targetGraphic = hit;
                     b.onClick.AddListener(() => DecorSheet.Open(App, ss.N, ss.Type, () => App.Nav.Show(new FactoryScreen())));
                     if (p.Decor.ContainsKey(sl.N)) continue;
+                    // boş yuva: oraya ne konabileceğinin soluk önizlemesi + fiyatı (çocuk "ne olacak" görsün)
+                    var first = Catalog.ItemsFor(sl.Type).OrderBy(i => i.Cost).First();
+                    var ghost = Ui.Image(spot, Art.Decor(first.Key), 62 * k, 62 * k, "Ghost"); ghost.color = new Color(1, 1, 1, 0.45f);
+                    var grt = (RectTransform)ghost.transform; grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f); grt.anchoredPosition = Vector2.zero;
+                    Fx.Breathe(ghost.transform, 0.08f, 0.9f + (sl.N % 4) * 0.1f);
                     var ring = Ui.Image(spot, Art.Ring, 56 * k, 56 * k, "Ring"); ((RectTransform)ring.transform).anchoredPosition = Vector2.zero;
                     DoorScreen.RingLoop(ring, (sl.N % 5) * 0.2f);
-                    var plus = Ui.Box(spot, "Plus", Theme.Yellow, 34 * k, 34 * k, Art.Round);
-                    var prt = (RectTransform)plus.transform; prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f); prt.anchoredPosition = Vector2.zero;
-                    Ui.InkLine(plus, 3);
-                    var pl = Ui.Label(plus.transform, "+", (int)(26 * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)pl.transform).Stretch();
-                    plus.raycastTarget = false;
+                    bool can = p.Coins >= first.Cost;
+                    var tag = Ui.Box(spot, "Price", can ? Theme.Yellow : Theme.Neutral, 0, 0, Art.Pill); Ui.InkLine(tag, 2);
+                    var trt = (RectTransform)tag.transform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0f); trt.pivot = new Vector2(0.5f, 1f);
+                    trt.sizeDelta = new Vector2(52 * k, 20 * k); trt.anchoredPosition = new Vector2(0, 2 * k);
+                    var tl = Ui.Label(tag.transform, "+" + first.Cost, (int)(13 * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();
+                    tag.raycastTarget = false; tl.raycastTarget = false;
                 }
             }
 
@@ -435,8 +441,10 @@ namespace MinikFabrika.Game
                 int refund = cur != null ? Catalog.Item(cur).Cost : 0;
                 int need = item.Cost - p.Coins - refund;
                 bool same = cur == sel;
-                action.interactable = !same && need <= 0;
-                action.GetComponentInChildren<Text>().text = same ? Loc.T("common.done") : need > 0 ? Loc.F("decor.need", ("n", need), ("m", Profile.LevelsForCoins(need, app.Config))) : Loc.T("decor.place");
+                // jeton yetmiyorsa düğme kapanmaz: "kazanmaya git" olur ve çocuğu sıradaki bölüme götürür (hedefe yürür)
+                action.interactable = !same;
+                action.GetComponentInChildren<Text>().text = same ? Loc.T("common.done") : need > 0 ? Loc.F("decor.need_go", ("n", need)) : Loc.T("decor.place");
+                action.GetComponent<Image>().color = need > 0 && !same ? Theme.Teal : Theme.Yellow;
             }
             foreach (var it in Catalog.ItemsFor(type))
             {
@@ -451,7 +459,18 @@ namespace MinikFabrika.Game
             }
             action = Ui.Button(card, Loc.T("decor.place"), () =>
             {
-                if (p.PlaceDecor(slot, sel, out _) == Profile.DecorBuy.Ok)
+                var res = p.PlaceDecor(slot, sel, out int lack);
+                if (res == Profile.DecorBuy.NotEnough)
+                {
+                    Analytics.Track("decor_earn_go", ("need", lack));
+                    app.Nav.Close(card);
+                    int next = p.HighestUnlocked(Catalog.Floor1Levels);
+                    bool allDone = p.P(Profile.LevelId(Catalog.Floor1Levels)).Stars > 0;
+                    if (allDone) app.Nav.Show(new ShopScreen());           // bölümler bitti: dükkânda kazan
+                    else FactoryScreen.StartLevel(app, next);
+                    return;
+                }
+                if (res == Profile.DecorBuy.Ok)
                 {
                     app.Save(); Audio.Play("decor_place"); Haptic.Medium();
                     Analytics.Track("decor_place", ("slot", slot), ("item", sel));
@@ -759,6 +778,7 @@ namespace MinikFabrika.Game
     {
         public static void Open(App app, Action onOk)
         {
+            if (!string.IsNullOrEmpty(app.Profile.ParentPin)) { PinModal.Verify(app, onOk); return; }   // şifre varsa yalnız şifre
             var gate = new ParentGate();
             var card = app.Nav.Modal(true);
             Ui.Label(card, Loc.T("parent.title"), 56, Theme.Ink, TextAnchor.MiddleCenter, true);
@@ -830,9 +850,16 @@ namespace MinikFabrika.Game
                     if (l == "ar" && !Loc.Rtl) { t.font = Resources.Load<Font>("fonts/MF-ArabicBlack"); t.text = Arabic.Visual(Arabic.Shape(Loc.NativeName[l])); }
                 }
             });
+            Row(col, Loc.T("pin.row"), Loc.T(string.IsNullOrEmpty(p.ParentPin) ? "pin.none" : "pin.change"), () => PinModal.Create(App, () => App.Nav.Show(new ParentScreen())));
             Row(col, Loc.T("parent.break"), p.Settings.BreakEnabled ? Loc.F("parent.break_val", ("n", p.Settings.BreakMinutes)) : Loc.T("parent.off"), () =>
             {
                 int[] opts = { 10, 20, 30, 45 };
+                if (!p.Settings.BreakEnabled && string.IsNullOrEmpty(p.ParentPin))
+                {
+                    // çocuk sayı okuyabiliyorsa kelime kapısını geçer: süre sınırı ancak şifreyle anlamlı
+                    PinModal.Create(App, () => { p.Settings.BreakEnabled = true; p.Settings.BreakMinutes = 10; App.Save(); App.Nav.Show(new ParentScreen()); });
+                    return;
+                }
                 if (!p.Settings.BreakEnabled) { p.Settings.BreakEnabled = true; p.Settings.BreakMinutes = 10; }
                 else if (p.Settings.BreakMinutes >= 45) p.Settings.BreakEnabled = false;
                 else p.Settings.BreakMinutes = opts.First(o => o > p.Settings.BreakMinutes);

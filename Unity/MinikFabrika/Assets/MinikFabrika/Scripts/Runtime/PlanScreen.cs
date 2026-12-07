@@ -49,6 +49,10 @@ namespace MinikFabrika.Game
         private bool IsSurprise => _custom != null && !_ws;
         private bool _drawFromMachine;               // çizim şu an oyuncunun makinesinden geçiyor
         private readonly List<string> _made = new List<string>();
+        // atölye görevi (null = serbest atölye); rehberli: parlayan kareye dokununca doğru parça kendiliğinden gelir
+        private Atolye.Mission _mission;
+        private int _wsFails;
+        private bool Guided => _mission != null && (Atolye.MissionNo(_mission) == 1 || _wsFails >= 2 || Mode == PlayMode.Apprentice);
 
         public PlanScreen(int levelNumber) { _n = levelNumber; }
         private PlanScreen(int n, Level custom, bool ws) { _n = n; _custom = custom; _ws = ws; }
@@ -61,7 +65,13 @@ namespace MinikFabrika.Game
 
         public override void Build(RectTransform root)
         {
-            _lv = _ws ? Atolye.Build(App.Profile.WorkshopA, App.Profile.WorkshopB) : _custom ?? App.Level(_n);
+            if (_ws)
+            {
+                _mission = Atolye.Current(App.Profile);
+                if (_mission != null) { App.Profile.WorkshopA = _mission.A; App.Profile.WorkshopB = _mission.B; _lv = Atolye.BuildMission(_mission); _lv.Id = Atolye.Id + "_" + _mission.Id; }
+                else _lv = Atolye.Build(App.Profile.WorkshopA, App.Profile.WorkshopB);
+            }
+            else _lv = _custom ?? App.Level(_n);
             if (_lv == null) { States.Show(App, "level_error", () => App.Nav.Show(new PlanScreen(Math.Min(_n + 1, Catalog.Floor1Levels)))); return; }
             Audio.Track("music_planlama_loop");
             Ui.Panel(root, "Bg", _ws ? Theme.SkyLight : IsSurprise ? Theme.Hex("FFF3CC") : Theme.Cream);
@@ -72,7 +82,7 @@ namespace MinikFabrika.Game
             var top = Ui.HStack(root, 14 * k, 0, TextAnchor.MiddleLeft);
             top.Place(x0 + 16 * k, 12 * k, w - 32 * k, 52 * k);
             Ui.IconButton(top, Art.Icon("back"), Loc.T("common.back_factory"), () => { CancelRun(); App.GoHome(); }, 52 * k);
-            var title = Ui.Label(top, _ws ? Loc.T("atl.title") : IsSurprise ? Loc.T("sur.title") : Loc.F("factory.level_n", ("n", _n)), (int)(28 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            var title = Ui.Label(top, _ws ? (_mission != null ? Loc.F("atl.mission_n", ("n", Atolye.MissionNo(_mission)), ("m", Atolye.Missions.Length)) : Loc.T("atl.title")) : IsSurprise ? Loc.T("sur.title") : Loc.F("factory.level_n", ("n", _n)), (int)(28 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(title.gameObject, -1, -1, 1);
 
             // Sipariş kartı: ne yapılacak + parça sayacı
@@ -81,9 +91,10 @@ namespace MinikFabrika.Game
             Ui.Depth(order, Theme.Yellow, 6);
             var orow = Ui.HStack(order.transform, 10 * k, 0, TextAnchor.MiddleLeft);
             ((RectTransform)orow).Stretch(14 * k, 0, 14 * k, 0);
-            if (_ws) Ui.Icon(orow, Art.Icon("badge_workshop"), 44 * k);
+            if (_ws && _mission != null) foreach (var t in _mission.Targets) { var (tsh, tco) = Atolye.Split(t); var ti = Ui.Icon(orow, Art.Part(tsh, tco), 44 * k); Fx.Breathe(ti.transform, 0.06f, 1f); }
+            else if (_ws) Ui.Icon(orow, Art.Icon("badge_workshop"), 44 * k);
             else foreach (var o in _lv.Order) { var oi = Ui.Icon(orow, Art.Part(o.Shape, o.Color), 44 * k); if (IsSurprise) Fx.Shimmer(oi); }
-            var otext = Ui.Label(orow, _ws ? Loc.T("atl.order") : string.Join("  ", _lv.Order.Select(o => Loc.S.OrderItem(o.Shape, o.Color, o.Count))), (int)((_ws ? 15 : 18) * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            var otext = Ui.Label(orow, _ws ? (_mission != null ? Loc.T("atl.m." + _mission.Id) : Loc.T("atl.order")) : string.Join("  ", _lv.Order.Select(o => Loc.S.OrderItem(o.Shape, o.Color, o.Count))), (int)((_ws ? 15 : 18) * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(otext.gameObject, -1, -1, 1);
             if (_lv.Par > 0 && Mode != PlayMode.Apprentice)
             {
@@ -145,7 +156,8 @@ namespace MinikFabrika.Game
 
             LoadState();
             RefreshAll();
-            if (_ws) Guide(_placed.Count == 0 ? "atl.hint" : "plan.hint_rotate", true);
+            if (_ws && _mission != null) Guide(Guided ? "atl.guided" : "atl.m." + _mission.Id, true);
+            else if (_ws) Guide(_placed.Count == 0 ? "atl.hint" : "plan.hint_rotate", true);
             else if (IsSurprise) Guide("sur.vida", true);
             else
             {
@@ -212,6 +224,7 @@ namespace MinikFabrika.Game
             // Rehber halkası: ilk bölümlerde ve Çırak modunda, yol tamamlanana kadar
             Pos? pointer = null;
             if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice)) pointer = Rules.HintCell(_lv, AllPlaced);
+            if (_mission != null && !ok && (Guided || _userActed)) pointer = Rules.HintCell(_lv, AllPlaced);
             _board.ShowPointer(pointer);
 
             Fx.Kill(_startBtn.transform);
@@ -310,10 +323,25 @@ namespace MinikFabrika.Game
         {
             if (Running) return;
             CloseSheet();
+            if (_mission != null && Guided)
+            {
+                var want = Rules.HintCell(_lv, AllPlaced);
+                if (want.HasValue && want.Value == p)
+                {
+                    var sol = _lv.Solution.First(c => c.P == p).Clone();
+                    var old = PieceAt(p); if (old != null) _placed.Remove(old);
+                    PushUndo(); _placed.Add(sol);
+                    _userActed = true; Audio.Play("piece_place"); Haptic.Medium();
+                    SaveDraft(); RefreshAll(); _board.PulseCell(p);
+                    if (Rules.HintCell(_lv, AllPlaced) == null) { _guideVida.sprite = Art.Vida("mutlu"); Guide("atl.guided_start", true); }
+                    return;
+                }
+                if (want.HasValue) { Audio.Play("ui_locked", 0.5f); Guide("atl.tap_glow", true); _board.Blink(want.Value, 2); return; }
+            }
             if (_ws)
             {
                 var fixedCell = _lv.FixedAt(p);
-                if (fixedCell != null && fixedCell.T == CellType.Source) { MaterialPicker(fixedCell); return; }
+                if (fixedCell != null && fixedCell.T == CellType.Source) { if (_mission != null) { Guide("atl.crate_fixed", true); return; } MaterialPicker(fixedCell); return; }
                 var m = PieceAt(p);
                 if (m != null && CellType.IsMachine(m.T)) { MachineSheet(m); return; }
             }
@@ -524,7 +552,10 @@ namespace MinikFabrika.Game
         private void StartGhost(string kind, Vector2 screen)
         {
             EndGhost();
-            _ghost = Ui.Image(App.Nav.Overlay, Art.Tile(BoardView.SpriteFor(Sample(kind)).tile), _board.TileW * 1.25f, _board.TileW * 1.56f, "Ghost");
+            var flatTile = BoardView.Flat ? BoardView.FlatSpriteFor(Sample(kind)).tile : null;
+            _ghost = flatTile != null && flatTile.StartsWith("flat/")
+                ? Ui.Image(App.Nav.Overlay, Art.Get(flatTile), _board.TileW * 0.8f, _board.TileW * 0.8f, "Ghost")
+                : Ui.Image(App.Nav.Overlay, Art.Tile(BoardView.SpriteFor(Sample(kind)).tile), _board.TileW * 1.25f, _board.TileW * 1.56f, "Ghost");
             _ghost.color = new Color(1, 1, 1, 0.85f);
             MoveGhost(screen);
         }
@@ -659,6 +690,35 @@ namespace MinikFabrika.Game
             _guideVida.sprite = Art.Vida("mutlu");
             Guide("atl.made", true);
             var made = _made.Distinct().ToList();
+            if (_mission != null)
+            {
+                bool done = Atolye.MissionDone(_mission, made);
+                if (done) { Atolye.Advance(App.Profile, _mission); _wsFails = 0; } else _wsFails++;
+                App.Profile.WorkshopMade.UnionWith(made); SaveDraft();
+                Analytics.Track("ws_mission", ("id", _mission.Id), ("done", done));
+                yield return new WaitForSecondsRealtime(1.0f);
+                if (Closed) yield break;
+                var mc = App.Nav.Modal(false);
+                Ui.Label(mc, Loc.T(done ? "atl.mission_done" : "atl.mission_almost"), 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+                var mrow = Ui.HStack(mc, 24, 0, TextAnchor.MiddleCenter);
+                foreach (var t in done ? _mission.Targets : made.Take(3).ToArray()) { var (msh, mco) = Atolye.Split(t); var ic = Ui.Icon(mrow, Art.Part(msh, mco), 240); Fx.PopIn(ic.transform, 0.4f); if (done) Fx.Shimmer(ic); }
+                var next = Atolye.Current(App.Profile);
+                if (done)
+                {
+                    App.Profile.Coins += 5; App.Save();
+                    Ui.Label(mc, next != null ? Loc.T("atl.next_mission") : Loc.T("atl.all_done"), 42, Theme.InkSoft, TextAnchor.MiddleCenter);
+                    var go = Ui.Button(mc, next != null ? Loc.T("atl.go_next") : Loc.T("atl.free"), () => { App.Nav.Close(mc); App.Nav.Show(PlanScreen.Workshop()); }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
+                    go.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(go.transform, 0.04f, 1f);
+                    Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40);
+                }
+                else
+                {
+                    Ui.Label(mc, Loc.T("atl.mission_hint"), 42, Theme.InkSoft, TextAnchor.MiddleCenter);
+                    Ui.Button(mc, Loc.T("atl.try_again"), () => { App.Nav.Close(mc); RefreshAll(); if (Guided) Guide("atl.guided", true); }, Theme.Yellow, Theme.Ink, -1, 140, 50, Art.Icon("undo"));
+                }
+                Ui.Button(mc, Loc.T("common.back_factory"), () => { App.Nav.Close(mc); App.GoHome(); }, Theme.Neutral, Theme.Ink, -1, 110, 40);
+                yield break;
+            }
             var fresh = made.Where(m => !App.Profile.WorkshopMade.Contains(m)).ToList();
             App.Profile.WorkshopMade.UnionWith(made);
             SaveDraft();
@@ -747,6 +807,7 @@ namespace MinikFabrika.Game
         private void OnFail(string kind, Pos? cell)
         {
             Audio.Play("fail_soft"); Haptic.Light();
+            if (_mission != null) _wsFails++;   // iki denemeden sonra rehberli mod açılır
             App.Save();
             if (cell.HasValue) { _board.SetOverlay(cell.Value, "error"); _board.ZoomTo(cell, 1.18f); }
             bool hint = !_ws && Rules.HintAvailable(App.Config, Mode, Prog.FailedRunsSinceWin);

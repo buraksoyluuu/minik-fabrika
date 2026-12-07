@@ -64,6 +64,62 @@ namespace MinikFabrika.Core
             return lv;
         }
 
+        /// <summary>
+        /// Atölye görevleri: serbest kurmadan önce sırayla yapılan küçük hedefler (ilerleme hissi).
+        /// İlki tamamen rehberli: çocuk parlayan kareye dokunur, doğru parça kendiliğinden gelir.
+        /// Makinesi henüz açılmamış görev atlanır; hepsi bitince atölye serbest kalır.
+        /// </summary>
+        public sealed class Mission
+        {
+            public string Id, A, B; public string[] Targets, Needs; public Cell[] Solution;
+        }
+
+        public static readonly Mission[] Missions =
+        {
+            new Mission { Id = "m1", A = "top_red", B = "", Targets = new[] { "top_red" }, Needs = new string[0],
+                Solution = new[] { Cell.Belt(1, 1, 'E'), Cell.Belt(2, 1, 'E'), Cell.Belt(3, 1, 'E'), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E') } },
+            new Mission { Id = "m2", A = "ham_none", B = "", Targets = new[] { "top_none" }, Needs = new[] { CellType.Cutter },
+                Solution = new[] { Cell.Belt(1, 1, 'E'), M(CellType.Cutter, 2, 1, "top", null), Cell.Belt(3, 1, 'E'), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E') } },
+            new Mission { Id = "m3", A = "top_none", B = "", Targets = new[] { "top_blue" }, Needs = new[] { CellType.Painter },
+                Solution = new[] { Cell.Belt(1, 1, 'E'), Cell.Belt(2, 1, 'E'), M(CellType.Painter, 3, 1, null, "blue"), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E') } },
+            new Mission { Id = "m4", A = "ham_none", B = "", Targets = new[] { "blok_yellow" }, Needs = new[] { CellType.Cutter, CellType.Painter },
+                Solution = new[] { Cell.Belt(1, 1, 'E'), M(CellType.Cutter, 2, 1, "blok", null), M(CellType.Painter, 3, 1, null, "yellow"), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E') } },
+            new Mission { Id = "m5", A = "top_red", B = "top_blue", Targets = new[] { "top_red", "top_blue" }, Needs = new string[0],
+                Solution = new[] { Cell.Belt(1, 1, 'E'), Cell.Belt(2, 1, 'E'), Cell.Belt(3, 1, 'E'), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E'),
+                                   Cell.Belt(1, 4, 'E'), Cell.Belt(2, 4, 'E'), Cell.Belt(3, 4, 'E'), Cell.Corner(4, 4, 'W', 'N'), Cell.Belt(4, 3, 'N') } },
+        };
+
+        private static Cell M(string kind, int x, int y, string to, string color)
+        {
+            var c = NewMachine(kind, x, y, 'E');
+            if (to != null) c.To = to; if (color != null) c.Color = color;
+            return c;
+        }
+
+        /// <summary>Sıradaki açık görev (makineleri açılmış olan ilk tamamlanmamış), yoksa null = serbest atölye.</summary>
+        public static Mission Current(Profile p)
+        {
+            for (int i = p.WorkshopStage; i < Missions.Length; i++)
+                if (Missions[i].Needs.All(n => MachineOpen(p, n))) return Missions[i];
+            return null;
+        }
+        public static int MissionNo(Mission m) => Array.IndexOf(Missions, m) + 1;
+
+        public static Level BuildMission(Mission m)
+        {
+            var lv = Build(m.A, m.B);
+            lv.Solution.AddRange(m.Solution.Select(c => c.Clone()));
+            lv.Order.Clear();
+            foreach (var t in m.Targets) { var (sh, co) = Split(t); lv.Order.Add(new OrderLine { Shape = sh, Color = co, Count = 1 }); }
+            return lv;
+        }
+
+        /// <summary>Görev tamam mı: sepete hedef oyuncakların hepsi düştü.</summary>
+        public static bool MissionDone(Mission m, IEnumerable<string> made) => m.Targets.All(t => made.Contains(t));
+
+        /// <summary>Görev bitti: bir sonrakine geç (atlanan görevler de geçilir).</summary>
+        public static void Advance(Profile p, Mission m) => p.WorkshopStage = Math.Max(p.WorkshopStage, Array.IndexOf(Missions, m) + 1);
+
         /// <summary>Sepetin hedefi: dolu sandık sayısı kadar (birleştirici varsa bir eksik) oyuncak — en az 1.</summary>
         public static void SetBasketGoal(Level lv, IEnumerable<Cell> placed)
         {

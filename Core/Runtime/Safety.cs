@@ -101,6 +101,36 @@ namespace MinikFabrika.Core
     /// dinlenme başlar. Dinlenme bitiş zamanı duvar saatiyle saklanır ama en fazla rest_min kadar ileri olabilir
     /// (saat geri alınarak uzatılamaz, uygulama kapatılarak sıfırlanamaz).
     /// </summary>
+    /// <summary>
+    /// Ebeveyn şifresi (4 hane). Kelimeyle yazılan sayı kapısını okuyabilen çocuk paydosu atlamasın diye.
+    /// Şifre düz saklanmaz: kurulum kimliğiyle tuzlanmış SHA-256. 3 yanlışta kilit (30 sn, 60 sn, 120 sn …).
+    /// Unutulursa: iki basamaklı çarpma (ör. 37×24) ile sıfırlanır; 5–10 yaş bunu yapamaz.
+    /// </summary>
+    public sealed class ParentPinGate
+    {
+        public const int Length = 4;
+        private int _fails, _lockLevel; private double _lockedUntil;
+        public static string Hash(string pin, string salt)
+        {
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                var b = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes("mf-pin|" + salt + "|" + pin));
+                return BitConverter.ToString(b).Replace("-", "").ToLowerInvariant();
+            }
+        }
+        public static bool Valid(string pin) => pin != null && pin.Length == Length && pin.All(char.IsDigit) && pin.Distinct().Count() > 1;
+        public double LockSecondsLeft(double now) => Math.Max(0, _lockedUntil - now);
+        public ParentGate.Answer Check(Profile p, string typed, double now)
+        {
+            if (now < _lockedUntil) return ParentGate.Answer.Locked;
+            if (Hash(typed ?? "", p.InstallId) == p.ParentPin) { _fails = 0; _lockLevel = 0; return ParentGate.Answer.Ok; }
+            if (++_fails >= 3) { _fails = 0; _lockedUntil = now + 30 * Math.Pow(2, Math.Min(_lockLevel++, 4)); return ParentGate.Answer.Locked; }
+            return ParentGate.Answer.Wrong;
+        }
+        /// <summary>Unutma sorusu: (a, b) iki basamaklı, cevap a×b.</summary>
+        public static (int a, int b) ResetQuestion(Random r) => (r.Next(13, 50), r.Next(13, 50));
+    }
+
     public static class BreakRules
     {
         public static void AddForeground(Profile p, double seconds) { if (seconds > 0 && seconds < 3600) p.PlayedSec += seconds; }

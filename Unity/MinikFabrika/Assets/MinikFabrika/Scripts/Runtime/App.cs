@@ -126,7 +126,7 @@ namespace MinikFabrika.Game
         {
             if (BreakRules.RestSecondsLeft(Profile, Config, Now) > 0) { Nav.Show(new BreakScreen()); return; }
             if (HomeIsFactory && !first) { GoFactory(); return; }
-            Nav.Show(new ShopScreen());
+            Nav.Show(new HomeScreen());
         }
 
         /// <summary>Fabrika bulmacaları (büyük çocuklar): yaş/mod seçilmemişse önce o sorulur.</summary>

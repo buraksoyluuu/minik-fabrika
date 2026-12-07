@@ -52,6 +52,7 @@ namespace MinikFabrika.Game
             CloseAllModals();
             if (Current != null)
             {
+                Speech.Stop();   // ekran değişince önceki ekranın konuşması susar (sesler üst üste binmesin)
                 Current.Closed = true;
                 Current.OnClose();
                 UnityEngine.Object.Destroy(Current.Root.gameObject);

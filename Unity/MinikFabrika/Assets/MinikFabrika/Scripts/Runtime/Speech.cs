@@ -105,8 +105,10 @@ namespace MinikFabrika.Game
         private static string Bcp(string lang) { var (l, c) = Region(lang); return l + "-" + c; }
 
         private static AudioSource _voice;
+        private static float _lastAt = -10f;
         /// <summary>Bu dilde kayıtlı Vida sesi var mı (cihaz sesi olmasa da anlatım çalışır).</summary>
-        public static bool HasRecorded => Resources.Load<AudioClip>($"voice/{Loc.Lang}/onb_vida_door") != null;
+        public static bool HasRecorded => _hasRec.TryGetValue(Loc.Lang, out var h) ? h : (_hasRec[Loc.Lang] = Resources.Load<AudioClip>($"voice/{Loc.Lang}/onb_vida_door") != null);
+        private static readonly System.Collections.Generic.Dictionary<string, bool> _hasRec = new System.Collections.Generic.Dictionary<string, bool>();
 
         /// <summary>
         /// Stüdyo kaydı: Resources/voice/{dil}/{anahtar, nokta yerine _} varsa o çalar (Tools/voice/README.md), yoksa cihaz sesi okur.
@@ -134,9 +136,14 @@ namespace MinikFabrika.Game
 
         public static void Say(string text)
         {
-            Last = text;
+            // Aynı cümle art arda (ör. ekran yenilenince) tekrar okunmaz; yeni cümle eskisini her zaman keser.
+            if (text == Last && Time.unscaledTime - _lastAt < 1.5f) return;
+            Last = text; _lastAt = Time.unscaledTime;
             if (App.I == null || !App.I.Profile.Settings.Voice || string.IsNullOrEmpty(text)) return;
             if (PlayRecorded(text)) { Audio.DuckForVoice(_voice.clip.length + 0.2f); return; }
+            Stop();   // kayıtlı Vida sesi çalıyorsa cihaz sesiyle üst üste binmesin
+            // Bu dilde Vida kaydı varsa kaydı olmayan cümleyi cihaz sesi OKUMAZ: iki farklı ses ("iki kişi") duyulmasın.
+            if (HasRecorded) return;
             if (!Available) return;
             Audio.DuckForVoice(0.6f + text.Length * 0.075f);
             text = text.Replace("·", ",");
@@ -149,7 +156,7 @@ namespace MinikFabrika.Game
         }
 
         /// <summary>Son cümleyi tekrar okur (Vida'ya dokununca).</summary>
-        public static void Repeat() { if (Last != null) Say(Last); }
+        public static void Repeat() { if (Last != null) { _lastAt = -10f; Say(Last); } }
 
         public static void Stop()
         {

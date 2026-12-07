@@ -54,10 +54,18 @@ namespace MinikFabrika.Core
         public bool Full;
         public string WorkshopA = "ham_none", WorkshopB = "";
         public HashSet<string> WorkshopMade = new HashSet<string>();
+        /// <summary>Atölye görevlerinden kaçı bitti.</summary>
+        public int WorkshopStage;
         public bool HasFull => Full || Club;
         // Oyuncak Dükkânı
         public int ShopDay = 1, ShopServed, ShopPerfect, ShopBestCombo;
         public HashSet<string> ShopToys = new HashSet<string>(), ShopOwned = new HashSet<string>();
+        /// <summary>Tamamlanan karışık renk siparişi sayısı (ilk birkaçında tarif oku hep yanar).</summary>
+        public int ShopMixed;
+        /// <summary>Oyun odası: en iyi puan; bugünkü oyun odası jetonu (günlük sınır).</summary>
+        public int PlayBest, PlayCoins; public string PlayCoinsDate = "";
+        /// <summary>Ebeveyn şifresi: yalnız tuzlu özet saklanır (boşsa şifre yok).</summary>
+        public string ParentPin = "";
         public string InstallId = Guid.NewGuid().ToString();
 
         public PlayMode Mode => Ages.Mode(Age);
@@ -185,7 +193,8 @@ namespace MinikFabrika.Core
                 ["session"] = new Dictionary<string, object> { ["playedSec"] = PlayedSec, ["restUntil"] = RestUntilUnix },
                 ["club"] = Club, ["noAds"] = NoAds, ["full"] = Full, ["installId"] = InstallId,
                 ["shopDay"] = ShopDay, ["shopServed"] = ShopServed, ["shopPerfect"] = ShopPerfect, ["shopToys"] = ShopToys.OrderBy(x => x).Cast<object>().ToList(), ["shopOwned"] = ShopOwned.OrderBy(x => x).Cast<object>().ToList(),
-                ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(),
+                ["shopMixed"] = ShopMixed, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
+                ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
             };
         }
 
@@ -206,9 +215,12 @@ namespace MinikFabrika.Core
                 Club = B(j, "club", false), NoAds = B(j, "noAds", false), Full = B(j, "full", false),
                 ShopDay = Math.Max(1, I(j.TryGetValue("shopDay", out var shD) ? shD : 1)), ShopServed = I(j.TryGetValue("shopServed", out var shS) ? shS : 0),
                 ShopPerfect = I(j.TryGetValue("shopPerfect", out var shP) ? shP : 0), ShopToys = Set("shopToys"), ShopOwned = Set("shopOwned"),
+                ShopMixed = I(j.TryGetValue("shopMixed", out var smx) ? smx : 0), PlayBest = I(j.TryGetValue("playBest", out var pbs) ? pbs : 0),
+                PlayCoins = I(j.TryGetValue("playCoins", out var pcs) ? pcs : 0), PlayCoinsDate = j.TryGetValue("playCoinsDate", out var pcd) && pcd is string pcds ? pcds : "",
+                ParentPin = j.TryGetValue("pin", out var pin) && pin is string pins ? pins : "",
                 WorkshopA = j.TryGetValue("wsA", out var wa) && wa is string was ? was : "ham_none",
                 WorkshopB = j.TryGetValue("wsB", out var wb) && wb is string wbs ? wbs : "",
-                WorkshopMade = Set("wsMade"),
+                WorkshopMade = Set("wsMade"), WorkshopStage = I(j.TryGetValue("wsStage", out var wst) ? wst : 0),
                 InstallId = j.TryGetValue("installId", out var iid) && iid is string ids ? ids : Guid.NewGuid().ToString(),
             };
             if (j.TryGetValue("levels", out var lv) && lv is Dictionary<string, object> lvd)

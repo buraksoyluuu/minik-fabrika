@@ -417,6 +417,51 @@ namespace MinikFabrika.Core.Tests
             Assert.True(!Dukkan.Makeable(1).Any(k => k.Contains("yellow") || k.Contains("araba")), "1. gün sade");
         }
 
+        [Test("ATL-02")]
+        public static void AtolyeGorevleri_CozumlerCalisir_Ilerler()
+        {
+            foreach (var m in Atolye.Missions)
+            {
+                var lv = Atolye.BuildMission(m);
+                var pl = m.Solution.Select(c => c.Clone()).ToList();
+                Atolye.SetBasketGoal(lv, pl);
+                var sim = new Simulation(lv, pl, D.Recipes);
+                var made = new List<string>();
+                while (!sim.Done)
+                {
+                    var kinds = sim.Parts.ToDictionary(pt => pt.Id, pt => Catalog.ToyKey(pt.Shape, pt.Color));
+                    foreach (var e in sim.Step()) if (e.Kind == SimEventKind.Packed && kinds.TryGetValue(e.PartId, out var key)) made.Add(key);
+                }
+                Assert.Equal(Fail.Success, sim.Result);
+                Assert.True(Atolye.MissionDone(m, made), m.Id + " hedef: " + string.Join(",", m.Targets) + " yapılan: " + string.Join(",", made));
+            }
+            var p = new Profile();
+            Assert.Equal("m1", Atolye.Current(p).Id);
+            Atolye.Advance(p, Atolye.Current(p));
+            Assert.True(Atolye.Current(p).Id != "m1");
+            p.WorkshopStage = Atolye.Missions.Length; Assert.True(Atolye.Current(p) == null);
+            Assert.Equal(Atolye.Missions.Length, Profile.FromJson(p.ToJson()).WorkshopStage);
+        }
+
+        [Test("PIN-01")]
+        public static void EbeveynSifresi_OzetKilitVeKayit()
+        {
+            var p = new Profile();
+            Assert.True(ParentPinGate.Valid("2580")); Assert.False(ParentPinGate.Valid("1111")); Assert.False(ParentPinGate.Valid("12a4")); Assert.False(ParentPinGate.Valid("123"));
+            p.ParentPin = ParentPinGate.Hash("2580", p.InstallId);
+            Assert.False(p.ParentPin.Contains("2580"));
+            var g = new ParentPinGate();
+            Assert.Equal(ParentGate.Answer.Wrong, g.Check(p, "1234", 0));
+            Assert.Equal(ParentGate.Answer.Wrong, g.Check(p, "1235", 1));
+            Assert.Equal(ParentGate.Answer.Locked, g.Check(p, "1236", 2));
+            Assert.Equal(ParentGate.Answer.Locked, g.Check(p, "2580", 10));      // kilitliyken doğru şifre de beklemeli
+            Assert.Equal(ParentGate.Answer.Ok, g.Check(p, "2580", 40));
+            p.PlayBest = 17; p.ShopMixed = 3;
+            var q = Profile.FromJson(p.ToJson());
+            Assert.Equal(p.ParentPin, q.ParentPin); Assert.Equal(17, q.PlayBest); Assert.Equal(3, q.ShopMixed);
+            var (a, b) = ParentPinGate.ResetQuestion(new Random(1)); Assert.True(a >= 13 && b >= 13);
+        }
+
         [Test("DUK-02")]
         public static void Dukkan_BoyaKarisimi_VeKayit()
         {

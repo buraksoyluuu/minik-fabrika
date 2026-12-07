@@ -27,6 +27,12 @@ namespace MinikFabrika.Game
         public Action<Pos?, Vector2> OnDragEnd;
 
         public float TileW => _tw;
+        /// <summary>
+        /// Üstten görünüm: kare hücreler (eğik görünüme göre dokunma alanı ~2 kat). Çocuk testinde eğik tahtada
+        /// karelerin küçük ve okların zor yerleştirildiği görüldü; varsayılan artık üstten.
+        /// </summary>
+        public static bool Flat = true;
+        private float _c;   // üstten görünümde hücre kenarı
 
         public BoardView(Transform parent, Level lv, float maxW, float maxH)
         {
@@ -34,6 +40,7 @@ namespace MinikFabrika.Game
             int s = lv.W + lv.H;
             // genişlik: s·tw/2 + kenar; yükseklik: s·tw/4 + makine boyu (~0.9 tw)
             _tw = Mathf.Min(maxW * 2f / (s + 0.5f), (maxH - 20) / (s / 4f + 1.1f));
+            if (Flat) { _c = Mathf.Min((maxW - 8) / lv.W, (maxH - 8) / lv.H); _tw = _c * 1.25f; }
             Root = Ui.Rect(parent, "Board");
             Root.sizeDelta = new Vector2(maxW, maxH);
             _cells = Ui.Rect(Root, "Cells").Stretch();
@@ -43,18 +50,25 @@ namespace MinikFabrika.Game
             float cx = (lv.W - lv.H) * _tw / 4f;
             float cy = -(lv.W + lv.H - 2) * _tw / 8f;
             _center = new Vector2(-cx, -cy - _tw * 0.12f);
+            if (Flat) _center = new Vector2(-(lv.W - 1) * _c / 2f, (lv.H - 1) * _c / 2f);
             var catcher = Root.gameObject.AddComponent<Image>();
             catcher.color = new Color(0, 0, 0, 0);
             var input = Root.gameObject.AddComponent<BoardInput>();
             input.Board = this;
         }
 
-        public Vector2 CellPos(Pos p) => _center + new Vector2((p.X - p.Y) * _tw / 2f, -(p.X + p.Y) * _tw / 4f);
+        public Vector2 CellPos(Pos p) => Flat ? _center + new Vector2(p.X * _c, -p.Y * _c) : _center + new Vector2((p.X - p.Y) * _tw / 2f, -(p.X + p.Y) * _tw / 4f);
 
         /// <summary>Kök yerel koordinatından hücre (karonun üst yüzü, slab yüksekliği dahil).</summary>
         public Pos? CellAt(Vector2 local)
         {
             var d = local - _center;
+            if (Flat)
+            {
+                int fx = Mathf.FloorToInt(d.x / _c + 0.5f), fy = Mathf.FloorToInt(-d.y / _c + 0.5f);
+                if (fx < 0 || fy < 0 || fx >= _lv.W || fy >= _lv.H) return null;
+                return new Pos(fx, fy);
+            }
             float lift = _tw * 14f / 128f;
             d.y -= lift;
             float a = d.x / (_tw / 2f), b = -d.y / (_tw / 4f);
@@ -79,6 +93,17 @@ namespace MinikFabrika.Game
             img.enabled = img.sprite != null;
             img.raycastTarget = false;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            if (Flat)
+            {
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                bool obj = spriteName != null && spriteName.StartsWith("machines/");
+                img.preserveAspect = obj;
+                rt.sizeDelta = obj ? new Vector2(_c * 1.12f, _c * 1.12f) : new Vector2(_c, _c);
+                if (obj) rt.anchoredPosition = new Vector2(0, _c * 0.06f);
+                if (spriteName != null && spriteName.StartsWith("flat/")) img.sprite = Art.Get(spriteName);
+                img.enabled = img.sprite != null;
+                return img;
+            }
             rt.pivot = new Vector2(0.5f, 0.25f);
             rt.sizeDelta = new Vector2(_tw * 160f / 128f, _tw * 200f / 128f);
             return img;
@@ -101,19 +126,21 @@ namespace MinikFabrika.Game
                 holder.sizeDelta = Vector2.zero;
                 holder.anchoredPosition = CellPos(p);
                 byPos.TryGetValue(p, out var c);
-                var (tile, decal) = SpriteFor(c);
+                var (tile, decal) = Flat ? FlatSpriteFor(c) : SpriteFor(c);
+                if (Flat) TileImage(holder, "flat/floor", "Floor");
                 var ti = TileImage(holder, tile, "Tile");
                 var di = TileImage(holder, decal, "Decal");
                 var oi = TileImage(holder, null, "Over");
-                if (prefill.Contains(p)) { oi.sprite = Art.Tile("overlays/prefill"); oi.enabled = true; }
-                var bi = TileImage(holder, (prefill.Contains(p) ? "overlays/lock" : null), "Badge");
+                if (prefill.Contains(p)) { oi.sprite = Flat ? Art.Get("flat/over_prefill") : Art.Tile("overlays/prefill"); oi.enabled = true; }
+                var bi = TileImage(holder, (prefill.Contains(p) && !Flat ? "overlays/lock" : null), "Badge");
+                if (Flat && prefill.Contains(p)) { bi.sprite = Art.Icon("lock"); bi.enabled = true; var brt = (RectTransform)bi.transform; brt.sizeDelta = new Vector2(_c * 0.3f, _c * 0.3f); brt.anchoredPosition = new Vector2(_c * 0.32f, -_c * 0.32f); }
                 _view[p] = (ti, di, oi, bi);
                 if (c != null && c.T == CellType.Source)
                 {
                     if (c.Count > 0)
                     {
                         var icon = Ui.Image(holder, Art.Part(c.EmitShape, c.EmitColor), _tw * 0.34f, _tw * 0.34f, "Emits");
-                        ((RectTransform)icon.transform).anchoredPosition = new Vector2(0, _tw * 0.78f);
+                        ((RectTransform)icon.transform).anchoredPosition = Flat ? new Vector2(_c * 0.3f, _c * 0.3f) : new Vector2(0, _tw * 0.78f);
                     }
                     else ti.color = new Color(1, 1, 1, 0.45f);   // atölyede boş sandık
                 }
@@ -121,7 +148,7 @@ namespace MinikFabrika.Game
                 if (c != null && c.T == CellType.Cutter && !string.IsNullOrEmpty(c.To))
                 {
                     var icon = Ui.Image(holder, Art.Part(c.To, "none"), _tw * 0.3f, _tw * 0.3f, "Makes");
-                    ((RectTransform)icon.transform).anchoredPosition = new Vector2(0, _tw * 0.8f);
+                    ((RectTransform)icon.transform).anchoredPosition = Flat ? new Vector2(_c * 0.3f, _c * 0.3f) : new Vector2(0, _tw * 0.8f);
                 }
             }
         }
@@ -146,6 +173,22 @@ namespace MinikFabrika.Game
             }
         }
 
+        /// <summary>Üstten görünüm karoları: bant/köşe/duvar/köprü düz çizim; makineler aynı resim (zemin üstünde nesne).</summary>
+        public static (string tile, string decal) FlatSpriteFor(Cell c)
+        {
+            if (c == null) return (null, null);
+            switch (c.T)
+            {
+                case CellType.Belt: return (c.Dir == 'E' || c.Dir == 'W' ? "flat/belt_EW" : "flat/belt_NS", "flat/arrow_" + c.Dir);
+                case CellType.Corner: return ("flat/corner_" + CornerKey(c.In, c.Out), $"flat/corner_arrow_{c.In}_{c.Out}");
+                case CellType.Bridge: return ("flat/bridge", null);
+                case CellType.Wall: return ("flat/wall", null);
+                default:
+                    var (t, d) = SpriteFor(c);
+                    return (t, d != null && d.StartsWith("decals/port_") ? "flat/port_" + d.Substring(12) : null);
+            }
+        }
+
         /// <summary>Köşe karosu adı: iki kenarın çifti (NE, ES, SW, WN).</summary>
         public static string CornerKey(char i, char o)
         {
@@ -159,7 +202,7 @@ namespace MinikFabrika.Game
         public void SetOverlay(Pos p, string overlay)
         {
             if (!_view.TryGetValue(p, out var v)) return;
-            v.over.sprite = overlay == null ? null : Art.Tile("overlays/" + overlay);
+            v.over.sprite = overlay == null ? null : Flat ? Art.Get("flat/over_" + overlay) ?? Art.Get("flat/over_hint") : Art.Tile("overlays/" + overlay);
             v.over.enabled = v.over.sprite != null;
             v.over.color = Color.white;
         }
@@ -167,7 +210,7 @@ namespace MinikFabrika.Game
         public void Blink(Pos p, int times = 3)
         {
             if (!_view.TryGetValue(p, out var v)) return;
-            v.over.sprite = Art.Tile("overlays/hint"); v.over.enabled = true;
+            v.over.sprite = Flat ? Art.Get("flat/over_hint") : Art.Tile("overlays/hint"); v.over.enabled = true;
             var img = v.over;
             Fx.To(img, 0.5f * times, Ease.Linear, k => { if (img != null) img.color = new Color(1, 1, 1, Mathf.Floor(k * times * 2) % 2 == 0 ? 1 : 0); },
                 () => { if (img != null) img.enabled = false; });
@@ -181,7 +224,7 @@ namespace MinikFabrika.Game
         }
 
         // ---------------- parçalar ----------------
-        private Vector2 PartPos(Pos p) => CellPos(p) + new Vector2(0, _tw * 0.30f);
+        private Vector2 PartPos(Pos p) => Flat ? CellPos(p) : CellPos(p) + new Vector2(0, _tw * 0.30f);
 
         public void ClearParts() { Ui.Clear(_parts); _partImgs.Clear(); }
 
@@ -216,7 +259,7 @@ namespace MinikFabrika.Game
             {
                 if (!_partImgs.TryGetValue(p.Id, out var img))
                 {
-                    img = Ui.Image(_parts, Art.Part(p.Shape, p.Color), _tw * 0.5f, _tw * 0.5f, "Part " + p.Id);
+                    img = Ui.Image(_parts, Art.Part(p.Shape, p.Color), Flat ? _c * 0.62f : _tw * 0.5f, Flat ? _c * 0.62f : _tw * 0.5f, "Part " + p.Id);
                     var rt0 = (RectTransform)img.transform;
                     rt0.anchorMin = rt0.anchorMax = new Vector2(0.5f, 0.5f);
                     rt0.anchoredPosition = PartPos(p.Pos);
@@ -254,7 +297,7 @@ namespace MinikFabrika.Game
         public RectTransform FxLayer => _fx;
 
         /// <summary>Hücrenin FX katmanındaki konumu (kutlama, halka).</summary>
-        public Vector2 FxPos(Pos p) => CellPos(p) + new Vector2(0, _tw * 0.12f);
+        public Vector2 FxPos(Pos p) => Flat ? CellPos(p) : CellPos(p) + new Vector2(0, _tw * 0.12f);
 
         // ---------------- yol önizlemesi (hayalet top) ----------------
         private Pos? _trailFail;
@@ -275,7 +318,7 @@ namespace MinikFabrika.Game
             {
                 for (int k = 1; k <= 2; k++)
                 {
-                    var pos = Vector2.Lerp(PartPos(a), PartPos(b), k / 3f) - new Vector2(0, _tw * 0.16f);
+                    var pos = Vector2.Lerp(PartPos(a), PartPos(b), k / 3f) - (Flat ? Vector2.zero : new Vector2(0, _tw * 0.16f));
                     var d = Ui.Image(_trail, Art.Dot, _tw * 0.13f, _tw * 0.13f, "TrailDot");
                     var rt = (RectTransform)d.transform;
                     rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -291,7 +334,7 @@ namespace MinikFabrika.Game
             if (fail.HasValue && !success)
             {
                 _trailFail = fail;
-                var ring = Ui.Image(_trail, Art.Ring, _tw * 0.62f, _tw * 0.31f, "FailRing");
+                var ring = Ui.Image(_trail, Art.Ring, Flat ? _c * 0.9f : _tw * 0.62f, Flat ? _c * 0.9f : _tw * 0.31f, "FailRing");
                 var rt = (RectTransform)ring.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.anchoredPosition = CellPos(fail.Value);
@@ -319,7 +362,7 @@ namespace MinikFabrika.Game
             _pointer.anchoredPosition = CellPos(p.Value);
             for (int i = 0; i < 2; i++)
             {
-                var ring = Ui.Image(_pointer, Art.Ring, _tw * 0.9f, _tw * 0.45f, "Ring");
+                var ring = Ui.Image(_pointer, Art.Ring, Flat ? _c * 1.1f : _tw * 0.9f, Flat ? _c * 1.1f : _tw * 0.45f, "Ring");
                 ((RectTransform)ring.transform).anchoredPosition = Vector2.zero;
                 var r = ring; float delay = i * 0.6f;
                 Loop(r, delay);
