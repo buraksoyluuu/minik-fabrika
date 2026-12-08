@@ -973,7 +973,7 @@ namespace MinikFabrika.Game
             var toys = p.ShopToys.OrderBy(x => x).ToList();
             if (toys.Count == 0)
             {
-                var t = Ui.Label(root, Loc.T("shop.playroom_empty"), (int)(20 * k), Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                var t = Ui.Label(root, Loc.T("shop.playroom_empty"), (int)(20 * k), th == "uzay" ? Theme.Hex("E6E2F5") : Theme.InkSoft, TextAnchor.MiddleCenter, true);
                 ((RectTransform)t.transform).Place(x0 + 30 * k, 420 * k, 330 * k, 160 * k);
             }
             float floorY = (Hd - 150) * k;
