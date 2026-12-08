@@ -450,5 +450,8 @@
  "push.mode3": "Mañana + mediodía + tarde",
  "push.on": "Recordatorios activados",
  "push.off": "Recordatorios desactivados",
- "push.setting": "Recordatorios"
+ "push.setting": "Recordatorios",
+ "shop.step_paint_red": "¡Mójalo en pintura roja!",
+ "shop.step_paint_blue": "¡Mójalo en pintura azul!",
+ "shop.step_paint_yellow": "¡Mójalo en pintura amarilla!"
 }

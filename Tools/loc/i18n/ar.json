@@ -455,5 +455,8 @@
  "push.mode3": "صباحًا + ظهرًا + مساءً",
  "push.on": "تم تشغيل التذكيرات",
  "push.off": "التذكيرات متوقفة",
- "push.setting": "التذكيرات"
+ "push.setting": "التذكيرات",
+ "shop.step_paint_red": "اغمسها في الطلاء الأحمر!",
+ "shop.step_paint_blue": "اغمسها في الطلاء الأزرق!",
+ "shop.step_paint_yellow": "اغمسها في الطلاء الأصفر!"
 }

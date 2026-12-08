@@ -455,5 +455,8 @@
  "push.mode3": "Morgens + mittags + abends",
  "push.on": "Erinnerungen an",
  "push.off": "Erinnerungen aus",
- "push.setting": "Erinnerungen"
+ "push.setting": "Erinnerungen",
+ "shop.step_paint_red": "Tauch es in rote Farbe!",
+ "shop.step_paint_blue": "Tauch es in blaue Farbe!",
+ "shop.step_paint_yellow": "Tauch es in gelbe Farbe!"
 }

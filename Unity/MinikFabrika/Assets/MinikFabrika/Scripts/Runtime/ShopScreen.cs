@@ -506,6 +506,10 @@ namespace MinikFabrika.Game
             {
                 string before = _color;
                 _color = bucket == "su" ? "none" : Dukkan.Paint(_color, bucket, Dukkan.Mixing(_day));
+                // yanlış renge batırdı (ör. kırmızı istenirken mavi): teslimi beklemeden doğru kova parlar, Vida rengi söyler
+                var want = WantColor();
+                if (want != null && bucket != "su" && _color != want && Dukkan.Primary.Contains(want) && !Dukkan.Mixing(_day))
+                    Fx.To(_stage, 0.5f, Ease.Linear, _ => { }, () => { if (!Closed && !_busy) Advise(true, true); }, 0, "wrongpaint");
                 if (bucket == "su") SetShiny(false);
                 _piece.sprite = Art.Part(_shape, _color);
                 Audio.Play(bucket == "su" ? "piece_return" : "painter", 0.8f); Haptic.Light();
@@ -772,7 +776,7 @@ namespace MinikFabrika.Game
             if (!shapeOk) return ("cut:" + cut, "shop.step_cut");
             if (_color != color)
             {
-                if (_color == "none") { string first = Dukkan.Primary.Contains(color) ? color : Parts(color).a; return ("paint:" + first, Dukkan.Primary.Contains(color) ? "shop.step_paint" : "shop.step_mix"); }
+                if (_color == "none") { string first = Dukkan.Primary.Contains(color) ? color : Parts(color).a; return ("paint:" + first, Dukkan.Primary.Contains(color) ? "shop.step_paint_" + color : "shop.step_mix"); }
                 if (!Dukkan.Primary.Contains(color))
                 {
                     var (a, b) = Parts(color);
@@ -780,11 +784,18 @@ namespace MinikFabrika.Game
                     if (_color == b) return ("paint:" + a, "shop.step_mix");
                 }
                 // renk tuttu ama karışmıyor (ör. turuncu varken mor isteniyor): yeni parçayla baştan
-                return Dukkan.Primary.Contains(color) ? ("paint:" + color, "shop.step_paint") : ("reset", "shop.step_reset");
+                return Dukkan.Primary.Contains(color) ? ("paint:" + color, "shop.step_paint_" + color) : ("reset", "shop.step_reset");
             }
             if (shape == "araba" && _shape != "araba") return ("wheel", "shop.step_wheel");
             if (Dukkan.Shiny(_order[i]) && !_shiny) return ("glitter", "shop.step_glitter");
             return ("customer", "shop.step_give");
+        }
+
+        /// <summary>Sıradaki oyuncağın istenen rengi (yoksa null).</summary>
+        private string WantColor()
+        {
+            int i = _done.FindIndex(d => !d);
+            return i < 0 ? null : Atolye.Split(Dukkan.Base(_order[i])).Item2;
         }
 
         private static (string a, string b) Parts(string mixed) =>
@@ -883,7 +894,19 @@ namespace MinikFabrika.Game
                 var next = Art.Get($"musteri/{Dukkan.Customer(day + 1, 0)}_mutlu");
                 var ic = Ui.Icon(trow, next, 300); Fx.Breathe(ic.transform, 0.04f, 1.2f);
             }
-            // ×2 jeton: reklamsız alanlara bedava, diğerlerine isteğe bağlı ödüllü reklamla
+            // Yeni gün: ilk ve en büyük düğme (çocuk reklama yanlışlıkla basmasın)
+            var go = Ui.Button(card, Loc.T("shop.next_day"), () =>
+            {
+                Audio.Duck(false); App.Nav.Close(card);
+                Ads.Interstitial("day_end", day, () =>
+                {
+                    if (BreakRules.Due(P)) { BreakRules.StartRest(P, App.Config, App.Now); App.Save(); App.Nav.Show(new BreakScreen()); return; }
+                    App.Nav.Show(new ShopScreen());
+                });
+            }, Theme.Teal, Color.white, -1, 160, 58, Art.Icon("play"));
+            go.GetComponentInChildren<Text>().color = Color.white;
+            Fx.Breathe(go.transform, 0.04f, 1.1f);
+            // ×2 jeton: reklamsız alanlara bedava, diğerlerine isteğe bağlı ödüllü reklamla — küçük, ikinci sırada
             if (bonus > 0 && (Ads.RewardReady || (Ads.Enabled && Ads.Off)))
             {
                 Button dbl = null;
@@ -900,20 +923,8 @@ namespace MinikFabrika.Game
                     }
                     if (Ads.Off) Give();
                     else Ads.Rewarded("day_double", ok => { if (ok) Give(); else if (dbl != null) dbl.interactable = true; });
-                }, Theme.Yellow, Theme.Ink, -1, 130, 50, Art.Icon(Ads.Off ? "coin" : "ad_reward"));
-                Fx.Breathe(dbl.transform, 0.05f, 0.9f);
+                }, Theme.Panel, Theme.Ink, -1, 100, 40, Art.Icon(Ads.Off ? "coin" : "ad_reward"));
             }
-            var go = Ui.Button(card, Loc.T("shop.next_day"), () =>
-            {
-                Audio.Duck(false); App.Nav.Close(card);
-                Ads.Interstitial("day_end", day, () =>
-                {
-                    if (BreakRules.Due(P)) { BreakRules.StartRest(P, App.Config, App.Now); App.Save(); App.Nav.Show(new BreakScreen()); return; }
-                    App.Nav.Show(new ShopScreen());
-                });
-            }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
-            go.GetComponentInChildren<Text>().color = Color.white;
-            Fx.Breathe(go.transform, 0.04f, 1.1f);
             var row2 = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
             Ui.Button(row2, Loc.T("shop.playroom"), () => { Audio.Duck(false); App.Nav.Close(card); App.Nav.Show(new PlayroomScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Get("dukkan/oyun_odasi"));
             Ui.Button(row2, Loc.T("shop.home"), () => { Audio.Duck(false); App.Nav.Close(card); App.Nav.Show(new HomeScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Icon("home"));
@@ -1015,6 +1026,7 @@ namespace MinikFabrika.Game
             sb.Place(x0 + 20 * k, 68 * k, 350 * k, 48 * k);
             _score = Ui.Pill(sb, Art.Icon("star"), "0", 110 * k, 46 * k);
             _best = Ui.Pill(sb, Art.Icon("trophy"), p.PlayBest.ToString(), 100 * k, 46 * k);
+            if (p.Little) _best.transform.parent.gameObject.SetActive(false);   // 5–6 yaş: tek sayı (puan)
             var gbox = Ui.Box(root, "Goal", Theme.Panel, 0, 0, Art.Pill); Ui.InkLine(gbox, 3);
             ((RectTransform)gbox.transform).Place(x0 + 40 * k, 124 * k, 310 * k, 52 * k);
             var gfill = Ui.Box(gbox.transform, "Fill", Theme.A(Theme.Yellow, 0.9f), 0, 0, Art.Pill);
@@ -1043,6 +1055,7 @@ namespace MinikFabrika.Game
             b.Ceiling = -TopLimit * k;
             b.WallHit = side => Wall(b, side);
             b.Released = OnReleased;
+            if (_vida != null) { b.BlockX = _vida.anchoredPosition.x - 62 * k; b.BlockTop = _vida.anchoredPosition.y + 70 * k; }
             ToyBody.All.Add(b);
             if (_pile != null) rt.SetSiblingIndex(_pile.GetSiblingIndex());
             return b;
@@ -1182,7 +1195,16 @@ namespace MinikFabrika.Game
             var p = App.Profile;
             if (_points > p.PlayBest) { p.PlayBest = _points; _best.text = _points.ToString(); }
             int due = _points / 10;
-            while (_coinsGiven < due && p.PlayCoins < CoinsPerDay) { _coinsGiven++; p.PlayCoins++; p.Coins++; App.Nav.Toast("+1 " + Loc.T("play.coin"), 1.0f); Audio.Play("coins", 0.6f); }
+            while (_coinsGiven < due && p.PlayCoins < CoinsPerDay)
+            {
+                _coinsGiven++; p.PlayCoins++; p.Coins++; Audio.Play("coins", 0.6f);
+                // alt bildirim yerine: puanın yanında küçük "+1" jeton yukarı uçar (oyuncakların üstünü kapatmaz)
+                var cp = (RectTransform)_score.transform.parent;
+                var ic = Ui.Icon(cp, Art.Icon("coin"), 34 * k); var irt = (RectTransform)ic.transform;
+                irt.anchorMin = irt.anchorMax = new Vector2(1, 0.5f); irt.anchoredPosition = new Vector2(10 * k, 0);
+                Fx.Move(irt, irt.anchoredPosition, irt.anchoredPosition + new Vector2(0, 60 * k), 0.8f, Ease.OutCubic);
+                Fx.Scale(irt, 1f, 0f, 0.3f, Ease.InQuad, 0.6f, () => { if (irt != null) UnityEngine.Object.Destroy(irt.gameObject); });
+            }
             if (_coinsGiven < due) _coinsGiven = due;
         }
 
@@ -1384,6 +1406,8 @@ namespace MinikFabrika.Game
         /// <summary>Sepetten zıplayarak çıkar (yana ve yukarı).</summary>
         /// <summary>Süper oyuncak: sepette 2 kat puan.</summary>
         public bool Super;
+        /// <summary>Vida'nın durduğu köşe: yerdeki oyuncak bu x'in sağına geçemez (Vida'nın önü boş kalır).</summary>
+        public float BlockX = -1, BlockTop;
         /// <summary>Sürükleme bitti (Vida'ya verme denetimi).</summary>
         public Action<ToyBody> Released;
         /// <summary>Vida'nın atışı: duvar puanı yok, sepet puanı var.</summary>
@@ -1419,6 +1443,7 @@ namespace MinikFabrika.Game
             if (p.x < _r) { if (_v.x < -700f && _wallCool <= 0) { _wallCool = 0.3f; WallHit?.Invoke(-1); } p.x = _r; _v.x = Mathf.Abs(_v.x) * 0.7f; }
             if (p.x > _w - _r) { if (_v.x > 700f && _wallCool <= 0) { _wallCool = 0.3f; WallHit?.Invoke(1); } p.x = _w - _r; _v.x = -Mathf.Abs(_v.x) * 0.7f; }
             if (p.y > Ceiling - _r) { p.y = Ceiling - _r; _v.y = -Mathf.Abs(_v.y) * 0.5f; }
+            if (BlockX > 0 && p.y < BlockTop && p.x > BlockX - _r) { p.x = BlockX - _r; _v.x = -Mathf.Abs(_v.x) * 0.5f; }
             // oyuncaklar üst üste binmez: yakın olanı yana iter
             foreach (var o in All)
             {
