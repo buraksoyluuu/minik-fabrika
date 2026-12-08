@@ -281,6 +281,7 @@ namespace MinikFabrika.Game
                 badge.raycastTarget = false;
                 var btn = item.gameObject.AddComponent<Button>(); btn.targetGraphic = item;
                 var kk = kind;
+                if (kind == HintKind() && _selected != kind) { item.color = Theme.Hex("FFE066"); Fx.Breathe(item.transform, 0.08f, 1.4f); Fx.Shimmer(item); }
                 btn.onClick.AddListener(() => { if (Running) return; if (Remaining(kk) <= 0) { Audio.Play("ui_locked"); return; } Audio.Play("piece_pick"); _selected = kk; RefreshTray(); });
                 var drag = item.gameObject.AddComponent<TrayDrag>();
                 drag.Begin = pos => { if (Running || Remaining(kk) <= 0) return false; _selected = kk; StartGhost(kk, pos); return true; };
@@ -294,9 +295,26 @@ namespace MinikFabrika.Game
             hold.Seconds = 0.8f; hold.OnHold = ClearBoard;
         }
 
-        private static Cell Sample(string kind) =>
+        private Cell Sample(string kind) =>
             kind == CellType.Belt ? Cell.Belt(0, 0, 'E') : kind == CellType.Corner ? Cell.Corner(0, 0, 'W', 'S')
-            : CellType.IsMachine(kind) ? Atolye.NewMachine(kind, 0, 0, 'E') : new Cell { T = kind };
+            : CellType.IsMachine(kind) ? MissionMachine(kind, 0, 0, 'E') : new Cell { T = kind };
+
+        /// <summary>Görevde makine, görevin istediği ayarla gelir (ör. "maviye boya" → mavi boyacı). Serbest atölyede varsayılan.</summary>
+        private Cell MissionMachine(string kind, int x, int y, char dir)
+        {
+            var c = Atolye.NewMachine(kind, x, y, dir);
+            var sol = _mission?.Solution.FirstOrDefault(m => m.T == kind);
+            if (sol != null) { c.Color = sol.Color; c.To = sol.To; }
+            return c;
+        }
+
+        /// <summary>Rehberli modda sıradaki parlayan karenin istediği parça türü (tepside parlar).</summary>
+        private string HintKind()
+        {
+            if (_mission == null || !Guided) return null;
+            var want = Rules.HintCell(_lv, AllPlaced);
+            return want.HasValue ? _lv.Solution.FirstOrDefault(c => c.P == want.Value)?.T : null;
+        }
 
         private bool Running => _run != null;
         private Cell PieceAt(Pos p) => _placed.FirstOrDefault(c => c.P == p);
@@ -330,6 +348,7 @@ namespace MinikFabrika.Game
                 if (want.HasValue && want.Value == p)
                 {
                     var sol = _lv.Solution.First(c => c.P == p).Clone();
+                    if (_selected != sol.T) { Audio.Play("ui_locked", 0.5f); Guide("atl.pick_glow", true); RefreshTray(); return; }
                     var old = PieceAt(p); if (old != null) _placed.Remove(old);
                     PushUndo(); _placed.Add(sol);
                     _userActed = true; Audio.Play("piece_place"); Haptic.Medium();
@@ -388,7 +407,7 @@ namespace MinikFabrika.Game
             var feed = FeedingSides(p);
             if (kind == CellType.Belt) c = Cell.Belt(p.X, p.Y, feed.Count > 0 ? Dirs.Opp(feed[0]) : 'E');
             else if (kind == CellType.Corner) { char i = feed.Count > 0 ? feed[0] : 'W'; c = Cell.Corner(p.X, p.Y, i, Dirs.Cw(i)); }
-            else if (CellType.IsMachine(kind)) c = Atolye.NewMachine(kind, p.X, p.Y, feed.Count > 0 ? Dirs.Opp(feed[0]) : 'E');
+            else if (CellType.IsMachine(kind)) c = MissionMachine(kind, p.X, p.Y, feed.Count > 0 ? Dirs.Opp(feed[0]) : 'E');
             else c = new Cell { X = p.X, Y = p.Y, T = kind };
             _placed.Add(c);
             _userActed = true; Audio.Play("piece_place"); Haptic.Medium();

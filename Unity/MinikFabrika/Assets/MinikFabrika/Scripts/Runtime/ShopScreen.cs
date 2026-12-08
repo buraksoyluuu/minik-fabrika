@@ -938,7 +938,7 @@ namespace MinikFabrika.Game
     public sealed class PlayroomScreen : UiScreen
     {
         private float k, x0, Hd;
-        private RectTransform _room, _basket, _fxLayer;
+        private RectTransform _room, _basket, _fxLayer, _pile;
         private Text _score, _best, _goalText;
         private Image _goalFill;
         private int _points, _coinsGiven, _inBasket, _goal = 5, _round = 1;
@@ -994,6 +994,8 @@ namespace MinikFabrika.Game
             }
 
             // sepet oyuncakların ÖNÜNDE: içine düşen oyuncak sepetin içinde kaybolur
+            // sepetteki oyuncak yığını: sepetin ARKASINDA, ağızdan başları görünür (sepet doldukça yükselir)
+            _pile = Ui.Rect(_room, "Pile"); _pile.anchorMin = _pile.anchorMax = new Vector2(0, 1); _pile.sizeDelta = Vector2.zero;
             var bimg = Ui.Image(_room, Art.Get("dukkan/sepet"), BasketW * k, BasketW * 0.75f * k, "Basket");
             _basket = (RectTransform)bimg.transform; _basket.anchorMin = _basket.anchorMax = new Vector2(0, 1); _basket.pivot = new Vector2(0.5f, 0.5f);
             PlaceBasket();
@@ -1066,7 +1068,11 @@ namespace MinikFabrika.Game
             ((RectTransform)_goalFill.transform).anchorMax = new Vector2(f, 1);
         }
 
-        private void PlaceBasket() => _basket.anchoredPosition = new Vector2(x0 + (50 + _basketX * 290) * k, -BasketY * k);
+        private void PlaceBasket()
+        {
+            _basket.anchoredPosition = new Vector2(x0 + (50 + _basketX * 290) * k, -BasketY * k);
+            if (_pile != null) _pile.anchoredPosition = _basket.anchoredPosition;
+        }
 
         private void Leave()
         {
@@ -1109,34 +1115,73 @@ namespace MinikFabrika.Game
             Fx.To(holder, 1.2f, Ease.Linear, _ => { }, () => { if (holder != null) UnityEngine.Object.Destroy(holder.gameObject); });
         }
 
-        /// <summary>Sepete girdi: oyuncak ağızdan içine kayar ve kaybolur, sepet zıplar, "+3" ve parıltı; sonra oyuncak sepetten fırlar.</summary>
+        /// <summary>Sepete girdi: oyuncak ağızdan içine kayar ve sepette KALIR (yığında başı görünür), sepet zıplar, "+3";
+        /// birazdan oyuncağın kopyası rafta yeniden belirir — sepetten geri düşmez, karışıklık olmaz.</summary>
         private void Scored(ToyBody b)
         {
             b.Frozen = true;
             var rt = (RectTransform)b.transform;
-            var mouth = _basket.anchoredPosition + new Vector2(0, _basket.sizeDelta.y * 0.25f);
-            var inside = _basket.anchoredPosition - new Vector2(0, _basket.sizeDelta.y * 0.15f);
-            rt.SetSiblingIndex(_basket.GetSiblingIndex());   // sepetin arkasına geç: içine düşer gibi görünür
+            var sprite = b.GetComponent<Image>()?.sprite;
+            var mouth = _basket.anchoredPosition + new Vector2(0, _basket.sizeDelta.y * 0.3f);
+            var inside = _basket.anchoredPosition - new Vector2(0, _basket.sizeDelta.y * 0.1f);
+            rt.SetSiblingIndex(_pile.GetSiblingIndex());   // sepetin arkasına geç: içine düşer
             Fx.Move(rt, rt.anchoredPosition, mouth, 0.08f, Ease.OutQuad, 0, () =>
-                Fx.Move(rt, mouth, inside, 0.22f, Ease.InQuad, 0, null));
-            Fx.Scale(rt, 1f, 0.7f, 0.3f, Ease.InQuad);
-            Fx.Pop(_basket, 1.22f, 0.35f, 0.25f);
+                Fx.Move(rt, mouth, inside, 0.2f, Ease.InQuad, 0, () =>
+                {
+                    if (rt == null || Closed) return;
+                    rt.localScale = Vector3.zero;   // gizli: sepette
+                    AddToPile(sprite);
+                }));
+            Fx.Scale(rt, 1f, 0.55f, 0.28f, Ease.InQuad);
+            Fx.Pop(_basket, 1.22f, 0.35f, 0.2f);
             Audio.Play("box_in", 0.9f); Audio.Play("success", 0.6f); Haptic.Success();
             Fx.Sparkles(_fxLayer, new Vector2(0, _basket.sizeDelta.y * 0.3f), 12, Theme.Yellow, 130 * k);
             Fx.Confetti(_fxLayer, new Vector2(0, _basket.sizeDelta.y * 0.3f), 18, 0.7f);
             Float(_fxLayer, "+3", new Vector2(0, _basket.sizeDelta.y * 0.6f), 44, Theme.YellowDark);
             Add(3);
             _inBasket++;
-            if (_inBasket >= _goal) RoundDone(); else DrawGoal();
-            // 0.7 sn sonra sepetten fırlar (oyun sürer)
-            float side = rt.anchoredPosition.x < App.Width / 2 ? 1f : -1f;
-            Fx.To(rt, 0.7f, Ease.Linear, _ => { }, () =>
+            bool done = _inBasket >= _goal;
+            if (!done) DrawGoal();
+            // 1.2 sn sonra oyuncak, sepetten uzakta yerde yeniden belirir
+            Fx.To(rt, 1.2f, Ease.Linear, _ => { }, () =>
             {
                 if (rt == null || Closed) return;
-                rt.SetAsLastSibling(); _basket.SetAsLastSibling();
-                b.PopOut(_basket.anchoredPosition + new Vector2(0, _basket.sizeDelta.y * 0.5f), side);
+                float bx = _basket.anchoredPosition.x;
+                float x = bx < App.Width / 2 ? App.Width * UnityEngine.Random.Range(0.62f, 0.88f) : App.Width * UnityEngine.Random.Range(0.12f, 0.38f);
+                rt.SetAsFirstSibling();
+                b.Respawn(x);
                 _prevY[b] = b.Pos.y;
             }, 0, "out");
+            if (done) Fx.To(_basket, 0.45f, Ease.Linear, _ => { }, RoundDone, 0, "round");
+        }
+
+        private readonly List<RectTransform> _pileItems = new List<RectTransform>();
+        private void AddToPile(Sprite sp)
+        {
+            if (sp == null || _pile == null) return;
+            int n = _pileItems.Count;
+            float sz = 52 * k, w = BasketW * k;
+            var img = Ui.Image(_pile, sp, sz, sz, "P" + n); img.raycastTarget = false;
+            var rt = (RectTransform)img.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            int row = n / 4, col = n % 4;
+            var at = new Vector2((col - 1.5f) * w * 0.17f + (row % 2) * w * 0.08f, _basket.sizeDelta.y * (0.2f + 0.07f * Mathf.Min(row, 2)));
+            rt.anchoredPosition = at; rt.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(-25f, 25f));
+            Fx.PopIn(rt, 0.25f);
+            _pileItems.Add(rt);
+        }
+
+        /// <summary>Tur bitti: sepet boşalır (oyuncaklar yıldız olup uçar).</summary>
+        private void EmptyPile()
+        {
+            foreach (var it in _pileItems)
+            {
+                if (it == null) continue;
+                var r = it;
+                Fx.Move(r, r.anchoredPosition, r.anchoredPosition + new Vector2(UnityEngine.Random.Range(-60f, 60f) * k, 220 * k), 0.4f, Ease.OutQuad);
+                Fx.Scale(r, 1f, 0f, 0.4f, Ease.InQuad, 0, () => { if (r != null) UnityEngine.Object.Destroy(r.gameObject); });
+            }
+            _pileItems.Clear();
+            Fx.Sparkles(_fxLayer, new Vector2(0, _basket.sizeDelta.y * 0.4f), 20, Theme.Yellow, 200 * k);
         }
 
         /// <summary>Hedef tamam: kutlama + 2 jeton, sepet kaymaya başlar / hızlanır, hedef büyür.</summary>
@@ -1149,6 +1194,7 @@ namespace MinikFabrika.Game
             if (bonus > 0) { p.PlayCoins += bonus; p.Coins += bonus; }
             App.Nav.Toast(Loc.F("play.round_done", ("n", _round)) + (bonus > 0 ? $"  +{bonus} " + Loc.T("play.coin") : ""), 2f);
             Speech.Say(Loc.T("play.round_say"));
+            EmptyPile();
             _round++; _inBasket = 0; _goal = Mathf.Min(10, _goal + 2);
             DrawGoal(); App.Save();
         }
@@ -1200,6 +1246,8 @@ namespace MinikFabrika.Game
         /// <summary>Sepetten düşer gibi: yeni yerde, hafif aşağı hızla.</summary>
         public void Drop(Vector2 at) { _rt.anchoredPosition = at; _v = new Vector2(UnityEngine.Random.Range(-200f, 200f), -200f); Fx.PopIn(transform, 0.25f); }
         /// <summary>Sepetten zıplayarak çıkar (yana ve yukarı).</summary>
+        /// <summary>Sepete giren oyuncak yerde yeniden belirir (sepetten geri düşmez).</summary>
+        public void Respawn(float x) { Frozen = false; _rt.anchoredPosition = new Vector2(x, -(_floorY - _r)); _rt.localScale = Vector3.one; _rt.localRotation = Quaternion.identity; _v = Vector2.zero; ThrownAt = -10f; Fx.PopIn(transform, 0.35f); }
         public void PopOut(Vector2 at, float side) { Frozen = false; _rt.anchoredPosition = at; _rt.localScale = Vector3.one; _v = new Vector2(side * 520f, 1300f); ThrownAt = -10f; }
 
         public void Init(RectTransform room, string shape, float radius, float width, float floorY, int note)

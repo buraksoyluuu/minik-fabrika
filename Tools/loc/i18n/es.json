@@ -348,7 +348,7 @@
  "atl.m.m3": "¡Pinta las pelotas de azul!",
  "atl.m.m4": "Haz bloques amarillos: primero corta, luego pinta.",
  "atl.m.m5": "Dos cajas: ¡lleva las pelotas rojas y azules a la cesta!",
- "atl.guided": "¡Hagámoslo juntos! Toca el cuadro que brilla y aparece la pieza.",
+ "atl.guided": "¡Hagámoslo juntos! Elige la pieza que brilla abajo y toca la casilla que brilla.",
  "atl.guided_start": "¡El camino está listo! Ahora pulsa el botón rojo Empezar.",
  "atl.tap_glow": "¡Toca el cuadro que brilla!",
  "atl.crate_fixed": "La caja ya está lista para esta tarea.",
@@ -413,5 +413,6 @@
  "gift.open": "Abrir por {n} monedas",
  "gift.got": "¡Un regalo nuevo!",
  "gift.got_shop": "Te espera en tu tienda.",
- "gift.got_theme": "Hay un tema nuevo en tu sala de juegos."
+ "gift.got_theme": "Hay un tema nuevo en tu sala de juegos.",
+ "atl.pick_glow": "¡Primero elige la pieza que brilla abajo!"
 }

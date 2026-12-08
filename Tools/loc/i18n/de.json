@@ -353,7 +353,7 @@
  "atl.m.m3": "Male die Bälle blau an!",
  "atl.m.m4": "Mach gelbe Blöcke: erst schneiden, dann malen!",
  "atl.m.m5": "Zwei Kisten: bring rote und blaue Bälle zum Korb!",
- "atl.guided": "Lass es uns zusammen machen! Tippe auf das leuchtende Feld, dann kommt das Teil.",
+ "atl.guided": "Machen wir es zusammen! Wähle unten das leuchtende Teil und tippe dann auf das leuchtende Feld.",
  "atl.guided_start": "Der Weg ist fertig! Drück jetzt auf das rote Start.",
  "atl.tap_glow": "Tippe auf das leuchtende Feld!",
  "atl.crate_fixed": "Die Kiste ist für diese Aufgabe schon fertig.",
@@ -418,5 +418,6 @@
  "gift.open": "Für {n} Münzen öffnen",
  "gift.got": "Ein neues Geschenk!",
  "gift.got_shop": "Es wartet in deinem Laden.",
- "gift.got_theme": "In deinem Spielzimmer gibt es ein neues Thema."
+ "gift.got_theme": "In deinem Spielzimmer gibt es ein neues Thema.",
+ "atl.pick_glow": "Wähle zuerst unten das leuchtende Teil!"
 }
