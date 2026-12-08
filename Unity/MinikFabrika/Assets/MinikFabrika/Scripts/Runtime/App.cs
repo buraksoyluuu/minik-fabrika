@@ -97,6 +97,7 @@ namespace MinikFabrika.Game
             }
 #endif
             GoHome(first: true);
+            Notify.Reschedule(this);
             if (SaveWasRecovered) States.Show(this, "save_recovered", null);
         }
 
@@ -186,6 +187,7 @@ namespace MinikFabrika.Game
             if (Profile == null) return;
             (Nav?.Current as PlanScreen)?.CancelRun();
             Save();
+            Notify.Reschedule(this);   // son ilerlemeye göre Vida'nın çağrıları
         }
 
         private void OnApplicationQuit() { if (Profile != null) Save(); }

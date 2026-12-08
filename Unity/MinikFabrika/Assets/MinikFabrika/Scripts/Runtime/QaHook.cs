@@ -79,6 +79,8 @@ namespace MinikFabrika.Game
                     case "pin": p.ParentPin = ParentPinGate.Hash(v, p.InstallId); break;
                     case "mixed": p.ShopMixed = int.Parse(v); break;
                     case "shopowned": foreach (var t in v.Split(',')) p.ShopOwned.Add(t); break;
+                    case "playrounds": p.PlayRounds = int.Parse(v); break;
+                    case "super": foreach (var t in v.Split(',')) p.PlaySuper.Add(t); break;
                     case "wsstage": p.WorkshopStage = int.Parse(v); break;
                     case "ws": { var ab = v.Split(','); p.WorkshopA = ab[0]; p.WorkshopB = ab.Length > 1 ? ab[1] : ""; break; }
                     case "wsdraft":
@@ -118,6 +120,8 @@ namespace MinikFabrika.Game
                 case "home": app.Nav.Show(new HomeScreen()); break;
                 case "gohome": app.GoHome(); break;
                 case "offer": app.Nav.Show(new HomeScreen()); Offer.Open(app); break;
+                case "remind": app.Nav.Show(new HomeScreen()); Notify.Choose(app); break;
+                case "pushask": app.Nav.Show(new HomeScreen()); Notify.MaybeAsk(app); break;
                 case "gift": app.Nav.Show(new HomeScreen()); GiftBox.Open(app); break;
                 case "updatehard": app.Nav.Show(new UpdateRequiredScreen()); break;
                 case "gate": app.Nav.Show(new HomeScreen()); ParentGateModal.Open(app, () => app.Nav.Show(new ParentScreen())); break;

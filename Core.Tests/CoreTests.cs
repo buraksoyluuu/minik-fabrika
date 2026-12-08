@@ -529,6 +529,30 @@ namespace MinikFabrika.Core.Tests
             Assert.True(foxes > 5 && frogs > 5 && green * 2 > frogs, $"kurbağa yeşil sever: {green}/{frogs}");
         }
     
+        [Test("PLAY-01")]
+        public static void SuperOyuncak_JetonlaAlinir_KupaKaydedilir()
+        {
+            var p = new Profile { Coins = 70 };
+            Assert.True(p.BuySuper("roket") && p.Coins == 10, "roket 60 jeton");
+            Assert.True(!p.BuySuper("roket") && !p.BuySuper("robot"), "tekrar yok, jeton yetmez");
+            p.PlayRounds = 11;
+            var q = Profile.FromJson(p.ToJson());
+            Assert.True(q.PlaySuper.Contains("roket") && q.PlayCups == 2, "kayıt");
+        }
+
+        [Test("PUSH-01")]
+        public static void Hatirlatma_GeceYok_HaftaIciOgleYok_BesGunleSinirli()
+        {
+            var p = new Profile();
+            var now = new DateTime(2026, 12, 7, 9, 0, 0);   // pazartesi
+            Assert.True(Reminders.Plan(p, 0, now).Count == 0, "kapalıyken plan boş");
+            var plan = Reminders.Plan(p, 3, now);
+            Assert.True(plan.All(n => n.At.Hour >= 8 && n.At.Hour <= 19), "gece hatırlatma yok");
+            Assert.True(plan.All(n => n.At.Hour != 12 || n.At.DayOfWeek == DayOfWeek.Saturday || n.At.DayOfWeek == DayOfWeek.Sunday), "hafta içi öğle yok");
+            Assert.True(plan.All(n => n.At > now.AddHours(3) && n.At < now.AddDays(Reminders.Days + 1)), "3 saat içinde değil, 5 günü geçmez");
+            Assert.True(plan.First().Key.StartsWith("push.k1"), "1. kattaki çocuğa Oyuncakçı hikâyesi");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

@@ -29,6 +29,10 @@ namespace MinikFabrika.Core
         public static int StarGoal(int f) => Floor(f).count * 2;
         public const int StarGateCoins = 40;
         /// <summary>Oyun odası temaları: kimlik, jeton bedeli (oda = varsayılan, ücretsiz).</summary>
+        /// <summary>Oyun odası süper oyuncakları (yalnız kazanılan jetonla): sepette 2 kat puan, Vida onlarla özel oynar.</summary>
+        public static readonly (string id, int cost)[] SuperToys = { ("roket", 60), ("robot", 90), ("gokkusagi", 120) };
+        /// <summary>Kupa: oyun odasında her 5 tur bir kupa; kupa arttıkça sepet hızlı kayar, ağzı daralır.</summary>
+        public const int RoundsPerCup = 5;
         public static readonly (string id, int cost)[] PlayThemes = { ("oda", 0), ("orman", 40), ("deniz", 60), ("uzay", 80) };
 
         public static readonly ToySet ToyShop = new ToySet

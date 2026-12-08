@@ -84,6 +84,7 @@ namespace MinikFabrika.Game
             bottom.Place(x0 + 20 * k, (Hd - 80) * k, 350 * k, 56 * k);
             Ui.IconButton(bottom, Art.Icon("gear"), Loc.T("factory.settings"), () => App.Nav.Show(new SettingsScreen()), 52 * k);
             Ui.IconButton(bottom, Art.Icon("key"), Loc.T("factory.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), 52 * k);
+            Fx.To(root, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) Notify.MaybeAsk(App); }, 0, "remind");
         }
 
         public override bool OnBack() => false;
@@ -124,7 +125,8 @@ namespace MinikFabrika.Game
             Ui.Label(card, Loc.T("gift.title"), 60, Theme.Ink, TextAnchor.MiddleCenter, true);
             Ui.Label(card, free ? Loc.T("gift.free") : Loc.T("gift.inside"), 40, Theme.InkSoft, TextAnchor.MiddleCenter);
             var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
-            foreach (var key in pool) Ui.Icon(row, Sprite(key), 90);
+            foreach (var key in pool.Take(6)) Ui.Icon(row, Sprite(key), 100);   // taşmasın: ilk 6 + kalan sayısı
+            if (pool.Count > 6) Ui.Label(row, "+" + (pool.Count - 6), 44, Theme.InkSoft, TextAnchor.MiddleCenter, true);
             Analytics.Track("gift_view", ("free", free ? 1 : 0), ("left", pool.Count));
             var label = free ? Loc.T("gift.open_free") : Loc.F("gift.open", ("n", Gift.Cost));
             var b = Ui.Button(card, label, () =>

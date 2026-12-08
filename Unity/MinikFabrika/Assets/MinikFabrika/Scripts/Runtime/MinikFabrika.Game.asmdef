@@ -1,9 +1,24 @@
 {
     "name": "MinikFabrika.Game",
     "rootNamespace": "MinikFabrika.Game",
-    "references": [ "MinikFabrika.Core", "UnityEngine.Purchasing", "UnityEngine.Purchasing.Stores" ],
+    "references": [
+        "MinikFabrika.Core",
+        "UnityEngine.Purchasing",
+        "UnityEngine.Purchasing.Stores",
+        "Unity.Notifications.Android",
+        "Unity.Notifications.iOS"
+    ],
     "versionDefines": [
-        { "name": "com.unity.purchasing", "expression": "4.0.0", "define": "MF_IAP" }
+        {
+            "name": "com.unity.purchasing",
+            "expression": "4.0.0",
+            "define": "MF_IAP"
+        },
+        {
+            "name": "com.unity.mobile.notifications",
+            "expression": "2.0.0",
+            "define": "MF_NOTIF"
+        }
     ],
     "autoReferenced": true
 }

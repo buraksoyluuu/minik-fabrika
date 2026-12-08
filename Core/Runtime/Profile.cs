@@ -18,6 +18,8 @@ namespace MinikFabrika.Core
         public int BreakMinutes = 20;
         public string Lang = "";          // boş = cihaz dili
         public bool? ShareEnabled;        // null = yaşa göre varsayılan
+        public int Remind = -1;           // hatırlatma: -1 sorulmadı, 0 kapalı, 1 akşam, 2 sabah+akşam, 3 +öğle (hafta sonu)
+        public string RemindAsked = "";   // ebeveyne en son sorulan gün
     }
 
     /// <summary>Bir bölüm bitince oyuncuya gösterilecek her şey.</summary>
@@ -74,6 +76,8 @@ namespace MinikFabrika.Core
         public HashSet<int> StarGates = new HashSet<int>();
         /// <summary>Oyun odası teması ve sahip olunan temalar.</summary>
         public string PlayTheme = "oda"; public HashSet<string> PlayThemes = new HashSet<string> { "oda" };
+        public HashSet<string> PlaySuper = new HashSet<string>(); public int PlayRounds;
+        public int PlayCups => PlayRounds / Catalog.RoundsPerCup;
         /// <summary>Ebeveyn şifresi: yalnız tuzlu özet saklanır (boşsa şifre yok).</summary>
         public string ParentPin = "";
         /// <summary>Hediye kutusu: son bedava (haftalık) kutunun hafta anahtarı ve açılan kutu sayısı.</summary>
@@ -142,6 +146,13 @@ namespace MinikFabrika.Core
         }
 
         // ---- Oyun odası temaları ----
+        public bool BuySuper(string id)
+        {
+            var t = Catalog.SuperToys.FirstOrDefault(x => x.id == id);
+            if (t.id == null || PlaySuper.Contains(id) || Coins < t.cost) return false;
+            Coins -= t.cost; PlaySuper.Add(id); return true;
+        }
+
         public bool BuyTheme(string id)
         {
             var t = Catalog.PlayThemes.FirstOrDefault(x => x.id == id);
@@ -260,7 +271,7 @@ namespace MinikFabrika.Core
                 {
                     ["music"] = s.Music, ["sfx"] = s.Sfx, ["voice"] = s.Voice, ["patterns"] = s.Patterns, ["speed2x"] = s.Speed2x,
                     ["breakOn"] = s.BreakEnabled, ["breakMin"] = s.BreakMinutes, ["lang"] = s.Lang,
-                    ["share"] = s.ShareEnabled.HasValue ? (object)s.ShareEnabled.Value : null,
+                    ["share"] = s.ShareEnabled.HasValue ? (object)s.ShareEnabled.Value : null, ["remind"] = s.Remind, ["remindAsked"] = s.RemindAsked,
                 },
                 ["session"] = new Dictionary<string, object> { ["playedSec"] = PlayedSec, ["restUntil"] = RestUntilUnix },
                 ["club"] = Club, ["noAds"] = NoAds, ["full"] = Full, ["installId"] = InstallId,
@@ -268,7 +279,7 @@ namespace MinikFabrika.Core
                 ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["floor"] = Floor, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
                 ["crate"] = Crate.ToDictionary(k => k.Key, k => (object)k.Value), ["starGates"] = StarGates.OrderBy(x => x).Cast<object>().ToList(),
-                ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(),
+                ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(), ["playSuper"] = PlaySuper.OrderBy(x => x).Cast<object>().ToList(), ["playRounds"] = PlayRounds,
             };
         }
 
@@ -305,6 +316,8 @@ namespace MinikFabrika.Core
                 foreach (var g in sgl) p.StarGates.Add(I(g));
             if (j.TryGetValue("playTheme", out var pt) && pt is string pts) p.PlayTheme = pts;
             foreach (var t in Set("playThemes")) p.PlayThemes.Add(t);
+            foreach (var t in Set("playSuper")) p.PlaySuper.Add(t);
+            p.PlayRounds = I(j.TryGetValue("playRounds", out var prn) ? prn : 0);
             if (!p.PlayThemes.Contains(p.PlayTheme)) p.PlayTheme = "oda";
             if (j.TryGetValue("levels", out var lv) && lv is Dictionary<string, object> lvd)
                 foreach (var kv in lvd)
@@ -327,6 +340,8 @@ namespace MinikFabrika.Core
                     BreakMinutes = sd.TryGetValue("breakMin", out var bm) ? I(bm) : 20,
                     Lang = sd.TryGetValue("lang", out var lg) ? lg as string ?? "" : "",
                     ShareEnabled = sd.TryGetValue("share", out var sh) && sh is bool shb ? shb : (bool?)null,
+                    Remind = sd.TryGetValue("remind", out var rm) ? I(rm) : -1,
+                    RemindAsked = sd.TryGetValue("remindAsked", out var ra) ? ra as string ?? "" : "",
                 };
             }
             if (j.TryGetValue("session", out var se) && se is Dictionary<string, object> sed)

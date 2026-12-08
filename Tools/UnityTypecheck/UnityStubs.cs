@@ -122,6 +122,7 @@ namespace UnityEngine
         public const float Deg2Rad = 0.0174533f; public static float MoveTowards(float a, float b, float d) => b;
         public static float PerlinNoise(float x, float y) => 0; public static float Exp(float x) => 0; public static int CeilToInt(float f) => 0;
         public static float Clamp01(float v) => v; public static int FloorToInt(float f) => 0; public static float Floor(float f) => 0; public static float Ceil(float f) => 0; public static float Min(float a, float b) => a; public static int Min(int a, int b) => a;
+        public static float Sqrt(float f) => (float)System.Math.Sqrt(f);
         public static float Max(float a, float b) => a; public static int Max(int a, int b) => a; public static int RoundToInt(float f) => 0;
         public static float Clamp(float v, float a, float b) => v;
         public static int Clamp(int v, int a, int b) => v;

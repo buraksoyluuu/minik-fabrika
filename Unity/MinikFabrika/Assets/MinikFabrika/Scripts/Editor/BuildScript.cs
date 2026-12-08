@@ -74,11 +74,31 @@ namespace MinikFabrika.EditorTools
             PlayerSettings.iOS.appleDeveloperTeamID = string.IsNullOrEmpty(team) ? "3UTU4G8NGA" : team;
 
             ConfigureAds();
+            ConfigureNotifications();
             SetActiveInputHandlingBoth();
             SetIcon();
             EnsureScene();
             AssetDatabase.SaveAssets();
             Debug.Log("[MF] Proje ayarları uygulandı");
+        }
+
+        /// <summary>
+        /// Bildirim izni açılışta İSTENMEZ (çocuk uygulaması): yalnız ebeveyn kapısından sonra kod içinden istenir.
+        /// Paket ayar sınıfı iç/editör tipinde olduğundan yansıma ile; paket yoksa atlanır.
+        /// </summary>
+        private static void ConfigureNotifications()
+        {
+            foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
+            {
+                var t = asm.GetType("Unity.Notifications.NotificationSettings+iOSSettings");
+                var prop = t?.GetProperty("RequestAuthorizationOnAppLaunch", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                if (prop == null) continue;
+                prop.SetValue(null, false);
+                t.GetProperty("AddRemoteNotificationCapability", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.SetValue(null, false);
+                Debug.Log("[MF] Bildirim: açılışta izin isteme kapalı");
+                return;
+            }
+            Debug.LogWarning("[MF] Bildirim ayarı bulunamadı");
         }
 
         /// <summary>
