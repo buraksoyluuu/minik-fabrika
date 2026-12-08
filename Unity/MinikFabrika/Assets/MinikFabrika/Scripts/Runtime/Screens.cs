@@ -1094,7 +1094,13 @@ namespace MinikFabrika.Game
         public override void Build(RectTransform root)
         {
             Ui.Panel(root, "Bg", Theme.Sky);
-            States.Show(App, "update_required", () => ParentGateModal.Open(App, OpenStore));
+            // Kart kapanmaz: ebeveyn kapısından vazgeçilse de güncelleme ekranı kalır.
+            var card = App.Nav.Modal();
+            Ui.Icon(card, Art.Vida("mutlu"), 260);
+            Ui.Label(card, Loc.T("state.update_required.title"), 62, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("state.update_required.body"), 44, Theme.InkSoft, TextAnchor.MiddleCenter);
+            Ui.Button(card, Loc.T("state.update_required.cta"), () => ParentGateModal.Open(App, OpenStore));
+            Analytics.Track("update_hard_shown", ("version", Application.version));
         }
         public override bool OnBack() => true;
         /// <summary>İsteğe bağlı güncelleme: ana menüye dönüşte oturum başına bir kez, kapatılabilir.</summary>
@@ -1105,7 +1111,7 @@ namespace MinikFabrika.Game
             Ui.Label(card, Loc.T("state.update_optional.title"), 58, Theme.Ink, TextAnchor.MiddleCenter, true);
             Ui.Label(card, Loc.T("state.update_optional.body"), 42, Theme.InkSoft, TextAnchor.MiddleCenter);
             Ui.Button(card, Loc.T("state.update_required.cta"), () => { app.Nav.Close(card); ParentGateModal.Open(app, OpenStore); });
-            Ui.Button(card, Loc.T("state.update_optional.later"), () => app.Nav.Close(card));
+            Ui.Button(card, Loc.T("state.update_optional.later"), () => app.Nav.Close(card), Theme.Panel);
             Analytics.Track("update_soft_shown", ("version", Application.version));
         }
         public static void OpenStore()
