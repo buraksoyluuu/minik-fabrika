@@ -177,6 +177,8 @@ jobs:
           APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
           APPLE_DIST_CERT: ${{ secrets.APPLE_DIST_CERT }}
           APPLE_TEAM_ID: 3UTU4G8NGA
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "180"   # Intel runner'da Unity projesi yavaş açılır
+          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "6"
       - name: Yeni dağıtım sertifikası (yalnızca APPLE_DIST_CERT boşken üretilir)
         if: always()
         uses: actions/upload-artifact@v5
