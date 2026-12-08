@@ -529,6 +529,26 @@ namespace MinikFabrika.Core.Tests
             Assert.True(foxes > 5 && frogs > 5 && green * 2 > frogs, $"kurbağa yeşil sever: {green}/{frogs}");
         }
     
+        [Test("GIFT-01")]
+        public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
+        {
+            var p = new Profile { Coins = 0 };
+            var mon = new DateTime(2026, 12, 7); var rng = new Random(3);
+            int pool0 = Gift.Pool(p).Count;
+            Assert.Equal(Dukkan.Upgrades.Length + Catalog.PlayThemes.Length - 1, pool0, "havuz: şapka/süs + oda dışı temalar");
+            Assert.True(Gift.FreeReady(p, mon), "haftanın ilk kutusu bedava");
+            var a = Gift.Open(p, mon, rng);
+            Assert.True(a != null && p.Coins == 0 && !Gift.FreeReady(p, mon.AddDays(3)), "aynı hafta ikinci bedava yok");
+            Assert.True(Gift.Open(p, mon.AddDays(3), rng) == null, "jeton yoksa açılmaz");
+            p.Coins = Gift.Cost * 20;
+            var seen = new HashSet<string> { a };
+            string g;
+            while ((g = Gift.Open(p, mon.AddDays(3), rng)) != null) Assert.True(seen.Add(g), "tekrar çıkmaz: " + g);
+            Assert.Equal(pool0, seen.Count, "koleksiyon tamamlanır");
+            Assert.True(Gift.Pool(p).Count == 0 && !Gift.FreeReady(p, mon.AddDays(8)), "koleksiyon bitince kutu kapanır");
+            Assert.True(Gift.WeekKey(mon) != Gift.WeekKey(mon.AddDays(7)), "yeni hafta");
+        }
+
         [Test("DUK-04")]
         public static void BuyukSiparis_FabrikaKolisi_YildizKapisi_Temalar()
         {

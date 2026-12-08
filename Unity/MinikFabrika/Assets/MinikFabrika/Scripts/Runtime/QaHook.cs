@@ -85,6 +85,8 @@ namespace MinikFabrika.Game
                             Atolye.NewMachine(CellType.Painter, 3, 1, 'E'), Cell.Corner(4, 1, 'W', 'S'), Cell.Belt(4, 2, 'E') };
                         break;
                     case "floor": p.Floor = int.Parse(v); break;
+                    case "giftweek": p.GiftWeek = v; break;
+                    case "kidage": p.KidAge = int.Parse(v); break;
                     case "minver": app.ApplyRemote("{\"min_supported_version\":\"" + v + "\"}"); break;
                     case "recver": app.ApplyRemote("{\"recommended_version\":\"" + v + "\"}"); break;
                     case "theme": p.PlayThemes.Add(v); p.PlayTheme = v; break;
@@ -114,6 +116,8 @@ namespace MinikFabrika.Game
                 case "shop": app.Nav.Show(new ShopScreen()); break;
                 case "home": app.Nav.Show(new HomeScreen()); break;
                 case "gohome": app.GoHome(); break;
+                case "offer": app.Nav.Show(new HomeScreen()); Offer.Open(app); break;
+                case "gift": app.Nav.Show(new HomeScreen()); GiftBox.Open(app); break;
                 case "updatehard": app.Nav.Show(new UpdateRequiredScreen()); break;
                 case "gate": app.Nav.Show(new HomeScreen()); ParentGateModal.Open(app, () => app.Nav.Show(new ParentScreen())); break;
                 case "playroom": app.Nav.Show(new PlayroomScreen()); break;

@@ -1038,7 +1038,7 @@ namespace MinikFabrika.Game
             foreach (var (id, cost) in Catalog.PlayThemes)
             {
                 var tid = id; int tcost = cost;
-                bool own = p.PlayThemes.Contains(id), cur = p.PlayTheme == id;
+                bool own = p.HasFull || p.PlayThemes.Contains(id), cur = p.PlayTheme == id;
                 var box = Ui.Box(row, id, cur ? Theme.Hex("FFF3CC") : Theme.Neutral, -1, 420); Ui.Size(box.gameObject, -1, -1, 1);
                 var v = Ui.VStack(box.transform, 8, 12, TextAnchor.MiddleCenter); v.Stretch();
                 var pic = Ui.Image(v, id == "oda" ? Art.Get("dukkan/oyun_odasi") : Art.Get("oda/tema_" + id), 150, 230, "Pic"); pic.preserveAspect = true;
@@ -1285,11 +1285,14 @@ namespace MinikFabrika.Game
         public static event Action Changed;
         public static void RaiseChanged() => Changed?.Invoke();
         private static long _lastShown;
-        public const int MinGapSec = 150, FirstDayWithAds = 2;
+        public const int MinGapSec = 150, FirstDayWithAds = 3, EveryDays = 3;
 
         public static void Interstitial(string placement, int day, Action done)
         {
-            bool show = !Off && day >= FirstDayWithAds && Provider.Ready && App.Now - _lastShown >= MinGapSec;
+            // Çocuk dostu sıklık: 7 yaş altına hiç; büyüklere 3 günde bir (Tam Fabrika'da hiç).
+            var kid = App.I.Profile;
+            bool young = kid.KidAge > 0 && kid.KidAge < 7;
+            bool show = !Off && !young && day >= FirstDayWithAds && day % EveryDays == 0 && Provider.Ready && App.Now - _lastShown >= MinGapSec;
             if (!show) { done(); return; }
             _lastShown = App.Now;
             Analytics.Track("ad_show", ("placement", placement), ("day", day));

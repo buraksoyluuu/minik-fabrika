@@ -76,6 +76,8 @@ namespace MinikFabrika.Core
         public string PlayTheme = "oda"; public HashSet<string> PlayThemes = new HashSet<string> { "oda" };
         /// <summary>Ebeveyn şifresi: yalnız tuzlu özet saklanır (boşsa şifre yok).</summary>
         public string ParentPin = "";
+        /// <summary>Hediye kutusu: son bedava (haftalık) kutunun hafta anahtarı ve açılan kutu sayısı.</summary>
+        public string GiftWeek = ""; public int GiftsOpened;
         public string InstallId = Guid.NewGuid().ToString();
 
         public PlayMode Mode => Ages.Mode(Age);
@@ -266,7 +268,7 @@ namespace MinikFabrika.Core
                 ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["floor"] = Floor, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
                 ["crate"] = Crate.ToDictionary(k => k.Key, k => (object)k.Value), ["starGates"] = StarGates.OrderBy(x => x).Cast<object>().ToList(),
-                ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(),
+                ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(),
             };
         }
 
@@ -290,6 +292,8 @@ namespace MinikFabrika.Core
                 ShopMixed = I(j.TryGetValue("shopMixed", out var smx) ? smx : 0), KidAge = I(j.TryGetValue("kidAge", out var kag) ? kag : 0), Floor = Math.Max(1, I(j.TryGetValue("floor", out var flr) ? flr : 1)), PlayBest = I(j.TryGetValue("playBest", out var pbs) ? pbs : 0),
                 PlayCoins = I(j.TryGetValue("playCoins", out var pcs) ? pcs : 0), PlayCoinsDate = j.TryGetValue("playCoinsDate", out var pcd) && pcd is string pcds ? pcds : "",
                 ParentPin = j.TryGetValue("pin", out var pin) && pin is string pins ? pins : "",
+                GiftWeek = j.TryGetValue("giftWeek", out var gw) && gw is string gws ? gws : "",
+                GiftsOpened = I(j.TryGetValue("gifts", out var gfo) ? gfo : 0),
                 WorkshopA = j.TryGetValue("wsA", out var wa) && wa is string was ? was : "ham_none",
                 WorkshopB = j.TryGetValue("wsB", out var wb) && wb is string wbs ? wbs : "",
                 WorkshopMade = Set("wsMade"), WorkshopStage = I(j.TryGetValue("wsStage", out var wst) ? wst : 0),

@@ -485,27 +485,70 @@ namespace MinikFabrika.Game
     }
 
     /// <summary>Tam sürüm gerektiren bölüm: çocuğa fiyat gösterilmez; büyüğüne yönlendirilir, Atölye açık kalır.</summary>
+    /// <summary>Bedava bölümler bitince: çocuğa merak uyandıran tanıtım; fiyat yalnız ebeveyn kapısından sonra.</summary>
     public sealed class LockScreen : UiScreen
     {
         public override void Build(RectTransform root)
         {
             float k = App.K;
             Ui.Panel(root, "Bg", Theme.SkyLight);
-            var col = Ui.VStack(root, 18 * k, (int)(24 * k), TextAnchor.MiddleCenter); col.Stretch(App.PadX, 60 * k, App.PadX, 40 * k);
-            var v = Ui.Image(col, Art.Vida("saskin"), 170 * k, 170 * k); Fx.Breathe(v.transform, 0.04f, 1.6f);
-            Ui.Icon(col, Art.Icon("lock"), 64 * k);
-            Ui.Label(col, Loc.T("lock.title"), (int)(28 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
-            Ui.Label(col, Loc.T("lock.body"), (int)(18 * k), Theme.InkSoft, TextAnchor.MiddleCenter);
+            var col = Ui.VStack(root, 14 * k, (int)(24 * k), TextAnchor.MiddleCenter); col.Stretch(App.PadX, 50 * k, App.PadX, 36 * k);
+            var teaser = Ui.Image(col, Art.Get("scenes/kat3_bg"), 330 * k, 190 * k); Ui.InkLine(teaser, 5);
+            var lk = Ui.Icon(teaser.transform, Art.Icon("lock"), 72 * k); Fx.Breathe(lk.transform, 0.06f, 1.2f);
+            var v = Ui.Image(col, Art.Vida("saskin"), 120 * k, 120 * k); Fx.Breathe(v.transform, 0.04f, 1.6f);
+            Ui.Label(col, Loc.T("lock.title"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(col, Loc.T("lock.body"), (int)(17 * k), Theme.InkSoft, TextAnchor.MiddleCenter);
             Speech.Say(Loc.T("lock.title") + ". " + Loc.T("lock.body"));
+            Analytics.Track("paywall_teaser", ("level", App.Profile.Levels.Count));
             Ui.Spacer(col);
+            var pb = Ui.Button(col, Loc.T("lock.parent"), () => { Analytics.Track("paywall_gate_open"); ParentGateModal.Open(App, () => Offer.Open(App)); },
+                Theme.Teal, Color.white, -1, 64 * k, (int)(22 * k), Art.Icon("key"));
+            pb.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(pb.transform, 0.04f, 1.1f);
+            var row = Ui.HStack(col, 12 * k, 0, TextAnchor.MiddleCenter);
+            Ui.Size(Ui.Button(row, Loc.T("lock.shop"), () => App.Nav.Show(new ShopScreen()), Theme.Yellow, Theme.Ink, -1, 54 * k, (int)(17 * k), Art.Get("dukkan/sandik")).gameObject, -1, 54 * k, 1);
             if (Atolye.IsOpen(App.Profile))
+                Ui.Size(Ui.Button(row, Loc.T("lock.workshop"), () => FactoryScreen.StartWorkshop(App), Theme.Panel, Theme.Ink, -1, 54 * k, (int)(17 * k), Art.Icon("badge_workshop")).gameObject, -1, 54 * k, 1);
+            Ui.Button(col, Loc.T("common.back_factory"), () => App.GoHome(), Theme.A(Color.white, 0.6f), Theme.Ink, -1, 48 * k, (int)(15 * k));
+        }
+    }
+
+    /// <summary>"Tam Fabrika" teklifi (ebeveyn kapısından sonra): neler açılır, fiyat, satın al / geri yükle / şimdi değil.</summary>
+    public static class Offer
+    {
+        public static void Open(App app)
+        {
+            var p = app.Profile;
+            Analytics.Track("paywall_view", ("ready", Shop.Ready ? 1 : 0));
+            var card = app.Nav.Modal(dimTapCloses: true);
+            Ui.Icon(card, Art.Icon("star"), 120);
+            Ui.Label(card, Loc.T("parent.noads_title"), 64, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("offer.sub"), 38, Theme.InkSoft, TextAnchor.MiddleCenter);
+            foreach (var (icon, key) in new[] { ("lock", "offer.b1"), ("sparkle", "offer.b2"), ("palette", "offer.b3"), ("ad_reward", "offer.b4") })
             {
-                var wb = Ui.Button(col, Loc.T("lock.workshop"), () => FactoryScreen.StartWorkshop(App), Theme.Teal, Color.white, -1, 66 * k, (int)(24 * k), Art.Icon("badge_workshop"));
-                wb.GetComponentInChildren<Text>().color = Color.white;
-                Fx.Breathe(wb.transform, 0.04f, 1.1f);
+                var r = Ui.HStack(card, 16, 0, TextAnchor.MiddleLeft);
+                Ui.Icon(r, Art.Icon(icon), 64);
+                var l = Ui.Label(r, Loc.T(key), 40, Theme.Ink, TextAnchor.MiddleLeft); Ui.Size(l.gameObject, 720, -1);
             }
-            Ui.Button(col, Loc.T("lock.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), Theme.Panel, Theme.Ink, -1, 56 * k, (int)(18 * k), Art.Icon("key"));
-            Ui.Button(col, Loc.T("common.back_factory"), () => App.GoHome(), Theme.A(Color.white, 0.6f), Theme.Ink, -1, 52 * k, (int)(16 * k));
+            bool ready = Shop.Ready && !string.IsNullOrEmpty(Shop.Price);
+            if (!ready) Ui.Label(card, Loc.T("iap.unavailable"), 36, Theme.InkSoft, TextAnchor.MiddleCenter);
+            else
+            {
+                var buy = Ui.Button(card, Loc.F("parent.full_buy", ("price", Shop.Price)), () =>
+                {
+                    Shop.BuyFull(res =>
+                    {
+                        string key = res == Shop.Result.Ok ? "ok" : res == Shop.Result.Pending ? "pending" : res == Shop.Result.Unavailable ? null : "fail";
+                        app.Nav.Close(card);
+                        if (key == null) { app.Nav.Toast(Loc.T("iap.unavailable")); return; }
+                        app.Nav.Confirm(Loc.T($"iap.{key}_title"), Loc.T($"iap.{key}_body"), Loc.T("iap.back"), () => app.GoHome(), null, null);
+                        if (res == Shop.Result.Ok) Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 40);
+                    });
+                }, Theme.Teal, Color.white);
+                buy.GetComponentInChildren<Text>().color = Color.white;
+                Fx.Breathe(buy.transform, 0.03f, 1.2f);
+            }
+            Ui.Button(card, Loc.T("parent.restore"), () => Shop.Restore(ok => { app.Nav.Toast(Loc.T(ok ? "iap.restored" : "iap.nothing_to_restore")); if (ok) { app.Nav.Close(card); app.GoHome(); } }), Theme.Panel);
+            Ui.Button(card, Loc.T("offer.later"), () => { Analytics.Track("paywall_later"); app.Nav.Close(card); }, Theme.Panel);
         }
     }
 

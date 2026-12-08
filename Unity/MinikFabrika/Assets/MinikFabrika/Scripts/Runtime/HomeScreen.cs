@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using MinikFabrika.Core;
 using UnityEngine;
@@ -70,6 +71,13 @@ namespace MinikFabrika.Game
             Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 120 * k, 44 * k);
             Ui.Pill(stats, Art.Get("dukkan/sandik"), $"{p.ShopToys.Count}/{Dukkan.TotalToys}", 120 * k, 44 * k);
             if (p.PlayBest > 0) Ui.Pill(stats, Art.Icon("trophy"), p.PlayBest.ToString(), 90 * k, 44 * k);
+            // hediye kutusu: haftada bir bedava, sonra kazanılan jetonla (gerçek parayla satılmaz)
+            if (Gift.Pool(p).Count > 0)
+            {
+                bool free = Gift.FreeReady(p, DateTime.Now);
+                var gb = Ui.IconButton(stats, Art.Icon("gift"), Loc.T("gift.title"), () => GiftBox.Open(App), 48 * k, free ? Theme.Yellow : Theme.Panel);
+                if (free) { Fx.Breathe(gb.transform, 0.1f, 0.8f); Fx.Shimmer(gb.GetComponent<Image>()); }
+            }
 
             // küçük: ayarlar, ebeveyn
             var bottom = Ui.HStack(root, 16 * k, 0, TextAnchor.MiddleCenter);
@@ -101,5 +109,49 @@ namespace MinikFabrika.Game
             ((RectTransform)t.transform).Place(4 * k, 96 * k, w - 8 * k, h - 100 * k);
             t.resizeTextForBestFit = true; t.resizeTextMinSize = (int)(11 * k); t.resizeTextMaxSize = (int)(15 * k);
         }   // ana ekranda geri: sistem (uygulamadan çıkış)
+    }
+
+    /// <summary>Hediye kutusu: içerik listesi önce gösterilir; açınca eksik bir şapka / süs / tema çıkar (tekrar yok).</summary>
+    public static class GiftBox
+    {
+        public static void Open(App app)
+        {
+            var p = app.Profile;
+            var pool = Gift.Pool(p);
+            bool free = Gift.FreeReady(p, DateTime.Now);
+            var card = app.Nav.Modal(dimTapCloses: true);
+            var gi = Ui.Icon(card, Art.Icon("gift"), 200); Fx.Breathe(gi.transform, 0.06f, 0.9f);
+            Ui.Label(card, Loc.T("gift.title"), 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, free ? Loc.T("gift.free") : Loc.T("gift.inside"), 40, Theme.InkSoft, TextAnchor.MiddleCenter);
+            var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
+            foreach (var key in pool) Ui.Icon(row, Sprite(key), 90);
+            Analytics.Track("gift_view", ("free", free ? 1 : 0), ("left", pool.Count));
+            var label = free ? Loc.T("gift.open_free") : Loc.F("gift.open", ("n", Gift.Cost));
+            var b = Ui.Button(card, label, () =>
+            {
+                if (!free && p.Coins < Gift.Cost) { Audio.Play("ui_locked", 0.7f); app.Nav.Toast(Loc.F("shop.need_coins", ("n", Gift.Cost - p.Coins))); return; }
+                var prize = Gift.Open(p, DateTime.Now, new System.Random());
+                if (prize == null) return;
+                app.Save();
+                Analytics.Track("gift_open", ("free", free ? 1 : 0), ("item", prize));
+                Audio.Play("purchase_ok", 0.9f); Haptic.Success();
+                app.Nav.Close(card);
+                var won = app.Nav.Modal(dimTapCloses: true);
+                var ic = Ui.Icon(won, Sprite(prize), 260); Fx.Pop(ic.transform, 1.25f, 0.4f);
+                Ui.Label(won, Loc.T("gift.got"), 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+                Ui.Label(won, Loc.T(prize.StartsWith("theme:") ? "gift.got_theme" : "gift.got_shop"), 40, Theme.InkSoft, TextAnchor.MiddleCenter);
+                Ui.Button(won, Loc.T("common.done"), () => { app.Nav.Close(won); app.Nav.Show(new HomeScreen()); });
+                Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 30);
+            }, free ? Theme.Yellow : Theme.Teal, free ? Theme.Ink : Color.white, -1, 150, 54, free ? null : Art.Icon("coin"));
+            if (!free) b.GetComponentInChildren<Text>().color = Color.white;
+            if (!free && p.Coins < Gift.Cost) Ui.Label(card, Loc.F("shop.need_coins", ("n", Gift.Cost - p.Coins)), 34, Theme.InkSoft, TextAnchor.MiddleCenter);
+        }
+
+        private static Sprite Sprite(string key)
+        {
+            var id = key.Substring(key.IndexOf(':') + 1);
+            if (key.StartsWith("theme:")) return Art.Get("oda/tema_" + id);
+            return id == "sus_saksi" ? Art.Decor("zemin_saksi") : id == "sus_flama" ? Art.Decor("tavan_flama") : Art.Get("dukkan/" + id);
+        }
     }
 }
