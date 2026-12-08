@@ -1026,7 +1026,7 @@ namespace MinikFabrika.Game
             sb.Place(x0 + 20 * k, 68 * k, 350 * k, 48 * k);
             _score = Ui.Pill(sb, Art.Icon("star"), "0", 110 * k, 46 * k);
             _best = Ui.Pill(sb, Art.Icon("trophy"), p.PlayBest.ToString(), 100 * k, 46 * k);
-            if (p.Little) _best.transform.parent.gameObject.SetActive(false);   // 5–6 yaş: tek sayı (puan)
+            if (p.Little) _best.transform.parent.parent.gameObject.SetActive(false);   // pill kutusu (metin → satır → kutu)   // 5–6 yaş: tek sayı (puan)
             var gbox = Ui.Box(root, "Goal", Theme.Panel, 0, 0, Art.Pill); Ui.InkLine(gbox, 3);
             ((RectTransform)gbox.transform).Place(x0 + 40 * k, 124 * k, 310 * k, 52 * k);
             var gfill = Ui.Box(gbox.transform, "Fill", Theme.A(Theme.Yellow, 0.9f), 0, 0, Art.Pill);
@@ -1371,7 +1371,7 @@ namespace MinikFabrika.Game
                 float prev = _prevY.TryGetValue(b, out var py) ? py : p.y;
                 _prevY[b] = p.y;
                 if (b.Held || b.Vel.y >= 0) continue;
-                if (prev > mouthY && p.y <= mouthY && Mathf.Abs(p.x - bx) < half) Scored(b);
+                if (_t > 1.5f && prev > mouthY && p.y <= mouthY && Mathf.Abs(p.x - bx) < half) Scored(b);   // açılışta itişen oyuncaklar kendiliğinden puan yazmasın
             }
         }
 
