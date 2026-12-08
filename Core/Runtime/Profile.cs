@@ -76,6 +76,8 @@ namespace MinikFabrika.Core
         public HashSet<int> StarGates = new HashSet<int>();
         /// <summary>Oyun odası teması ve sahip olunan temalar.</summary>
         public string PlayTheme = "oda"; public HashSet<string> PlayThemes = new HashSet<string> { "oda" };
+        /// <summary>5–6 yaş: sade ekran, sayaç yok, 3. yıldız kaçmaz.</summary>
+        public bool Little => KidAge > 0 && KidAge <= 6;
         public HashSet<string> PlaySuper = new HashSet<string>(); public int PlayRounds;
         public int PlayCups => PlayRounds / Catalog.RoundsPerCup;
         /// <summary>Ebeveyn şifresi: yalnız tuzlu özet saklanır (boşsa şifre yok).</summary>
@@ -175,7 +177,7 @@ namespace MinikFabrika.Core
         {
             var p = P(lv.Id);
             var r = new LevelResult { OldStars = p.Stars };
-            r.Stars = Rules.Stars(piecesUsed, lv.Par, runs);
+            r.Stars = Rules.Stars(piecesUsed, lv.Par, runs, Little);
             r.Coins = Rules.Coins(cfg, p.Stars, r.Stars);
             Coins += r.Coins;
             p.Stars = Math.Max(p.Stars, r.Stars);

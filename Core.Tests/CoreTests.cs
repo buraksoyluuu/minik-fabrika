@@ -116,7 +116,7 @@ namespace MinikFabrika.Core.Tests
         public static void Yildiz_VeIlkJeton()
         {
             Assert.Equal(1, Rules.Stars(5, 4, 1)); Assert.Equal(15, Rules.Coins(Cfg, 0, 1));
-            Assert.Equal(2, Rules.Stars(4, 4, 3)); Assert.Equal(20, Rules.Coins(Cfg, 0, 2));
+            Assert.Equal(2, Rules.Stars(4, 4, 3)); Assert.Equal(3, Rules.Stars(4, 4, 2)); Assert.Equal(3, Rules.Stars(4, 4, 5, true)); Assert.Equal(20, Rules.Coins(Cfg, 0, 2));
             Assert.Equal(3, Rules.Stars(3, 4, 1)); Assert.Equal(25, Rules.Coins(Cfg, 0, 3));
         }
 
@@ -182,7 +182,7 @@ namespace MinikFabrika.Core.Tests
         {
             var p = new Profile();
             var lv6 = D.L(6);
-            var r = p.Complete(lv6, lv6.Par, 2, Cfg);   // 2★
+            var r = p.Complete(lv6, lv6.Par, 3, Cfg);   // 2★ (3 deneme)
             Assert.Equal(null, r.Shiny);
             r = p.Complete(lv6, lv6.Par, 1, Cfg);       // 3★
             Assert.Equal("top_red", r.Shiny);

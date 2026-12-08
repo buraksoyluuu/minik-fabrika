@@ -80,11 +80,12 @@ namespace MinikFabrika.Core
     public static class Rules
     {
         /// <summary>1★ sipariş tamam, 2★ parça ≤ par, 3★ parça ≤ par ve ilk Başlat'ta başarı.</summary>
-        public static int Stars(int piecesUsed, int par, int runs)
+        /// <summary>1★ bitirdi, 2★ az parçayla, 3★ az parçayla + en çok 2 deneme. Küçükler (≤6 yaş): deneme sayısı sayılmaz.</summary>
+        public static int Stars(int piecesUsed, int par, int runs, bool little = false)
         {
             int s = 1;
             if (piecesUsed <= par) s++;
-            if (piecesUsed <= par && runs == 1) s++;
+            if (piecesUsed <= par && (little || runs <= 2)) s++;
             return s;
         }
 

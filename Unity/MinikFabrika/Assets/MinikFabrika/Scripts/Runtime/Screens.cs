@@ -227,7 +227,7 @@ namespace MinikFabrika.Game
             var hud = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
             hud.Place(x0 + 16 * k, 16 * k, w - 32 * k, 48 * k);
             Ui.Pill(hud, Art.Icon("coin"), Fmt.N(p.Coins), 110 * k, 40 * k);
-            Ui.Pill(hud, Art.Icon("star"), p.StarsTotal.ToString(), 90 * k, 40 * k);
+            if (!p.Little) Ui.Pill(hud, Art.Icon("star"), p.StarsTotal.ToString(), 90 * k, 40 * k);   // 5–6 yaş: tek sayaç (jeton)
             Ui.Spacer(hud);
             Ui.IconButton(hud, Art.Icon("home"), Loc.T("shop.back"), () => { _decorMode = false; App.Nav.Show(new HomeScreen()); }, 48 * k, Theme.Yellow);
             Ui.IconButton(hud, Art.Icon("gear"), Loc.T("factory.settings"), () => App.Nav.Show(new SettingsScreen()), 48 * k);
@@ -318,6 +318,7 @@ namespace MinikFabrika.Game
                 else { Audio.Play("ui_locked"); App.Nav.Toast(Loc.F("factory.gate_need", ("n", goal - fs)), 2.6f); }
             }, ready ? Theme.Yellow : Theme.Panel, Theme.Ink, -1, 44 * k, (int)(16 * k), Art.Icon("star"));
             ((RectTransform)gate.transform).Place(x0 + 16 * k, 484 * k, 150 * k, 44 * k);
+            if (p.Little && !ready) gate.gameObject.SetActive(false);   // küçüklere "N yıldız daha" yok; hediye hazır olunca belirir
             if (ready && !_decorMode) { Fx.Breathe(gate.transform, 0.08f, 0.7f); Fx.Shimmer(gate.targetGraphic as Image); }
 
             // Süsleme modu: yuvalar parlar (öğenin göründüğü yerin ortasında); dolu yuvaya dokununca değiştirilir
@@ -343,7 +344,7 @@ namespace MinikFabrika.Game
                     var tag = Ui.Box(spot, "Price", can ? Theme.Yellow : Theme.Neutral, 0, 0, Art.Pill); Ui.InkLine(tag, 2);
                     var trt = (RectTransform)tag.transform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0f); trt.pivot = new Vector2(0.5f, 1f);
                     trt.sizeDelta = new Vector2(52 * k, 20 * k); trt.anchoredPosition = new Vector2(0, 2 * k);
-                    var tl = Ui.Label(tag.transform, "+" + first.Cost, (int)(13 * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();
+                    var tl = Ui.Label(tag.transform, can ? "✓" : "+" + first.Cost, (int)((can ? 16 : 13) * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();   // jetonun yetiyor: ✓
                     tag.raycastTarget = false; tl.raycastTarget = false;
                 }
             }
@@ -365,8 +366,12 @@ namespace MinikFabrika.Game
             ((RectTransform)deco.transform).Place(x0 + 16 * k, 760 * k, w - 32 * k, 68 * k);
             var dr = Ui.HStack(deco.transform, 12 * k, (int)(10 * k), TextAnchor.MiddleLeft); ((RectTransform)dr).Stretch();
             var dv = Ui.VStack(dr, 6 * k, 0, TextAnchor.MiddleLeft); Ui.Size(dv.gameObject, -1, -1, 1);
-            Ui.Label(dv, Loc.T("factory.decor_progress") + $"  {p.DecorFilledOn(floor)}/{Catalog.Slots.Length}", (int)(15 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
-            Ui.Bar(dv, 12 * k, Theme.Teal, Theme.Neutral)((float)p.DecorFilledOn(floor) / Catalog.Slots.Length);
+            if (p.Little) { Ui.Icon(dv, Art.Icon("coin"), 36 * k); }   // 5–6 yaş: sayı/çubuk yok
+            else
+            {
+                Ui.Label(dv, Loc.T("factory.decor_progress") + $"  {p.DecorFilledOn(floor)}/{Catalog.Slots.Length}", (int)(15 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+                Ui.Bar(dv, 12 * k, Theme.Teal, Theme.Neutral)((float)p.DecorFilledOn(floor) / Catalog.Slots.Length);
+            }
             var dec = Ui.Button(dr, _decorMode ? Loc.T("common.done") : Loc.T("factory.decorate"), () => { _decorMode = !_decorMode; App.Nav.Show(new FactoryScreen()); },
                 _decorMode ? Theme.Teal : Theme.Yellow, _decorMode ? Color.white : Theme.Ink, 150 * k, 50 * k, (int)(19 * k), Art.Icon(_decorMode ? "check" : "palette"));
             if (_decorMode) dec.GetComponentInChildren<Text>().color = Color.white;

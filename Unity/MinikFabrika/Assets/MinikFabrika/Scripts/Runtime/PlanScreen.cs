@@ -255,6 +255,7 @@ namespace MinikFabrika.Game
             {
                 if (!_lv.Inventory.ContainsKey(kind)) continue;
                 int left = Remaining(kind);
+                if (left <= 0 && !_ws) continue;   // biten parça tepside "×0" diye durmaz, kaybolur
                 bool sel = _selected == kind && left > 0;
                 var item = Ui.Box(_tray, "Tray " + kind, sel ? Theme.Yellow : left > 0 ? Theme.Hex("FFF3CC") : Theme.Neutral, -1, 76 * k);
                 Ui.Size(item.gameObject, -1, -1, 1);
