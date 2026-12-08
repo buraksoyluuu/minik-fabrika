@@ -86,6 +86,7 @@ jobs:
               hold) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($2*$W), int($3*$H))") 1500; sleep 2 ;;
               drag) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") 600; sleep 2 ;;
               back) adb shell input keyevent 4; sleep 2 ;;
+              size) adb shell wm size "$2"; adb shell wm density "${3:-480}"; W=${2%x*}; H=${2#*x}; sleep 3 ;;
               path)
                 shift; pts=("$@")
                 cmds=$(python3 -c "

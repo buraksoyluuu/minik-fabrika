@@ -68,6 +68,7 @@ namespace MinikFabrika.EditorTools
             ConfigureAndroidSymbols();
             // iOS
             PlayerSettings.iOS.targetOSVersionString = "14.0";
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;   // ilk incelemede iPad ekran görüntüsü/iPad testi gerekmesin
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             var team = Environment.GetEnvironmentVariable("APPLE_TEAM_ID");
             PlayerSettings.iOS.appleDeveloperTeamID = string.IsNullOrEmpty(team) ? "3UTU4G8NGA" : team;
