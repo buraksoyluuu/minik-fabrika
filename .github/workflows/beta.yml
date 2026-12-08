@@ -27,6 +27,9 @@ on:
       ios_run_id:
         description: "Dolu ise iOS Unity build'i atlanır, o çalıştırmanın Xcode projesi TestFlight'a yüklenir"
         default: ""
+      mac_runner:
+        description: "macOS runner etiketi (arm64 kuyruğu doluysa: macos-15-intel)"
+        default: ""
 concurrency:
   group: beta-${{ github.ref }}
   cancel-in-progress: false
@@ -154,7 +157,7 @@ jobs:
   testflight:
     needs: ios
     if: always() && (inputs.platforms || ((startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/release') && 'both' || 'android')) != 'android' && (needs.ios.result == 'success' || inputs.ios_run_id != '')
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
     timeout-minutes: 45
     steps:
       - uses: maxim-lobanov/setup-xcode@v1
