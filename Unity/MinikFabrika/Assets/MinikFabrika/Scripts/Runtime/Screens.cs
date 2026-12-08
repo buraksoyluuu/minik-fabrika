@@ -366,7 +366,10 @@ namespace MinikFabrika.Game
             ((RectTransform)deco.transform).Place(x0 + 16 * k, 760 * k, w - 32 * k, 68 * k);
             var dr = Ui.HStack(deco.transform, 12 * k, (int)(10 * k), TextAnchor.MiddleLeft); ((RectTransform)dr).Stretch();
             var dv = Ui.VStack(dr, 6 * k, 0, TextAnchor.MiddleLeft); Ui.Size(dv.gameObject, -1, -1, 1);
-            if (p.Little) { Ui.Icon(dv, Art.Icon("coin"), 36 * k); }   // 5–6 yaş: sayı/çubuk yok
+            if (p.Little)   // 5–6 yaş: sayı/çubuk yok; jeton yetmiyorsa ve dekor yoksa Süsle hiç görünmez (boş düğme kafa karıştırır)
+            {
+                if (!_decorMode && p.Coins < 30 && p.DecorFilledOn(floor) == 0) deco.gameObject.SetActive(false);
+            }
             else
             {
                 Ui.Label(dv, Loc.T("factory.decor_progress") + $"  {p.DecorFilledOn(floor)}/{Catalog.Slots.Length}", (int)(15 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
