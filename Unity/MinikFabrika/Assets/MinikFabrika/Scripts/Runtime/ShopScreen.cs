@@ -1003,6 +1003,7 @@ namespace MinikFabrika.Game
             head.Place(x0 + 12 * k, 12 * k, 390 * k - 24 * k, 50 * k);
             Ui.IconButton(head, Art.Icon("home"), Loc.T("shop.home"), Leave, 48 * k);
             var title = Ui.Label(head, Loc.T("shop.playroom"), (int)(22 * k), th == "uzay" ? Color.white : Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(title.gameObject, -1, -1, 1);
+            title.verticalOverflow = VerticalWrapMode.Truncate; title.resizeTextForBestFit = true; title.resizeTextMinSize = (int)(14 * k); title.resizeTextMaxSize = (int)(22 * k);
             Ui.Pill(head, Art.Get("dukkan/sandik"), $"{toys.Count}/{Dukkan.TotalToys}", 104 * k, 40 * k);
             var sbtn = Ui.IconButton(head, Art.Get("dukkan/super_roket"), Loc.T("super.title"), SuperShop, 48 * k);
             if (p.PlaySuper.Count == 0 && p.Coins >= Catalog.SuperToys[0].cost) Fx.Breathe(sbtn.transform, 0.08f, 0.8f);
@@ -1035,7 +1036,7 @@ namespace MinikFabrika.Game
             var rt = (RectTransform)img.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0, 1); rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(size, size);
-            rt.anchoredPosition = new Vector2(App.Width * (0.12f + 0.66f * ((i * 37) % 100) / 100f), -(_floorYc - size));
+            rt.anchoredPosition = new Vector2(App.Width * (0.1f + 0.56f * ((i * 37) % 100) / 100f), -(_floorYc - size));   // Vida sağ köşede: oyuncaklar onun üstüne doğmaz
             var b = img.gameObject.AddComponent<ToyBody>();
             b.Init(_room, shape, size * 0.4f, App.Width, _floorYc, i);
             b.Super = super;
