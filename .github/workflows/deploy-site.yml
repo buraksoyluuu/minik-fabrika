@@ -22,6 +22,12 @@ jobs:
         with: { node-version: '20' }
       - name: Anahtar var mı
         run: if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN secret'i eksik"; exit 1; fi
+      - name: Anahtarı temizle ve doğrula
+        run: |
+          T=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]"' | sed 's/^Bearer//')
+          echo "::add-mask::$T"; echo "CLOUDFLARE_API_TOKEN=$T" >> $GITHUB_ENV
+          echo "uzunluk: ${#T}"
+          curl -s -H "Authorization: Bearer $T" https://api.cloudflare.com/client/v4/user/tokens/verify | grep -o '"status":"[a-z]*"' || true
       - run: npx --yes wrangler@3 deploy
       - name: Duman testi
         run: |
