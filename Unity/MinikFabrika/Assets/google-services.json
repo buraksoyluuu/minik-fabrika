@@ -1,0 +1,19 @@
+{
+  "project_info": {
+    "project_number": "204914110601",
+    "project_id": "minik-fabrika",
+    "storage_bucket": "minik-fabrika.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:204914110601:android:baa0ed484196463f84d658",
+        "android_client_info": { "package_name": "com.kilimgames.minikfabrika" }
+      },
+      "oauth_client": [],
+      "api_key": [ { "current_key": "AIzaSyD02gulF6zmk8LMdBn1-YSRwIz4xJM10pM" } ],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}

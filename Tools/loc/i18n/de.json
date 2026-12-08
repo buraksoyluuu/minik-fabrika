@@ -400,5 +400,8 @@
  "play.theme.orman": "Wald",
  "play.theme.deniz": "Meer",
  "play.theme.uzay": "Weltall",
- "play.theme_own": "Deins"
+ "play.theme_own": "Deins",
+ "state.update_optional.title": "Eine neue Version ist da",
+ "state.update_optional.body": "In der Fabrik gibt es Neues. Bitte einen Erwachsenen, das Spiel zu aktualisieren.",
+ "state.update_optional.later": "Später"
 }

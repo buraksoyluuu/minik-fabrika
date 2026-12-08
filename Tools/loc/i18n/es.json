@@ -395,5 +395,8 @@
  "play.theme.orman": "Bosque",
  "play.theme.deniz": "Mar",
  "play.theme.uzay": "Espacio",
- "play.theme_own": "Tuyo"
+ "play.theme_own": "Tuyo",
+ "state.update_optional.title": "¡Hay una versión nueva!",
+ "state.update_optional.body": "Llegaron cosas nuevas a la fábrica. Pide a un adulto que actualice.",
+ "state.update_optional.later": "Más tarde"
 }

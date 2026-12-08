@@ -400,5 +400,8 @@
  "play.theme.orman": "الغابة",
  "play.theme.deniz": "البحر",
  "play.theme.uzay": "الفضاء",
- "play.theme_own": "لك"
+ "play.theme_own": "لك",
+ "state.update_optional.title": "نسخة جديدة جاهزة",
+ "state.update_optional.body": "وصلت أشياء جديدة إلى المصنع. اطلب من شخص كبير تحديث اللعبة.",
+ "state.update_optional.later": "لاحقًا"
 }

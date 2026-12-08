@@ -84,6 +84,8 @@ jobs:
           restore-keys: Library3-Android-
       - name: Paket kimlikleri (vars → Unity)
         run: printf "MF_BUNDLE_ID=%s\nMF_ANDROID_PACKAGE=%s\n" "$MF_BUNDLE_ID" "$MF_ANDROID_PACKAGE" > Unity/MinikFabrika/ProjectSettings/mf_ids.txt
+      - name: Firebase SDK
+        run: bash Tools/firebase/fetch_sdk.sh
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -133,6 +135,8 @@ jobs:
           restore-keys: Library3-iOS-
       - name: Paket kimlikleri (vars → Unity)
         run: printf "MF_BUNDLE_ID=%s\nMF_ANDROID_PACKAGE=%s\n" "$MF_BUNDLE_ID" "$MF_ANDROID_PACKAGE" > Unity/MinikFabrika/ProjectSettings/mf_ids.txt
+      - name: Firebase SDK
+        run: bash Tools/firebase/fetch_sdk.sh
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

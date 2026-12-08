@@ -37,3 +37,6 @@ Tools/loc/tr.json
 Tools/loc/en.json
 Tools/loc/strings.csv
 Tools/audio/wav/
+
+# Firebase Unity SDK (CI'da Tools/firebase/fetch_sdk.sh indirir)
+Unity/MinikFabrika/Packages/com.google.firebase.*/

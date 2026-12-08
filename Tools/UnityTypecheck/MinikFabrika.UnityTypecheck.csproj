@@ -12,5 +12,6 @@
     <Compile Include="../../Core/Runtime/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../../Unity/MinikFabrika/Assets/MinikFabrika/Scripts/Runtime/**/*.cs" Link="Game/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../../Unity/MinikFabrika/Assets/MinikFabrika/Ads/**/*.cs" Link="Ads/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Unity/MinikFabrika/Assets/MinikFabrika/Firebase/**/*.cs" Link="Firebase/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

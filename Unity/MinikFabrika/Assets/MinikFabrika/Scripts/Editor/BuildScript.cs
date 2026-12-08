@@ -48,7 +48,7 @@ namespace MinikFabrika.EditorTools
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, AndroidPackage);
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, BundleId);
             var version = Environment.GetEnvironmentVariable("MF_VERSION");
-            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "0.9.0" : version;
+            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "0.9.1" : version;
             int build = int.TryParse(Environment.GetEnvironmentVariable("MF_BUILD"), out var b) ? b : 1;
             PlayerSettings.Android.bundleVersionCode = build;
             PlayerSettings.iOS.buildNumber = build.ToString();
@@ -237,7 +237,10 @@ namespace MinikFabrika.EditorTools
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
-            // Çocuk uygulaması: ATT/IDFA yok, izleme yok.
+            // Çocuk uygulaması: ATT/IDFA yok, izleme yok. Firebase Analytics reklam kimliği/kişiselleştirme kapalı.
+            plist.root.SetBoolean("GOOGLE_ANALYTICS_ADID_COLLECTION_ENABLED", false);
+            plist.root.SetBoolean("GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED", false);
+            plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS", false);
             plist.WriteToFile(plistPath);
         }
 #endif

@@ -132,6 +132,7 @@ namespace UnityEngine
     public static class Debug
     {
         public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } public static void LogException(System.Exception e) { }
+        public static bool isDebugBuild => false;
     }
     public enum SystemLanguage { Turkish, English, Spanish, German, Arabic, Unknown }
     public struct Vector4 { public Vector4(float x, float y, float z, float w) { } public static implicit operator Vector4(Vector2 v) => default; }

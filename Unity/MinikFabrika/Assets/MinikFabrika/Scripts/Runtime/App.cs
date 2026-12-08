@@ -122,8 +122,20 @@ namespace MinikFabrika.Game
         public static bool HomeIsFactory;
 
         /// <summary>Ev: paydos gerekiyorsa o; yoksa dükkân (ana oyun) ya da en son fabrikadaysa fabrika.</summary>
+        /// <summary>Uzak ayar geldi (Firebase Remote Config): kuralları uygula, sürüm kontrolü yap.</summary>
+        public void ApplyRemote(string json)
+        {
+            Config.Apply(json);
+            Analytics.Track("remote_config", ("min", Config.MinSupportedVersion), ("rec", Config.RecommendedVersion));
+            if (GameConfig.CompareVersions(Application.version, Config.MinSupportedVersion) < 0) { _hardUpdate = true; Nav.CloseAllModals(); Nav.Show(new UpdateRequiredScreen()); return; }
+            if (GameConfig.CompareVersions(Application.version, Config.RecommendedVersion) < 0 && !_softShown) _softPending = true;
+        }
+        private bool _hardUpdate, _softPending, _softShown;
+
         public void GoHome(bool first = false)
         {
+            if (_hardUpdate) { Nav.Show(new UpdateRequiredScreen()); return; }
+            if (_softPending && !first) { _softPending = false; _softShown = true; RunNextFrame(() => UpdateRequiredScreen.Soft(this)); }
             if (BreakRules.RestSecondsLeft(Profile, Config, Now) > 0) { Nav.Show(new BreakScreen()); return; }
             if (HomeIsFactory && !first) { GoFactory(); return; }
             // yaş bir kez sorulur (dükkânın zorluğu da buna göre); eski kayıtlarda yaş grubundan tahmin edilir
@@ -268,11 +280,15 @@ namespace MinikFabrika.Game
     /// </summary>
     public static class Analytics
     {
+        /// <summary>Platform sağlayıcısı (Firebase) açılışta takar; oyun derlemesi SDK'ya bağımlı olmaz.</summary>
+        public static Action<string, (string k, object v)[]> Sink;
+
         public static void Track(string ev, params (string k, object v)[] ps)
         {
             var sb = new System.Text.StringBuilder("[ev] ").Append(ev);
             foreach (var (k, v) in ps) sb.Append(' ').Append(k).Append('=').Append(v);
             Debug.Log(sb.ToString());
+            try { Sink?.Invoke(ev, ps); } catch (Exception e) { Debug.LogWarning("[ev] sink " + e.Message); }
         }
     }
 

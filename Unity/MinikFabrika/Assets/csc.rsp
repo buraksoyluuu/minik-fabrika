@@ -1,1 +1,1 @@
--define:MF_ADMOB
+-define:MF_ADMOB;MF_FIREBASE

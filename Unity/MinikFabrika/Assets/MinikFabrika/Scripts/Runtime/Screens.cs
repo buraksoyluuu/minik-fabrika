@@ -1094,9 +1094,24 @@ namespace MinikFabrika.Game
         public override void Build(RectTransform root)
         {
             Ui.Panel(root, "Bg", Theme.Sky);
-            States.Show(App, "update_required", () => ParentGateModal.Open(App, () => Application.OpenURL(
-                Application.platform == RuntimePlatform.Android ? "market://details?id=" + Application.identifier : "itms-apps://apps.apple.com/app/id0")));
+            States.Show(App, "update_required", () => ParentGateModal.Open(App, OpenStore));
         }
         public override bool OnBack() => true;
+        /// <summary>İsteğe bağlı güncelleme: ana menüye dönüşte oturum başına bir kez, kapatılabilir.</summary>
+        public static void Soft(App app)
+        {
+            var card = app.Nav.Modal(dimTapCloses: true);
+            Ui.Icon(card, Art.Vida("mutlu"), 220);
+            Ui.Label(card, Loc.T("state.update_optional.title"), 58, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("state.update_optional.body"), 42, Theme.InkSoft, TextAnchor.MiddleCenter);
+            Ui.Button(card, Loc.T("state.update_required.cta"), () => { app.Nav.Close(card); ParentGateModal.Open(app, OpenStore); });
+            Ui.Button(card, Loc.T("state.update_optional.later"), () => app.Nav.Close(card));
+            Analytics.Track("update_soft_shown", ("version", Application.version));
+        }
+        public static void OpenStore()
+        {
+            Analytics.Track("update_store_open", ("version", Application.version));
+            Application.OpenURL(Application.platform == RuntimePlatform.Android ? "market://details?id=" + Application.identifier : "itms-apps://apps.apple.com/app/id6841653879");
+        }
     }
 }
