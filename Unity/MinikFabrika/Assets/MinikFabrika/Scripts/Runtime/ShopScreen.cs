@@ -1002,7 +1002,7 @@ namespace MinikFabrika.Game
             var head = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
             head.Place(x0 + 12 * k, 12 * k, 390 * k - 24 * k, 50 * k);
             Ui.IconButton(head, Art.Icon("home"), Loc.T("shop.home"), Leave, 48 * k);
-            var title = Ui.Label(head, Loc.T("shop.playroom"), (int)(22 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(title.gameObject, -1, -1, 1);
+            var title = Ui.Label(head, Loc.T("shop.playroom"), (int)(22 * k), th == "uzay" ? Color.white : Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(title.gameObject, -1, -1, 1);
             Ui.Pill(head, Art.Get("dukkan/sandik"), $"{toys.Count}/{Dukkan.TotalToys}", 104 * k, 40 * k);
             var tb = Ui.IconButton(head, Art.Icon("palette"), Loc.T("play.themes"), ThemePicker, 48 * k);
             if (!p.SeenIntros.Contains("play_themes") && p.Coins >= 40) Fx.Breathe(tb.transform, 0.08f, 0.8f);

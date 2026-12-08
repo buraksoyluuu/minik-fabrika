@@ -102,7 +102,7 @@ def build():
         assert mn is not None and mn <= par, (lid, mn)
         vis = r["visits"]
         ordered = sorted(d["design"], key=lambda p: vis.get((p["x"], p["y"]), 999))
-        prefill = ordered[: math.ceil(par / 2)]
+        prefill = [p for p in ordered if p["t"] != "bridge"][: math.ceil(par / 2)]   # köprüyü çocuk kendisi kursun (çizerek)
         level.update(par=par, ustaPar=mn, solution=ordered, prefill=[dict(x=p["x"], y=p["y"]) for p in prefill],
                      newElement=d["new"], beat=d["beat"], reward=d["reward"], ticksToSolve=r["tick"])
         json.dump(level, open(os.path.join(out_dir, lid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
