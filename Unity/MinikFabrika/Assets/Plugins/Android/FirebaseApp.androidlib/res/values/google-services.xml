@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Assets/google-services.json'dan üretildi (Firebase Unity eklentisinin ürettiğiyle aynı alanlar). -->
+<resources>
+  <string name="gcm_defaultSenderId" translatable="false">204914110601</string>
+  <string name="google_storage_bucket" translatable="false">minik-fabrika.firebasestorage.app</string>
+  <string name="project_id" translatable="false">minik-fabrika</string>
+  <string name="google_api_key" translatable="false">AIzaSyD02gulF6zmk8LMdBn1-YSRwIz4xJM10pM</string>
+  <string name="google_crash_reporting_api_key" translatable="false">AIzaSyD02gulF6zmk8LMdBn1-YSRwIz4xJM10pM</string>
+  <string name="google_app_id" translatable="false">1:204914110601:android:baa0ed484196463f84d658</string>
+</resources>
