@@ -125,4 +125,22 @@ platform :android do
                          json_key_data: ENV.fetch("GOOGLE_PLAY_JSON"), release_status: "completed",
                          skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true)
   end
+
+  desc "Dahili testteki sürümü kapalı teste (Alpha) yükselt: VC=sürüm kodu"
+  lane :promote_closed do
+    json = ENV.fetch("GOOGLE_PLAY_JSON")
+    Supply.config = FastlaneCore::Configuration.create(Supply::Options.available_options, { package_name: ANDROID_ID, json_key_data: json })
+    client = Supply::Client.make_from_config
+    client.begin_edit(package_name: ANDROID_ID)
+    names = client.tracks.map(&:track)
+    client.abort_current_edit
+    UI.message("Kanallar: #{names.inspect}")
+    closed = ENV["TRACK"].to_s.empty? ? names.find { |t| t =~ /Kapal|alpha/i && t != "internal" } : ENV["TRACK"]
+    UI.user_error!("Kapalı test kanalı bulunamadı") unless closed
+    UI.message("Hedef kanal: #{closed}")
+    upload_to_play_store(package_name: ANDROID_ID, json_key_data: json, track: "internal", track_promote_to: closed,
+                         version_code: ENV.fetch("VC").to_i, release_status: "completed",
+                         skip_upload_apk: true, skip_upload_aab: true, skip_upload_metadata: true, skip_upload_changelogs: true,
+                         skip_upload_images: true, skip_upload_screenshots: true)
+  end
 end

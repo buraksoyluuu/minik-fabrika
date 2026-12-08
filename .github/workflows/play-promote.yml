@@ -1,0 +1,20 @@
+# Dahili testteki bir sürümü kapalı teste (Alpha) yükseltir. Gerekli secret: GOOGLE_PLAY_JSON.
+name: Play kapalı teste yükselt
+on:
+  workflow_dispatch:
+    inputs:
+      version_code: { description: 'Sürüm kodu (ör. 57)', required: true }
+      track: { description: 'Kanal adı (boş: otomatik bul)', required: false, default: '' }
+permissions: { contents: read }
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo gem install fastlane --no-document
+      - run: fastlane android promote_closed
+        env:
+          GOOGLE_PLAY_JSON: ${{ secrets.GOOGLE_PLAY_JSON }}
+          VC: ${{ inputs.version_code }}
+          TRACK: ${{ inputs.track }}
