@@ -1111,7 +1111,8 @@ namespace MinikFabrika.Game
                 var pic = Ui.Image(v, Art.Get("dukkan/super_" + id), 170, 170, "Pic"); pic.preserveAspect = true;
                 if (!own && p.Coins < cost) pic.color = Theme.A(Color.white, 0.55f); else Fx.Breathe(pic.transform, 0.05f, 1.2f);
                 Ui.Label(v, Loc.T("super." + id), 30, Theme.Ink, TextAnchor.MiddleCenter, true);
-                Ui.Label(v, own ? "✓" : "+" + cost, 30, own ? Theme.Teal : Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                if (own) Ui.Label(v, "✓", 30, Theme.Teal, TextAnchor.MiddleCenter, true);
+                else { var pr = Ui.HStack(v, 4, 0, TextAnchor.MiddleCenter); Ui.Icon(pr, Art.Icon("coin"), 30); Ui.Label(pr, cost.ToString(), 30, Theme.InkSoft, TextAnchor.MiddleCenter, true); }   // fiyat: jeton ikonu + sayı ("+" kazanmak gibi okunuyordu)
                 var b = box.gameObject.AddComponent<Button>(); b.targetGraphic = box;
                 b.onClick.AddListener(() =>
                 {
@@ -1153,7 +1154,8 @@ namespace MinikFabrika.Game
                 var v = Ui.VStack(box.transform, 8, 12, TextAnchor.MiddleCenter); v.Stretch();
                 var pic = Ui.Image(v, id == "oda" ? Art.Get("dukkan/oyun_odasi") : Art.Get("oda/tema_" + id), 150, 230, "Pic"); pic.preserveAspect = true;
                 Ui.Label(v, Loc.T("play.theme." + id), 32, Theme.Ink, TextAnchor.MiddleCenter, true);
-                Ui.Label(v, cur ? "✓" : own ? Loc.T("play.theme_own") : "+" + cost, 30, cur ? Theme.Teal : Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                if (cur || own) Ui.Label(v, cur ? "✓" : Loc.T("play.theme_own"), 30, cur ? Theme.Teal : Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                else { var pr = Ui.HStack(v, 4, 0, TextAnchor.MiddleCenter); Ui.Icon(pr, Art.Icon("coin"), 30); Ui.Label(pr, cost.ToString(), 30, Theme.InkSoft, TextAnchor.MiddleCenter, true); }
                 var b = box.gameObject.AddComponent<Button>(); b.targetGraphic = box;
                 b.onClick.AddListener(() =>
                 {
@@ -1254,7 +1256,7 @@ namespace MinikFabrika.Game
             Audio.Play("box_in", 0.9f); Audio.Play("success", 0.6f); Haptic.Success();
             Fx.Sparkles(_fxLayer, new Vector2(0, _basket.sizeDelta.y * 0.3f), 12, Theme.Yellow, 130 * k);
             Fx.Confetti(_fxLayer, new Vector2(0, _basket.sizeDelta.y * 0.3f), 18, 0.7f);
-            Float(_fxLayer, b.Super ? "+6" : "+3", new Vector2(0, _basket.sizeDelta.y * 0.6f), b.Super ? 54 : 44, Theme.YellowDark);
+            Float(_fxLayer, b.Super ? "+6" : "+3", new Vector2(0, -_basket.sizeDelta.y * 0.75f), b.Super ? 54 : 44, Theme.YellowDark);   // sepetin altında: üst sayaçta kesilmez
             Add(b.Super ? 6 : 3);
             _inBasket++;
             bool done = _inBasket >= _goal;
@@ -1315,7 +1317,7 @@ namespace MinikFabrika.Game
             _cups = p.PlayCups;
             Analytics.Track("play_round", ("round", _round), ("cups", p.PlayCups), ("cup", cup ? 1 : 0));
             int n = _round;
-            _round++; _inBasket = 0; _goal = Mathf.Min(10, _goal + 2);
+            _round++; _inBasket = 0; _goal = Mathf.Min(p.Little ? 7 : 10, _goal + 2);   // 5–6 yaş: uzun tur sıkar
             DrawGoal(); App.Save();
             Fx.To(_room, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed) RoundCard(n, bonus, cup); }, 0, "card");
         }

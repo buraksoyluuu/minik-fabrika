@@ -224,7 +224,7 @@ namespace MinikFabrika.Game
 
             // Rehber halkası: ilk bölümlerde ve Çırak modunda, yol tamamlanana kadar
             Pos? pointer = null;
-            if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice)) pointer = Rules.HintCell(_lv, AllPlaced);
+            if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice || Prog.FailedRunsSinceWin >= 3)) pointer = Rules.HintCell(_lv, AllPlaced);   // takılan çocuğa 3 denemeden sonra yol göster
             if (_mission != null && !ok && (Guided || _userActed)) pointer = Rules.HintCell(_lv, AllPlaced);
             _board.ShowPointer(pointer);
 

@@ -344,7 +344,7 @@ namespace MinikFabrika.Game
                     var tag = Ui.Box(spot, "Price", can ? Theme.Yellow : Theme.Neutral, 0, 0, Art.Pill); Ui.InkLine(tag, 2);
                     var trt = (RectTransform)tag.transform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0f); trt.pivot = new Vector2(0.5f, 1f);
                     trt.sizeDelta = new Vector2(52 * k, 20 * k); trt.anchoredPosition = new Vector2(0, 2 * k);
-                    var tl = Ui.Label(tag.transform, can ? "✓" : "+" + first.Cost, (int)((can ? 16 : 13) * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();   // jetonun yetiyor: ✓
+                    var tl = Ui.Label(tag.transform, can ? "✓" : first.Cost.ToString(), (int)((can ? 16 : 13) * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();   // jetonun yetiyor: ✓
                     tag.raycastTarget = false; tl.raycastTarget = false;
                 }
             }
@@ -753,6 +753,7 @@ namespace MinikFabrika.Game
             }
             var card = Ui.Card(col, 10 * k, (int)(16 * k));
             var cr = Ui.HStack(card, 10, 0, TextAnchor.MiddleLeft);
+            if (_r.Coins <= 0) cr.gameObject.SetActive(false);   // "Jeton +0" çocuğa boşuna oynadım dedirtir; gizli
             Ui.Icon(cr, Art.Icon("coin"), 30 * k);
             var cl = Ui.Label(cr, Loc.T("result.coins"), (int)(17 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(cl.gameObject, -1, -1, 1);
             var coinTxt = Ui.Label(cr, "+0", (int)(17 * k), Theme.Ink, TextAnchor.MiddleRight, true);
