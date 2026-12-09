@@ -982,7 +982,7 @@ namespace MinikFabrika.Game
 
             // haftalık özet: ebeveyn ne öğrendiğini görür (cihazda sayaç; kişisel veri yok)
             Daily.Roll(p, DateTime.Now);
-            var wk = Ui.Card(col, 6 * k, (int)(14 * k));
+            var wk = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wk.gameObject, -1, 150 * k);   // dikey yığında yükseklik sabit verilmezse üst üste biner
             Ui.Label(wk, Loc.T("parent.week_title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Label(wk, Loc.F("parent.week_body", ("d", p.WDays), ("o", p.WOrders), ("s", p.WShop), ("b", p.WBaskets)), (int)(15 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
             if (Ads.Enabled) FullCard(col, k);   // reklam sağlayıcısı bağlanınca "reklamsız" satın alma görünür
@@ -1052,6 +1052,7 @@ namespace MinikFabrika.Game
         {
             var p = App.Profile;
             var card = Ui.Box(parent, "Full", p.HasFull ? Theme.Hex("DDF5EE") : Theme.Hex("FFF3CC"), -1, -1);
+            Ui.Size(card.gameObject, -1, (p.HasFull ? 64 : 250) * k);   // içerik üst üste binmesin
             var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
             v.padding = new RectOffset((int)(14 * k), (int)(14 * k), (int)(12 * k), (int)(12 * k)); v.spacing = 8 * k;
             v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandHeight = false;
