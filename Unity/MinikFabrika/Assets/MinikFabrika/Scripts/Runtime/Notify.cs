@@ -83,23 +83,45 @@ namespace MinikFabrika.Game
         }
 
         /// <summary>
-        /// Çocuğa nazik soru: "Vida seni çağırsın mı?" → büyüğüne sor → ebeveyn kapısı → sıklık seçimi.
-        /// 3 bölüm bittikten sonra; "hayır" denirse 7 gün sorulmaz, kapalı seçilirse bir daha sorulmaz.
+        /// Vida izni ÇOCUKTAN ister (çoğu zaman ebeveyn yanında değildir): ilk bölüm bittikten sonra, mutlu anda.
+        /// Sistem kutusu çıkmadan önce Vida, kutunun nasıl görüneceğini resimle gösterir ve "İzin Ver"i işaret eder
+        /// (iOS bu soruyu yalnız BİR kez sorar; rastgele basılıp yanmasın). "Sonra" denirse 3 gün sonra tekrar, en çok 3 kez.
+        /// Ebeveyn yolu açık kalır: ebeveyn köşesindeki "Hatırlatmalar" satırından sıklık değiştirilir ya da kapatılır.
         /// </summary>
         public static void MaybeAsk(App app)
         {
             var p = app.Profile; var s = p.Settings;
-            if (s.Remind != -1 || p.StarsTotal < 6) return;
-            var today = DateTime.Now.ToString("yyyy-MM-dd");
-            if (DateTime.TryParse(s.RemindAsked, out var last) && (DateTime.Now - last).TotalDays < 7) return;
-            s.RemindAsked = today; app.Save();
-            Analytics.Track("push_ask");
-            var card = app.Nav.Modal(true);
-            var v = Ui.Icon(card, Art.Vida("mutlu"), 220); Fx.Breathe(v.transform, 0.05f, 1.2f);
-            Ui.Label(card, Loc.T("push.ask_title"), 52, Theme.Ink, TextAnchor.MiddleCenter, true);
-            Ui.Label(card, Loc.T("push.ask_body"), 38, Theme.InkSoft, TextAnchor.MiddleCenter);
-            Ui.Button(card, Loc.T("lock.parent"), () => { app.Nav.Close(card); ParentGateModal.Open(app, () => Choose(app)); }, Theme.Teal, Color.white, -1, 150, 52, Art.Icon("key"));
-            Ui.Button(card, Loc.T("offer.later"), () => app.Nav.Close(card), Theme.Panel, Theme.Ink);
+            if (s.Remind != -1 || p.StarsTotal < 1) return;
+            var parts = (s.RemindAsked ?? "").Split('|');
+            int asked = parts.Length > 1 && int.TryParse(parts[1], out var a) ? a : 0;
+            if (asked >= 3) return;
+            if (DateTime.TryParse(parts[0], out var last) && (DateTime.Now - last).TotalDays < 3) return;
+            s.RemindAsked = DateTime.Now.ToString("yyyy-MM-dd") + "|" + (asked + 1); app.Save();
+            Analytics.Track("push_ask", ("who", "child"), ("n", asked + 1));
+
+            var card = app.Nav.Modal(false);
+            var v = Ui.Icon(card, Art.Vida("mutlu"), 200); Fx.Breathe(v.transform, 0.05f, 1.2f);
+            Ui.Label(card, Loc.T("push.child_title"), 52, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("push.child_body"), 36, Theme.InkSoft, TextAnchor.MiddleCenter);
+            // sistem kutusunun resmi: iki düğme, "İzin Ver" parlıyor + el işareti
+            var mock = Ui.Box(card, "OsMock", Color.white, -1, 150);
+            var row = Ui.HStack(mock.transform, 14, 14, TextAnchor.MiddleCenter); ((RectTransform)row.transform).Stretch();
+            var no = Ui.Box(row, "No", Theme.Neutral, -1, 100); Ui.Size(no.gameObject, -1, -1, 1);
+            var nt = Ui.Label(no.transform, Loc.T("push.os_deny"), 30, Theme.InkSoft, TextAnchor.MiddleCenter, true); ((RectTransform)nt.transform).Stretch();
+            var yes = Ui.Box(row, "Yes", Theme.Teal, -1, 100); Ui.Size(yes.gameObject, -1, -1, 1);
+            var yt = Ui.Label(yes.transform, Loc.T("push.os_allow"), 30, Color.white, TextAnchor.MiddleCenter, true); ((RectTransform)yt.transform).Stretch();
+            Fx.Breathe(yes.transform, 0.08f, 0.9f); Fx.Shimmer(yes);
+            var ring = Ui.Image(yes.transform, Art.Icon("ring"), 0, 0, "Ring"); ring.raycastTarget = false; ring.color = Theme.Yellow;   // parlayan halka: "buna bas"
+            var rrt = (RectTransform)ring.transform; rrt.Stretch(); rrt.offsetMin = new Vector2(-12, -12); rrt.offsetMax = new Vector2(12, 12);
+            Fx.Breathe(ring.transform, 0.1f, 0.6f);
+            Ui.Button(card, Loc.T("push.yes"), () =>
+            {
+                app.Nav.Close(card);
+                Analytics.Track("push_child_yes");
+                Enable(app, 2);   // sabah + akşam; ebeveyn köşesinden değiştirilir
+            }, Theme.Teal, Color.white, -1, 160, 58, Art.Icon("play"));
+            Ui.Button(card, Loc.T("offer.later"), () => { app.Nav.Close(card); Analytics.Track("push_child_later"); }, Theme.Panel, Theme.Ink, -1, 100, 40);
+            Speech.Say(Loc.T("push.child_title") + " " + Loc.T("push.child_body"));
         }
 
         /// <summary>Ebeveyn sıklığı seçer (ebeveyn ekranından da açılır).</summary>

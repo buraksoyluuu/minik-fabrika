@@ -79,6 +79,9 @@ namespace MinikFabrika.Core
         /// <summary>5–6 yaş: sade ekran, sayaç yok, 3. yıldız kaçmaz.</summary>
         public bool Little => KidAge > 0 && KidAge <= 6;
         public HashSet<string> PlaySuper = new HashSet<string>(); public int PlayRounds;
+        // günlük görevler, Vida takvimi, Vida'nın dileği, ebeveyn haftalık özeti (bkz. Daily)
+        public string DayKey = "", Wish = "red", CalLast = "", WeekStat = "";
+        public int DOrders, DBaskets, CalDay, WOrders, WShop, WBaskets, WDays, GoldToday; public bool DWish, DClaimed;
         public int PlayCups => PlayRounds / Catalog.RoundsPerCup;
         /// <summary>Ebeveyn şifresi: yalnız tuzlu özet saklanır (boşsa şifre yok).</summary>
         public string ParentPin = "";
@@ -178,6 +181,7 @@ namespace MinikFabrika.Core
             var p = P(lv.Id);
             var r = new LevelResult { OldStars = p.Stars };
             r.Stars = Rules.Stars(piecesUsed, lv.Par, runs, Little);
+            Daily.OnOrder(this, lv.Order.Select(o => o.Color), DateTime.Now);
             r.Coins = Rules.Coins(cfg, p.Stars, r.Stars);
             Coins += r.Coins;
             p.Stars = Math.Max(p.Stars, r.Stars);
@@ -282,6 +286,8 @@ namespace MinikFabrika.Core
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
                 ["crate"] = Crate.ToDictionary(k => k.Key, k => (object)k.Value), ["starGates"] = StarGates.OrderBy(x => x).Cast<object>().ToList(),
                 ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(), ["playSuper"] = PlaySuper.OrderBy(x => x).Cast<object>().ToList(), ["playRounds"] = PlayRounds,
+                ["daily"] = new Dictionary<string, object> { ["day"] = DayKey, ["wish"] = Wish, ["o"] = DOrders, ["b"] = DBaskets, ["w"] = DWish, ["c"] = DClaimed, ["g"] = GoldToday,
+                    ["calDay"] = CalDay, ["calLast"] = CalLast, ["week"] = WeekStat, ["wo"] = WOrders, ["ws"] = WShop, ["wb"] = WBaskets, ["wd"] = WDays },
             };
         }
 
@@ -320,6 +326,14 @@ namespace MinikFabrika.Core
             foreach (var t in Set("playThemes")) p.PlayThemes.Add(t);
             foreach (var t in Set("playSuper")) p.PlaySuper.Add(t);
             p.PlayRounds = I(j.TryGetValue("playRounds", out var prn) ? prn : 0);
+            if (j.TryGetValue("daily", out var dyo) && dyo is Dictionary<string, object> dy)
+            {
+                string Sx(string k) => dy.TryGetValue(k, out var v) ? v as string ?? "" : "";
+                int Ix(string k) => dy.TryGetValue(k, out var v) ? I(v) : 0;
+                bool Bx(string k) => dy.TryGetValue(k, out var v) && v is bool b && b;
+                p.DayKey = Sx("day"); p.Wish = Sx("wish") == "" ? "red" : Sx("wish"); p.DOrders = Ix("o"); p.DBaskets = Ix("b"); p.DWish = Bx("w"); p.DClaimed = Bx("c"); p.GoldToday = Ix("g");
+                p.CalDay = Ix("calDay"); p.CalLast = Sx("calLast"); p.WeekStat = Sx("week"); p.WOrders = Ix("wo"); p.WShop = Ix("ws"); p.WBaskets = Ix("wb"); p.WDays = Ix("wd");
+            }
             if (!p.PlayThemes.Contains(p.PlayTheme)) p.PlayTheme = "oda";
             if (j.TryGetValue("levels", out var lv) && lv is Dictionary<string, object> lvd)
                 foreach (var kv in lvd)

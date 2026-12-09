@@ -529,6 +529,25 @@ namespace MinikFabrika.Core.Tests
             Assert.True(foxes > 5 && frogs > 5 && green * 2 > frogs, $"kurbağa yeşil sever: {green}/{frogs}");
         }
     
+        [Test("DAILY-01")]
+        public static void GununGorevleri_Sandik_Takvim_Cezasiz()
+        {
+            var p = new Profile { Coins = 0 };
+            var d1 = new DateTime(2026, 12, 9, 10, 0, 0);
+            Daily.Roll(p, d1);
+            Assert.True(!Daily.CanClaim(p), "görev bitmeden sandık yok");
+            Daily.OnOrder(p, new[] { p.Wish }, d1);
+            for (int i = 0; i < 5; i++) Daily.OnBasket(p, d1);
+            Assert.True(Daily.CanClaim(p) && Daily.Claim(p) == Daily.ChestCoins && !Daily.CanClaim(p), "sandık bir kez");
+            var (day, c) = Daily.ClaimCalendar(p, d1);
+            Assert.True(day == 1 && c == Daily.Calendar[0] && !Daily.CalendarReady(p, d1), "takvim günde bir");
+            var d3 = d1.AddDays(3);   // 2 gün kaçırdı: ceza yok, 2. gün hediyesi
+            Assert.True(Daily.ClaimCalendar(p, d3).day == 2, "kaçırınca sıfırlanmaz");
+            Daily.Roll(p, d3); Assert.True(p.DOrders == 0 && !p.DClaimed, "yeni gün görevleri sıfır");
+            var q = Profile.FromJson(p.ToJson());
+            Assert.True(q.CalDay == 2 && q.CalLast == Daily.Key(d3) && q.WOrders == 1, "kayıt");
+        }
+
         [Test("PLAY-01")]
         public static void SuperOyuncak_JetonlaAlinir_KupaKaydedilir()
         {

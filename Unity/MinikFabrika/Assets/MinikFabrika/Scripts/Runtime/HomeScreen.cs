@@ -70,7 +70,8 @@ namespace MinikFabrika.Game
             stats.Place(x0 + 20 * k, 566 * k, 350 * k, 48 * k);
             Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 120 * k, 44 * k);
             Ui.Pill(stats, Art.Get("dukkan/sandik"), $"{p.ShopToys.Count}/{Dukkan.TotalToys}", 120 * k, 44 * k);
-            if (p.PlayBest > 0) Ui.Pill(stats, Art.Icon("trophy"), p.PlayBest.ToString(), 90 * k, 44 * k);
+            if (p.PlayBest > 0 && !p.Little) Ui.Pill(stats, Art.Icon("trophy"), p.PlayBest.ToString(), 90 * k, 44 * k);
+            DailyUi.Button(App, stats, 48 * k);   // bugünün görevleri (sandık hazırsa parlar)
             // hediye kutusu: haftada bir bedava, sonra kazanılan jetonla (gerçek parayla satılmaz)
             if (Gift.Pool(p).Count > 0)
             {
@@ -84,7 +85,7 @@ namespace MinikFabrika.Game
             bottom.Place(x0 + 20 * k, (Hd - 80) * k, 350 * k, 56 * k);
             Ui.IconButton(bottom, Art.Icon("gear"), Loc.T("factory.settings"), () => App.Nav.Show(new SettingsScreen()), 52 * k);
             Ui.IconButton(bottom, Art.Icon("key"), Loc.T("factory.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), 52 * k);
-            Fx.To(root, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) Notify.MaybeAsk(App); }, 0, "remind");
+            Fx.To(root, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) DailyUi.OnHome(App); }, 0, "remind");   // takvim → görevler; ya da hatırlatma sorusu
         }
 
         public override bool OnBack() => false;

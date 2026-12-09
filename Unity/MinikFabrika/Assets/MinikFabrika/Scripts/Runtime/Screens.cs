@@ -980,6 +980,11 @@ namespace MinikFabrika.Game
             Ui.IconButton(head, Art.Icon("back"), Loc.T("common.back_factory"), () => App.GoHome(), 48 * k, Theme.Neutral);
             Ui.Label(head, Loc.T("parent.title"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
 
+            // haftalık özet: ebeveyn ne öğrendiğini görür (cihazda sayaç; kişisel veri yok)
+            Daily.Roll(p, DateTime.Now);
+            var wk = Ui.Card(col, 6 * k, (int)(14 * k));
+            Ui.Label(wk, Loc.T("parent.week_title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Label(wk, Loc.F("parent.week_body", ("d", p.WDays), ("o", p.WOrders), ("s", p.WShop), ("b", p.WBaskets)), (int)(15 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
             if (Ads.Enabled) FullCard(col, k);   // reklam sağlayıcısı bağlanınca "reklamsız" satın alma görünür
             Row(col, Loc.T("shop.factory_big"), "", () => App.GoFactory());
             Row(col, Loc.T("parent.mode"), Loc.T(p.Mode == PlayMode.Apprentice ? "mode.apprentice" : p.Mode == PlayMode.Engineer ? "mode.engineer" : "mode.master"), () => App.Nav.Show(new AgeScreen(true)));

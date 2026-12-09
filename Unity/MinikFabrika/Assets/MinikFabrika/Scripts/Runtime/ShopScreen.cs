@@ -570,6 +570,7 @@ namespace MinikFabrika.Game
         private void Right(int m, string shape, Vector2 hand)
         {
             _done[m] = true;
+            Daily.OnShopToy(P, Atolye.Split(Dukkan.Base(_order[m])).color, DateTime.Now);   // Vida'nın dileği dükkânda da tutar
             if (!Dukkan.Primary.Contains(Atolye.Split(Dukkan.Base(_order[m])).color) && Atolye.Split(Dukkan.Base(_order[m])).color != "none") P.ShopMixed++;
             _wrongStreak = 0;
             int coins = Dukkan.CoinsRight + (_wrong ? 0 : Dukkan.CoinsFirstTry);
@@ -1093,6 +1094,24 @@ namespace MinikFabrika.Game
             Fx.To(_vida, 1.4f, Ease.Linear, _ => { }, () => { if (_vidaImg != null) _vidaImg.sprite = Art.Vida("idle"); }, 0, "vidaface");
         }
 
+        private float _goldAt;
+        /// <summary>Altın top tavandan düşer, parlar; yakalayıp sepete atana sürpriz.</summary>
+        private void SpawnGold()
+        {
+            _goldAt = _t + UnityEngine.Random.Range(60f, 110f);
+            var gb = AddToy(Art.Part("top", "yellow"), "gold", "top", 118 * k, 77, false, true);
+            gb.Golden = true;
+            var img = gb.GetComponent<Image>(); img.color = Theme.Hex("FFD54A");
+            var rt = (RectTransform)gb.transform;
+            rt.anchoredPosition = new Vector2(App.Width * UnityEngine.Random.Range(0.2f, 0.6f), -(TopLimit + 60) * k);
+            _prevY[gb] = gb.Pos.y;
+            Fx.PopIn(gb.transform, 0.3f);
+            Fx.Sparkles(_room, rt.anchoredPosition, 16, Theme.Yellow, 140 * k);
+            Audio.Play("new_item", 0.8f);
+            App.Nav.Toast(Loc.T("play.gold_hint"), 2f);
+            Analytics.Track("play_gold_spawn");
+        }
+
         /// <summary>Süper oyuncaklar: yalnız kazanılan jetonla; sepette 2 kat puan, Vida onlarla çok sevinir.</summary>
         private void SuperShop()
         {
@@ -1256,8 +1275,17 @@ namespace MinikFabrika.Game
             Audio.Play("box_in", 0.9f); Audio.Play("success", 0.6f); Haptic.Success();
             Fx.Sparkles(_fxLayer, new Vector2(0, _basket.sizeDelta.y * 0.3f), 12, Theme.Yellow, 130 * k);
             Fx.Confetti(_fxLayer, new Vector2(0, _basket.sizeDelta.y * 0.3f), 18, 0.7f);
-            Float(_fxLayer, b.Super ? "+6" : "+3", new Vector2(0, -_basket.sizeDelta.y * 0.75f), b.Super ? 54 : 44, Theme.YellowDark);   // sepetin altında: üst sayaçta kesilmez
-            Add(b.Super ? 6 : 3);
+            Daily.OnBasket(App.Profile, DateTime.Now);
+            if (b.Golden)
+            {
+                // altın top: rastgele düşer, sepete girerse +5 jeton (günde en çok 3); sonra kaybolur
+                var pr = App.Profile; pr.Coins += 5; pr.GoldToday++; App.Save();
+                Audio.Play("rare"); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 50, 1.2f);
+                App.Nav.Toast(Loc.T("play.gold"), 2.2f);
+                Analytics.Track("play_gold");
+            }
+            Float(_fxLayer, b.Golden ? "+10" : b.Super ? "+6" : "+3", new Vector2(0, -_basket.sizeDelta.y * 0.75f), b.Super ? 54 : 44, Theme.YellowDark);   // sepetin altında: üst sayaçta kesilmez
+            Add(b.Golden ? 10 : b.Super ? 6 : 3);
             _inBasket++;
             bool done = _inBasket >= _goal;
             if (!done) DrawGoal();
@@ -1265,6 +1293,7 @@ namespace MinikFabrika.Game
             Fx.To(rt, 1.2f, Ease.Linear, _ => { }, () =>
             {
                 if (rt == null || Closed) return;
+                if (b.Golden) { ToyBody.All.Remove(b); UnityEngine.Object.Destroy(rt.gameObject); return; }
                 float bx = _basket.anchoredPosition.x;
                 float x = bx < App.Width / 2 ? App.Width * UnityEngine.Random.Range(0.62f, 0.88f) : App.Width * UnityEngine.Random.Range(0.12f, 0.38f);
                 rt.SetAsFirstSibling();
@@ -1362,6 +1391,8 @@ namespace MinikFabrika.Game
         {
             if (Closed || _basket == null) return;
             float dt = Time.unscaledDeltaTime; _t += dt;
+            if (_goldAt <= 0) _goldAt = _t + UnityEngine.Random.Range(35f, 70f);
+            if (_t > _goldAt && App.Profile.GoldToday < 3 && !ToyBody.All.Any(x => x != null && x.Golden)) SpawnGold();
             int d = _round - 1 + _cups;   // zorluk: turlar + kazanılan kupalar
             if (d >= 1) { _basketX = 0.5f + 0.45f * Mathf.Sin(_t * (0.5f + 0.25f * Mathf.Min(d - 1, 3) + 0.05f * Mathf.Min(_cups, 6))); PlaceBasket(); }
             float mouthY = _basket.anchoredPosition.y + _basket.sizeDelta.y * 0.25f;   // sepet ağzı
@@ -1408,6 +1439,8 @@ namespace MinikFabrika.Game
         /// <summary>Sepetten zıplayarak çıkar (yana ve yukarı).</summary>
         /// <summary>Süper oyuncak: sepette 2 kat puan.</summary>
         public bool Super;
+        /// <summary>Altın top (rastgele sürpriz).</summary>
+        public bool Golden;
         /// <summary>Vida'nın durduğu köşe: yerdeki oyuncak bu x'in sağına geçemez (Vida'nın önü boş kalır).</summary>
         public float BlockX = -1, BlockTop;
         /// <summary>Sürükleme bitti (Vida'ya verme denetimi).</summary>

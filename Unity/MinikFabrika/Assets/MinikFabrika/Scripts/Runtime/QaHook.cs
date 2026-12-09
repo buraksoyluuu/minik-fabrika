@@ -121,6 +121,8 @@ namespace MinikFabrika.Game
                 case "gohome": app.GoHome(); break;
                 case "offer": app.Nav.Show(new HomeScreen()); Offer.Open(app); break;
                 case "remind": app.Nav.Show(new HomeScreen()); Notify.Choose(app); break;
+                case "calendar": app.Nav.Show(new HomeScreen()); DailyUi.Calendar(app); break;
+                case "tasks": app.Nav.Show(new HomeScreen()); DailyUi.Tasks(app); break;
                 case "pushask": app.Nav.Show(new HomeScreen()); Notify.MaybeAsk(app); break;
                 case "gift": app.Nav.Show(new HomeScreen()); GiftBox.Open(app); break;
                 case "updatehard": app.Nav.Show(new UpdateRequiredScreen()); break;
