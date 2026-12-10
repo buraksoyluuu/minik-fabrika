@@ -1041,7 +1041,6 @@ namespace MinikFabrika.Game
             Ui.Icon(grow, Art.Get("dukkan/sepet"), 40 * k);
             _goalText = Ui.Label(grow, "", (int)(19 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             DrawGoal();
-            Debug.Log($"[MF] oyun odası gösterisi: oyuncak={ToyBody.All.Count} görüldü={p.SeenIntros.Contains("play_demo")}");
             if (ToyBody.All.Count > 0 && !p.SeenIntros.Contains("play_demo"))
                 Fx.To(_room, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed) { p.SeenIntros.Add("play_demo"); App.Save(); Demo(2); } }, 0, "demo0");   // ekran oturunca başla   // ilk kez: el, oyuncağı sepete fırlatmayı gösterir
             else if (toys.Count > 0 && ShopSaid.Add("playroom")) Speech.Say(Loc.T("play.goal"));
@@ -1053,20 +1052,19 @@ namespace MinikFabrika.Game
         private void Demo(int times)
         {
             var b = ToyBody.All.FirstOrDefault(x => x != null);
-            Debug.Log($"[MF] Demo {times} b={(b != null)} closed={Closed}");
             if (b == null || times <= 0 || Closed) return;
             if (times == 2) { Speech.Say(Loc.T("play.demo")); App.Nav.Toast(Loc.T("play.demo"), 3.5f); }
-            var hand = Coach.HandAt(_room, 90 * k); var hrt = (RectTransform)hand.transform;
-            hrt.anchorMin = hrt.anchorMax = new Vector2(0, 1); hrt.pivot = new Vector2(0.4f, 0.95f);   // parmak ucu noktada
-            var a = ((RectTransform)b.transform).anchoredPosition + new Vector2(0, 20 * k);
-            var c = _basket.anchoredPosition + new Vector2(0, _basket.sizeDelta.y * 0.3f);
-            var top = new Vector2((a.x + c.x) / 2, Mathf.Max(a.y, c.y) + 160 * k);
-            hrt.anchoredPosition = a; hrt.SetAsLastSibling();
+            // el en üst katmanda (Nav.Overlay) dünya koordinatıyla hareket eder: oda katmanında görünmüyordu
+            var hand = Coach.HandAt(App.Nav.Overlay, 96 * k); var hrt = (RectTransform)hand.transform;
+            hrt.pivot = new Vector2(0.4f, 0.95f);   // parmak ucu noktada
+            Vector3 a = b.transform.position, c = _basket.position + new Vector3(0, ((RectTransform)_basket).rect.height * 0.3f * _basket.lossyScale.y, 0);
+            Vector3 top = new Vector3((a.x + c.x) / 2, Mathf.Max(a.y, c.y) + 180 * k * _basket.lossyScale.y, a.z);
+            hrt.position = a; hrt.SetAsLastSibling();
             Fx.To(hrt, 1.4f, Ease.InOutQuad, t =>
             {
                 if (hrt == null) return;
                 float u = 1 - t;   // ikinci dereceden Bezier: oyuncaktan tepeye, tepeden sepete
-                hrt.anchoredPosition = a * (u * u) + top * (2 * u * t) + c * (t * t);
+                hrt.position = a * (u * u) + top * (2 * u * t) + c * (t * t);
             }, () =>
             {
                 if (hrt != null) UnityEngine.Object.Destroy(hrt.gameObject);
