@@ -1,0 +1,117 @@
+  bash arg: -p
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="-c"
+** Error: Count is not a number: "android.intent.category.LAUNCHER"
+usage: monkey [-p ALLOWED_PACKAGE [-p ALLOWED_PACKAGE] ...]
+              [-c MAIN_CATEGORY [-c MAIN_CATEGORY] ...]
+              [--ignore-crashes] [--ignore-timeouts]
+              [--ignore-security-exceptions]
+              [--monitor-native-crashes] [--ignore-native-crashes]
+              [--kill-process-after-error] [--hprof]
+              [--match-description TEXT]
+              [--pct-touch PERCENT] [--pct-motion PERCENT]
+              [--pct-trackball PERCENT] [--pct-syskeys PERCENT]
+              [--pct-nav PERCENT] [--pct-majornav PERCENT]
+              [--pct-appswitch PERCENT] [--pct-flip PERCENT]
+              [--pct-anyevent PERCENT] [--pct-pinchzoom PERCENT]
+              [--pct-permission PERCENT]
+              [--pkg-blacklist-file PACKAGE_BLACKLIST_FILE]
+              [--pkg-whitelist-file PACKAGE_WHITELIST_FILE]
+              [--wait-dbg] [--dbg-no-events]
+              [--setup scriptfile] [-f scriptfile [-f scriptfile] ...]
+              [--port port]
+              [-s SEED] [-v [-v] ...]
+              [--throttle MILLISEC] [--randomize-throttle]
+              [--profile-wait MILLISEC]
+              [--device-sleep-time MILLISEC]
+              [--randomize-script]
+              [--script-log]
+              [--bugreport]
+              [--periodic-bugreport]
+              [--permission-target-system]
+              COUNT
+
+Activity Resolver Table:
+  Full MIME Types:
+      application/com.google.android.gms.car:
+        a25fcf9 com.google.android.gms/.car.FirstActivity
+      application/pkix-cert:
+        a0b8129 com.android.certinstaller/.CertInstallerMain
+      x-mixmedia/*:
+        92c9317 com.android.bluetooth/.opp.BluetoothOppLauncherActivity
+      vnd.android.cursor.dir/raw_contact:
+        e77c925 com.android.contacts/.activities.CompactContactEditorActivity
+        f69a28f com.android.contacts/.activities.ContactEditorActivity
+      application/vnd.google-apps.map:
+        d96cf93 com.google.android.apps.docs/.app.OpenSafUrlActivity
+      application/vnd.google-apps.spreadsheet:
+        d96cf93 com.google.android.apps.docs/.app.OpenSafUrlActivity
+      application/x-x509-ca-cert:
+        a0b8129 com.android.certinstaller/.CertInstallerMain
+      vnd.android.cursor.item/person:
+        b951afd com.android.server.telecom/.PrivilegedCallActivity
+        804e4af com.android.server.telecom/.components.UserCallActivity
+        3421b4e com.android.dialer/.main.impl.MainActivity
+        32dedf0 com.android.contacts/.quickcontact.QuickContactActivity
+        2ae939f com.android.contacts/.activities.ContactSelectionActivity
+        567d8ab com.android.contacts/.activities.ContactEditorSpringBoardActivity
+        32dedf0 com.android.contacts/.quickcontact.QuickContactActivity
+        2ae939f com.android.contacts/.activities.ContactSelectionActivity
+        e354ca8 com.android.server.telecom/.EmergencyCallActivity
+      vnd.android.cursor.item/com.google.android.gms.matchstick.phone:
+        5c85858 com.google.android.gms/.matchstick.call.ContactsVideoActionActivity
+        fdd4296 com.google.android.gms/.matchstick.call.ContactsPrivilegedVideoActionActivity
+      application/gmail-ls:
+        b507988 com.google.android.gm/.ConversationListActivityGoogleMail
+        e4a8da5 com.google.android.gm/.ConversationListActivityGmail
+      multipart/related:
+        657a4cc com.android.chrome/com.google.android.apps.chrome.IntentDispatcher
+        9568dd com.android.chrome/org.chromium.chrome.browser.printing.PrintShareActivity
+      video/3gpp:
+        b4e8341 com.google.android.apps.photos/.pager.HostPhotoPagerActivity
+      video/mpeg:
+        b4e8341 com.google.android.apps.photos/.pager.HostPhotoPagerActivity
+      video/webm:
+        b4e8341 com.google.android.apps.photos/.pager.HostPhotoPagerActivity
+      vnd.android.cursor.dir/postal-address:
+        2ae939f com.android.contacts/.activities.ContactSelectionActivity
+      vnd.android.cursor.dir/audio:
+        840176 com.google.android.apps.youtube.music/.activities.MusicPickerActivity
+      vnd.android.cursor.dir/calls:
+        5dcb223 com.android.contacts/.NonPhoneActivity
+        3421b4e com.android.dialer/.main.impl.MainActivity
+      vnd.android.cursor.dir/event:
+        3390c4 com.google.android.calendar/com.android.calendar.event.LaunchInfoActivity
+      vnd.android.cursor.dir/group:
+        2ae939f com.android.contacts/.activities.ContactSelectionActivity
+        2ec445 com.android.contacts/.activities.PeopleActivity
+      vnd.android.cursor.dir/image:
+        b4e8341 com.google.android.apps.photos/.pager.HostPhotoPagerActivity
+        a431435 com.google.android.apps.photos/.picker.external.ExternalPickerActivity
+        a431435 com.google.android.apps.photos/.picker.external.ExternalPickerActivity
+      vnd.android.cursor.dir/phone:
+        2ae939f com.android.contacts/.activities.ContactSelectionActivity
+
+Exception occurred while executing 'start':
+java.lang.IllegalArgumentException: Bad component name: /
+	at android.content.Intent.parseCommandArgs(Intent.java:7599)
+	at com.android.server.am.ActivityManagerShellCommand.makeIntent(ActivityManagerShellCommand.java:338)
+	at com.android.server.am.ActivityManagerShellCommand.runStartActivity(ActivityManagerShellCommand.java:435)
+	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:186)
+	at android.os.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:98)
+	at android.os.ShellCommand.exec(ShellCommand.java:44)
+	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:10521)
+	at android.os.Binder.shellCommand(Binder.java:929)
+	at android.os.Binder.onTransact(Binder.java:813)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:5027)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
+	at android.os.Binder.execTransactInternal(Binder.java:1159)
+	at android.os.Binder.execTransact(Binder.java:1123)
+pid 

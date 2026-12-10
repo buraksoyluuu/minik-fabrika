@@ -1,0 +1,6 @@
+12-10 20:44:18.212  2070  2070 D AndroidRuntime: Shutting down VM
+12-10 20:44:20.231  2873  2873 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 20:44:20.232  2873  2873 I AndroidRuntime: Using default boot image
+12-10 20:44:20.232  2873  2873 I AndroidRuntime: Leaving lock profiling enabled
+12-10 20:44:20.533  2873  2873 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-10 20:44:20.588  2873  2873 I AndroidRuntime: VM exiting with result code -1.
