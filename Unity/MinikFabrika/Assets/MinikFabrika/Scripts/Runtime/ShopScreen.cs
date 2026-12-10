@@ -1062,7 +1062,7 @@ namespace MinikFabrika.Game
             Vector3 a = b.transform.position, c = _basket.position + new Vector3(0, ((RectTransform)_basket).rect.height * 0.3f * _basket.lossyScale.y, 0);
             Vector3 top = new Vector3((a.x + c.x) / 2, Mathf.Max(a.y, c.y) + 180 * k * _basket.lossyScale.y, a.z);
             hrt.position = a; hrt.SetAsLastSibling();
-            Debug.Log($"[MF] demo el a={a} c={c} el={hrt.position} kök={_screenRoot.name} boyut={hrt.rect.size} aktif={hand.isActiveAndEnabled}");
+            Debug.Log($"[MF] demo el a={a} c={c} el={hrt.position} kök={_screenRoot.name} boyut={hrt.rect.size}");
             Fx.To(hrt, 1.4f, Ease.InOutQuad, t =>
             {
                 if (hrt == null) return;
