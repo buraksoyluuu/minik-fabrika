@@ -37,6 +37,13 @@ platform :ios do
       UI.message("BUILD #{b.app_version} (#{b.version}) durum=#{b.processing_state} sifreleme=#{b.uses_non_exempt_encryption.inspect} yuklenme=#{b.uploaded_date} sure_doldu=#{b.expired}")
     end
     app.get_beta_groups.each { |g| UI.message("GRUP #{g.name} dahili=#{g.is_internal_group} herkese_acik_link=#{g.public_link_enabled}") }
+    # mağaza sürümü ve inceleme durumu (salt okunur)
+    app.get_app_store_versions.first(3).each { |v| UI.message("SURUM #{v.version_string} durum=#{v.app_store_state} yayin=#{v.release_type}") }
+    begin
+      Spaceship::ConnectAPI.get_review_submissions(app_id: app.id).first(3).each { |r| UI.message("INCELEME #{r.id} durum=#{r.state} gonderim=#{r.submitted_date}") }
+    rescue => e
+      UI.message("INCELEME okunamadi: #{e.message}")
+    end
   end
 
   # Yalnız ekran görüntülerini yükler (metadata, binary ve incelemeye gönderme YOK).
