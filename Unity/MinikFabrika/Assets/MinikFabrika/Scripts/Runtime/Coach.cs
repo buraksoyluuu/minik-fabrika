@@ -19,6 +19,7 @@ namespace MinikFabrika.Game
             // komşu kartların altında kalmasın: ekranın en üst katmanına taşı (konum korunur)
             var screenRoot = target.GetComponentInParent<Canvas>() != null ? target.parent : null;
             if (screenRoot != null) { rt.SetParent(screenRoot, true); rt.SetAsLastSibling(); }
+            Fx.To(h, 0.05f, Ease.Linear, _ => { }, () => { if (rt != null) rt.SetAsLastSibling(); }, 0, "top");   // sonradan eklenen kartların da üstünde kal
             Bob(rt, rt.anchoredPosition, size * 0.18f);
             return h;
         }

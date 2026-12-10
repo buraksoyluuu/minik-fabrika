@@ -1041,6 +1041,7 @@ namespace MinikFabrika.Game
             Ui.Icon(grow, Art.Get("dukkan/sepet"), 40 * k);
             _goalText = Ui.Label(grow, "", (int)(19 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             DrawGoal();
+            Debug.Log($"[MF] oyun odası gösterisi: oyuncak={ToyBody.All.Count} görüldü={p.SeenIntros.Contains("play_demo")}");
             if (ToyBody.All.Count > 0 && !p.SeenIntros.Contains("play_demo"))
                 Fx.To(_room, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed) { p.SeenIntros.Add("play_demo"); App.Save(); Demo(2); } }, 0, "demo0");   // ekran oturunca başla   // ilk kez: el, oyuncağı sepete fırlatmayı gösterir
             else if (toys.Count > 0 && ShopSaid.Add("playroom")) Speech.Say(Loc.T("play.goal"));
@@ -1052,6 +1053,7 @@ namespace MinikFabrika.Game
         private void Demo(int times)
         {
             var b = ToyBody.All.FirstOrDefault(x => x != null);
+            Debug.Log($"[MF] Demo {times} b={(b != null)} closed={Closed}");
             if (b == null || times <= 0 || Closed) return;
             if (times == 2) { Speech.Say(Loc.T("play.demo")); App.Nav.Toast(Loc.T("play.demo"), 3.5f); }
             var hand = Coach.HandAt(_room, 90 * k); var hrt = (RectTransform)hand.transform;
