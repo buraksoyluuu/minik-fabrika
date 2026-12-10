@@ -16,9 +16,11 @@ namespace MinikFabrika.Game
             var rt = (RectTransform)h.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f); rt.pivot = new Vector2(0.5f, 1f);
             rt.anchoredPosition = new Vector2(size * 0.15f, size * 0.35f);
-            // komşu kartların altında kalmasın: ekranın en üst katmanına taşı (konum korunur)
-            var screenRoot = target.GetComponentInParent<Canvas>() != null ? target.parent : null;
-            if (screenRoot != null) { rt.SetParent(screenRoot, true); rt.SetAsLastSibling(); }
+            // yerleşim düzenine (layout) karışmasın: düzen grubu olmayan ilk üst katmana taşı (konum korunur)
+            h.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            Transform up = target.parent;
+            while (up != null && up.GetComponent<LayoutGroup>() != null) up = up.parent;
+            if (up != null) { rt.SetParent(up, true); rt.SetAsLastSibling(); }
             Fx.To(h, 0.05f, Ease.Linear, _ => { }, () => { if (rt != null) rt.SetAsLastSibling(); }, 0, "top");   // sonradan eklenen kartların da üstünde kal
             Bob(rt, rt.anchoredPosition, size * 0.18f);
             return h;
@@ -29,6 +31,7 @@ namespace MinikFabrika.Game
         {
             var h = Ui.Image(parent, Art.Icon("hand"), size, size, "CoachHand"); h.raycastTarget = false;
             var rt = (RectTransform)h.transform; rt.pivot = new Vector2(0.5f, 1f);
+            h.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             return h;
         }
 
