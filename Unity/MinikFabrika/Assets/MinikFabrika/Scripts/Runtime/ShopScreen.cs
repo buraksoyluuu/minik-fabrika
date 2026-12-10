@@ -17,7 +17,7 @@ namespace MinikFabrika.Game
     {
         private float k, x0, Hd, _custY;
         private RectTransform _stage, _bubble, _orderRow, _pieceRt, _custRt, _dots, _shelf;
-        private Image _piece, _customer, _hint, _glow, _guideVida, _sim, _hat, _hurryFill;
+        private Image _piece, _customer, _hint, _glow, _guideVida, _sim, _hat, _hurryFill, _coachHand;
         private GameObject _guideBox, _hurryBar;
         private float _hurryLeft, _hurryTotal, _guideHide;
         private bool _hurry;
@@ -159,6 +159,7 @@ namespace MinikFabrika.Game
             _hint = Ui.Image(_stage, Art.Glow, 0, 0, "Hint"); At((RectTransform)_hint.transform, _home, 150 * k, 150 * k);
             _hint.gameObject.SetActive(false); Fx.Pulse(_hint, Theme.A(Theme.Yellow, 1f), Theme.A(Theme.Yellow, 0.5f), 0.7f);
             Fx.Breathe(_hint.transform, 0.12f, 0.7f);
+            _coachHand = Coach.HandAt(_stage, 84 * k); _coachHand.gameObject.SetActive(false);   // ilk günler: parlayan yerin altında dokunan el
 
             // ---- üst bar ----
             var hud = Ui.HStack(root, 6 * k, 0, TextAnchor.MiddleLeft);
@@ -468,7 +469,7 @@ namespace MinikFabrika.Game
         /// <summary>Parça istasyona gider, orada bir şey olur, yerine döner.</summary>
         private void Visit(string station, Action atStation, float dy = 0)
         {
-            _busy = true; _hint.gameObject.SetActive(false); Uncall(station);
+            _busy = true; _hint.gameObject.SetActive(false); _coachHand.gameObject.SetActive(false); Uncall(station);
             var to = _stations[station].anchoredPosition + new Vector2(0, dy * k);
             _pieceRt.SetAsLastSibling();
             Fx.Move(_pieceRt, _pieceRt.anchoredPosition, to, 0.16f, Ease.OutQuad, 0, () =>
@@ -542,7 +543,7 @@ namespace MinikFabrika.Game
             if (_busy) return;
             _idle = 0;
             if (_shape == "ham") { Refuse("shop.cut_first"); return; }
-            _busy = true; _hint.gameObject.SetActive(false); Uncall("bubble");
+            _busy = true; _hint.gameObject.SetActive(false); _coachHand.gameObject.SetActive(false); Uncall("bubble");
             int m = MatchIndex();
             string key = Key, shape = _shape;
             var hand = _custRt.anchoredPosition + new Vector2(70 * k, -40 * k);
@@ -774,7 +775,7 @@ namespace MinikFabrika.Game
             var (shape, color) = Atolye.Split(Dukkan.Base(_order[i]));
             string cut = shape == "araba" ? "govde" : shape;
             bool shapeOk = _shape == cut || shape == "araba" && _shape == "araba";
-            if (!shapeOk) return ("cut:" + cut, "shop.step_cut");
+            if (!shapeOk) return ("cut:" + cut, "shop.step_cut_" + cut);   // hangi kalıp: "Yuvarlak kalıba dokun"
             if (_color != color)
             {
                 if (_color == "none") { string first = Dukkan.Primary.Contains(color) ? color : Parts(color).a; return ("paint:" + first, Dukkan.Primary.Contains(color) ? "shop.step_paint_" + color : "shop.step_mix"); }
@@ -810,7 +811,7 @@ namespace MinikFabrika.Game
             // ışık şu durumlarda hep yanar: birlikte-yap modu, ilk karışımlar, bir adımın ilk kez gerekmesi (gövde, tekerlek, sim, yeni parça)
             bool firstTime = st != null && (st == "cut:govde" || st == "wheel" || st == "glitter" || st == "reset") && Said.Add("first:" + st);
             bool mixHelp = key == "shop.step_mix" && P.ShopMixed < 6 && Dukkan.Tier != 2;
-            if (Dukkan.Tier == 0 && _day > 1) pointer = true;                          // 5–6 yaş: ışık hep açık
+            if (Dukkan.Tier == 0 || _day <= 1) pointer = true;                         // 1. gün herkese, 5–6 yaşa hep: söylenen yer parlar + el gösterir
             if (pointer && key == "shop.step_mix" && !_recipeOpen) { _recipeOpen = true; DrawRecipe(); }   // takılınca tarif açılır
             if (_guided || firstTime || mixHelp) { pointer = true; if (_day > 1) Guide(key, speak || firstTime || _guided && Said.Add("g:" + _index + key)); }
             bool first = _day == 1 && _index == 0;
@@ -823,6 +824,9 @@ namespace MinikFabrika.Game
             if (_guideVida.sprite != Art.Vida("idle") && key != "shop.step_give") _guideVida.sprite = Art.Vida("idle");
             _hintAt = st;
             _hint.gameObject.SetActive(pointer && st != null && _stations.ContainsKey(st));
+            bool hand = _hint.gameObject.activeSelf && (_day <= 2 || Dukkan.Tier == 0);
+            _coachHand.gameObject.SetActive(hand);
+            if (hand && _stations.TryGetValue(st, out var hrt0)) Coach.Place(_coachHand, hrt0.anchoredPosition, hrt0.sizeDelta.y);
             if (pointer && st != null && _stations.TryGetValue(st, out var rt))
             {
                 var hr = (RectTransform)_hint.transform; hr.anchoredPosition = rt.anchoredPosition;
@@ -853,7 +857,7 @@ namespace MinikFabrika.Game
         // ---------------- gün sonu ----------------
         private void DayEnd()
         {
-            _busy = true; _dayOver = true; _customer.enabled = false; _hat.enabled = false; _bubble.gameObject.SetActive(false); _piece.enabled = false; _hint.gameObject.SetActive(false);
+            _busy = true; _dayOver = true; _customer.enabled = false; _hat.enabled = false; _bubble.gameObject.SetActive(false); _piece.enabled = false; _hint.gameObject.SetActive(false); _coachHand.gameObject.SetActive(false);
             if (_guideBox != null) _guideBox.SetActive(true);
             int perfect = P.ShopPerfect, stars = Dukkan.Stars(perfect), bonus = Dukkan.DayBonus(perfect), day = _day;
             string tomorrow = Dukkan.Tomorrow(day);
@@ -1037,9 +1041,34 @@ namespace MinikFabrika.Game
             Ui.Icon(grow, Art.Get("dukkan/sepet"), 40 * k);
             _goalText = Ui.Label(grow, "", (int)(19 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             DrawGoal();
-            if (toys.Count > 0 && ShopSaid.Add("playroom")) Speech.Say(Loc.T("play.goal"));
+            if (ToyBody.All.Count > 0 && !p.SeenIntros.Contains("play_demo")) { p.SeenIntros.Add("play_demo"); App.Save(); Demo(2); }   // ilk kez: el, oyuncağı sepete fırlatmayı gösterir
+            else if (toys.Count > 0 && ShopSaid.Add("playroom")) Speech.Say(Loc.T("play.goal"));
             var today = System.DateTime.Now.ToString("yyyy-MM-dd");
             if (p.PlayCoinsDate != today) { p.PlayCoinsDate = today; p.PlayCoins = 0; }
+        }
+
+        /// <summary>İlk giriş gösterisi: el en yakın oyuncağı tutar, kavisle sepete doğru götürür (oyuncak yerinde kalır; sadece el).</summary>
+        private void Demo(int times)
+        {
+            var b = ToyBody.All.FirstOrDefault(x => x != null);
+            if (b == null || times <= 0 || Closed) return;
+            if (times == 2) { Speech.Say(Loc.T("play.demo")); App.Nav.Toast(Loc.T("play.demo"), 3.5f); }
+            var hand = Coach.HandAt(_room, 90 * k); var hrt = (RectTransform)hand.transform;
+            hrt.anchorMin = hrt.anchorMax = new Vector2(0, 1);
+            var a = ((RectTransform)b.transform).anchoredPosition;
+            var c = _basket.anchoredPosition + new Vector2(0, _basket.sizeDelta.y * 0.3f);
+            var top = new Vector2((a.x + c.x) / 2, Mathf.Max(a.y, c.y) + 160 * k);
+            hrt.anchoredPosition = a; hrt.SetAsLastSibling();
+            Fx.To(hrt, 1.4f, Ease.InOutQuad, t =>
+            {
+                if (hrt == null) return;
+                float u = 1 - t;   // ikinci dereceden Bezier: oyuncaktan tepeye, tepeden sepete
+                hrt.anchoredPosition = a * (u * u) + top * (2 * u * t) + c * (t * t);
+            }, () =>
+            {
+                if (hrt != null) UnityEngine.Object.Destroy(hrt.gameObject);
+                if (!Closed) Fx.To(_room, 0.4f, Ease.Linear, _ => { }, () => Demo(times - 1), 0, "demo");
+            }, 0.3f, "demo");
         }
 
         private ToyBody AddToy(Sprite sp, string name, string shape, float size, int i, bool super, bool shiny)

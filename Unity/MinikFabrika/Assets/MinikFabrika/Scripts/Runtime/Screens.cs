@@ -277,6 +277,7 @@ namespace MinikFabrika.Game
             }, Theme.Ink, Color.white, -1, 46 * k, (int)(20 * k), Art.Icon(locked ? "lock" : "play"));
             play.GetComponentInChildren<Text>().color = Color.white;
             Fx.Breathe(play.transform, 0.05f, 1.1f);
+            if (p.StarsTotal == 0) Coach.Hand(play.transform, 64 * k);   // ilk kez: "Oyna" nerede
 
             // Atölye (serbest kurma) ve raf
             bool wsOpen = Atolye.IsOpen(p);
@@ -324,6 +325,7 @@ namespace MinikFabrika.Game
             // Süsleme modu: yuvalar parlar (öğenin göründüğü yerin ortasında); dolu yuvaya dokununca değiştirilir
             if (_decorMode)
             {
+                bool handShown = false;
                 foreach (var sl in slots)
                 {
                     var ss = sl;
@@ -345,6 +347,8 @@ namespace MinikFabrika.Game
                     var trt = (RectTransform)tag.transform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0f); trt.pivot = new Vector2(0.5f, 1f);
                     trt.sizeDelta = new Vector2(52 * k, 20 * k); trt.anchoredPosition = new Vector2(0, 2 * k);
                     var tl = Ui.Label(tag.transform, can ? "✓" : first.Cost.ToString(), (int)((can ? 16 : 13) * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();   // jetonun yetiyor: ✓
+                    // ilk süsleme: alabileceği ilk yeri el gösterir ("soluk resimli yerlere dokun" — nerede?)
+                    if (can && !handShown && p.DecorFilledOn(floor) == 0) { handShown = true; Coach.Hand(spot, 56 * k); }
                     tag.raycastTarget = false; tl.raycastTarget = false;
                 }
             }

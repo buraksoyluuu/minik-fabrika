@@ -41,6 +41,7 @@ namespace MinikFabrika.Game
             // Oyun merkezleri: hepsi ana ekranda, resimli büyük kartlar
             // 1) Oyuncak Dükkânı (ana oyun, en büyük)
             var shop = Card(root, x0 + 16 * k, 236 * k, 358 * k, 150 * k, Theme.Teal, () => App.Nav.Show(new ShopScreen()));
+            if (p.StarsTotal == 0 && p.ShopDay <= 1 && p.ShopServed == 0) { Coach.Hand(shop.transform, 86 * k); Fx.Breathe(shop.transform, 0.03f, 1.2f); }   // Vida "dükkânı açalım" der: el dükkânı gösterir
             var sl = Ui.Label(shop.transform, Loc.T("shop.title"), (int)(24 * k), Color.white, TextAnchor.UpperLeft, true);
             ((RectTransform)sl.transform).Place(16 * k, 12 * k, 214 * k, 30 * k);
             sl.resizeTextForBestFit = true; sl.resizeTextMinSize = (int)(14 * k); sl.resizeTextMaxSize = (int)(24 * k); sl.horizontalOverflow = HorizontalWrapMode.Wrap; sl.verticalOverflow = VerticalWrapMode.Truncate;

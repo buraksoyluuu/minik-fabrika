@@ -476,5 +476,9 @@
  "parent.week_body": "Vino {d} días · {o} puzles · {s} juguetes de tienda · {b} cestas\nAprende: secuencias, planificación, colores y mezclas.",
  "daily.wish_red": "Deseo de Vida: ¡haz un juguete rojo!",
  "daily.wish_blue": "Deseo de Vida: ¡haz un juguete azul!",
- "daily.wish_yellow": "Deseo de Vida: ¡haz un juguete amarillo!"
+ "daily.wish_yellow": "Deseo de Vida: ¡haz un juguete amarillo!",
+ "shop.step_cut_top": "¡Toca el molde redondo para cortar una pelota!",
+ "shop.step_cut_blok": "¡Toca el molde cuadrado para cortar un bloque!",
+ "shop.step_cut_govde": "¡Toca el molde del coche para cortar la carrocería!",
+ "play.demo": "¡Sujeta un juguete con el dedo y lánzalo a la cesta!"
 }
