@@ -695,13 +695,11 @@ namespace MinikFabrika.Game
         private Image _helper; private RectTransform _helperRt; private float _helperW, _helperBaseX, _helperY;
         private void BuildHelper(RectTransform area, float w, float h)
         {
-            float k = App.K, s = 78 * k;
-            _helper = Ui.Image(area, Art.Get("robot/bakimci_a"), s, s, "Helper"); _helper.raycastTarget = true; _helper.preserveAspect = true;
+            float k = App.K, s = 62 * k;
+            _helper = Ui.Image(area, Art.Get("robot/bakimci_a"), s, s, "Helper"); _helper.raycastTarget = false;   // tahtadaki dokunuşları asla yutmasın _helper.preserveAspect = true;
             _helperRt = (RectTransform)_helper.transform; _helperRt.anchorMin = _helperRt.anchorMax = new Vector2(0.5f, 0f); _helperRt.pivot = new Vector2(0.5f, 0f);
-            _helperW = w * 0.5f - s * 0.6f; _helperY = -s * 0.18f; _helperBaseX = -_helperW;
+            _helperW = w * 0.5f - s * 0.6f; _helperY = -s * 0.55f; _helperBaseX = -_helperW;
             _helperRt.anchoredPosition = new Vector2(_helperBaseX, _helperY);
-            var b = _helper.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None;
-            b.onClick.AddListener(() => { Audio.Play("vida_talk", 0.5f); Fx.Pop(_helperRt, 1.25f, 0.3f); Haptic.Light(); });   // dokununca tatlı tepki
             Helper("idle");
         }
         private void Helper(string mode)
