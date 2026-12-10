@@ -16,6 +16,9 @@ namespace MinikFabrika.Game
             var rt = (RectTransform)h.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f); rt.pivot = new Vector2(0.5f, 1f);
             rt.anchoredPosition = new Vector2(size * 0.15f, size * 0.35f);
+            // komşu kartların altında kalmasın: ekranın en üst katmanına taşı (konum korunur)
+            var screenRoot = target.GetComponentInParent<Canvas>() != null ? target.parent : null;
+            if (screenRoot != null) { rt.SetParent(screenRoot, true); rt.SetAsLastSibling(); }
             Bob(rt, rt.anchoredPosition, size * 0.18f);
             return h;
         }
@@ -28,10 +31,12 @@ namespace MinikFabrika.Game
             return h;
         }
 
-        public static void Place(Image hand, Vector2 targetPos, float targetH)
+        public static void Place(Image hand, RectTransform target)
         {
-            if (hand == null) return;
+            if (hand == null || target == null) return;
             var rt = (RectTransform)hand.transform;
+            rt.anchorMin = target.anchorMin; rt.anchorMax = target.anchorMax;   // istasyonlarla aynı çapa (yoksa ekran dışına düşer)
+            var targetPos = target.anchoredPosition; float targetH = target.sizeDelta.y;
             var p = targetPos + new Vector2(rt.sizeDelta.x * 0.15f, -targetH * 0.15f);
             Fx.Kill(rt); rt.anchoredPosition = p; rt.SetAsLastSibling();
             Bob(rt, p, rt.sizeDelta.y * 0.18f);

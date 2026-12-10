@@ -826,7 +826,7 @@ namespace MinikFabrika.Game
             _hint.gameObject.SetActive(pointer && st != null && _stations.ContainsKey(st));
             bool hand = _hint.gameObject.activeSelf && (_day <= 2 || Dukkan.Tier == 0);
             _coachHand.gameObject.SetActive(hand);
-            if (hand && _stations.TryGetValue(st, out var hrt0)) Coach.Place(_coachHand, hrt0.anchoredPosition, hrt0.sizeDelta.y);
+            if (hand && _stations.TryGetValue(st, out var hrt0)) Coach.Place(_coachHand, hrt0);
             if (pointer && st != null && _stations.TryGetValue(st, out var rt))
             {
                 var hr = (RectTransform)_hint.transform; hr.anchoredPosition = rt.anchoredPosition;
@@ -1041,7 +1041,8 @@ namespace MinikFabrika.Game
             Ui.Icon(grow, Art.Get("dukkan/sepet"), 40 * k);
             _goalText = Ui.Label(grow, "", (int)(19 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             DrawGoal();
-            if (ToyBody.All.Count > 0 && !p.SeenIntros.Contains("play_demo")) { p.SeenIntros.Add("play_demo"); App.Save(); Demo(2); }   // ilk kez: el, oyuncağı sepete fırlatmayı gösterir
+            if (ToyBody.All.Count > 0 && !p.SeenIntros.Contains("play_demo"))
+                Fx.To(_room, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed) { p.SeenIntros.Add("play_demo"); App.Save(); Demo(2); } }, 0, "demo0");   // ekran oturunca başla   // ilk kez: el, oyuncağı sepete fırlatmayı gösterir
             else if (toys.Count > 0 && ShopSaid.Add("playroom")) Speech.Say(Loc.T("play.goal"));
             var today = System.DateTime.Now.ToString("yyyy-MM-dd");
             if (p.PlayCoinsDate != today) { p.PlayCoinsDate = today; p.PlayCoins = 0; }
@@ -1054,8 +1055,8 @@ namespace MinikFabrika.Game
             if (b == null || times <= 0 || Closed) return;
             if (times == 2) { Speech.Say(Loc.T("play.demo")); App.Nav.Toast(Loc.T("play.demo"), 3.5f); }
             var hand = Coach.HandAt(_room, 90 * k); var hrt = (RectTransform)hand.transform;
-            hrt.anchorMin = hrt.anchorMax = new Vector2(0, 1);
-            var a = ((RectTransform)b.transform).anchoredPosition;
+            hrt.anchorMin = hrt.anchorMax = new Vector2(0, 1); hrt.pivot = new Vector2(0.4f, 0.95f);   // parmak ucu noktada
+            var a = ((RectTransform)b.transform).anchoredPosition + new Vector2(0, 20 * k);
             var c = _basket.anchoredPosition + new Vector2(0, _basket.sizeDelta.y * 0.3f);
             var top = new Vector2((a.x + c.x) / 2, Mathf.Max(a.y, c.y) + 160 * k);
             hrt.anchoredPosition = a; hrt.SetAsLastSibling();
