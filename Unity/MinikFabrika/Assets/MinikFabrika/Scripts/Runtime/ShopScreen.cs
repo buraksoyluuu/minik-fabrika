@@ -953,6 +953,7 @@ namespace MinikFabrika.Game
     /// </summary>
     public sealed class PlayroomScreen : UiScreen
     {
+        private RectTransform _screenRoot;
         private float k, x0, Hd;
         private RectTransform _room, _basket, _fxLayer, _pile, _vida;
         private Image _vidaImg; private float _floorYc, _vidaBusy; private int _cups;
@@ -996,6 +997,7 @@ namespace MinikFabrika.Game
                 var t = Ui.Label(tb0.transform, Loc.T("shop.playroom_empty"), (int)(20 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
                 var trt = (RectTransform)t.transform; trt.Stretch(); trt.offsetMin = new Vector2(16 * k, 10 * k); trt.offsetMax = new Vector2(-16 * k, -10 * k);
             }
+            _screenRoot = root;
             float floorY = (Hd - 150) * k; _floorYc = floorY; _cups = p.PlayCups;
             // Vida odanın sağ köşesinde: oyuncağı ona atınca yakalar ve sepete fırlatır
             _vidaImg = Ui.Image(_room, Art.Vida("idle"), 150 * k, 150 * k, "Vida"); _vidaImg.raycastTarget = false;
@@ -1055,11 +1057,12 @@ namespace MinikFabrika.Game
             if (b == null || times <= 0 || Closed) return;
             if (times == 2) { Speech.Say(Loc.T("play.demo")); App.Nav.Toast(Loc.T("play.demo"), 3.5f); }
             // el en üst katmanda (Nav.Overlay) dünya koordinatıyla hareket eder: oda katmanında görünmüyordu
-            var hand = Coach.HandAt(App.Nav.Overlay, 96 * k); var hrt = (RectTransform)hand.transform;
+            var hand = Coach.HandAt(_screenRoot, 96 * k); var hrt = (RectTransform)hand.transform;   // ekran kökü (ana ekrandaki el gibi)
             hrt.pivot = new Vector2(0.4f, 0.95f);   // parmak ucu noktada
             Vector3 a = b.transform.position, c = _basket.position + new Vector3(0, ((RectTransform)_basket).rect.height * 0.3f * _basket.lossyScale.y, 0);
             Vector3 top = new Vector3((a.x + c.x) / 2, Mathf.Max(a.y, c.y) + 180 * k * _basket.lossyScale.y, a.z);
             hrt.position = a; hrt.SetAsLastSibling();
+            Debug.Log($"[MF] demo el a={a} c={c} el={hrt.position} kök={_screenRoot.name} boyut={hrt.rect.size} aktif={hand.isActiveAndEnabled}");
             Fx.To(hrt, 1.4f, Ease.InOutQuad, t =>
             {
                 if (hrt == null) return;
