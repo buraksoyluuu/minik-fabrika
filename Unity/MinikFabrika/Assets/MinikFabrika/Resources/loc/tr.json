@@ -489,6 +489,7 @@
  "shop.step_cut_blok": "Kare kalıba dokun, bloğu kes!",
  "shop.step_cut_govde": "Araba kalıbına dokun, gövdeyi kes!",
  "play.demo": "Oyuncağı parmağınla tut, sepete doğru fırlat!",
+ "factory.lift_left": "{n}. katta {k} sipariş kaldı. Onları bitirince bu kat açılır!",
  "parent.noads_title": "Tam Fabrika",
  "parent.noads_desc": "Tek seferlik ödeme: tüm katlar ve gelecek katlar, tüm temalar, reklam yok, jetonlar hep ×2. Abonelik yok.",
  "parent.noads_owned": "Tam Fabrika açık",

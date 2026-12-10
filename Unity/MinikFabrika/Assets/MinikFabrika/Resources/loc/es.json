@@ -489,6 +489,7 @@
  "shop.step_cut_blok": "¡Toca el molde cuadrado para cortar un bloque!",
  "shop.step_cut_govde": "¡Toca el molde del coche para cortar la carrocería!",
  "play.demo": "¡Sujeta un juguete con el dedo y lánzalo a la cesta!",
+ "factory.lift_left": "Quedan {k} pedidos en la planta {n}. ¡Termínalos para abrir esta!",
  "parent.noads_title": "Fábrica completa",
  "parent.noads_desc": "Pago único: todas las plantas y las futuras, todos los temas, sin anuncios, monedas siempre ×2. Sin suscripción.",
  "parent.noads_owned": "Fábrica completa activada",

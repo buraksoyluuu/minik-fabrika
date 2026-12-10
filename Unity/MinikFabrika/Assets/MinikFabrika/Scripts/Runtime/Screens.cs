@@ -398,7 +398,13 @@ namespace MinikFabrika.Game
                 string label = Loc.F("factory.floor_n", ("n", fl.floor)) + " · " + Loc.T(fl.name) + (open ? $"  {done}/{fl.count}" : "");
                 var b = Ui.Button(card, label, () =>
                 {
-                    if (!open) { Audio.Play("ui_locked"); App.Nav.Toast(Loc.F("factory.lift_locked", ("n", fl.floor - 1))); return; }
+                    if (!open)
+                    {
+                        // neyin eksik olduğunu söyle: önceki katta kaç sipariş kaldı
+                        var prev = Catalog.Floor(fl.floor - 1);
+                        int left = 0; for (int q = prev.first; q <= Catalog.LastOf(fl.floor - 1); q++) if (p.P(Profile.LevelId(q)).Stars == 0) left++;
+                        Audio.Play("ui_locked"); App.Nav.Toast(Loc.F("factory.lift_left", ("n", fl.floor - 1), ("k", left)), 3f); Speech.Say(Loc.F("factory.lift_left", ("n", fl.floor - 1), ("k", left))); return;
+                    }
                     App.Nav.Close(card);
                     if (here) return;
                     GoFloor(fl.floor);
@@ -740,19 +746,23 @@ namespace MinikFabrika.Game
             var toy = Ui.Icon(hero, Art.Part(o.Shape, o.Color), 150 * k);
             Fx.PopIn(toy.transform, 0.4f);
             if (_r.Shiny != null) Fx.Shimmer(toy);
-            var stars = Ui.HStack(col, 12 * k, 0);
+            // yıldızlar ve kriter yazıları AYRI satırlarda, sabit sütun genişliğinde: damga büyürken yazının üstüne binmez
             string[] labels = { "result.star1", "result.star2", "result.star3" };
+            var stars = Ui.HStack(col, 8 * k, 0, TextAnchor.MiddleCenter); Ui.Size(stars.gameObject, -1, 104 * k);
+            var names = Ui.HStack(col, 8 * k, 0, TextAnchor.UpperCenter); Ui.Size(names.gameObject, -1, 40 * k);
             for (int i = 0; i < 3; i++)
             {
-                var v = Ui.VStack(stars, 6, 0, TextAnchor.MiddleCenter);
                 bool got = i < _r.Stars;
-                var s = Ui.Icon(v, Art.Icon(got ? "star" : "star_empty"), (i == 1 ? 84 : 72) * k);
-                Ui.Label(v, Loc.T(labels[i]), (int)(13 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
+                var cell = Ui.Rect(stars, "S" + i); Ui.Size(cell.gameObject, 112 * k, 104 * k);
+                var s = Ui.Icon(cell, Art.Icon(got ? "star" : "star_empty"), (i == 1 ? 84 : 72) * k);
+                var srt = (RectTransform)s.transform; srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f); srt.anchoredPosition = Vector2.zero;
+                var lb = Ui.Label(names, Loc.T(labels[i]), (int)(14 * k), got ? Theme.Ink : Theme.A(Theme.Ink, 0.45f), TextAnchor.UpperCenter, true);
+                Ui.Size(lb.gameObject, 112 * k, 40 * k);
                 if (got)
                 {
                     int idx = i;
                     s.transform.localScale = Vector3.zero;
-                    Fx.Scale(s.transform, 2.2f, 1f, 0.4f, Ease.OutBack, 0.35f * i + 0.3f, () => { Audio.Play("star_" + (idx + 1)); Haptic.Light(); });
+                    Fx.Scale(s.transform, 1.5f, 1f, 0.4f, Ease.OutBack, 0.35f * i + 0.3f, () => { Audio.Play("star_" + (idx + 1)); Haptic.Light(); });
                 }
             }
             var card = Ui.Card(col, 10 * k, (int)(16 * k));

@@ -478,6 +478,7 @@ u("shop.step_cut_top", "Yuvarlak kalıba dokun, topu kes!", "Tap the round cutte
 u("shop.step_cut_blok", "Kare kalıba dokun, bloğu kes!", "Tap the square cutter to cut a block!", "v0.9.7")
 u("shop.step_cut_govde", "Araba kalıbına dokun, gövdeyi kes!", "Tap the car cutter to cut the body!", "v0.9.7")
 u("play.demo", "Oyuncağı parmağınla tut, sepete doğru fırlat!", "Hold a toy with your finger and toss it to the basket!", "v0.9.7")
+u("factory.lift_left", "{n}. katta {k} sipariş kaldı. Onları bitirince bu kat açılır!", "{k} orders left on floor {n}. Finish them to open this floor!", "v0.9.8")
 u("parent.noads_title", "Reklamsız Minik Fabrika", "Minik Fabrika without ads", "v0.6")
 u("parent.noads_desc", "Tek seferlik ödeme: tüm reklamlar kalkar, gün sonu jetonları hep ×2. Abonelik yok.", "One-time payment: all ads removed, end-of-day coins always ×2. No subscription.", "v0.6")
 u("parent.noads_owned", "Reklamsız sürüm açık", "Ad-free version unlocked", "v0.6")

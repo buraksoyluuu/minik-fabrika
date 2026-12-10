@@ -485,5 +485,6 @@
  "shop.step_cut_top": "Tippe auf die runde Form und schneide einen Ball!",
  "shop.step_cut_blok": "Tippe auf die eckige Form und schneide einen Block!",
  "shop.step_cut_govde": "Tippe auf die Autoform und schneide die Karosserie!",
- "play.demo": "Halte ein Spielzeug mit dem Finger und wirf es in den Korb!"
+ "play.demo": "Halte ein Spielzeug mit dem Finger und wirf es in den Korb!",
+ "factory.lift_left": "Auf Etage {n} fehlen noch {k} Bestellungen. Dann öffnet sich diese!"
 }

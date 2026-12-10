@@ -480,5 +480,6 @@
  "shop.step_cut_top": "¡Toca el molde redondo para cortar una pelota!",
  "shop.step_cut_blok": "¡Toca el molde cuadrado para cortar un bloque!",
  "shop.step_cut_govde": "¡Toca el molde del coche para cortar la carrocería!",
- "play.demo": "¡Sujeta un juguete con el dedo y lánzalo a la cesta!"
+ "play.demo": "¡Sujeta un juguete con el dedo y lánzalo a la cesta!",
+ "factory.lift_left": "Quedan {k} pedidos en la planta {n}. ¡Termínalos para abrir esta!"
 }

@@ -127,8 +127,9 @@ namespace MinikFabrika.Game
                 holder.anchoredPosition = CellPos(p);
                 byPos.TryGetValue(p, out var c);
                 var (tile, decal) = Flat ? FlatSpriteFor(c) : SpriteFor(c);
-                if (Flat) TileImage(holder, "flat/floor", "Floor");
+                if (Flat) { var fi = TileImage(holder, "flat/floor", "Floor"); fi.color = FloorTint(((p.X + p.Y) & 1) == 0); }   // kata göre sakin, dama dokulu zemin
                 var ti = TileImage(holder, tile, "Tile");
+                if (c != null && (c.T == CellType.Belt || c.T == CellType.Corner)) ti.color = BeltTint;   // kata göre bant rengi
                 var di = TileImage(holder, decal, "Decal");
                 var oi = TileImage(holder, null, "Over");
                 if (prefill.Contains(p)) { oi.sprite = Flat ? Art.Get("flat/over_prefill") : Art.Tile("overlays/prefill"); oi.enabled = true; }
@@ -197,6 +198,42 @@ namespace MinikFabrika.Game
             if (Has('E') && Has('S')) return "ES";
             if (Has('S') && Has('W')) return "SW";
             return "WN";
+        }
+
+        // ---- kat teması: zemin ve bant ----
+        private int FloorNo => _lv.Id.StartsWith("k2") ? 2 : _lv.Id.StartsWith("k3") ? 3 : _lv.Id.StartsWith("ws") ? 0 : 1;
+        /// <summary>Zemin: sakin, kata uygun iki tonlu dama (parçalar ve bantlar öne çıksın).</summary>
+        private Color FloorTint(bool even)
+        {
+            var c = FloorNo == 2 ? new Color(1f, 0.94f, 0.95f) : FloorNo == 3 ? new Color(0.92f, 0.96f, 1f) : FloorNo == 0 ? new Color(0.95f, 0.98f, 0.93f) : new Color(0.98f, 0.96f, 0.92f);
+            return even ? c : new Color(c.r * 0.955f, c.g * 0.955f, c.b * 0.955f, 1f);
+        }
+        /// <summary>Bant: 1. kat klasik metal, Şekerci pembe-krem, Tren Atölyesi mavi-çelik.</summary>
+        private Color BeltTint => FloorNo == 2 ? new Color(1f, 0.86f, 0.9f) : FloorNo == 3 ? new Color(0.82f, 0.9f, 1f) : Color.white;
+
+        /// <summary>Hat çalışırken bant okları akış yönünde kayar ve parlar (hareket hissi); durunca yerine döner.</summary>
+        public void SetRunning(bool on, IEnumerable<Cell> cells)
+        {
+            foreach (var c in cells)
+            {
+                if (c == null || (c.T != CellType.Belt && c.T != CellType.Corner)) continue;
+                if (!_view.TryGetValue(c.P, out var v) || v.decal == null || !v.decal.enabled) continue;
+                var drt = (RectTransform)v.decal.transform; var img = v.decal;
+                Fx.Kill(drt); drt.anchoredPosition = Vector2.zero; img.color = Color.white;
+                if (!on) continue;
+                var dir = c.T == CellType.Belt ? Dirs.Vec(c.Dir) : Dirs.Vec(c.Out);
+                var step = new Vector2(dir.X, -dir.Y) * _c * 0.22f;
+                March(drt, img, step, (c.P.X + c.P.Y) * 0.08f);
+            }
+        }
+        private static void March(RectTransform rt, Image img, Vector2 step, float delay)
+        {
+            Fx.To(rt, 0.5f, Ease.Linear, t =>
+            {
+                if (rt == null) return;
+                rt.anchoredPosition = Vector2.Lerp(-step, step, t);
+                img.color = new Color(1, 1, 1, Mathf.Sin(t * Mathf.PI) * 0.6f + 0.4f);
+            }, () => { if (rt != null) March(rt, img, step, 0); }, delay, "march");
         }
 
         public void SetOverlay(Pos p, string overlay)

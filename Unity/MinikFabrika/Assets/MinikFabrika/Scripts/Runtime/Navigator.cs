@@ -55,7 +55,13 @@ namespace MinikFabrika.Game
                 Speech.Stop();   // ekran değişince önceki ekranın konuşması susar (sesler üst üste binmesin)
                 Current.Closed = true;
                 Current.OnClose();
-                UnityEngine.Object.Destroy(Current.Root.gameObject);
+                // eski ekran hemen silinmez: yenisinin altında 0,2 sn'de söner (boş ekran parlaması olmasın)
+                var old = Current.Root.gameObject;
+                var og = old.GetComponent<CanvasGroup>() ?? old.AddComponent<CanvasGroup>();
+                og.interactable = false; og.blocksRaycasts = false;
+                old.transform.SetAsFirstSibling();
+                Fx.Kill(old.transform);
+                Fx.To(og, 0.2f, Ease.Linear, k => { if (og != null) og.alpha = 1 - k; }, () => { if (old != null) UnityEngine.Object.Destroy(old); }, 0, "leave");
             }
             Ui.Clear(_overlay);
             var root = Ui.Rect(_screenLayer, s.GetType().Name).Stretch();
@@ -70,8 +76,8 @@ namespace MinikFabrika.Game
             }
             // Geçiş: yeni ekran hafifçe aşağıdan kayarak ve belirerek gelir.
             var g = root.gameObject.AddComponent<CanvasGroup>();
-            Fx.Fade(g, 0, 1, 0.22f);
-            Fx.To(root, 0.32f, Ease.OutCubic, k => { if (root != null) { root.offsetMin = new Vector2(0, -60 * (1 - k)); root.offsetMax = new Vector2(0, -60 * (1 - k)); } }, null, 0, "enter");
+            Fx.Fade(g, 0, 1, 0.2f);
+            Fx.To(root, 0.28f, Ease.OutCubic, k => { if (root != null) { root.offsetMin = new Vector2(0, -36 * (1 - k)); root.offsetMax = new Vector2(0, -36 * (1 - k)); } }, null, 0, "enter");
         }
 
         internal void Tick()

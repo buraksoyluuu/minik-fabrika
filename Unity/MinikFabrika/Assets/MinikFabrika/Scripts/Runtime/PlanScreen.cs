@@ -120,6 +120,7 @@ namespace MinikFabrika.Game
             _board.OnTap = OnTap;
             _board.OnDragStart = OnBoardDragStart;
             _board.OnDragMove = OnBoardDragMove;
+            BuildHelper(boardArea, bw, boardH * k);
             _board.OnDragEnd = OnBoardDragEnd;
 
             float y = boardTop + boardH + 6;
@@ -634,6 +635,7 @@ namespace MinikFabrika.Game
             if (Running) { StopRun(true); return; }
             CloseSheet();
             Audio.Play("run_start"); Haptic.Medium();
+            _board.SetRunning(true, AllPlaced.Concat(_lv.Cells)); Helper("run");
             _board.ShowTrail(null, null, false);
             _board.ShowPointer(null);
             Fx.Kill(_startBtn.transform); _startBtn.transform.localScale = Vector3.one;
@@ -683,9 +685,51 @@ namespace MinikFabrika.Game
             _run = null;
             SetStartLabel(false);
             bool ok = _sim.Result == Fail.Success;
+            if (!ok) { _board.SetRunning(false, AllPlaced.Concat(_lv.Cells)); Helper("idle"); }
             App.Profile.RecordRun(_lv.Id, ok);
             Analytics.Track("level_run", ("id", _lv.Id), ("pieces", _placed.Count), ("result", _sim.Result), ("ticks", _sim.ResultTick));
             if (ok) App.StartCoroutine(_ws ? WorkshopSuccess() : SuccessMoment()); else OnFail(_sim.Result, _sim.ResultCell);
+        }
+
+        // ---- bakımcı robot: bandın kenarında süpürür, hat çalışınca sallanır, başarıda zıplar ----
+        private Image _helper; private RectTransform _helperRt; private float _helperW, _helperBaseX, _helperY;
+        private void BuildHelper(RectTransform area, float w, float h)
+        {
+            float k = App.K, s = 78 * k;
+            _helper = Ui.Image(area, Art.Get("robot/bakimci_a"), s, s, "Helper"); _helper.raycastTarget = true; _helper.preserveAspect = true;
+            _helperRt = (RectTransform)_helper.transform; _helperRt.anchorMin = _helperRt.anchorMax = new Vector2(0.5f, 0f); _helperRt.pivot = new Vector2(0.5f, 0f);
+            _helperW = w * 0.5f - s * 0.6f; _helperY = -s * 0.18f; _helperBaseX = -_helperW;
+            _helperRt.anchoredPosition = new Vector2(_helperBaseX, _helperY);
+            var b = _helper.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None;
+            b.onClick.AddListener(() => { Audio.Play("vida_talk", 0.5f); Fx.Pop(_helperRt, 1.25f, 0.3f); Haptic.Light(); });   // dokununca tatlı tepki
+            Helper("idle");
+        }
+        private void Helper(string mode)
+        {
+            if (_helperRt == null) return;
+            Fx.Kill(_helperRt); Fx.Kill(_helper); _helperRt.localRotation = Quaternion.identity; _helperRt.localScale = Vector3.one;
+            if (mode == "idle")
+            {
+                // kenar boyunca yavaşça gidip gelir, süpürgeyi sallar
+                float x0 = _helperRt.anchoredPosition.x;
+                Fx.To(_helperRt, 9f, Ease.Linear, t =>
+                {
+                    if (_helperRt == null) return;
+                    float x = -_helperW * Mathf.Cos(t * Mathf.PI * 2f);
+                    _helperRt.anchoredPosition = new Vector2(x, _helperY);
+                    _helperRt.localScale = new Vector3(Mathf.Sin(t * Mathf.PI * 2f) >= 0 ? 1 : -1, 1, 1);
+                    _helper.sprite = Art.Get(((int)(t * 30)) % 2 == 0 ? "robot/bakimci_a" : "robot/bakimci_b");
+                }, () => Helper("idle"), 0, "walk");
+            }
+            else if (mode == "run")
+            {
+                Fx.To(_helperRt, 0.6f, Ease.Linear, t => { if (_helperRt != null) _helperRt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * Mathf.PI * 4) * 8f); }, () => { if (Running) Helper("run"); }, 0, "wiggle");
+            }
+            else if (mode == "win")
+            {
+                var p0 = _helperRt.anchoredPosition;
+                Fx.To(_helperRt, 0.5f, Ease.Linear, t => { if (_helperRt != null) _helperRt.anchoredPosition = p0 + new Vector2(0, Mathf.Sin(t * Mathf.PI) * 60 * App.K); }, () => { if (_helperRt != null) Fx.To(_helperRt, 0.5f, Ease.Linear, t => { if (_helperRt != null) _helperRt.anchoredPosition = p0 + new Vector2(0, Mathf.Sin(t * Mathf.PI) * 40 * App.K); }, null, 0, "jump2"); }, 0, "jump");
+            }
         }
 
         /// <summary>Durdur ya da arka plana geçiş: planlamaya dönülür. Durdur deneme sayılır, arka plan sayılmaz.</summary>
@@ -698,6 +742,7 @@ namespace MinikFabrika.Game
             _run = null;
             if (countsAsTry) { App.Profile.RecordRun(_lv.Id, false); App.Save(); }
             _board.ClearParts();
+            _board.SetRunning(false, AllPlaced.Concat(_lv.Cells)); Helper("idle");
             _board.ZoomTo(null);
             SetStartLabel(false);
             RefreshAll();
@@ -709,6 +754,7 @@ namespace MinikFabrika.Game
             Audio.Play("melody_done"); Audio.Play("success", 0.7f); Haptic.Success();
             var outCell = _lv.Cells.FirstOrDefault(c => c.T == CellType.Output);
             if (outCell != null) _board.Celebrate(outCell.P);
+            _board.SetRunning(false, AllPlaced.Concat(_lv.Cells)); Helper("win");
             _guideVida.sprite = Art.Vida("mutlu");
             Guide("result.title", true);
             var runs = Math.Max(1, Prog.FailedRunsSinceWin + 1);
@@ -724,7 +770,7 @@ namespace MinikFabrika.Game
         {
             Audio.Play("melody_done"); Audio.Play("success", 0.7f); Haptic.Success();
             var outCell = _lv.Cells.First(c => c.T == CellType.Output);
-            _board.Celebrate(outCell.P);
+            _board.Celebrate(outCell.P); _board.SetRunning(false, AllPlaced.Concat(_lv.Cells)); Helper("win");
             _guideVida.sprite = Art.Vida("mutlu");
             Guide("atl.made", true);
             var made = _made.Distinct().ToList();
