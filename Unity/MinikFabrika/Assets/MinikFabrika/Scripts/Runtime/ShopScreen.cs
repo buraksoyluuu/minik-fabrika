@@ -1044,7 +1044,7 @@ namespace MinikFabrika.Game
             _goalText = Ui.Label(grow, "", (int)(19 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             DrawGoal();
             if (ToyBody.All.Count > 0 && !p.SeenIntros.Contains("play_demo"))
-                Fx.To(_room, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed) { p.SeenIntros.Add("play_demo"); App.Save(); Demo(2); } }, 0, "demo0");   // ekran oturunca başla   // ilk kez: el, oyuncağı sepete fırlatmayı gösterir
+                Fx.To(_room, 1.6f, Ease.Linear, _ => { }, () => { if (!Closed) { p.SeenIntros.Add("play_demo"); App.Save(); Demo(3); } }, 0, "demo0");   // ekran oturunca başla   // ilk kez: el, oyuncağı sepete fırlatmayı gösterir
             else if (toys.Count > 0 && ShopSaid.Add("playroom")) Speech.Say(Loc.T("play.goal"));
             var today = System.DateTime.Now.ToString("yyyy-MM-dd");
             if (p.PlayCoinsDate != today) { p.PlayCoinsDate = today; p.PlayCoins = 0; }
@@ -1055,15 +1055,14 @@ namespace MinikFabrika.Game
         {
             var b = ToyBody.All.FirstOrDefault(x => x != null);
             if (b == null || times <= 0 || Closed) return;
-            if (times == 2) { Speech.Say(Loc.T("play.demo")); App.Nav.Toast(Loc.T("play.demo"), 3.5f); }
+            if (times == 3) { Speech.Say(Loc.T("play.demo")); App.Nav.Toast(Loc.T("play.demo"), 4f); }
             // el en üst katmanda (Nav.Overlay) dünya koordinatıyla hareket eder: oda katmanında görünmüyordu
             var hand = Coach.HandAt(_screenRoot, 96 * k); var hrt = (RectTransform)hand.transform;   // ekran kökü (ana ekrandaki el gibi)
             hrt.pivot = new Vector2(0.4f, 0.95f);   // parmak ucu noktada
             Vector3 a = b.transform.position, c = _basket.position + new Vector3(0, ((RectTransform)_basket).rect.height * 0.3f * _basket.lossyScale.y, 0);
             Vector3 top = new Vector3((a.x + c.x) / 2, Mathf.Max(a.y, c.y) + 180 * k * _basket.lossyScale.y, a.z);
             hrt.position = a; hrt.SetAsLastSibling();
-            Debug.Log($"[MF] demo el a={a} c={c} el={hrt.position} kök={_screenRoot.name} boyut={hrt.rect.size}");
-            Fx.To(hrt, 1.4f, Ease.InOutQuad, t =>
+            Fx.To(hrt, 1.8f, Ease.InOutQuad, t =>
             {
                 if (hrt == null) return;
                 float u = 1 - t;   // ikinci dereceden Bezier: oyuncaktan tepeye, tepeden sepete
