@@ -220,12 +220,14 @@ namespace MinikFabrika.Game
             }
             catch (Exception e) { Debug.LogWarning("[Preview] " + e.Message); }
             bool show = Mode != PlayMode.Master;
-            _board.ShowTrail(show ? moves.Distinct().ToList() : null, fail, ok);
 
             // Rehber halkası: ilk bölümlerde ve Çırak modunda, yol tamamlanana kadar
             Pos? pointer = null;
             if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice || Prog.FailedRunsSinceWin >= 3)) pointer = Rules.HintCell(_lv, AllPlaced);   // takılan çocuğa 3 denemeden sonra yol göster
             if (_mission != null && !ok && (Guided || _userActed)) pointer = Rules.HintCell(_lv, AllPlaced);
+            // Rehber varken kırmızı "burada düşer" halkası gösterilmez: çocuk dokunacağı yeri tek işaretle görsün
+            // (Bölüm 1'de bant yanlış yöne bakarken boş kareye kırmızı halka çıkıyor, çocuk oraya dokunuyordu)
+            _board.ShowTrail(show ? moves.Distinct().ToList() : null, pointer.HasValue || App.Profile.Little ? null : fail, ok);
             _board.ShowPointer(pointer);
 
             Fx.Kill(_startBtn.transform);

@@ -957,7 +957,7 @@ namespace MinikFabrika.Game
         private int _points, _coinsGiven, _inBasket, _goal = 5, _round = 1;
         private float _t, _basketX = 0.5f;
         private readonly Dictionary<ToyBody, float> _prevY = new Dictionary<ToyBody, float>();
-        private const float BasketY = 330f, BasketW = 150f, TopLimit = 190f;
+        private const float BasketY = 330f, BasketW = 150f, TopLimit = 140f;   // üst bar sadeleşti: oyuncaklara daha çok yer
         public const int CoinsPerDay = 10;
 
         public override void Build(RectTransform root)
@@ -986,8 +986,11 @@ namespace MinikFabrika.Game
             var toys = p.ShopToys.OrderBy(x => x).ToList();
             if (toys.Count == 0)
             {
-                var t = Ui.Label(root, Loc.T("shop.playroom_empty"), (int)(20 * k), th == "uzay" ? Theme.Hex("E6E2F5") : Theme.InkSoft, TextAnchor.MiddleCenter, true);
-                ((RectTransform)t.transform).Place(x0 + 30 * k, 420 * k, 330 * k, 160 * k);
+                // her temada okunur: yarı saydam beyaz kart üstünde koyu yazı (orman/uzay arka planında kayboluyordu)
+                var tb0 = Ui.Box(root, "EmptyCard", Theme.A(Color.white, 0.88f), 0, 0, Art.Pill); Ui.InkLine(tb0, 3);
+                ((RectTransform)tb0.transform).Place(x0 + 24 * k, 410 * k, 342 * k, 170 * k);
+                var t = Ui.Label(tb0.transform, Loc.T("shop.playroom_empty"), (int)(20 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
+                var trt = (RectTransform)t.transform; trt.Stretch(); trt.offsetMin = new Vector2(16 * k, 10 * k); trt.offsetMax = new Vector2(-16 * k, -10 * k);
             }
             float floorY = (Hd - 150) * k; _floorYc = floorY; _cups = p.PlayCups;
             // Vida odanın sağ köşesinde: oyuncağı ona atınca yakalar ve sepete fırlatır
@@ -1013,23 +1016,20 @@ namespace MinikFabrika.Game
 
             var head = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
             head.Place(x0 + 12 * k, 12 * k, 390 * k - 24 * k, 50 * k);
+            // sade üst bar (çocuk testi: kalabalıktı): ev · puan · süper oyuncaklar · tema. Başlık ve koleksiyon sayısı kalktı.
             Ui.IconButton(head, Art.Icon("home"), Loc.T("shop.home"), Leave, 48 * k);
-            var title = Ui.Label(head, Loc.T("shop.playroom"), (int)(22 * k), th == "uzay" ? Color.white : Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(title.gameObject, -1, -1, 1);
-            title.verticalOverflow = VerticalWrapMode.Truncate; title.resizeTextForBestFit = true; title.resizeTextMinSize = (int)(14 * k); title.resizeTextMaxSize = (int)(22 * k);
-            Ui.Pill(head, Art.Get("dukkan/sandik"), $"{toys.Count}/{Dukkan.TotalToys}", 104 * k, 40 * k);
+            var gap = Ui.Rect(head, "Gap"); Ui.Size(gap.gameObject, -1, -1, 1);
+            _score = Ui.Pill(head, Art.Icon("star"), "0", 104 * k, 44 * k);
+            _best = Ui.Pill(head, Art.Icon("trophy"), p.PlayBest.ToString(), 92 * k, 44 * k);
+            if (p.Little) _best.transform.parent.parent.gameObject.SetActive(false);   // 5–6 yaş: tek sayı (puan)
             var sbtn = Ui.IconButton(head, Art.Get("dukkan/super_roket"), Loc.T("super.title"), SuperShop, 48 * k);
             if (p.PlaySuper.Count == 0 && p.Coins >= Catalog.SuperToys[0].cost) Fx.Breathe(sbtn.transform, 0.08f, 0.8f);
             var tb = Ui.IconButton(head, Art.Icon("palette"), Loc.T("play.themes"), ThemePicker, 48 * k);
             if (!p.SeenIntros.Contains("play_themes") && p.Coins >= 40) Fx.Breathe(tb.transform, 0.08f, 0.8f);
 
-            // puan + rekor + sepet hedefi
-            var sb = Ui.HStack(root, 10 * k, 0, TextAnchor.MiddleCenter);
-            sb.Place(x0 + 20 * k, 68 * k, 350 * k, 48 * k);
-            _score = Ui.Pill(sb, Art.Icon("star"), "0", 110 * k, 46 * k);
-            _best = Ui.Pill(sb, Art.Icon("trophy"), p.PlayBest.ToString(), 100 * k, 46 * k);
-            if (p.Little) _best.transform.parent.parent.gameObject.SetActive(false);   // pill kutusu (metin → satır → kutu)   // 5–6 yaş: tek sayı (puan)
+            // sepet hedefi (puan üst barda)
             var gbox = Ui.Box(root, "Goal", Theme.Panel, 0, 0, Art.Pill); Ui.InkLine(gbox, 3);
-            ((RectTransform)gbox.transform).Place(x0 + 40 * k, 124 * k, 310 * k, 52 * k);
+            ((RectTransform)gbox.transform).Place(x0 + 40 * k, 72 * k, 310 * k, 52 * k);
             var gfill = Ui.Box(gbox.transform, "Fill", Theme.A(Theme.Yellow, 0.9f), 0, 0, Art.Pill);
             var gfr = (RectTransform)gfill.transform; gfr.anchorMin = Vector2.zero; gfr.anchorMax = new Vector2(0, 1); gfr.pivot = new Vector2(0, 0.5f); gfr.offsetMin = Vector2.zero; gfr.offsetMax = Vector2.zero;
             _goalFill = gfill;
