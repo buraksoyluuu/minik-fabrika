@@ -13,7 +13,7 @@ namespace MinikFabrika.Game
         public static readonly Color InkSoft = Hex("3B4566");
         public static readonly Color Sky = Hex("BFE6FF");
         public static readonly Color SkyLight = Hex("E8F6FF");
-        public static readonly Color Cream = Hex("F3E9D7");
+        public static readonly Color Cream = Hex("F6EFE3");   // sakin zemin; eylemler (kırmızı/sarı düğmeler) yüksek kontrastlı kalır
         public static readonly Color Panel = Hex("FFFFFF");
         public static readonly Color Yellow = Hex("FFC531");
         public static readonly Color YellowDark = Hex("B98700");
@@ -26,6 +26,7 @@ namespace MinikFabrika.Game
         public static readonly Color Neutral = Hex("E8EDF6");
         public static readonly Color Dim = new Color(0.07f, 0.1f, 0.2f, 0.6f);
         public static readonly Color Primary = Yellow;
+        public static readonly Color SoftYellow = Hex("FFE7A3");   // büyük alanlar (sonuç ekranı, sipariş kartı): göz yormayan sarı
 
         public static Color Hex(string hex) { ColorUtility.TryParseHtmlString("#" + hex, out var c); return c; }
         public static Color A(Color c, float a) => new Color(c.r, c.g, c.b, a);

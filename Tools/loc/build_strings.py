@@ -57,7 +57,7 @@ s("factory.vida_all_done", "Vida balonu (tüm bölümler bitti)", "Yeni kat yold
 s("factory.settings", "Erişilebilirlik etiketi", "Ayarlar", "Settings")
 s("factory.parent", "Erişilebilirlik etiketi", "Ebeveyn köşesi", "Grown-up corner")
 # ---- sipariş ve parçalar ----
-for k, tr, en in (("ham", "ham parça", "raw piece"), ("blok", "blok", "block"), ("top", "top", "ball"), ("teker", "teker", "wheel"), ("govde", "gövde", "body"), ("araba", "araba", "car")):
+for k, tr, en in (("ham", "ham parça", "raw piece"), ("blok", "blok", "block"), ("top", "top", "ball"), ("teker", "teker", "wheel"), ("govde", "gövde", "body"), ("araba", "araba", "car"), ("vagon", "vagon", "wagon")):
     s(f"shape.{k}", "Parça/oyuncak adı (küçük harf)", tr, en, 12)
 for k, tr, en in (("none", "", ""), ("red", "kırmızı", "red"), ("blue", "mavi", "blue"), ("yellow", "sarı", "yellow"), ("green", "yeşil", "green")):
     if k != "none":
@@ -153,7 +153,7 @@ s("shelf.rare_title", "Küçük başlık", "NADİR RENKLER · ★★★ İLE KAZ
 s("shelf.rare_note", "Alt not", "Nadirler satılmaz, sadece oynayarak kazanılır. Rastgele kutu yok.", "Rares can't be bought, only earned by playing. No loot boxes.", 80)
 # ---- dekor ----
 s("decor.title", "Başlık", "Neyi nereye koyalım?", "What goes where?", 24)
-s("decor.slot_options", "Alt sayfa başlığı", "{slot} · 3 seçenek", "{slot} · 3 choices", 28)
+s("decor.slot_options", "Alt sayfa başlığı", "{slot} · {n} seçenek", "{slot} · {n} choices", 28)
 s("decor.place", "Buton", "Yerleştir", "Place", 12)
 s("decor.need", "Pasif buton", "{n} jeton daha · yaklaşık {m} bölüm", "{n} more coins · about {m} levels", 36)
 s("decor.cost", "Fiyat", "{n} jeton", "{n} coins", 10)
@@ -484,6 +484,21 @@ u("play.combo_say", "Arka arkaya! Puanlar iki katı!", "Back to back! Double poi
 u("play.round_next", "{n}. tur! Sepet biraz küçüldü.", "Round {n}! The basket got a bit smaller.", "v0.9.9")
 u("play.round_next_move", "{n}. tur! Sepet artık yukarı aşağı da gidiyor.", "Round {n}! Now the basket moves up and down too.", "v0.9.9")
 u("break.soon", "2 dakika sonra paydos! Bu bölümü bitirebilirsin.", "Break in 2 minutes! You can finish this level.", "v0.9.9")
+u("shelf.set_trains", "Trenler · 3. kat", "Trains · Floor 3", "v1.0.0")
+u("shelf.made_by_you", "Sen yaptın!", "You made it!", "v1.0.0")
+u("shelf.you_made_at", "Bunu sen yaptın! {n}. bölümde.", "You made this! In level {n}.", "v1.0.0")
+u("decor.item.zemin_tren", "Oyuncak tren", "Toy train", "v1.0.0")
+u("decor.item.duvar_resim", "Benim resmim", "My drawing", "v1.0.0")
+u("decor.item.tavan_yildizlar", "Yıldız dönencesi", "Star mobile", "v1.0.0")
+u("decor.item.oyuncak_ordek", "Banyo ördeği", "Rubber duck", "v1.0.0")
+u("decor.item.pencere_gokkusagi", "Gökkuşağı", "Rainbow", "v1.0.0")
+u("newel.vagon.title", "Yeni oyuncak: Vagon!", "New toy: Wagon!", "v1.0.0")
+u("newel.vagon.1", "Birleştirici bloğa tekerlek takar: vagon olur!", "The joiner puts wheels on a block: it becomes a wagon!", "v1.0.0")
+u("newel.vagon.2", "Vagonun rengi bloğun renginden gelir.", "The wagon takes the block's color.", "v1.0.0")
+u("atl.not_yet", "Hat daha bitmedi! Elin gösterdiği kareyi tamamla, sonra Başlat.", "The line isn't finished yet! Fill the square the hand shows, then press Start.", "v1.0.0")
+u("plan.rescue", "Yanlış yerdeki parçaları topladım, tepside yine var! Parlayan kareye koy.", "I picked up the pieces in the wrong spots. They're back in the tray! Put one on the glowing square.", "v1.0.0")
+u("plan.together", "Birlikte yapalım! Elin gösterdiği kareye dokun, doğru parçayı ben koyarım.", "Let's do it together! Tap the square the hand shows, and I'll put the right piece.", "v1.0.0")
+u("plan.together_tap", "Elin gösterdiği kareye dokun!", "Tap the square the hand shows!", "v1.0.0")
 u("parent.noads_title", "Reklamsız Minik Fabrika", "Minik Fabrika without ads", "v0.6")
 u("parent.noads_desc", "Tek seferlik ödeme: tüm reklamlar kalkar, gün sonu jetonları hep ×2. Abonelik yok.", "One-time payment: all ads removed, end-of-day coins always ×2. No subscription.", "v0.6")
 u("parent.noads_owned", "Reklamsız sürüm açık", "Ad-free version unlocked", "v0.6")

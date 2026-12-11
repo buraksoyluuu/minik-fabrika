@@ -2184,30 +2184,25 @@
    {
     "x": 2,
     "y": 2,
-    "t": "bridge"
-   },
-   {
-    "x": 3,
-    "y": 2,
     "t": "belt",
     "dir": "E"
    },
    {
-    "x": 2,
-    "y": 3,
-    "t": "belt",
-    "dir": "N"
-   },
-   {
-    "x": 2,
+    "x": 3,
     "y": 1,
     "t": "belt",
-    "dir": "N"
+    "dir": "S"
+   },
+   {
+    "x": 4,
+    "y": 2,
+    "t": "belt",
+    "dir": "E"
    }
   ],
   "expect": {
    "result": "success",
-   "tick": 6
+   "tick": 5
   }
  },
  {
@@ -2227,54 +2222,49 @@
   "placements": [
    {
     "x": 1,
-    "y": 2,
-    "t": "belt",
-    "dir": "E"
-   },
-   {
-    "x": 2,
-    "y": 2,
+    "y": 1,
     "t": "bridge"
    },
    {
     "x": 2,
     "y": 1,
     "t": "belt",
-    "dir": "S"
+    "dir": "E"
+   },
+   {
+    "x": 3,
+    "y": 3,
+    "t": "belt",
+    "dir": "N"
    },
    {
     "x": 3,
     "y": 2,
-    "t": "bridge"
+    "t": "belt",
+    "dir": "N"
+   },
+   {
+    "x": 1,
+    "y": 2,
+    "t": "belt",
+    "dir": "S"
    },
    {
     "x": 4,
-    "y": 2,
+    "y": 1,
     "t": "belt",
     "dir": "E"
    },
    {
-    "x": 2,
+    "x": 1,
     "y": 3,
     "t": "belt",
     "dir": "S"
-   },
-   {
-    "x": 3,
-    "y": 3,
-    "t": "belt",
-    "dir": "N"
-   },
-   {
-    "x": 3,
-    "y": 1,
-    "t": "belt",
-    "dir": "N"
    }
   ],
   "expect": {
    "result": "success",
-   "tick": 7
+   "tick": 10
   }
  },
  {
@@ -2285,7 +2275,7 @@
    "tick": 1,
    "cell": [
     1,
-    2
+    1
    ]
   }
  },

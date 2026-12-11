@@ -61,6 +61,55 @@ namespace MinikFabrika.Game
 
         private PlayMode Mode => App.Profile.Mode;
         private LevelProgress Prog => App.Profile.P(_lv.Id);
+        private bool _together; private Image _cellHand; private Pos? _handAt;
+        private int TogetherAfter => App.Profile.Little ? 4 : Older ? 6 : 5;
+        private bool Older => App.Profile.KidAge >= 9;
+        private Transform _hintBtn;
+
+        /// <summary>Çözümde olmayan (yanlış yere konmuş) oyuncu parçaları.</summary>
+        private List<Cell> WrongPieces(string kind) => _placed.Where(c => (kind == null || c.T == kind)
+            && !_lv.Solution.Concat(_lv.StartSolution).Any(x => x.P == c.P && x.T == c.T)).ToList();
+
+        /// <summary>Parça bitti ama yanlış yerlerde aynı parçadan var: Vida onları toplayıp tepsiye geri koyar (çocuk takılmasın).</summary>
+        private bool Rescue(string kind)
+        {
+            if (_ws) return false;
+            var wrong = WrongPieces(kind);
+            if (wrong.Count == 0) return false;
+            PushUndo();
+            foreach (var w in wrong) _placed.Remove(w);
+            Audio.Play("piece_return"); Haptic.Medium();
+            _guideVida.sprite = Art.Vida("mutlu");
+            Guide("plan.rescue", true);
+            Analytics.Track("rescue", ("id", _lv.Id), ("n", wrong.Count));
+            SaveDraft(); RefreshAll();
+            foreach (var w in wrong) _board.PulseCell(w.P);
+            return true;
+        }
+
+        /// <summary>Çok denedi: "Birlikte yapalım" — yanlış parçalar toplanır, her dokunuşta doğru parça doğru kareye konur.</summary>
+        private void EnterTogether()
+        {
+            if (_ws || _together) return;
+            _together = true;
+            var wrong = WrongPieces(null);
+            if (wrong.Count > 0) { PushUndo(); foreach (var w in wrong) _placed.Remove(w); SaveDraft(); }
+            _guideVida.sprite = Art.Vida("mutlu");
+            Guide("plan.together", true);
+            Analytics.Track("together", ("id", _lv.Id), ("fails", Prog.FailedRunsSinceWin));
+            RefreshAll();
+        }
+
+        /// <summary>Takılan çocuğa işaret halkasının üstünde zıplayan el.</summary>
+        private void CellHand(Pos? p)
+        {
+            if (_handAt == p && _cellHand != null) return;
+            if (_cellHand != null) UnityEngine.Object.Destroy(_cellHand.gameObject);
+            _cellHand = null; _handAt = p;
+            if (!p.HasValue) return;
+            var rt = _board.CellRt(p.Value);
+            if (rt != null) _cellHand = Coach.Hand(rt, 72 * K);
+        }
         private float K => App.K;
 
         public override void Build(RectTransform root)
@@ -84,9 +133,20 @@ namespace MinikFabrika.Game
             Ui.IconButton(top, Art.Icon("back"), Loc.T("common.back_factory"), () => { CancelRun(); App.GoHome(); }, 52 * k);
             var title = Ui.Label(top, _ws ? (_mission != null ? Loc.F("atl.mission_n", ("n", Atolye.MissionNo(_mission)), ("m", Atolye.Missions.Length)) : Loc.T("atl.title")) : IsSurprise ? Loc.T("sur.title") : Loc.F("factory.level_n", ("n", Catalog.Display(_n))), (int)(28 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(title.gameObject, -1, -1, 1);
+            // 9–13 yaş: ipucu kendiliğinden gelmez, istediğinde ampule basar (5–8 yaşta otomatik rehber sürer)
+            if (!_ws && Older && Mode != PlayMode.Master)
+            {
+                var hb = Ui.IconButton(top, Art.Icon("hint"), Loc.T("run.hint"), () =>
+                {
+                    if (Running) return;
+                    Analytics.Track("hint_button", ("id", _lv.Id), ("fails", Prog.FailedRunsSinceWin));
+                    ShowHint(); CellHand(Rules.HintCell(_lv, AllPlaced));
+                }, 52 * k);
+                _hintBtn = hb.transform;
+            }
 
             // Sipariş kartı: ne yapılacak + parça sayacı
-            var order = Ui.Box(root, "Order", Theme.Yellow);
+            var order = Ui.Box(root, "Order", Theme.SoftYellow);
             ((RectTransform)order.transform).Place(x0 + 16 * k, 74 * k, w - 32 * k, 60 * k);
             Ui.Depth(order, Theme.Yellow, 6);
             var orow = Ui.HStack(order.transform, 10 * k, 0, TextAnchor.MiddleLeft);
@@ -167,6 +227,7 @@ namespace MinikFabrika.Game
                 if (Mode == PlayMode.Apprentice && !Loc.S.Has("tut.l" + _n)) ShowHint();
             }
             Analytics.Track("level_start", ("id", _lv.Id), ("mode", Mode), ("attempt_no", Prog.Tries + 1));
+            if (!_ws && Prog.FailedRunsSinceWin >= TogetherAfter) Fx.To(_startBtn, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed) EnterTogether(); }, 0, "together0");   // geri döndü, hâlâ takılı
         }
 
         // ---------------- durum ----------------
@@ -224,12 +285,15 @@ namespace MinikFabrika.Game
 
             // Rehber halkası: ilk bölümlerde ve Çırak modunda, yol tamamlanana kadar
             Pos? pointer = null;
-            if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice || Prog.FailedRunsSinceWin >= 3)) pointer = Rules.HintCell(_lv, AllPlaced);   // takılan çocuğa 3 denemeden sonra yol göster
+            bool stuck = !_ws && ((Prog.FailedRunsSinceWin >= 3 && !Older) || _together);
+            if (_hintBtn != null && !ok && Prog.FailedRunsSinceWin >= 2) Fx.Breathe(_hintBtn, 0.08f, 0.9f);   // büyük çocuğa: ipucu orada
+            if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice || stuck)) pointer = Rules.HintCell(_lv, AllPlaced);   // takılan çocuğa 3 denemeden sonra yol göster
             if (_mission != null && !ok && (Guided || _userActed)) pointer = Rules.HintCell(_lv, AllPlaced);
             // Rehber varken kırmızı "burada düşer" halkası gösterilmez: çocuk dokunacağı yeri tek işaretle görsün
             // (Bölüm 1'de bant yanlış yöne bakarken boş kareye kırmızı halka çıkıyor, çocuk oraya dokunuyordu)
             _board.ShowTrail(show ? moves.Distinct().ToList() : null, pointer.HasValue || App.Profile.Little ? null : fail, ok);
             _board.ShowPointer(pointer);
+            CellHand((stuck && Mode != PlayMode.Master) || (_mission != null && Guided) ? pointer : null);   // halka yetmiyordu (Bölüm 8 videosu): üstünde el de zıplasın
 
             Fx.Kill(_startBtn.transform);
             _startBtn.transform.localScale = Vector3.one;
@@ -369,6 +433,7 @@ namespace MinikFabrika.Game
                 var m = PieceAt(p);
                 if (m != null && CellType.IsMachine(m.T)) { MachineSheet(m); return; }
             }
+            if (_together && TogetherTap(p)) return;
             var mine = PieceAt(p) ?? _start.FirstOrDefault(s => s.P == p);
             if (mine != null)
             {
@@ -380,6 +445,33 @@ namespace MinikFabrika.Game
             }
             if (_prefill.Any(c => c.P == p) || (_lv.FixedAt(p)?.Locked ?? false)) { Audio.Play("ui_locked"); Haptic.Light(); return; }
             if (IsFree(p) && Remaining(_selected) > 0) TryPlace(_selected, p);
+            else if (IsFree(p) && !Rescue(_selected)) Guide(_selected == CellType.Corner ? "plan.no_corner" : "plan.no_belt", true);
+        }
+
+        /// <summary>Birlikte modu: işaretli kareye dokununca doğru parça doğru yönle konur; başka yere dokununca işaret yanıp söner.</summary>
+        private bool TogetherTap(Pos p)
+        {
+            var want = Rules.HintCell(_lv, AllPlaced);
+            if (!want.HasValue) return false;
+            if (want.Value != p) { Audio.Play("ui_locked", 0.5f); Guide("plan.together_tap", true); _board.Blink(want.Value, 2); return true; }
+            var sol = _lv.Solution.Concat(_lv.StartSolution).FirstOrDefault(c => c.P == p);
+            PushUndo();
+            var st = _start.FirstOrDefault(c => c.P == p);
+            if (sol != null && st != null) { st.Dir = sol.Dir; st.In = sol.In; st.Out = sol.Out; }
+            else
+            {
+                var old = PieceAt(p); if (old != null) _placed.Remove(old);
+                if (sol != null)
+                {
+                    if (Remaining(sol.T) <= 0) foreach (var w in WrongPieces(sol.T)) _placed.Remove(w);
+                    if (Remaining(sol.T) > 0) _placed.Add(sol.Clone());
+                }
+            }
+            _userActed = true; Audio.Play("piece_place"); Haptic.Medium();
+            SaveDraft(); RefreshAll(); _board.PulseCell(p);
+            if (Rules.HintCell(_lv, AllPlaced) == null) { _guideVida.sprite = Art.Vida("mutlu"); Guide("plan.ready", true); }
+            else Guide("plan.together_tap", false);
+            return true;
         }
 
         /// <summary>Bant: 90°. Köşe: beslendiği taraf belliyse iki doğru çıkış arasında; değilse 90° döner (4 durum).</summary>
@@ -462,7 +554,7 @@ namespace MinikFabrika.Game
                 _drawLastIsMine = true; _userActed = true;
                 Audio.Note(0, 0.45f); RefreshAll();
             }
-            else { _drawing = false; if (IsFree(p)) Guide("plan.no_belt", true); }
+            else { _drawing = false; if (IsFree(p) && !Rescue(CellType.Belt)) Guide("plan.no_belt", true); }
         }
 
         /// <summary>Oyuncu parçası yolun ucu mu (çıkışı boş kareye bakıyor): oradan çizime devam edilir.</summary>
@@ -509,7 +601,7 @@ namespace MinikFabrika.Game
             }
             if (IsFree(next))
             {
-                if (Remaining(CellType.Belt) <= 0) { Guide("plan.no_belt", true); Haptic.Light(); _drawing = false; RefreshAll(); return; }
+                if (Remaining(CellType.Belt) <= 0) { _drawing = false; if (!Rescue(CellType.Belt)) { Guide("plan.no_belt", true); Haptic.Light(); RefreshAll(); } return; }
                 _placed.Add(Cell.Belt(next.X, next.Y, d));
                 _drawLast = next; _drawInDir = d; _drawLastIsMine = true;
                 Audio.Note(_placed.Count, 0.45f); Haptic.Tick(); _userActed = true;
@@ -634,11 +726,18 @@ namespace MinikFabrika.Game
         {
             if (Running) { StopRun(true); return; }
             CloseSheet();
+            // rehberli atölye / birlikte modu: hat bitmeden başlatırsa boşa hata yaşamasın, eksik kareyi göster
+            if ((_mission != null && Guided) || _together)
+            {
+                var miss = Rules.HintCell(_lv, AllPlaced);
+                if (miss.HasValue) { Audio.Play("ui_locked", 0.5f); Guide(_together ? "plan.together_tap" : "atl.not_yet", true); _board.Blink(miss.Value, 2); CellHand(miss); return; }
+            }
             Audio.Play("run_start"); Haptic.Medium();
             _board.SetRunning(true, AllPlaced.Concat(_lv.Cells)); Helper("run");
             _board.ShowTrail(null, null, false);
             _board.ShowPointer(null);
             Fx.Kill(_startBtn.transform); _startBtn.transform.localScale = Vector3.one;
+            CellHand(null);
             _sim = new Simulation(_lv, AllPlaced.Select(c => c.Clone()), App.Recipes, App.Config.Sim);
             _run = App.StartCoroutine(RunLoop());
             SetStartLabel(true);
@@ -895,6 +994,12 @@ namespace MinikFabrika.Game
             bool hint = !_ws && Rules.HintAvailable(App.Config, Mode, Prog.FailedRunsSinceWin);
             _guideVida.sprite = Art.Vida("saskin");
             Guide(null, true, Loc.T("fail." + kind));
+            if (!_ws && !_together && Prog.FailedRunsSinceWin >= TogetherAfter)
+            {
+                // çok denedi: hata sayfası yerine Vida yardıma gelir
+                Fx.To(_startBtn, 1.4f, Ease.Linear, _ => { }, () => { if (!Closed) { _board.ZoomTo(null); EnterTogether(); } }, 0, "together");
+                return;
+            }
             if (Mode == PlayMode.Apprentice && hint) { _board.ZoomTo(null); ShowHint(); return; }
             ShowSheet(hint);
         }
@@ -940,7 +1045,7 @@ namespace MinikFabrika.Game
         }
 
         public override bool OnBack() { CancelRun(); App.GoHome(); return true; }
-        public override void OnClose() { EndGhost(); Speech.Stop(); if (_run != null) App.StopCoroutine(_run); _run = null; }
+        public override void OnClose() { CellHand(null); EndGhost(); Speech.Stop(); if (_run != null) App.StopCoroutine(_run); _run = null; }
     }
 
     /// <summary>Tepsiden sürükleme.</summary>

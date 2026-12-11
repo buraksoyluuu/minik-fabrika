@@ -8,7 +8,7 @@
   "$defs": {
     "dir": {"enum": ["N", "E", "S", "W"]},
     "color": {"enum": ["none", "red", "blue", "yellow", "green"]},
-    "shape": {"enum": ["ham", "blok", "top", "teker", "govde", "araba"]},
+    "shape": {"enum": ["ham", "blok", "top", "teker", "govde", "araba", "vagon"]},
     "xy": {"type": "integer", "minimum": 0, "maximum": 7},
     "piece": {
       "type": "object",

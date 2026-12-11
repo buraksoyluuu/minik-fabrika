@@ -50,6 +50,10 @@ namespace MinikFabrika.Game
             fx._add.Add(new Tw { Owner = owner, Key = key, Dur = Mathf.Max(0.0001f, dur), Delay = delay, Ease = ease, Step = step, Done = done });
         }
 
+        /// <summary>Bu sahip+anahtarda süren tween var mı (art arda dokunuşta tepki üst üste binmesin).</summary>
+        public static bool Busy(UnityEngine.Object owner, string key) =>
+            _i != null && (_i._list.Exists(t => t.Owner == owner && t.Key == key) || _i._add.Exists(t => t.Owner == owner && t.Key == key));
+
         public static void Kill(UnityEngine.Object owner)
         {
             if (_i == null) return;

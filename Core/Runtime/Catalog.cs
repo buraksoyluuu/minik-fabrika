@@ -45,7 +45,12 @@ namespace MinikFabrika.Core
             Id = "arabalar", Floor = 2, Costume = null,
             Items = new List<(string, int)> { ("araba_none", 11), ("araba_red", 13), ("araba_blue", 20) },
         };
-        public static readonly ToySet[] Sets = { ToyShop, Cars };
+        public static readonly ToySet Trains = new ToySet
+        {
+            Id = "trenler", Floor = 3, Costume = null,
+            Items = new List<(string, int)> { ("vagon_green", 41), ("vagon_yellow", 42) },
+        };
+        public static readonly ToySet[] Sets = { ToyShop, Cars, Trains };
 
         public static string ToyKey(string shape, string color) => $"{shape}_{color ?? "none"}";
 
@@ -54,11 +59,11 @@ namespace MinikFabrika.Core
 
         public static readonly DecorItem[] DecorItems =
         {
-            new DecorItem { Key = "zemin_saksi", SlotType = "zemin", Cost = 30 }, new DecorItem { Key = "zemin_bayraklar", SlotType = "zemin", Cost = 45 }, new DecorItem { Key = "zemin_ayicik", SlotType = "zemin", Cost = 70 },
-            new DecorItem { Key = "duvar_saat", SlotType = "duvar", Cost = 30 }, new DecorItem { Key = "duvar_poster", SlotType = "duvar", Cost = 45 }, new DecorItem { Key = "duvar_alet", SlotType = "duvar", Cost = 70 },
-            new DecorItem { Key = "tavan_balon", SlotType = "tavan", Cost = 30 }, new DecorItem { Key = "tavan_avize", SlotType = "tavan", Cost = 45 }, new DecorItem { Key = "tavan_flama", SlotType = "tavan", Cost = 70 },
-            new DecorItem { Key = "oyuncak_kule", SlotType = "oyuncak", Cost = 30 }, new DecorItem { Key = "oyuncak_roket", SlotType = "oyuncak", Cost = 45 }, new DecorItem { Key = "oyuncak_radyo", SlotType = "oyuncak", Cost = 70 },
-            new DecorItem { Key = "pencere_perde", SlotType = "pencere", Cost = 30 }, new DecorItem { Key = "pencere_cicek", SlotType = "pencere", Cost = 45 }, new DecorItem { Key = "pencere_yildiz", SlotType = "pencere", Cost = 70 },
+            new DecorItem { Key = "zemin_saksi", SlotType = "zemin", Cost = 30 }, new DecorItem { Key = "zemin_bayraklar", SlotType = "zemin", Cost = 45 }, new DecorItem { Key = "zemin_ayicik", SlotType = "zemin", Cost = 70 }, new DecorItem { Key = "zemin_tren", SlotType = "zemin", Cost = 90 },
+            new DecorItem { Key = "duvar_saat", SlotType = "duvar", Cost = 30 }, new DecorItem { Key = "duvar_poster", SlotType = "duvar", Cost = 45 }, new DecorItem { Key = "duvar_alet", SlotType = "duvar", Cost = 70 }, new DecorItem { Key = "duvar_resim", SlotType = "duvar", Cost = 90 },
+            new DecorItem { Key = "tavan_balon", SlotType = "tavan", Cost = 30 }, new DecorItem { Key = "tavan_avize", SlotType = "tavan", Cost = 45 }, new DecorItem { Key = "tavan_flama", SlotType = "tavan", Cost = 70 }, new DecorItem { Key = "tavan_yildizlar", SlotType = "tavan", Cost = 90 },
+            new DecorItem { Key = "oyuncak_kule", SlotType = "oyuncak", Cost = 30 }, new DecorItem { Key = "oyuncak_roket", SlotType = "oyuncak", Cost = 45 }, new DecorItem { Key = "oyuncak_radyo", SlotType = "oyuncak", Cost = 70 }, new DecorItem { Key = "oyuncak_ordek", SlotType = "oyuncak", Cost = 90 },
+            new DecorItem { Key = "pencere_perde", SlotType = "pencere", Cost = 30 }, new DecorItem { Key = "pencere_cicek", SlotType = "pencere", Cost = 45 }, new DecorItem { Key = "pencere_yildiz", SlotType = "pencere", Cost = 70 }, new DecorItem { Key = "pencere_gokkusagi", SlotType = "pencere", Cost = 90 },
         };
 
         /// <summary>15 yuva; numara ve tip görsel kitteki kat1_slots.json ile aynı.</summary>
@@ -74,7 +79,7 @@ namespace MinikFabrika.Core
         /// <summary>Bir yeni öğe, ilk geçtiği bölümden önce tanıtılır.</summary>
         public static readonly Dictionary<int, string> NewElementIntro = new Dictionary<int, string>
         {
-            [3] = "corner", [4] = "cutter", [6] = "painter", [9] = "wall", [11] = "joiner", [21] = "splitter", [33] = "bridge",
+            [3] = "corner", [4] = "cutter", [6] = "painter", [9] = "wall", [11] = "joiner", [21] = "splitter", [33] = "bridge", [41] = "vagon",
         };
     }
 }

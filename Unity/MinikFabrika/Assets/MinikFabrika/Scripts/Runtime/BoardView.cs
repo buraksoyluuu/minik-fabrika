@@ -254,6 +254,8 @@ namespace MinikFabrika.Game
             for (int i = 0; i < times; i++) Fx.To(img, 0.01f, Ease.Linear, _ => { }, () => Audio.Play("hint_blink", 0.7f), i * 0.5f, "blinkSnd" + i);
         }
 
+        public RectTransform CellRt(Pos p) => _view.TryGetValue(p, out var v) ? (RectTransform)v.tile.transform : null;
+
         public void PulseCell(Pos p)
         {
             if (!_view.TryGetValue(p, out var v)) return;

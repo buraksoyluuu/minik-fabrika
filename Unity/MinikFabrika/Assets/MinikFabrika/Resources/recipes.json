@@ -1,3 +1,4 @@
 {
-  "araba": {"parts": ["govde", "teker"], "result": "araba", "colorFrom": "govde", "unlockLevel": 11, "floor": 1}
+  "araba": {"parts": ["govde", "teker"], "result": "araba", "colorFrom": "govde", "unlockLevel": 11, "floor": 1},
+  "vagon": {"parts": ["blok", "teker"], "result": "vagon", "colorFrom": "blok", "unlockLevel": 41, "floor": 3}
 }

@@ -1,17 +1,12 @@
 {
  "id": "k3_009",
  "v": 1,
- "w": 5,
+ "w": 6,
  "h": 5,
  "order": [
   {
-   "shape": "blok",
+   "shape": "vagon",
    "color": "green",
-   "count": 1
-  },
-  {
-   "shape": "blok",
-   "color": "red",
    "count": 1
   }
  ],
@@ -30,48 +25,44 @@
    "locked": true
   },
   {
-   "x": 2,
-   "y": 4,
+   "x": 3,
+   "y": 0,
    "t": "source",
-   "dir": "N",
+   "dir": "S",
    "emit": {
-    "shape": "blok",
-    "color": "red"
+    "shape": "teker",
+    "color": "none"
    },
    "count": 1,
    "every": 2,
    "locked": true,
-   "start": 2
+   "start": 1
   },
   {
-   "x": 4,
+   "x": 3,
    "y": 2,
-   "t": "output",
-   "accepts": {
-    "shape": "blok",
-    "color": "green"
-   },
-   "count": 1,
+   "t": "joiner",
+   "dir": "E",
+   "recipe": "vagon",
    "locked": true
   },
   {
-   "x": 2,
-   "y": 0,
+   "x": 5,
+   "y": 2,
    "t": "output",
    "accepts": {
-    "shape": "blok",
-    "color": "red"
+    "shape": "vagon",
+    "color": "green"
    },
    "count": 1,
    "locked": true
   }
  ],
  "inventory": {
-  "belt": 5,
-  "bridge": 1
+  "belt": 4
  },
- "par": 5,
- "ustaPar": 5,
+ "par": 4,
+ "ustaPar": 4,
  "solution": [
   {
    "x": 1,
@@ -82,25 +73,20 @@
   {
    "x": 2,
    "y": 2,
-   "t": "bridge"
-  },
-  {
-   "x": 3,
-   "y": 2,
    "t": "belt",
    "dir": "E"
   },
   {
-   "x": 2,
-   "y": 3,
-   "t": "belt",
-   "dir": "N"
-  },
-  {
-   "x": 2,
+   "x": 3,
    "y": 1,
    "t": "belt",
-   "dir": "N"
+   "dir": "S"
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "t": "belt",
+   "dir": "E"
   }
  ],
  "prefill": [
@@ -109,16 +95,12 @@
    "y": 2
   },
   {
-   "x": 3,
-   "y": 2
-  },
-  {
    "x": 2,
-   "y": 3
+   "y": 2
   }
  ],
- "newElement": null,
- "beat": "rest",
+ "newElement": "vagon",
+ "beat": "teach",
  "reward": null,
- "ticksToSolve": 6
+ "ticksToSolve": 5
 }

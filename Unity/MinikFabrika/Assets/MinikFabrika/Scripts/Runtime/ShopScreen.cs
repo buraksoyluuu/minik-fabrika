@@ -1338,14 +1338,14 @@ namespace MinikFabrika.Game
                 Analytics.Track("play_gold");
             }
             // kombo: 4 sn içinde art arda sepet → puan ×2 (zincir sürdükçe)
-            _combo = _t - _lastHit < 4f ? _combo + 1 : 1; _lastHit = _t;
+            _combo = _t - _lastHit < 2.5f ? _combo + 1 : 1; _lastHit = _t;   // 4 sn çok cömertti: puan şişiyordu
             int pts = (b.Golden ? 10 : b.Super ? 6 : 3) * (_combo >= 2 ? 2 : 1);
             Float(_fxLayer, "+" + pts, new Vector2(0, -_basket.sizeDelta.y * 0.75f), 48, Theme.YellowDark);   // tek stil: tüm puanlar aynı boy/renk
             if (_combo >= 2)
             {
-                Float(_fxLayer, Loc.F("play.combo", ("n", _combo)), new Vector2(0, _basket.sizeDelta.y * 0.9f), 40, Theme.Teal);
-                Audio.Play("rare", 0.5f);
-                if (_combo == 2 || _combo % 3 == 0) Speech.Say(Loc.T("play.combo_say"));
+                Float(_fxLayer, Loc.F("play.combo", ("n", 2)), new Vector2(0, _basket.sizeDelta.y * 0.9f), 40, Theme.Teal);
+                if (_combo == 2) Audio.Play("rare", 0.5f);
+                if (_combo == 2) Speech.Say(Loc.T("play.combo_say"));
             }
             Add(pts);
             _inBasket++;

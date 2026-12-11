@@ -52,15 +52,15 @@ lvl(40, 6, 5, "practice", "bridge_join",
     [S(0, 2, "E", "govde", "blue", count=1), S(2, 0, "S", "teker", count=1, start=1), JOIN(4, 2, "E"), S(4, 4, "N", "teker", count=1, start=1),
      O(5, 2, "araba", "blue"), O(2, 4, "teker", "none")],
     [B(1, 2, "E"), BR(2, 2), B(3, 2, "E"), B(2, 1, "S"), B(2, 3, "S"), B(4, 3, "N")])
-# 41 Dinlenme
-lvl(41, 5, 5, "rest", None,
-    [S(0, 2, "E", "blok", "green", count=1), S(2, 4, "N", "blok", "red", count=1, start=2), O(4, 2, "blok", "green"), O(2, 0, "blok", "red")],
-    [B(1, 2, "E"), BR(2, 2), B(3, 2, "E"), B(2, 3, "N"), B(2, 1, "N")], extra={"belt": 1})
-# 42 Uzun köprü yolu: iki köprü arka arkaya
-lvl(42, 6, 5, "practice", "bridge_row",
-    [S(0, 2, "E", "top", "yellow", count=1), S(2, 0, "S", "top", "red", count=1, start=1), S(3, 4, "N", "top", "blue", count=1, start=3),
-     O(5, 2, "top", "yellow"), O(2, 4, "top", "red"), O(3, 0, "top", "blue")],
-    [B(1, 2, "E"), BR(2, 2), BR(3, 2), B(4, 2, "E"), B(2, 1, "S"), B(2, 3, "S"), B(3, 3, "N"), B(3, 1, "N")])
+# 41 Yeni araç: VAGON = blok + teker (Tren Atölyesi'nin kendi aracı)
+lvl(41, 6, 5, "teach", "vagon",
+    [S(0, 2, "E", "blok", "green", count=1), S(3, 0, "S", "teker", count=1, start=1), JOIN(3, 2, "E", "vagon"), O(5, 2, "vagon", "green")],
+    [B(1, 2, "E"), B(2, 2, "E"), B(3, 1, "S"), B(4, 2, "E")])
+# 42 Vagon treni: iki vagon, tekerlek aşağıdan gelir, blok köprüden geçer
+lvl(42, 6, 5, "practice", "vagon_bridge",
+    [S(0, 1, "E", "blok", "yellow", count=2, every=4), S(3, 4, "N", "teker", count=2, every=4, start=1), JOIN(3, 1, "E", "vagon"),
+     O(5, 1, "vagon", "yellow", count=2), S(1, 0, "S", "top", "red", count=1, start=2), O(1, 4, "top", "red")],
+    [BR(1, 1), B(2, 1, "E"), B(3, 3, "N"), B(3, 2, "N"), B(4, 1, "E"), B(1, 2, "S"), B(1, 3, "S")])
 # 43 Kes, ayır, köprü
 lvl(43, 7, 6, "practice", "cut_bridge",
     [S(0, 1, "E", "ham", "none", count=2, every=4), CUT(1, 1, "E", "blok"), PAINT(3, 1, "S", "yellow"),
