@@ -114,6 +114,17 @@ namespace MinikFabrika.Core
             return null;
         }
 
+        /// <summary>Çözümdeki ilk eksik/yanlış kare (fazladan konmuş parçaları saymaz).</summary>
+        public static Pos? MissingCell(Level lv, IList<Cell> placements)
+        {
+            foreach (var s in lv.StartSolution.Concat(lv.Solution))
+            {
+                var have = placements.FirstOrDefault(p => p.X == s.X && p.Y == s.Y);
+                if (have == null || !have.SameShapeAs(s)) return s.P;
+            }
+            return null;
+        }
+
         /// <summary>Çırak modunda hazır gelen (kilitli) çözüm parçaları.</summary>
         public static List<Cell> Prefill(Level lv, PlayMode mode)
         {

@@ -215,7 +215,7 @@ namespace MinikFabrika.Game
         // ---------------- müşteri akışı ----------------
         private void NextCustomer()
         {
-            _order = Dukkan.Order(_day, _index); _done = _order.Select(_ => false).ToList(); _wrong = false; _wrongStreak = 0; _guided = false; _recipeOpen = false;
+            _order = Dukkan.Order(_day, _index); _done = _order.Select(_ => false).ToList(); _wrong = false; _wrongStreak = 0; _guided = false; _recipeOpen = false; _refuses = 0;
             _animal = Dukkan.Customer(_day, _index);
             _customer.sprite = Art.Get($"musteri/{_animal}_idle"); _customer.enabled = true;
             string hat = Dukkan.Hat(P.ShopOwned, _day, _index);
@@ -346,6 +346,7 @@ namespace MinikFabrika.Game
             }
             Bob(true);
             _callouts[target] = holder.gameObject;
+            Fx.To(holder.gameObject.GetComponent<RectTransform>(), 9f, Ease.Linear, _ => { }, () => Uncall(target), 0, "auto");   // ekranı uzun süre kalabalıklaştırmasın
         }
 
         private void Uncall(string target)
@@ -489,7 +490,11 @@ namespace MinikFabrika.Game
             Audio.Play("ui_locked", 0.7f); Fx.Shake(_pieceRt, 14 * k, 0.3f);
             if (!_dragging) Fx.Move(_pieceRt, _pieceRt.anchoredPosition, _home, 0.2f, Ease.OutBack);
             Guide(sayKey, true); _guideVida.sprite = Art.Vida("saskin");
+            // sıra hatası yardım sayılır: biraz sonra doğru istasyonu el + ışıkla göster; aynı müşteride 2. kez olursa birlikte yapalım
+            if (++_refuses >= 2) _guided = true;
+            Fx.To(_stage, 1.3f, Ease.Linear, _ => { }, () => { if (!Closed && !_busy) Advise(true, true); }, 0, "refuseHelp");
         }
+        private int _refuses;
 
         private void Cut(string shape)
         {
@@ -925,7 +930,7 @@ namespace MinikFabrika.Game
         {
             _busy = true; _dayOver = true; _customer.enabled = false; _hat.enabled = false; _bubble.gameObject.SetActive(false); _piece.enabled = false; _hint.gameObject.SetActive(false); _coachHand.gameObject.SetActive(false);
             if (_guideBox != null) _guideBox.SetActive(true);
-            int perfect = P.ShopPerfect, stars = Dukkan.Stars(perfect), bonus = Dukkan.DayBonus(perfect), day = _day;
+            int perfect = P.ShopPerfect, day = _day, stars = day == 1 ? Math.Max(2, Dukkan.Stars(perfect)) : Dukkan.Stars(perfect), bonus = Dukkan.CoinsDay + stars * 5;   // ilk gün cesaret: en az 2 yıldız
             string tomorrow = Dukkan.Tomorrow(day);
             // gün kapanır: ödül bir kez verilir, yarın hazır
             int fromCoins = P.Coins;
@@ -982,8 +987,11 @@ namespace MinikFabrika.Game
             }, Theme.Teal, Color.white, -1, 160, 58, Art.Icon("play"));
             go.GetComponentInChildren<Text>().color = Color.white;
             Fx.Breathe(go.transform, 0.04f, 1.1f);
-            // ×2 jeton: reklamsız alanlara bedava, diğerlerine isteğe bağlı ödüllü reklamla — küçük, ikinci sırada
-            if (bonus > 0 && (Ads.RewardReady || (Ads.Enabled && Ads.Off)))
+            var row2 = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
+            Ui.Button(row2, Loc.T("shop.playroom"), () => { Audio.Duck(false); App.Nav.Close(card); App.Nav.Show(new PlayroomScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Get("dukkan/oyun_odasi"));
+            Ui.Button(row2, Loc.T("shop.home"), () => { Audio.Duck(false); App.Nav.Close(card); App.Nav.Show(new HomeScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Icon("home"));
+            // ×2 jeton: en altta ve küçük (video: çocuk Yeni gün'ün altındaki reklam düğmesine yanlışlıkla basıyordu); ilk 3 gün hiç yok
+            if (bonus > 0 && day >= 3 && (Ads.RewardReady || (Ads.Enabled && Ads.Off)))
             {
                 Button dbl = null;
                 dbl = Ui.Button(card, Loc.F("shop.double", ("n", bonus)), () =>
@@ -999,11 +1007,8 @@ namespace MinikFabrika.Game
                     }
                     if (Ads.Off) Give();
                     else Ads.Rewarded("day_double", ok => { if (ok) Give(); else if (dbl != null) dbl.interactable = true; });
-                }, Theme.Panel, Theme.Ink, -1, 100, 40, Art.Icon(Ads.Off ? "coin" : "ad_reward"));
+                }, new Color(0, 0, 0, 0), Theme.InkSoft, 620, 80, 32, Art.Icon(Ads.Off ? "coin" : "ad_reward"));
             }
-            var row2 = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
-            Ui.Button(row2, Loc.T("shop.playroom"), () => { Audio.Duck(false); App.Nav.Close(card); App.Nav.Show(new PlayroomScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Get("dukkan/oyun_odasi"));
-            Ui.Button(row2, Loc.T("shop.home"), () => { Audio.Duck(false); App.Nav.Close(card); App.Nav.Show(new HomeScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Icon("home"));
             if (Ads.Enabled && !Ads.Off && day + 1 >= Ads.FirstDayWithAds)
             {
                 // ebeveyne küçük bağlantı: reklamsız oyna → ebeveyn kapısı → ebeveyn köşesi (satın alma yalnız orada)
@@ -1508,16 +1513,18 @@ namespace MinikFabrika.Game
                 if (key.StartsWith("super.")) Ui.Icon(goal, Art.Get("dukkan/super_" + key.Substring(6)), 96);
                 Ui.Label(goal, p.Coins >= cost ? Loc.F("play.can_buy", ("item", Loc.T(key))) : Loc.F("play.next_goal", ("n", cost - p.Coins), ("item", Loc.T(key))), 36, Theme.Ink, TextAnchor.MiddleLeft, true);
             }
-            if (bonus > 0 && Ads.RewardReady)
-                Ui.Button(card, Loc.T("play.double"), () => Ads.Rewarded("play_round", ok =>
-                {
-                    if (ok) { p.Coins += bonus; App.Save(); Audio.Play("coins"); App.Nav.Toast("+" + bonus + " " + Loc.T("play.coin")); }
-                    App.Nav.Close(card);
-                }), Theme.Yellow, Theme.Ink, -1, 140, 50, Art.Icon("ad_reward"));
+            // ana düğme en üstte ve en büyük: Devam (reklam düğmesi en altta, küçük)
+            var cont = Ui.Button(card, Loc.T("play.continue"), () => { App.Nav.Close(card); Ads.Interstitial("play_round", n, () => NextRoundNotice()); }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
+            cont.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(cont.transform, 0.04f, 1.1f);
             if (key != null && key.StartsWith("super."))
                 Ui.Button(card, Loc.T("super.title"), () => { App.Nav.Close(card); SuperShop(); }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("coin"));
             // geçiş reklamı: yalnız 3 turda bir, 7+ yaş, Tam Fabrika'da hiç (kurallar Ads.Interstitial içinde)
-            Ui.Button(card, Loc.T("play.continue"), () => { App.Nav.Close(card); Ads.Interstitial("play_round", n, () => NextRoundNotice()); }, Theme.Panel, Theme.Ink);
+            if (bonus > 0 && Ads.RewardReady && p.PlayRounds >= 3)
+                Ui.Button(card, Loc.T("play.double"), () => Ads.Rewarded("play_round", ok =>
+                {
+                    if (ok) { p.Coins += bonus; App.Save(); Audio.Play("coins"); App.Nav.Toast("+" + bonus + " " + Loc.T("play.coin")); }
+                    App.Nav.Close(card); NextRoundNotice();
+                }), new Color(0, 0, 0, 0), Theme.InkSoft, 620, 80, 32, Art.Icon("ad_reward"));
             Speech.Say(cup ? Loc.F("play.cup_won", ("n", p.PlayCups)) : Loc.T("play.round_say"));
         }
 

@@ -61,7 +61,8 @@ namespace MinikFabrika.Game
 
         private PlayMode Mode => App.Profile.Mode;
         private LevelProgress Prog => App.Profile.P(_lv.Id);
-        private bool _together; private Image _cellHand; private Pos? _handAt;
+        public static int QaJunk;
+        private bool _together, _startedOnce; private Image _cellHand; private Pos? _handAt;
         private int TogetherAfter => App.Profile.Little ? 4 : Older ? 6 : 5;
         private bool Older => App.Profile.KidAge >= 9;
         private Transform _hintBtn;
@@ -83,6 +84,17 @@ namespace MinikFabrika.Game
             if (want != null) Guide(null, true, Loc.F("tut.apprentice", ("piece", Loc.T("machine." + want.T).ToLowerInvariant())));
         }
 
+        /// <summary>Rehberli modlarda çözüm dışındaki fazladan parçaları sessizce toplar (çocuk "dokununca dönen" bir banda takılmasın).</summary>
+        private bool TrimExtras()
+        {
+            var sol = _lv.Solution.Concat(_lv.StartSolution).ToList();
+            var extra = _placed.Where(c => !sol.Any(x => x.P == c.P)).ToList();
+            if (extra.Count == 0) return false;
+            PushUndo(); foreach (var e in extra) _placed.Remove(e);
+            Audio.Play("piece_return", 0.6f); SaveDraft();
+            return true;
+        }
+
         /// <summary>Çözümde olmayan (yanlış yere konmuş) oyuncu parçaları.</summary>
         private List<Cell> WrongPieces(string kind) => _placed.Where(c => (kind == null || c.T == kind)
             && !_lv.Solution.Concat(_lv.StartSolution).Any(x => x.P == c.P && x.T == c.T)).ToList();
@@ -90,7 +102,7 @@ namespace MinikFabrika.Game
         /// <summary>Parça bitti ama yanlış yerlerde aynı parçadan var: Vida onları toplayıp tepsiye geri koyar (çocuk takılmasın).</summary>
         private bool Rescue(string kind)
         {
-            if (_ws) return false;
+            if (_ws || (!_startedOnce && Prog.FailedRunsSinceWin == 0)) return false;   // önce kendi denesin: hiç başlatmadan Vida düzeltmesin
             var wrong = WrongPieces(kind);
             if (wrong.Count == 0) return false;
             PushUndo();
@@ -281,6 +293,20 @@ namespace MinikFabrika.Game
             }
             foreach (var kind in new[] { CellType.Belt, CellType.Corner, CellType.Bridge })
                 while (Remaining(kind) < 0) _placed.Remove(_placed.Last(p => p.T == kind));
+#if MF_QA
+            // takılma testi: video gibi fazladan bantlar (çözüm dışı karelerde)
+            if (QaJunk > 0)
+            {
+                int left = QaJunk; QaJunk = 0;
+                for (int y = _lv.H - 1; y >= 0 && left > 0; y--)
+                    for (int x = 0; x < _lv.W && left > 0; x++)
+                    {
+                        var pp = new Pos(x, y);
+                        if (_lv.FixedAt(pp) != null || _lv.Solution.Concat(_lv.StartSolution).Any(c => c.P == pp) || _placed.Any(c => c.P == pp)) continue;
+                        _placed.Add(Cell.Belt(x, y, 'E')); left--;
+                    }
+            }
+#endif
         }
 
         private int Available(string kind) => (_lv.Inventory.TryGetValue(kind, out var n) ? n : 0) - _prefill.Count(p => p.T == kind);
@@ -449,10 +475,13 @@ namespace MinikFabrika.Game
             CloseSheet();
             if (_mission != null && Guided)
             {
+                if (TrimExtras()) { RefreshAll(); }
                 var want = Rules.HintCell(_lv, AllPlaced);
                 if (want.HasValue && want.Value == p)
                 {
-                    var sol = _lv.Solution.First(c => c.P == p).Clone();
+                    var sol0 = _lv.Solution.Concat(_lv.StartSolution).FirstOrDefault(c => c.P == p);
+                    if (sol0 == null) { var ex = PieceAt(p); if (ex != null) { PushUndo(); _placed.Remove(ex); Audio.Play("piece_return"); SaveDraft(); RefreshAll(); } return; }
+                    var sol = sol0.Clone();
                     if (_selected != sol.T) { Audio.Play("ui_locked", 0.5f); Guide("atl.pick_glow", true); RefreshTray(); return; }
                     var old = PieceAt(p); if (old != null) _placed.Remove(old);
                     PushUndo(); _placed.Add(sol);
@@ -554,6 +583,8 @@ namespace MinikFabrika.Game
         {
             if (Running) return;
             CloseSheet();
+            // rehberli atölye / birlikte modu: çizim kapalı (video: tahta yılan gibi bantla doluyordu) — sürükleme dokunma sayılır
+            if ((_mission != null && Guided) || _together) { _drawing = false; _dragging = null; OnTap(p); return; }
             var mine = PieceAt(p);
             _drawFromMachine = false;
             if (_ws && mine != null && CellType.IsMachine(mine.T))
@@ -766,9 +797,11 @@ namespace MinikFabrika.Game
             // rehberli atölye / birlikte modu: hat bitmeden başlatırsa boşa hata yaşamasın, eksik kareyi göster
             if ((_mission != null && Guided) || _together)
             {
-                var miss = Rules.HintCell(_lv, AllPlaced);
+                if (TrimExtras()) RefreshAll();
+                var miss = Rules.MissingCell(_lv, AllPlaced);
                 if (miss.HasValue) { Audio.Play("ui_locked", 0.5f); Guide(_together ? "plan.together_tap" : "atl.not_yet", true); _board.Blink(miss.Value, 2); CellHand(miss); return; }
             }
+            _startedOnce = true;
             Audio.Play("run_start"); Haptic.Medium();
             _board.SetRunning(true, AllPlaced.Concat(_lv.Cells)); Helper("run");
             _board.ShowTrail(null, null, false);

@@ -594,6 +594,18 @@ namespace MinikFabrika.Core.Tests
             Assert.True(!Season.ClosedToday(p, now.AddDays(1)), "ertesi gün yeniden açık");
         }
 
+        [Test("HINT-02")]
+        public static void EksikKare_FazladanParcayiSaymaz()
+        {
+            var lv = new Level { Id = "t", W = 5, H = 3 };
+            lv.Solution.Add(Cell.Belt(1, 1, 'E')); lv.Solution.Add(Cell.Belt(2, 1, 'E'));
+            var placed = new List<Cell> { Cell.Belt(1, 1, 'E'), Cell.Belt(2, 1, 'E'), Cell.Belt(0, 2, 'E') };
+            Assert.True(Rules.MissingCell(lv, placed) == null, "hat tamam: fazladan bant başlatmayı engellemez");
+            Assert.True(Rules.HintCell(lv, placed).HasValue, "ipucu fazladan bandı yine işaretler");
+            placed.RemoveAt(1);
+            Assert.True(Rules.MissingCell(lv, placed) == new Pos(2, 1), "gerçek eksik kare bulunur");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

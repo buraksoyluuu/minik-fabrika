@@ -70,6 +70,7 @@ namespace MinikFabrika.Game
                         p.P(lv.Id).Draft = cells;
                         break;
                     }
+                    case "wsjunk": PlanScreen.QaJunk = int.Parse(v); break;
                     case "fails": { var ab = v.Split(':'); p.P(app.Level(int.Parse(ab[0])).Id).FailedRunsSinceWin = int.Parse(ab[1]); break; }
                     case "junk":
                     {
