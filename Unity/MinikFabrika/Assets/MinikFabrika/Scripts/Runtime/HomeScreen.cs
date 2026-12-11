@@ -69,21 +69,26 @@ namespace MinikFabrika.Game
             // jeton + koleksiyon + rekor
             var stats = Ui.HStack(root, 12 * k, 0, TextAnchor.MiddleCenter);
             stats.Place(x0 + 20 * k, 566 * k, 350 * k, 48 * k);
-            Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 120 * k, 44 * k);
-            Ui.Pill(stats, Art.Get("dukkan/sandik"), $"{p.ShopToys.Count}/{Dukkan.TotalToys}", 120 * k, 44 * k);
+            Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 112 * k, 44 * k);
+            Ui.Pill(stats, Art.Get("dukkan/sandik"), $"{p.ShopToys.Count}/{Dukkan.TotalToys}", 112 * k, 44 * k);
             if (p.PlayBest > 0 && !p.Little) Ui.Pill(stats, Art.Icon("trophy"), p.PlayBest.ToString(), 90 * k, 44 * k);
-            DailyUi.Button(App, stats, 48 * k);   // bugünün görevleri (sandık hazırsa parlar)
+            // görev + hediye ikinci satırda (tek satıra sığmıyor, sağdakiler ekran dışına taşıyordu)
+            // kısa ekranda alttaki ayarlar satırına girer (üst üste binmesin)
+            bool tall = Hd >= 770;
+            var extras = Ui.HStack(root, tall ? 20 * k : 16 * k, 0, TextAnchor.MiddleCenter);
+            extras.Place(x0 + 20 * k, tall ? 626 * k : (Hd - 80) * k, tall ? 350 * k : 175 * k, 56 * k);
+            DailyUi.Button(App, extras, 56 * k);   // bugünün görevleri (sandık hazırsa parlar)
             // hediye kutusu: haftada bir bedava, sonra kazanılan jetonla (gerçek parayla satılmaz)
             if (Gift.Pool(p).Count > 0)
             {
                 bool free = Gift.FreeReady(p, DateTime.Now);
-                var gb = Ui.IconButton(stats, Art.Icon("gift"), Loc.T("gift.title"), () => GiftBox.Open(App), 48 * k, free ? Theme.Yellow : Theme.Panel);
+                var gb = Ui.IconButton(extras, Art.Icon("gift"), Loc.T("gift.title"), () => GiftBox.Open(App), 56 * k, free ? Theme.Yellow : Theme.Panel);
                 if (free) { Fx.Breathe(gb.transform, 0.1f, 0.8f); Fx.Shimmer(gb.GetComponent<Image>()); }
             }
 
             // küçük: ayarlar, ebeveyn
             var bottom = Ui.HStack(root, 16 * k, 0, TextAnchor.MiddleCenter);
-            bottom.Place(x0 + 20 * k, (Hd - 80) * k, 350 * k, 56 * k);
+            bottom.Place(x0 + (tall ? 20 : 195) * k, (Hd - 80) * k, (tall ? 350 : 175) * k, 56 * k);
             Ui.IconButton(bottom, Art.Icon("gear"), Loc.T("factory.settings"), () => App.Nav.Show(new SettingsScreen()), 52 * k);
             Ui.IconButton(bottom, Art.Icon("key"), Loc.T("factory.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), 52 * k);
             Fx.To(root, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) DailyUi.OnHome(App); }, 0, "remind");   // takvim → görevler; ya da hatırlatma sorusu
