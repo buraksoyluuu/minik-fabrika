@@ -582,6 +582,18 @@ namespace MinikFabrika.Core.Tests
             p.Settings.BreakEnabled = false; p.PlayedSec = 18 * 60 + 5; Assert.True(!BreakRules.WarnNow(p), "kapalıyken uyarı yok");
         }
 
+        [Test("SEASON-01")]
+        public static void DukkanSezonu_OnGun_FabrikaKatiKapisi_GunlukSinir()
+        {
+            var p = new Profile(); var now = new DateTime(2026, 12, 11, 15, 0, 0);
+            Assert.True(Season.Of(1) == 1 && Season.Of(10) == 1 && Season.Of(11) == 2 && Season.DayIn(11) == 1 && Season.Finale(20), "10 günlük sezon");
+            Assert.True(Season.Open(p, 10) && !Season.Open(p, 11), "2. sezon için 1. kat bitmeli");
+            Assert.True(!Season.ClosedToday(p, now), "başta açık");
+            for (int d = 8; d <= 10; d++) Season.OnDayDone(p, d, now);
+            Assert.True(Season.ClosedToday(p, now) && p.ShopSeasons == 1, "3 günden sonra kapalı; 10. gün sezonu bitirir");
+            Assert.True(!Season.ClosedToday(p, now.AddDays(1)), "ertesi gün yeniden açık");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

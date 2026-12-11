@@ -507,5 +507,15 @@
  "decor.item.duvar_resim": "رسمتي",
  "decor.item.tavan_yildizlar": "معلّقة النجوم",
  "decor.item.oyuncak_ordek": "بطة مطاطية",
- "decor.item.pencere_gokkusagi": "قوس قزح"
+ "decor.item.pencere_gokkusagi": "قوس قزح",
+ "shop.right2": "رائع! أعجبه جدًا!",
+ "shop.right3": "تمامًا كما أراد!",
+ "shop.right4": "أنت رائع! زبون سعيد آخر.",
+ "season.finale_day": "اليوم الافتتاح الكبير! آخر يوم في الموسم، والكأس بانتظارك!",
+ "season.title": "الموسم {n}",
+ "season.done": "اكتمل الموسم {n}! معلم المتجر!",
+ "season.closed": "المتجر مغلق اليوم، فيدا تستريح. غدًا يأتي زبائن جدد! يمكنك اللعب في المصنع الآن.",
+ "season.locked": "أنهِ الطابق {n} في المصنع لفتح الموسم الجديد. ألعاب جديدة بانتظارك هناك!",
+ "season.go_factory": "اذهب إلى المصنع",
+ "season.go_floor": "تابع في المصنع"
 }

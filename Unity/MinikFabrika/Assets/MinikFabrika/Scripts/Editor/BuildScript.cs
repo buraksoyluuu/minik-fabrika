@@ -48,7 +48,7 @@ namespace MinikFabrika.EditorTools
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, AndroidPackage);
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, BundleId);
             var version = Environment.GetEnvironmentVariable("MF_VERSION");
-            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "1.0.0" : version;
+            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "1.0.1" : version;
             int build = int.TryParse(Environment.GetEnvironmentVariable("MF_BUILD"), out var b) ? b : 1;
             PlayerSettings.Android.bundleVersionCode = build;
             PlayerSettings.iOS.buildNumber = build.ToString();

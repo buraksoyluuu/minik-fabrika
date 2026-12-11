@@ -9,6 +9,34 @@ namespace MinikFabrika.Core
     /// tekerlek takar ve verir. Plan/başarısızlık yok; yanlış oyuncak komik bir tepki ve küçük ödül getirir.
     /// Gün = 5 müşteri; her gün yeni bir şey açılır (renk, karışım, araba, çift sipariş, yeni müşteri).
     /// </summary>
+    /// <summary>
+    /// Dükkân sezonu: 10 günlük bir yay (her gün bir yenilik, 10. gün Büyük Açılış). Sonraki sezon fabrikada bir kat
+    /// bitince açılır (iki mod birbirini besler). Günde en çok 3 dükkân günü: sonrası "yarın gel" (sağlıklı süre + geri dönme sebebi).
+    /// </summary>
+    public static class Season
+    {
+        public const int Len = 10, DailyMax = 3, FinaleCoins = 30;
+        public static int Of(int day) => (Math.Max(1, day) - 1) / Len + 1;
+        public static int DayIn(int day) => (Math.Max(1, day) - 1) % Len + 1;
+        public static bool Finale(int day) => DayIn(day) == Len;
+        /// <summary>Bu sezonu açmak için bitmesi gereken fabrika katı (0 = koşul yok). Kat sayısı 3: sonrası hep 3.</summary>
+        public static int NeedFloor(int season) => season <= 1 ? 0 : Math.Min(season - 1, 3);
+        public static bool Open(Profile p, int day) { int f = NeedFloor(Of(day)); return f == 0 || p.FloorDone(f); }
+        private static string Today(DateTime now) => now.ToString("yyyy-MM-dd");
+        public static int DoneToday(Profile p, DateTime now) => p.ShopDaysDate == Today(now) ? p.ShopDaysToday : 0;
+        public static bool ClosedToday(Profile p, DateTime now) => DoneToday(p, now) >= DailyMax;
+        /// <summary>Gün bitti: günlük sayaç; sezon finali ise sezon sayısı artar. Dönen: sezon bitti mi.</summary>
+        public static bool OnDayDone(Profile p, int day, DateTime now)
+        {
+            if (p.ShopDaysDate != Today(now)) { p.ShopDaysDate = Today(now); p.ShopDaysToday = 0; }
+            p.ShopDaysToday++;
+            if (!Finale(day)) return false;
+            p.ShopSeasons = Math.Max(p.ShopSeasons, Of(day));
+            p.Coins += FinaleCoins;
+            return true;
+        }
+    }
+
     public static class Dukkan
     {
         public const int CustomersPerDay = 5;

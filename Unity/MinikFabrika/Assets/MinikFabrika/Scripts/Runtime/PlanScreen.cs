@@ -65,6 +65,23 @@ namespace MinikFabrika.Game
         private int TogetherAfter => App.Profile.Little ? 4 : Older ? 6 : 5;
         private bool Older => App.Profile.KidAge >= 9;
         private Transform _hintBtn;
+        private float _idle; private bool _pathOk, _idleHelped;
+
+        /// <summary>Hiçbir şey yapmadan beklerse (5–8 yaş 10 sn, 9–13 yaş 20 sn) Vida eksik kareyi elle gösterir — bir kez.</summary>
+        public override void Tick()
+        {
+            if (Closed || Running || _pathOk || _idleHelped || _sheet != null || _ws && _mission == null) return;
+            _idle += Time.unscaledDeltaTime;
+            if (_idle < (Older ? 20f : 10f)) return;
+            var cell = Rules.HintCell(_lv, AllPlaced);
+            if (!cell.HasValue) return;
+            _idleHelped = true;
+            Analytics.Track("idle_hint", ("id", _lv.Id));
+            _board.ShowPointer(cell); CellHand(cell);
+            var want = _lv.Solution.Concat(_lv.StartSolution).FirstOrDefault(c => c.P == cell.Value);
+            _guideVida.sprite = Art.Vida("idle");
+            if (want != null) Guide(null, true, Loc.F("tut.apprentice", ("piece", Loc.T("machine." + want.T).ToLowerInvariant())));
+        }
 
         /// <summary>Çözümde olmayan (yanlış yere konmuş) oyuncu parçaları.</summary>
         private List<Cell> WrongPieces(string kind) => _placed.Where(c => (kind == null || c.T == kind)
@@ -304,6 +321,7 @@ namespace MinikFabrika.Game
 
             // Rehber halkası: ilk bölümlerde ve Çırak modunda, yol tamamlanana kadar
             Pos? pointer = null;
+            _pathOk = ok; _idle = 0;
             bool stuck = !_ws && ((Prog.FailedRunsSinceWin >= 3 && !Older) || _together);
             if (_hintBtn != null && !ok && Prog.FailedRunsSinceWin >= 2) Fx.Breathe(_hintBtn, 0.08f, 0.9f);   // büyük çocuğa: ipucu orada
             if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice || stuck)) pointer = Rules.HintCell(_lv, AllPlaced);   // takılan çocuğa 3 denemeden sonra yol göster

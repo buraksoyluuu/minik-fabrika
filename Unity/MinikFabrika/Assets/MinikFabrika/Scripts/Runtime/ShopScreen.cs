@@ -187,6 +187,9 @@ namespace MinikFabrika.Game
             var gbtn = gb.gameObject.AddComponent<Button>(); gbtn.transition = Selectable.Transition.None; gbtn.onClick.AddListener(() => Speech.Repeat());
 
             if (_index >= Dukkan.CustomersPerDay) { DayEnd(); return; }
+            // sezon kapısı / günlük sınır: yeni güne başlamadan (gün ortasında kesilmez)
+            if (_index == 0 && Gate()) return;
+            if (_index == 0 && Season.Finale(_day)) { Fx.To(_stage, 0.6f, Ease.Linear, _ => { }, () => { if (!Closed) { App.Nav.Toast(Loc.T("season.finale_day"), 3f); Speech.Say(Loc.T("season.finale_day")); } }, 0, "finale"); }
             NextCustomer();
         }
 
@@ -595,7 +598,7 @@ namespace MinikFabrika.Game
                 Fx.Move(_custRt, _custRt.anchoredPosition, V(118, _custY), 0.2f, Ease.InQuad));
             for (int i = 0; i < 3; i++) Heart(_custRt.anchoredPosition + new Vector2((i - 1) * 46 * k, 70 * k), i * 0.08f);
             Fx.Confetti(_stage, hand, 18, 0.7f);
-            _guideVida.sprite = Art.Vida("mutlu"); Guide("shop.right", _day == 1 && _index < 2);
+            _guideVida.sprite = Art.Vida("mutlu"); Guide(Praise[(_day * 5 + _index) % Praise.Length], true);   // her müşteride kısa, değişen övgü
             DrawOrder();
             Alive(shape, hand, () =>
             {
@@ -757,7 +760,14 @@ namespace MinikFabrika.Game
         {
             var text = Loc.T(key);
             _guide.text = text;
-            if (speak) Speech.Say(text);
+            if (speak)
+            {
+                // övgü bitmeden sıradaki adım cümlesi onu kesmesin: kısa bir sıra
+                float wait = _praiseUntil - Time.unscaledTime;
+                if (wait > 0 && Array.IndexOf(Praise, key) < 0) Fx.To(_stage, wait, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(text); }, 0, "sayLater");
+                else Speech.Say(text);
+                if (Array.IndexOf(Praise, key) >= 0) _praiseUntil = Time.unscaledTime + 1.5f;
+            }
             if (_day > 1 && show && _guideBox != null)
             {
                 if (!_guideBox.activeSelf) { _guideBox.SetActive(true); Fx.PopIn(_guideBox.transform, 0.2f); }
@@ -804,29 +814,36 @@ namespace MinikFabrika.Game
             mixed == "orange" ? ("red", "yellow") : mixed == "green" ? ("blue", "yellow") : ("red", "blue");
 
         /// <summary>Adım cümlesini yazar; pointer istenirse hedef istasyonda halka yanar.</summary>
+        private string _handMark; private float _praiseUntil;
+        private static readonly string[] Praise = { "shop.right", "shop.right2", "shop.right3", "shop.right4" };
+        private int HandSeen(string kind) { int n = 0; while (n < 3 && P.SeenIntros.Contains("hand:" + kind + ":" + n)) n++; return n; }
         private void Advise(bool pointer, bool speak = false)
         {
             var (st, key) = NextStep();
             if (key == null) return;
             // ışık şu durumlarda hep yanar: birlikte-yap modu, ilk karışımlar, bir adımın ilk kez gerekmesi (gövde, tekerlek, sim, yeni parça)
             bool firstTime = st != null && (st == "cut:govde" || st == "wheel" || st == "glitter" || st == "reset") && Said.Add("first:" + st);
-            bool mixHelp = key == "shop.step_mix" && P.ShopMixed < 6 && Dukkan.Tier != 2;
-            if (Dukkan.Tier == 0 || _day <= 1) pointer = true;                         // 1. gün herkese, 5–6 yaşa hep: söylenen yer parlar + el gösterir
+            bool mixHelp = key == "shop.step_mix" && P.ShopMixed < 3 && Dukkan.Tier != 2;
+            // her adım türü (kes/boya/karıştır/teker/ver) ilk 3 kez el + ses ile gösterilir; sonra yalnız hata, bekleme ya da yeni şeyde
+            string kind = st == null ? null : st.Split(':')[0] + (key == "shop.step_mix" ? "_mix" : "");
+            bool learning = kind != null && HandSeen(kind) < 3;
+            if (learning) pointer = true;
             if (pointer && key == "shop.step_mix" && !_recipeOpen) { _recipeOpen = true; DrawRecipe(); }   // takılınca tarif açılır
             if (_guided || firstTime || mixHelp) { pointer = true; if (_day > 1) Guide(key, speak || firstTime || _guided && Said.Add("g:" + _index + key)); }
             bool first = _day == 1 && _index == 0;
             if (_day <= 1)
             {
-                if (!(first && Said.Contains("shop.intro") && _shape == "ham" && _guide.text == Loc.T("shop.intro"))) Guide(key, first && Said.Add("step:" + key));
+                if (!(first && Said.Contains("shop.intro") && _shape == "ham" && _guide.text == Loc.T("shop.intro"))) Guide(key, learning && Said.Add("step:" + _index + ":" + key) || speak);
                 if (st == "customer") { pointer = true; Fx.Pop(_bubble, 1.12f, 0.35f); }
             }
-            else if (pointer && !_guided && !firstTime && !mixHelp) Guide(key, speak);   // sonraki günlerde yalnız takılınca (ya da yeni bir şey açıldığında) konuşur
+            else if (pointer && !_guided && !firstTime && !mixHelp) Guide(key, speak || learning && Said.Add("step:" + _day + ":" + _index + ":" + key));   // öğrenirken söyler; sonra yalnız takılınca
             if (_guideVida.sprite != Art.Vida("idle") && key != "shop.step_give") _guideVida.sprite = Art.Vida("idle");
             _hintAt = st;
             _hint.gameObject.SetActive(pointer && st != null && _stations.ContainsKey(st));
-            bool hand = _hint.gameObject.activeSelf && (_day <= 2 || Dukkan.Tier == 0);
+            bool hand = _hint.gameObject.activeSelf;   // ışık yalnız gerektiğinde yanıyor; el de onunla
             _coachHand.gameObject.SetActive(hand);
             if (hand && _stations.TryGetValue(st, out var hrt0)) Coach.Place(_coachHand, hrt0);
+            if (hand && learning) { string mark = _day + ":" + _index + ":" + kind; if (_handMark != mark) { _handMark = mark; P.SeenIntros.Add("hand:" + kind + ":" + HandSeen(kind)); App.Save(); } }
             if (pointer && st != null && _stations.TryGetValue(st, out var rt))
             {
                 var hr = (RectTransform)_hint.transform; hr.anchoredPosition = rt.anchoredPosition;
@@ -851,7 +868,56 @@ namespace MinikFabrika.Game
             }
             if (_busy || _dragging) return;
             _idle += dt;
-            if (_idle > (Dukkan.Tier == 2 ? 12f : 7f) && !_hint.gameObject.activeSelf) Advise(true);   // takılan çocuğa ipucu (büyüklere daha geç)
+            if (_idle > (Dukkan.Tier == 2 ? 12f : 7f) && !_hint.gameObject.activeSelf) Advise(true, true);   // takılan çocuğa ipucu (büyüklere daha geç)
+        }
+
+        // ---------------- sezon ----------------
+        /// <summary>10 günlük sezon şeridi: geçilen günler dolu, bugün parlak, 10. gün kupa.</summary>
+        private void SeasonRow(RectTransform card, int day, bool done)
+        {
+            Ui.Label(card, Loc.F("season.title", ("n", Season.Of(day))), 36, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            var row = Ui.HStack(card, 8, 0, TextAnchor.MiddleCenter);
+            int d = Season.DayIn(day);
+            for (int i = 1; i <= Season.Len; i++)
+            {
+                var ic = Ui.Icon(row, Art.Icon(i == Season.Len ? "trophy" : "star"), i == Season.Len ? 78 : 54);
+                ic.color = i <= d ? Color.white : Theme.A(Color.white, 0.25f);
+                if (i == d) Fx.PopIn(ic.transform, 0.4f, 0.5f);
+            }
+            if (done)
+            {
+                var b = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
+                Ui.Icon(b, Art.Icon("trophy"), 120);
+                Ui.Label(b, Loc.F("season.done", ("n", Season.Of(day))) + "  +" + Season.FinaleCoins, 44, Theme.Teal, TextAnchor.MiddleLeft, true);
+                Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 60, 1.4f);
+            }
+        }
+
+        /// <summary>Yeni güne başlarken: bugünkü dükkân hakkı bitti mi, yeni sezon fabrikada bir kat ister mi. Kapalıysa kart gösterir.</summary>
+        private bool Gate()
+        {
+            bool closed = Season.ClosedToday(P, DateTime.Now);
+            bool locked = !closed && !Season.Open(P, _day);
+            if (!closed && !locked) return false;
+            _busy = true; _customer.enabled = false; _bubble.gameObject.SetActive(false); _piece.enabled = false;
+            _hint.gameObject.SetActive(false); _coachHand.gameObject.SetActive(false);
+            int floor = Season.NeedFloor(Season.Of(_day));
+            string msg = closed ? Loc.T("season.closed") : Loc.F("season.locked", ("n", floor));
+            Analytics.Track(closed ? "shop_closed_today" : "shop_season_locked", ("day", _day));
+            App.RunNextFrame(() =>
+            {
+                if (Closed) return;
+                var card = App.Nav.Modal(false);
+                Ui.Icon(card, Art.Vida(closed ? "uykulu" : "mutlu"), 220);
+                Ui.Label(card, msg, 46, Theme.Ink, TextAnchor.MiddleCenter, true);
+                Speech.Say(msg);
+                var f = Ui.Button(card, Loc.T(closed ? "season.go_factory" : "season.go_floor"), () => { App.Nav.Close(card); App.GoFactory(); }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
+                f.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(f.transform, 0.04f, 1.1f);
+                var row2 = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
+                Ui.Button(row2, Loc.T("shop.playroom"), () => { App.Nav.Close(card); App.Nav.Show(new PlayroomScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Get("dukkan/oyun_odasi"));
+                Ui.Button(row2, Loc.T("shop.home"), () => { App.Nav.Close(card); App.Nav.Show(new HomeScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Icon("home"));
+            });
+            return true;
         }
 
         // ---------------- gün sonu ----------------
@@ -863,7 +929,9 @@ namespace MinikFabrika.Game
             string tomorrow = Dukkan.Tomorrow(day);
             // gün kapanır: ödül bir kez verilir, yarın hazır
             int fromCoins = P.Coins;
+            bool seasonDone = Season.OnDayDone(P, day, DateTime.Now);
             P.Coins += bonus; P.ShopDay = day + 1; P.ShopServed = 0; P.ShopPerfect = 0; App.Save();
+            if (seasonDone) Analytics.Track("shop_season", ("season", Season.Of(day)));
             Analytics.Track("shop_day", ("day", day), ("perfect", perfect), ("stars", stars));
             Audio.Duck(true); Audio.Play("melody_done"); Haptic.Success();
             Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40);
@@ -880,7 +948,10 @@ namespace MinikFabrika.Game
             var crow = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
             Ui.Icon(crow, Art.Icon("coin"), 70);
             var ct = Ui.Label(crow, Loc.T("shop.day_bonus") + "  +" + bonus, 46, Theme.Ink, TextAnchor.MiddleLeft, true);
-            if (tomorrow != null)
+            // sezon yolu: 10 günlük şerit; final gününde kupa
+            SeasonRow(card, day, seasonDone);
+            if (seasonDone) { Audio.Play("rare"); Speech.Say(Loc.F("season.done", ("n", Season.Of(day)))); }
+            if (tomorrow != null && !seasonDone)
             {
                 Ui.Label(card, Loc.T("shop.tomorrow"), 40, Theme.InkSoft, TextAnchor.MiddleCenter);
                 var trow = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
@@ -893,7 +964,7 @@ namespace MinikFabrika.Game
                 foreach (var sp in icons) { var ic = Ui.Icon(trow, sp, 230); Fx.Shimmer(ic); Fx.Breathe(ic.transform, 0.05f, 1.2f); }
                 Ui.Label(card, Loc.T("shop.new." + tomorrow), 50, Theme.Ink, TextAnchor.MiddleCenter, true);
             }
-            else
+            else if (!seasonDone)
             {
                 var trow = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
                 var next = Art.Get($"musteri/{Dukkan.Customer(day + 1, 0)}_mutlu");
@@ -906,7 +977,7 @@ namespace MinikFabrika.Game
                 Ads.Interstitial("day_end", day, () =>
                 {
                     if (BreakRules.Due(P)) { BreakRules.StartRest(P, App.Config, App.Now); App.Save(); App.Nav.Show(new BreakScreen()); return; }
-                    App.Nav.Show(new ShopScreen());
+                    App.Nav.Show(new ShopScreen());   // kapı (sınır / sezon) yeni ekranda kontrol edilir
                 });
             }, Theme.Teal, Color.white, -1, 160, 58, Art.Icon("play"));
             go.GetComponentInChildren<Text>().color = Color.white;

@@ -87,6 +87,8 @@ namespace MinikFabrika.Core
         public string ParentPin = "";
         /// <summary>Hediye kutusu: son bedava (haftalık) kutunun hafta anahtarı ve açılan kutu sayısı.</summary>
         public string GiftWeek = ""; public int GiftsOpened;
+        /// <summary>Dükkân sezonu: tamamlanan sezon sayısı; bugün bitirilen dükkân günü (günlük sınır).</summary>
+        public int ShopSeasons, ShopDaysToday; public string ShopDaysDate = "";
         public string InstallId = Guid.NewGuid().ToString();
 
         public PlayMode Mode => Ages.Mode(Age);
@@ -285,7 +287,7 @@ namespace MinikFabrika.Core
                 ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["floor"] = Floor, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
                 ["crate"] = Crate.ToDictionary(k => k.Key, k => (object)k.Value), ["starGates"] = StarGates.OrderBy(x => x).Cast<object>().ToList(),
-                ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(), ["playSuper"] = PlaySuper.OrderBy(x => x).Cast<object>().ToList(), ["playRounds"] = PlayRounds,
+                ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["shopSeasons"] = ShopSeasons, ["shopDaysToday"] = ShopDaysToday, ["shopDaysDate"] = ShopDaysDate, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(), ["playSuper"] = PlaySuper.OrderBy(x => x).Cast<object>().ToList(), ["playRounds"] = PlayRounds,
                 ["daily"] = new Dictionary<string, object> { ["day"] = DayKey, ["wish"] = Wish, ["o"] = DOrders, ["b"] = DBaskets, ["w"] = DWish, ["c"] = DClaimed, ["g"] = GoldToday,
                     ["calDay"] = CalDay, ["calLast"] = CalLast, ["week"] = WeekStat, ["wo"] = WOrders, ["ws"] = WShop, ["wb"] = WBaskets, ["wd"] = WDays },
             };
@@ -312,6 +314,8 @@ namespace MinikFabrika.Core
                 PlayCoins = I(j.TryGetValue("playCoins", out var pcs) ? pcs : 0), PlayCoinsDate = j.TryGetValue("playCoinsDate", out var pcd) && pcd is string pcds ? pcds : "",
                 ParentPin = j.TryGetValue("pin", out var pin) && pin is string pins ? pins : "",
                 GiftWeek = j.TryGetValue("giftWeek", out var gw) && gw is string gws ? gws : "",
+                ShopSeasons = I(j.TryGetValue("shopSeasons", out var sse) ? sse : 0), ShopDaysToday = I(j.TryGetValue("shopDaysToday", out var sdt) ? sdt : 0),
+                ShopDaysDate = j.TryGetValue("shopDaysDate", out var sdd) && sdd is string sdds ? sdds : "",
                 GiftsOpened = I(j.TryGetValue("gifts", out var gfo) ? gfo : 0),
                 WorkshopA = j.TryGetValue("wsA", out var wa) && wa is string was ? was : "ham_none",
                 WorkshopB = j.TryGetValue("wsB", out var wb) && wb is string wbs ? wbs : "",

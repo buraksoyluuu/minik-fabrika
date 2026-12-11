@@ -502,5 +502,15 @@
  "decor.item.duvar_resim": "Mi dibujo",
  "decor.item.tavan_yildizlar": "Móvil de estrellas",
  "decor.item.oyuncak_ordek": "Patito de goma",
- "decor.item.pencere_gokkusagi": "Arcoíris"
+ "decor.item.pencere_gokkusagi": "Arcoíris",
+ "shop.right2": "¡Genial! ¡Le encanta!",
+ "shop.right3": "¡Justo lo que quería!",
+ "shop.right4": "¡Eres genial! Otro cliente feliz.",
+ "season.finale_day": "¡Hoy es la Gran Apertura! Último día de la temporada, ¡te espera una copa!",
+ "season.title": "Temporada {n}",
+ "season.done": "¡Temporada {n} completa! ¡Maestro de la tienda!",
+ "season.closed": "La tienda cerró por hoy, Vida descansa. ¡Mañana vendrán nuevos clientes! Ahora puedes jugar en la fábrica.",
+ "season.locked": "Termina la planta {n} de la fábrica para abrir la nueva temporada. ¡Allí te esperan juguetes nuevos!",
+ "season.go_factory": "Ir a la fábrica",
+ "season.go_floor": "Seguir en la fábrica"
 }
