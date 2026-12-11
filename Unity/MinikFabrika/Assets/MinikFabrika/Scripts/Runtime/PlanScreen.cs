@@ -371,6 +371,7 @@ namespace MinikFabrika.Game
             // Rehber halkası: ilk bölümlerde ve Çırak modunda, yol tamamlanana kadar
             Pos? pointer = null;
             _pathOk = ok; _idle = 0;
+            if (!ok) _readySaid = false;
             bool stuck = !_ws && ((Prog.FailedRunsSinceWin >= 3 && !Older) || _together);
             if (_hintBtn != null && !ok && Prog.FailedRunsSinceWin >= 2) Fx.Breathe(_hintBtn, 0.08f, 0.9f);   // büyük çocuğa: ipucu orada
             if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice || stuck)) pointer = Rules.HintCell(_lv, AllPlaced);   // takılan çocuğa 3 denemeden sonra yol göster
@@ -386,7 +387,8 @@ namespace MinikFabrika.Game
             if (ok)
             {
                 Fx.Breathe(_startBtn.transform, 0.04f, 0.9f);
-                if (_userActed && !_readySaid) { _readySaid = true; _guideVida.sprite = Art.Vida("mutlu"); Guide("plan.ready", true); }
+                // akış: yol tamamlanınca robot kendiliğinden yola çıkar (Başlat'a basmaya gerek yok)
+                if (_userActed && !_readySaid) { _readySaid = true; _guideVida.sprite = Art.Vida("mutlu"); Guide("plan.flow_go", true); ScheduleAutorun(); }
             }
         }
 
@@ -798,12 +800,7 @@ namespace MinikFabrika.Game
         private void FlowCheck()
         {
             if (Running || Closed) return;
-            if (_pathOk)
-            {
-                _guideVida.sprite = Art.Vida("mutlu"); Guide("plan.flow_go", true);
-                Fx.To(_startBtn, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed && !Running && !_drawing && _pathOk) OnStartPressed(); }, 0, "autorun");
-                return;
-            }
+            if (_pathOk) { ScheduleAutorun(); return; }
             if (_previewFail != null && _previewFail != "dustu" && _previewFailCell.HasValue && _lv.FixedAt(_previewFailCell.Value) != null)
             {
                 _guideVida.sprite = Art.Vida("saskin");
@@ -812,6 +809,15 @@ namespace MinikFabrika.Game
             }
         }
         private string _previewFail; private Pos? _previewFailCell;
+        private void ScheduleAutorun()
+        {
+            Fx.To(_startBtn, 0.9f, Ease.Linear, _ => { }, () =>
+            {
+                if (Closed || Running || !_pathOk) return;
+                if (_drawing) { ScheduleAutorun(); return; }   // parmak hâlâ ekranda: bıraktıktan sonra
+                OnStartPressed();
+            }, 0, "autorun");
+        }
 
         /// <summary>Hücreyi gelen yönden (inDir) çıkış yönüne (outDir) çevir: düzse bant, dönüşse köşe.</summary>
         private bool OrientToward(Cell c, char? inDir, char outDir)
@@ -963,7 +969,7 @@ namespace MinikFabrika.Game
         private Image _helper; private RectTransform _helperRt; private string _robotMode = "idle"; private float _robotT; private Pos? _robotAt;
         private void BuildHelper(RectTransform area, float w, float h)
         {
-            float sz = Mathf.Max(56 * K, _board.TileW * 0.95f);
+            float sz = Mathf.Max(52 * K, _board.TileW * 0.8f);
             _helper = Ui.Image(Root, Art.Get("robot/bakimci_a"), sz, sz, "Helper"); _helper.raycastTarget = false; _helper.preserveAspect = true;
             _helperRt = (RectTransform)_helper.transform; _helperRt.anchorMin = _helperRt.anchorMax = new Vector2(0.5f, 0.5f); _helperRt.pivot = new Vector2(0.5f, 0.1f);
             _robotMode = "idle";
