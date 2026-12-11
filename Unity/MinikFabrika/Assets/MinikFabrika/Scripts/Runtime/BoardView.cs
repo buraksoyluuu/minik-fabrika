@@ -209,7 +209,7 @@ namespace MinikFabrika.Game
             return even ? c : new Color(c.r * 0.955f, c.g * 0.955f, c.b * 0.955f, 1f);
         }
         /// <summary>Bant: 1. kat klasik metal, Şekerci pembe-krem, Tren Atölyesi mavi-çelik.</summary>
-        private Color BeltTint => FloorNo == 2 ? new Color(1f, 0.86f, 0.9f) : FloorNo == 3 ? new Color(0.82f, 0.9f, 1f) : Color.white;
+        private Color BeltTint => FloorNo == 2 ? new Color(1f, 0.68f, 0.78f) : FloorNo == 3 ? new Color(0.62f, 0.84f, 1f) : Color.white;
 
         /// <summary>Hat çalışırken bant okları akış yönünde kayar ve parlar (hareket hissi); durunca yerine döner.</summary>
         public void SetRunning(bool on, IEnumerable<Cell> cells)

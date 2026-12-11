@@ -137,6 +137,10 @@ namespace MinikFabrika.Core
 
         public static bool Due(Profile p) => p.Settings.BreakEnabled && p.PlayedSec >= p.Settings.BreakMinutes * 60.0;
 
+        /// <summary>Paydosa 2 dakika kaldı mı (uyarı bir kez gösterilir; bölüm ortasında kesilmez, sıradaki bölüm başlarken paydos olur).</summary>
+        public static bool WarnNow(Profile p) => p.Settings.BreakEnabled && p.Settings.BreakMinutes > 3
+            && p.PlayedSec >= p.Settings.BreakMinutes * 60.0 - 120 && p.PlayedSec < p.Settings.BreakMinutes * 60.0;
+
         public static void StartRest(Profile p, GameConfig cfg, long nowUnix)
         {
             p.RestUntilUnix = nowUnix + cfg.RestMin * 60L;

@@ -962,14 +962,15 @@ namespace MinikFabrika.Game
         private int _points, _coinsGiven, _inBasket, _goal = 5, _round = 1;
         private float _t, _basketX = 0.5f;
         private readonly Dictionary<ToyBody, float> _prevY = new Dictionary<ToyBody, float>();
-        private const float BasketY = 330f, BasketW = 150f, TopLimit = 140f;   // üst bar sadeleşti: oyuncaklara daha çok yer
+        private const float BasketY = 330f, BasketW = 150f, TopLimit = 140f, FloorH = 96f;
+        private RectTransform _halo; private float _bScale = 1f, _lastHit = -9f; private int _combo, _toyTotal;   // üst bar sadeleşti: oyuncaklara daha çok yer
         public const int CoinsPerDay = 10;
 
         public override void Build(RectTransform root)
         {
             k = App.K; x0 = App.PadX; Hd = App.Height / k;
             var p = App.Profile;
-            Audio.Track("music_planlama_loop");
+            Audio.Track("music_oyun_loop");   // oyun odasının kendi müziği (fabrika/planlamadan ayrı)
             Ui.Panel(root, "Sky", Theme.SkyLight);
             // oda teması (orman / deniz / uzay): arka resim + temaya uygun zemin
             var th = p.PlayTheme ?? "oda";
@@ -978,8 +979,15 @@ namespace MinikFabrika.Game
                 var tbg = Ui.Image(root, Art.Get("oda/tema_" + th), 0, 0, "Theme"); tbg.preserveAspect = false; ((RectTransform)tbg.transform).Stretch();
             }
             var (floorCol, lineCol) = th == "orman" ? ("82BE50", "5A963C") : th == "deniz" ? ("F0D7A0", "D2B478") : th == "uzay" ? ("AAA5BE", "8278A0") : ("E9C99A", null);
-            var floor = Ui.Box(root, "Floor", Theme.Hex(floorCol)); ((RectTransform)floor.transform).Place(0, (Hd - 150) * k, App.Width, 150 * k);
-            var line = Ui.Box(root, "Line", lineCol == null ? Theme.Wood : Theme.Hex(lineCol)); ((RectTransform)line.transform).Place(0, (Hd - 154) * k, App.Width, 8 * k);
+            // zemin inceldi (alt bant boş kalıyordu); üstünde halı şeridi: oyuncaklar halının üstünde durur
+            var floor = Ui.Box(root, "Floor", Theme.Hex(floorCol)); ((RectTransform)floor.transform).Place(0, (Hd - FloorH) * k, App.Width, FloorH * k);
+            var line = Ui.Box(root, "Line", lineCol == null ? Theme.Wood : Theme.Hex(lineCol)); ((RectTransform)line.transform).Place(0, (Hd - FloorH - 4) * k, App.Width, 8 * k);
+            var rug = Ui.Box(root, "Rug", Theme.A(Color.white, 0.22f), 0, 0, Art.Pill); ((RectTransform)rug.transform).Place(18 * k, (Hd - FloorH + 18) * k, App.Width - 36 * k, 26 * k);
+            for (int si0 = 0; si0 < 7; si0++)
+            {
+                var dot = Ui.Box(root, "RugDot", Theme.A(Color.white, 0.35f), 0, 0, Art.Pill);
+                ((RectTransform)dot.transform).Place(App.Width * (0.07f + si0 * 0.14f), (Hd - FloorH + 56) * k, 34 * k, 10 * k);
+            }
             // oyun alanının tavanı: tabela altında ince çizgi
             var ceil = Ui.Box(root, "Ceiling", Theme.A(Theme.Wood, 0.35f)); ((RectTransform)ceil.transform).Place(0, (TopLimit - 4) * k, App.Width, 4 * k);
 
@@ -998,12 +1006,13 @@ namespace MinikFabrika.Game
                 var trt = (RectTransform)t.transform; trt.Stretch(); trt.offsetMin = new Vector2(16 * k, 10 * k); trt.offsetMax = new Vector2(-16 * k, -10 * k);
             }
             _screenRoot = root;
-            float floorY = (Hd - 150) * k; _floorYc = floorY; _cups = p.PlayCups;
+            float floorY = (Hd - FloorH) * k; _floorYc = floorY; _cups = p.PlayCups;
             // Vida odanın sağ köşesinde: oyuncağı ona atınca yakalar ve sepete fırlatır
             _vidaImg = Ui.Image(_room, Art.Vida("idle"), 150 * k, 150 * k, "Vida"); _vidaImg.raycastTarget = false;
             _vida = (RectTransform)_vidaImg.transform; _vida.anchorMin = _vida.anchorMax = new Vector2(0, 1); _vida.pivot = new Vector2(0.5f, 0.5f);
             _vida.anchoredPosition = new Vector2(App.Width - 82 * k, -(floorY - 70 * k));
             float tsize = (toys.Count > 14 ? 90 : 112) * k;
+            _toyTotal = Mathf.Min(toys.Count, 30) + Catalog.SuperToys.Count(t => p.PlaySuper.Contains(t.Item1));
             for (int i = 0; i < toys.Count && i < 30; i++)
             {
                 var (shape, color) = Atolye.Split(Dukkan.Base(toys[i]));
@@ -1015,9 +1024,13 @@ namespace MinikFabrika.Game
             // sepet oyuncakların ÖNÜNDE: içine düşen oyuncak sepetin içinde kaybolur
             // sepetteki oyuncak yığını: sepetin ARKASINDA, ağızdan başları görünür (sepet doldukça yükselir)
             _pile = Ui.Rect(_room, "Pile"); _pile.anchorMin = _pile.anchorMax = new Vector2(0, 1); _pile.sizeDelta = Vector2.zero;
+            // sepetin arkasında yumuşak beyaz ışık: tema resmindeki gezegen/ağaçla karışmasın, hedef hep belli
+            var halo = Ui.Box(_room, "Halo", Theme.A(Color.white, 0.38f), 0, 0, Art.Pill); halo.raycastTarget = false;
+            _halo = (RectTransform)halo.transform; _halo.anchorMin = _halo.anchorMax = new Vector2(0, 1); _halo.pivot = new Vector2(0.5f, 0.5f);
+            _halo.SetSiblingIndex(_pile.GetSiblingIndex());
             var bimg = Ui.Image(_room, Art.Get("dukkan/sepet"), BasketW * k, BasketW * 0.75f * k, "Basket");
             _basket = (RectTransform)bimg.transform; _basket.anchorMin = _basket.anchorMax = new Vector2(0, 1); _basket.pivot = new Vector2(0.5f, 0.5f);
-            PlaceBasket();
+            _bScale = BasketScale(p); PlaceBasket();
             _fxLayer = Ui.Rect(_basket, "Fx"); _fxLayer.anchorMin = _fxLayer.anchorMax = new Vector2(0.5f, 0.5f); _fxLayer.sizeDelta = Vector2.zero;
 
             var head = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
@@ -1081,7 +1094,8 @@ namespace MinikFabrika.Game
             var rt = (RectTransform)img.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0, 1); rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(size, size);
-            rt.anchoredPosition = new Vector2(App.Width * (0.1f + 0.56f * ((i * 37) % 100) / 100f), -(_floorYc - size));   // Vida sağ köşede: oyuncaklar onun üstüne doğmaz
+            int slot = ToyBody.All.Count, n = Mathf.Max(1, _toyTotal);   // eşit aralıkla diz: üst üste binmesin
+            rt.anchoredPosition = new Vector2(App.Width * (0.08f + 0.62f * (n == 1 ? 0.5f : (float)slot / (n - 1))), -(_floorYc - size));   // Vida sağ köşede: oyuncaklar onun üstüne doğmaz
             var b = img.gameObject.AddComponent<ToyBody>();
             b.Init(_room, shape, size * 0.4f, App.Width, _floorYc, i);
             b.Super = super;
@@ -1229,10 +1243,17 @@ namespace MinikFabrika.Game
             ((RectTransform)_goalFill.transform).anchorMax = new Vector2(f, 1);
         }
 
+        private float BasketScale(Profile p) => Mathf.Max(p.Little ? 0.85f : 0.72f, 1f - 0.06f * (_round - 1) - 0.03f * Mathf.Min(_cups, 5));
         private void PlaceBasket()
         {
-            _basket.anchoredPosition = new Vector2(x0 + (50 + _basketX * 290) * k, -BasketY * k);
+            // tur ilerledikçe sepet küçülür; 3. turdan sonra yukarı-aşağı da süzülür
+            float w = BasketW * _bScale * k;
+            _basket.sizeDelta = new Vector2(w, w * 0.75f);
+            int d = _round - 1 + _cups;
+            float dy = d >= 2 ? 46f * Mathf.Sin(_t * (0.7f + 0.1f * Mathf.Min(d - 2, 4))) : 0f;
+            _basket.anchoredPosition = new Vector2(x0 + (50 + _basketX * 290) * k, -(BasketY + dy) * k);
             if (_pile != null) _pile.anchoredPosition = _basket.anchoredPosition;
+            if (_halo != null) { _halo.sizeDelta = new Vector2(w * 1.3f, w * 1.0f); _halo.anchoredPosition = _basket.anchoredPosition; }
         }
 
         private void Leave()
@@ -1265,7 +1286,7 @@ namespace MinikFabrika.Game
         private void Float(RectTransform parent, string text, Vector2 at, int size, Color color)
         {
             var t = Ui.Label(parent, text, (int)(size * k), color, TextAnchor.MiddleCenter, true);
-            var rt = (RectTransform)t.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.sizeDelta = new Vector2(140 * k, 60 * k);
+            var rt = (RectTransform)t.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.sizeDelta = new Vector2(240 * k, 64 * k);
             t.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3 * k, -3 * k);
             Fx.PopIn(rt, 0.25f);
             Fx.Move(rt, at, at + new Vector2(0, 80 * k), 0.9f, Ease.OutCubic, 0, () => { if (t != null) UnityEngine.Object.Destroy(t.gameObject); });
@@ -1281,7 +1302,7 @@ namespace MinikFabrika.Game
             var y = b.Pos.y;
             var holder = Ui.Rect(_room, "WallFx"); holder.anchorMin = holder.anchorMax = new Vector2(0, 1); holder.sizeDelta = Vector2.zero;
             holder.anchoredPosition = new Vector2(side < 0 ? 60 * k : App.Width - 60 * k, y);
-            Float(holder, "+1", Vector2.zero, 30, Color.white);
+            Float(holder, "+1", Vector2.zero, 48, Theme.YellowDark);
             Fx.To(holder, 1.2f, Ease.Linear, _ => { }, () => { if (holder != null) UnityEngine.Object.Destroy(holder.gameObject); });
         }
 
@@ -1316,8 +1337,17 @@ namespace MinikFabrika.Game
                 App.Nav.Toast(Loc.T("play.gold"), 2.2f);
                 Analytics.Track("play_gold");
             }
-            Float(_fxLayer, b.Golden ? "+10" : b.Super ? "+6" : "+3", new Vector2(0, -_basket.sizeDelta.y * 0.75f), b.Super ? 54 : 44, Theme.YellowDark);   // sepetin altında: üst sayaçta kesilmez
-            Add(b.Golden ? 10 : b.Super ? 6 : 3);
+            // kombo: 4 sn içinde art arda sepet → puan ×2 (zincir sürdükçe)
+            _combo = _t - _lastHit < 4f ? _combo + 1 : 1; _lastHit = _t;
+            int pts = (b.Golden ? 10 : b.Super ? 6 : 3) * (_combo >= 2 ? 2 : 1);
+            Float(_fxLayer, "+" + pts, new Vector2(0, -_basket.sizeDelta.y * 0.75f), 48, Theme.YellowDark);   // tek stil: tüm puanlar aynı boy/renk
+            if (_combo >= 2)
+            {
+                Float(_fxLayer, Loc.F("play.combo", ("n", _combo)), new Vector2(0, _basket.sizeDelta.y * 0.9f), 40, Theme.Teal);
+                Audio.Play("rare", 0.5f);
+                if (_combo == 2 || _combo % 3 == 0) Speech.Say(Loc.T("play.combo_say"));
+            }
+            Add(pts);
             _inBasket++;
             bool done = _inBasket >= _goal;
             if (!done) DrawGoal();
@@ -1378,7 +1408,8 @@ namespace MinikFabrika.Game
             _cups = p.PlayCups;
             Analytics.Track("play_round", ("round", _round), ("cups", p.PlayCups), ("cup", cup ? 1 : 0));
             int n = _round;
-            _round++; _inBasket = 0; _goal = Mathf.Min(p.Little ? 7 : 10, _goal + 2);   // 5–6 yaş: uzun tur sıkar
+            _round++; _inBasket = 0; _goal = Mathf.Min(p.Little ? 7 : 10, _goal + 2);
+            _bScale = BasketScale(p);   // 5–6 yaş: uzun tur sıkar
             DrawGoal(); App.Save();
             Fx.To(_room, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed) RoundCard(n, bonus, cup); }, 0, "card");
         }
@@ -1415,8 +1446,17 @@ namespace MinikFabrika.Game
             if (key != null && key.StartsWith("super."))
                 Ui.Button(card, Loc.T("super.title"), () => { App.Nav.Close(card); SuperShop(); }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("coin"));
             // geçiş reklamı: yalnız 3 turda bir, 7+ yaş, Tam Fabrika'da hiç (kurallar Ads.Interstitial içinde)
-            Ui.Button(card, Loc.T("play.continue"), () => { App.Nav.Close(card); Ads.Interstitial("play_round", n, () => { }); }, Theme.Panel, Theme.Ink);
+            Ui.Button(card, Loc.T("play.continue"), () => { App.Nav.Close(card); Ads.Interstitial("play_round", n, () => NextRoundNotice()); }, Theme.Panel, Theme.Ink);
             Speech.Say(cup ? Loc.F("play.cup_won", ("n", p.PlayCups)) : Loc.T("play.round_say"));
+        }
+
+        /// <summary>Yeni tur başladı: ne değiştiğini söyle (sepet küçüldü / hareket ediyor) ve sepeti zıplat.</summary>
+        private void NextRoundNotice()
+        {
+            if (Closed || _basket == null) return;
+            string msg = Loc.F(_round >= 3 ? "play.round_next_move" : "play.round_next", ("n", _round));
+            App.Nav.Toast(msg, 2.4f); Speech.Say(msg);
+            Fx.Pop(_basket, 1.3f, 0.45f); if (_halo != null) Fx.Pop(_halo, 1.3f, 0.45f);
         }
 
         public override void Tick()
@@ -1426,9 +1466,10 @@ namespace MinikFabrika.Game
             if (_goldAt <= 0) _goldAt = _t + UnityEngine.Random.Range(35f, 70f);
             if (_t > _goldAt && App.Profile.GoldToday < 3 && !ToyBody.All.Any(x => x != null && x.Golden)) SpawnGold();
             int d = _round - 1 + _cups;   // zorluk: turlar + kazanılan kupalar
-            if (d >= 1) { _basketX = 0.5f + 0.45f * Mathf.Sin(_t * (0.5f + 0.25f * Mathf.Min(d - 1, 3) + 0.05f * Mathf.Min(_cups, 6))); PlaceBasket(); }
+            if (d >= 1) _basketX = 0.5f + 0.45f * Mathf.Sin(_t * (0.5f + 0.25f * Mathf.Min(d - 1, 3) + 0.05f * Mathf.Min(_cups, 6)));
+            PlaceBasket();
             float mouthY = _basket.anchoredPosition.y + _basket.sizeDelta.y * 0.25f;   // sepet ağzı
-            float bx = _basket.anchoredPosition.x, half = BasketW * 0.34f * k * Mathf.Max(0.7f, 1f - 0.05f * _cups);
+            float bx = _basket.anchoredPosition.x, half = BasketW * 0.34f * k * _bScale;
             foreach (var b in ToyBody.All)
             {
                 if (b == null || b.Frozen) continue;

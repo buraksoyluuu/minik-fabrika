@@ -151,6 +151,12 @@ len_f = song(104, 16, [C, F, G, C, Am, F, G, G], mel_f, "music_fabrika_loop.wav"
 mel_p = [(76, 2), (74, 2), (72, 4), (None, 4), (79, 2), (76, 2), (74, 4), (None, 4),
          (72, 2), (74, 2), (76, 4), (None, 4), (74, 2), (72, 2), (67, 4), (None, 4)]
 len_p = song(84, 16, [C, Am, F, G], mel_p, "music_planlama_loop.wav", 2500, drums=False)
+# Oyun odası: kıpır kıpır, 118 bpm, salınımlı, F majör (fabrikadan ayrı his)
+mel_o = [(77, .5), (81, .5), (84, 1), (81, .5), (79, .5), (77, 1), (None, 1), (79, .5), (81, .5), (82, 1), (81, 1), (79, 1), (None, 1),
+         (77, .5), (81, .5), (84, 1), (86, .5), (84, .5), (81, 1), (None, 1), (79, .5), (77, .5), (79, 1), (77, 2), (None, 1),
+         (84, .5), (86, .5), (84, .5), (81, .5), (79, 1), (81, 1), (77, 1), (None, 1), (82, .5), (81, .5), (79, .5), (77, .5), (79, 2), (None, 2),
+         (77, .5), (79, .5), (81, .5), (84, .5), (86, 1), (84, 1), (81, 1), (79, 1), (77, 2), (None, 2)]
+len_o = song(118, 16, [F, 65 + 5, C + 12, F, Dm, 65 + 5, C + 12, C + 12], mel_o, "music_oyun_loop.wav", 3800, swing=0.08)
 # Paydos: çok kısa ninni 8 ölçü, 70 bpm
 mel_z = [(76, 2), (72, 2), (74, 4), (72, 2), (67, 2), (72, 4), (None, 16)]
 len_z = song(70, 8, [C, F, C, G], mel_z, "music_paydos.wav", 1800, drums=False)
@@ -162,6 +168,7 @@ for f in sorted(os.listdir(WAV)):
 manifest = {"sfx": {f"sfx_{k}": d for k, (x, d) in SFX.items()},
             "music": {"music_fabrika_loop": f"Ana ekran (fabrika katı), sonsuz döngü, 104 bpm, {len_f:.1f} sn",
                       "music_planlama_loop": f"Planlama ve çalıştırma, sakin, davulsuz, 84 bpm, {len_p:.1f} sn",
+                      "music_oyun_loop": f"Oyun odası, kıpır kıpır, 118 bpm, {len_o:.1f} sn",
                       "music_paydos": f"Paydos ekranı, ninni, bir kez çalar, {len_z:.1f} sn"}}
 json.dump(manifest, open(os.path.join(HERE, "audio_manifest.json"), "w"), ensure_ascii=False, indent=1)
-print(len(SFX), "efekt, 3 müzik")
+print(len(SFX), "efekt, 4 müzik")

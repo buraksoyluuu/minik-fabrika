@@ -572,6 +572,16 @@ namespace MinikFabrika.Core.Tests
             Assert.True(plan.First().Key.StartsWith("push.k1"), "1. kattaki çocuğa Oyuncakçı hikâyesi");
         }
 
+        [Test("BREAK-02")]
+        public static void Paydos_IkiDakikaOnceUyari()
+        {
+            var p = new Profile(); p.Settings.BreakEnabled = true; p.Settings.BreakMinutes = 20;
+            p.PlayedSec = 17 * 60; Assert.True(!BreakRules.WarnNow(p), "erken uyarmaz");
+            p.PlayedSec = 18 * 60 + 5; Assert.True(BreakRules.WarnNow(p) && !BreakRules.Due(p), "2 dk kala uyarır, henüz paydos yok");
+            p.PlayedSec = 20 * 60; Assert.True(!BreakRules.WarnNow(p) && BreakRules.Due(p), "süre dolunca paydos (sıradaki bölümde)");
+            p.Settings.BreakEnabled = false; p.PlayedSec = 18 * 60 + 5; Assert.True(!BreakRules.WarnNow(p), "kapalıyken uyarı yok");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

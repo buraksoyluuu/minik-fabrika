@@ -131,7 +131,7 @@ namespace MinikFabrika.Game
             if (GameConfig.CompareVersions(Application.version, Config.MinSupportedVersion) < 0) { _hardUpdate = true; Nav.CloseAllModals(); Nav.Show(new UpdateRequiredScreen()); return; }
             if (GameConfig.CompareVersions(Application.version, Config.RecommendedVersion) < 0 && !_softShown) _softPending = true;
         }
-        private bool _hardUpdate, _softPending, _softShown;
+        private bool _hardUpdate, _softPending, _softShown, _breakWarned;
 
         public void GoHome(bool first = false)
         {
@@ -178,7 +178,13 @@ namespace MinikFabrika.Game
         {
             RunQueued();
             if (Application.isFocused && Profile != null)
+            {
                 BreakRules.AddForeground(Profile, Time.unscaledDeltaTime);
+                // paydosa 2 dk kala Vida haber verir: çocuk sürprizle kesilmez, son bölümünü bitirir
+                bool warn = BreakRules.WarnNow(Profile);
+                if (warn && !_breakWarned) { _breakWarned = true; Nav.Toast(Loc.T("break.soon"), 4f); Speech.Say(Loc.T("break.soon")); Analytics.Track("break_warn"); }
+                else if (!warn && Profile.PlayedSec < 60) _breakWarned = false;
+            }
         }
 
         private void OnApplicationPause(bool paused)
