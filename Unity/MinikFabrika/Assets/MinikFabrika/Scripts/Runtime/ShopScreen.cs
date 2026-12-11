@@ -1025,7 +1025,7 @@ namespace MinikFabrika.Game
             // sepetteki oyuncak yığını: sepetin ARKASINDA, ağızdan başları görünür (sepet doldukça yükselir)
             _pile = Ui.Rect(_room, "Pile"); _pile.anchorMin = _pile.anchorMax = new Vector2(0, 1); _pile.sizeDelta = Vector2.zero;
             // sepetin arkasında yumuşak beyaz ışık: tema resmindeki gezegen/ağaçla karışmasın, hedef hep belli
-            var halo = Ui.Box(_room, "Halo", Theme.A(Color.white, 0.38f), 0, 0, Art.Pill); halo.raycastTarget = false;
+            var halo = Ui.Image(_room, Art.Icon("glow"), 10, 10, "Halo"); halo.color = Theme.A(Color.white, 0.4f); halo.raycastTarget = false; halo.preserveAspect = false;
             _halo = (RectTransform)halo.transform; _halo.anchorMin = _halo.anchorMax = new Vector2(0, 1); _halo.pivot = new Vector2(0.5f, 0.5f);
             _halo.SetSiblingIndex(_pile.GetSiblingIndex());
             var bimg = Ui.Image(_room, Art.Get("dukkan/sepet"), BasketW * k, BasketW * 0.75f * k, "Basket");
@@ -1253,7 +1253,7 @@ namespace MinikFabrika.Game
             float dy = d >= 2 ? 46f * Mathf.Sin(_t * (0.7f + 0.1f * Mathf.Min(d - 2, 4))) : 0f;
             _basket.anchoredPosition = new Vector2(x0 + (50 + _basketX * 290) * k, -(BasketY + dy) * k);
             if (_pile != null) _pile.anchoredPosition = _basket.anchoredPosition;
-            if (_halo != null) { _halo.sizeDelta = new Vector2(w * 1.3f, w * 1.0f); _halo.anchoredPosition = _basket.anchoredPosition; }
+            if (_halo != null) { _halo.sizeDelta = new Vector2(w * 1.9f, w * 1.6f); _halo.anchoredPosition = _basket.anchoredPosition; }
         }
 
         private void Leave()
