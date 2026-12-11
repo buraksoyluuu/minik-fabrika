@@ -46,7 +46,7 @@ namespace MinikFabrika.Game
             Bob(rt, p, rt.sizeDelta.y * 0.18f);
         }
 
-        private static void Bob(RectTransform rt, Vector2 basePos, float amp)
+        public static void Bob(RectTransform rt, Vector2 basePos, float amp)
         {
             Fx.To(rt, 0.7f, Ease.Linear, t =>
             {

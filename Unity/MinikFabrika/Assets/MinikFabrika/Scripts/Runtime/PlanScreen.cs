@@ -108,7 +108,26 @@ namespace MinikFabrika.Game
             _cellHand = null; _handAt = p;
             if (!p.HasValue) return;
             var rt = _board.CellRt(p.Value);
-            if (rt != null) _cellHand = Coach.Hand(rt, 72 * K);
+            if (rt == null) return;
+            // ekran kökünde (alttaki satırların karoları eli örtmesin), karenin hemen altında yukarıyı gösterir
+            float sz = 72 * K;
+            _cellHand = Coach.HandAt(Root, sz);
+            var hr = (RectTransform)_cellHand.transform;
+            hr.anchorMin = hr.anchorMax = new Vector2(0.5f, 0.5f);
+            hr.position = rt.position;
+            var basePos = hr.anchoredPosition + new Vector2(sz * 0.15f, -rt.rect.height * 0.25f);
+            hr.anchoredPosition = basePos; hr.SetAsLastSibling();
+            Coach.Bob(hr, basePos, sz * 0.18f);
+            // tahta yakınlaşma animasyonu bitince yeniden hizala
+            var at = p.Value;
+            Fx.To(_cellHand, 0.45f, Ease.Linear, _ => { }, () =>
+            {
+                if (_cellHand == null || hr == null || _handAt != at) return;
+                var t2 = _board.CellRt(at); if (t2 == null) return;
+                Fx.Kill(hr); hr.position = t2.position;
+                var b2 = hr.anchoredPosition + new Vector2(sz * 0.15f, -t2.rect.height * 0.25f);
+                hr.anchoredPosition = b2; Coach.Bob(hr, b2, sz * 0.18f);
+            }, 0, "realign");
         }
         private float K => App.K;
 
