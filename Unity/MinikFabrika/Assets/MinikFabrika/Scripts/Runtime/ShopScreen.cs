@@ -1619,6 +1619,7 @@ namespace MinikFabrika.Game
             if (_held || Frozen || _rt == null) return;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.033f);
             _v.y -= 2600f * dt;
+            var old = _rt.anchoredPosition; bool restOn = false, deep = false;
             var p = _rt.anchoredPosition + _v * dt;
             float ground = -(_floorY - _r);
             if (p.y < ground)
@@ -1641,7 +1642,12 @@ namespace MinikFabrika.Game
                 var d = p - o._rt.anchoredPosition; float min = _r + o._r, dist = d.magnitude;
                 if (dist >= min || dist < 0.01f) continue;
                 var nrm = d / dist; float push = (min - dist) * 0.5f;
+                if (min - dist > 0.08f * min) deep = true;
                 p += nrm * push;
+                // diğer oyuncağa doğru giden hızı sil (üstte duran oyuncakta yerçekimi birikip sonra fırlatmasın)
+                float into = -(_v.x * nrm.x + _v.y * nrm.y);
+                if (into > 0) _v += nrm * into * (Active ? 1.2f : 1f);
+                if (!Active && nrm.y > 0.5f) { restOn = true; _v.x *= 0.85f; if (Mathf.Abs(_v.x) < 20f) _v.x = 0; }   // üstte duran yavaşça durur
                 // hız aktarımı yalnız çocuğun attığı oyuncaktan: duran oyuncaklar birbirini itip uçurmasın / sepete sokmasın
                 if (Active || o.Active)
                 {
@@ -1650,6 +1656,9 @@ namespace MinikFabrika.Game
                     if (!o._held) { var ok2 = -kick; if (!o.Active) ok2.y = Mathf.Min(ok2.y, 0f); o._v += ok2; }
                 }
             }
+            if (p.y < ground) { p.y = ground; if (_v.y < 0) _v.y = 0; }   // alttaki oyuncak yere gömülmesin
+            // başka oyuncağın üstünde hafifçe duruyorsa uyusun: kayma/titreme yok (çocuk dokunana kadar)
+            if (!Active && restOn && !deep && _v.magnitude < 60f) { p = old; _v = Vector2.zero; }
             _rt.anchoredPosition = p;
             if (_spin > 0) _rt.localRotation = Quaternion.Euler(0, 0, -p.x / _r * 57.3f * 0.5f);
         }
