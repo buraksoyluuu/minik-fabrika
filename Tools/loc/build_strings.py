@@ -418,7 +418,7 @@ u("play.next_goal", "{item} için {n} jeton daha topla", "Collect {n} more coins
 u("play.can_buy", "{item} almaya jetonun yetiyor!", "You have enough coins for the {item}!", "v0.9.2")
 u("play.double", "Jetonları ×2 yap", "Double the coins", "v0.9.2")
 u("play.continue", "Devam", "Keep playing", "v0.9.2")
-u("play.vida_hint", "Oyuncağı Vida'ya at, o da sepete atsın!", "Throw a toy to Vida and she'll toss it in the basket!", "v0.9.2")
+u("play.vida_hint", "Yeni oyuncağın hazır! Sepete sen at, Vida alkışlasın!", "Your new toy is ready! Throw it in the basket, Vida will cheer!", "v1.0.4")
 u("play.vida_super", "Vay! Bu çok güzel bir oyuncak!", "Wow! What a great toy!", "v0.9.2")
 u("super.title", "Süper Oyuncaklar", "Super Toys", "v0.9.2")
 u("super.desc", "Kazandığın jetonlarla al. Sepette 2 kat puan!", "Buy with coins you earned. Double points in the basket!", "v0.9.2")

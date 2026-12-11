@@ -1203,13 +1203,14 @@ namespace MinikFabrika.Game
             {
                 if (rt == null || Closed) return;
                 const float g = 2600f;   // ToyBody yerçekimi
-                var mouth = _basket.anchoredPosition + new Vector2(0, _basket.sizeDelta.y * 0.25f);
+                // Vida sepete atmaz (puan yalnız çocuğun atışıyla): oyuncağı çocuğa geri yuvarlar, oda ortasına
+                var mouth = new Vector2(App.Width * 0.4f, -(_floorYc - 40 * k));
                 var from = rt.anchoredPosition;
                 float apex = Mathf.Max(mouth.y + 70 * k, from.y + 40 * k);
                 apex = Mathf.Min(apex, -TopLimit * k - 40 * k);
                 float vy = Mathf.Sqrt(2 * g * Mathf.Max(1f, apex - from.y));
                 float t = vy / g + Mathf.Sqrt(2 * Mathf.Max(1f, apex - mouth.y) / g);
-                b.Launch(new Vector2((mouth.x - from.x) / t, vy));
+                b.Launch(new Vector2((mouth.x - from.x) / t, vy), false);
                 _prevY[b] = b.Pos.y;
                 Audio.Play("piece_place", 0.6f);
             }, 0, "vida");
@@ -1555,7 +1556,7 @@ namespace MinikFabrika.Game
                 float prev = _prevY.TryGetValue(b, out var py) ? py : p.y;
                 _prevY[b] = p.y;
                 if (b.Held || b.Vel.y >= 0) continue;
-                if (_t > 1.5f && prev > mouthY && p.y <= mouthY && Mathf.Abs(p.x - bx) < half) Scored(b);   // açılışta itişen oyuncaklar kendiliğinden puan yazmasın
+                if (_t > 1.5f && b.Active && prev > mouthY && p.y <= mouthY && Mathf.Abs(p.x - bx) < half) Scored(b);   // yalnız çocuğun attığı oyuncak puan alır
             }
         }
 
@@ -1597,7 +1598,7 @@ namespace MinikFabrika.Game
         /// <summary>Sürükleme bitti (Vida'ya verme denetimi).</summary>
         public Action<ToyBody> Released;
         /// <summary>Vida'nın atışı: duvar puanı yok, sepet puanı var.</summary>
-        public void Launch(Vector2 v) { Frozen = false; _v = v; ThrownAt = Time.unscaledTime; WallUsed = true; }
+        public void Launch(Vector2 v, bool counts = true) { Frozen = false; _v = v; ThrownAt = counts ? Time.unscaledTime : -10f; WallUsed = true; }
         /// <summary>Sepete giren oyuncak yerde yeniden belirir (sepetten geri düşmez).</summary>
         public void Respawn(float x) { Frozen = false; _rt.anchoredPosition = new Vector2(x, -(_floorY - _r)); _rt.localScale = Vector3.one; _rt.localRotation = Quaternion.identity; _v = Vector2.zero; ThrownAt = -10f; Fx.PopIn(transform, 0.35f); }
         public void PopOut(Vector2 at, float side) { Frozen = false; _rt.anchoredPosition = at; _rt.localScale = Vector3.one; _v = new Vector2(side * 520f, 1300f); ThrownAt = -10f; }
@@ -1608,8 +1609,10 @@ namespace MinikFabrika.Game
             _bounce = shape == "top" ? 0.78f : shape == "araba" ? 0.25f : 0.35f;
             _roll = shape == "araba" ? 0.995f : shape == "top" ? 0.985f : 0.9f;
             _spin = shape == "top" ? 1f : 0f;
-            _v = new Vector2(((note * 53) % 7 - 3) * 60f, 0);
+            _v = Vector2.zero;   // açılışta kendiliğinden yuvarlanmasın: oyuncak yalnız çocuğun eliyle hareket eder
         }
+        /// <summary>Çocuk tuttu ya da son 2,5 sn içinde bıraktı/fırlattı: yalnız böyle oyuncak başkasına hız aktarır ve puan alır.</summary>
+        public bool Active => _held || Time.unscaledTime - ThrownAt < 2.5f;
 
         private void Update()
         {
@@ -1623,7 +1626,8 @@ namespace MinikFabrika.Game
                 p.y = ground;
                 if (_v.y < -260f) { Audio.Note(_note, Mathf.Clamp01(-_v.y / 2400f) * 0.5f); }
                 _v.y = -_v.y * _bounce; if (Mathf.Abs(_v.y) < 90f) _v.y = 0;
-                _v.x *= _roll;
+                _v.x *= Active ? _roll : 0.8f;   // bırakılmış oyuncak yerde çabuk durur
+                if (!Active && Mathf.Abs(_v.x) < 20f) _v.x = 0;
             }
             _wallCool -= dt;
             if (p.x < _r) { if (_v.x < -700f && _wallCool <= 0) { _wallCool = 0.3f; WallHit?.Invoke(-1); } p.x = _r; _v.x = Mathf.Abs(_v.x) * 0.7f; }
@@ -1637,8 +1641,14 @@ namespace MinikFabrika.Game
                 var d = p - o._rt.anchoredPosition; float min = _r + o._r, dist = d.magnitude;
                 if (dist >= min || dist < 0.01f) continue;
                 var nrm = d / dist; float push = (min - dist) * 0.5f;
-                p += nrm * push; _v += nrm * push * 18f;
-                if (!o._held) o._v -= nrm * push * 18f;
+                p += nrm * push;
+                // hız aktarımı yalnız çocuğun attığı oyuncaktan: duran oyuncaklar birbirini itip uçurmasın / sepete sokmasın
+                if (Active || o.Active)
+                {
+                    var kick = Vector2.ClampMagnitude(nrm * push * 18f, 420f);
+                    if (Active) _v += kick;
+                    if (!o._held) { var ok2 = -kick; if (!o.Active) ok2.y = Mathf.Min(ok2.y, 0f); o._v += ok2; }
+                }
             }
             _rt.anchoredPosition = p;
             if (_spin > 0) _rt.localRotation = Quaternion.Euler(0, 0, -p.x / _r * 57.3f * 0.5f);
@@ -1646,9 +1656,8 @@ namespace MinikFabrika.Game
 
         public void OnPointerDown(PointerEventData e)
         {
-            // dokunuş: zıpla
-            _v = new Vector2(_v.x + ((_note % 2 == 0) ? 120f : -120f), 1500f);
-            Audio.Note(_note, 0.6f); Haptic.Tick(); Fx.Pop(transform, 1.2f, 0.25f);
+            // dokunuş: yalnız ses + küçük tepki (eskiden zıplıyordu; çocuk sürüklemek isterken oyuncak kendi kendine uçuyordu)
+            Audio.Note(_note, 0.6f); Haptic.Tick(); Fx.Pop(transform, 1.15f, 0.2f);
         }
         public void OnBeginDrag(PointerEventData e) { _held = true; _rt.SetAsLastSibling(); _lastPos = _rt.anchoredPosition; }
         public void OnDrag(PointerEventData e)
@@ -1658,7 +1667,7 @@ namespace MinikFabrika.Game
             _v = Vector2.Lerp(_v, (l - _lastPos) / dt, 0.5f);
             _lastPos = l; _rt.anchoredPosition = l;
         }
-        public void OnEndDrag(PointerEventData e) { _held = false; _v = Vector2.ClampMagnitude(_v, 3200f); if (_v.magnitude > 500f) { ThrownAt = Time.unscaledTime; WallUsed = false; } Released?.Invoke(this); }
+        public void OnEndDrag(PointerEventData e) { _held = false; _v = Vector2.ClampMagnitude(_v, 3200f); ThrownAt = Time.unscaledTime; WallUsed = _v.magnitude <= 500f; Released?.Invoke(this); }
     }
 
     /// <summary>
