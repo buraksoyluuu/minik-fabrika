@@ -67,6 +67,20 @@ namespace MinikFabrika.Game
             foreach (var t in Daily.Tasks(p))
             {
                 var r = Ui.HStack(card, 12, 8, TextAnchor.MiddleLeft);
+                // satırın tamamı düğme: okuyamayan çocuk da dokununca Vida söyler ve onu o işe götürür
+                var bg = r.gameObject.AddComponent<Image>(); bg.color = t.Done ? Theme.A(Theme.Teal, 0.12f) : Theme.Hex("FFF3CC"); bg.sprite = Art.Pill; bg.type = Image.Type.Sliced;
+                var rb = r.gameObject.AddComponent<Button>(); rb.targetGraphic = bg;
+                string tkey = t.Key; bool tdone = t.Done;
+                rb.onClick.AddListener(() =>
+                {
+                    Analytics.Track("daily_task_tap", ("key", tkey), ("done", tdone ? 1 : 0));
+                    Speech.Say(tkey == "daily.t_wish" ? Loc.T("daily.wish_" + p.Wish) : Loc.T(tkey));
+                    if (tdone) { Audio.Play("ui_locked", 0.5f); return; }
+                    app.Nav.Close(card); Audio.Play("ui_tap");
+                    if (tkey == "daily.t_order") app.GoFactory();
+                    else if (tkey == "daily.t_wish") app.Nav.Show(new ShopScreen());
+                    else app.Nav.Show(new PlayroomScreen());
+                });
                 if (t.Key == "daily.t_wish")
                 {
                     var dot = Ui.Icon(r, Art.Icon("round"), 50);
@@ -76,7 +90,11 @@ namespace MinikFabrika.Game
                 var text = t.Key == "daily.t_wish" ? Loc.F("daily.t_wish", ("renk", Loc.T("color." + p.Wish))) : Loc.T(t.Key);
                 var l = Ui.Label(r, text, 30, Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(l.gameObject, -1, -1, 1);
                 if (t.Done) Ui.Icon(r, Art.Icon("check"), 46);
-                else Ui.Label(r, t.Need > 1 ? $"{t.Have}/{t.Need}" : "", 28, Theme.InkSoft, TextAnchor.MiddleRight, true);
+                else
+                {
+                    Ui.Label(r, t.Need > 1 ? $"{t.Have}/{t.Need}" : "", 28, Theme.InkSoft, TextAnchor.MiddleRight, true);
+                    var go = Ui.Icon(r, Art.Icon("play"), 44); Fx.Breathe(go.transform, 0.08f, 1f);   // "git" oku
+                }
             }
             if (Daily.CanClaim(p))
             {

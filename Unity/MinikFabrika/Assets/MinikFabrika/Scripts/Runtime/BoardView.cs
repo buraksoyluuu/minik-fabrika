@@ -254,6 +254,13 @@ namespace MinikFabrika.Game
             for (int i = 0; i < times; i++) Fx.To(img, 0.01f, Ease.Linear, _ => { }, () => Audio.Play("hint_blink", 0.7f), i * 0.5f, "blinkSnd" + i);
         }
 
+        /// <summary>Hattaki ilk (en eski) parçanın görseli: robot onu taşır gibi izler.</summary>
+        public RectTransform LeadPart()
+        {
+            int best = int.MaxValue; Image img = null;
+            foreach (var kv in _partImgs) if (kv.Value != null && kv.Value.gameObject.activeInHierarchy && kv.Key < best) { best = kv.Key; img = kv.Value; }
+            return img != null ? (RectTransform)img.transform : null;
+        }
         public RectTransform CellRt(Pos p) => _view.TryGetValue(p, out var v) ? (RectTransform)v.tile.transform : null;
 
         public void PulseCell(Pos p)

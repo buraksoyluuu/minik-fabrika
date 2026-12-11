@@ -50,7 +50,8 @@ namespace UnityEngine
     }
     public class Transform : Component, IEnumerable
     {
-        public Transform parent => null; public Vector3 position; public Vector3 lossyScale => default;
+        public Transform parent => null; public Vector3 position; public Vector3 TransformVector(Vector3 v) => v;
+        public Vector3 lossyScale => default;
         public Vector3 TransformPoint(Vector3 p) => p; public Vector3 InverseTransformPoint(Vector3 p) => p;
         public int childCount => 0;
         public Transform Find(string n) => null;

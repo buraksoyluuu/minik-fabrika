@@ -62,6 +62,7 @@ namespace MinikFabrika.Game
         private PlayMode Mode => App.Profile.Mode;
         private LevelProgress Prog => App.Profile.P(_lv.Id);
         public static int QaJunk;
+        private bool _resumeAsked;
         private bool _together, _startedOnce; private Image _cellHand; private Pos? _handAt;
         private int TogetherAfter => App.Profile.Little ? 4 : Older ? 6 : 5;
         private bool Older => App.Profile.KidAge >= 9;
@@ -71,6 +72,7 @@ namespace MinikFabrika.Game
         /// <summary>Hiçbir şey yapmadan beklerse (5–8 yaş 10 sn, 9–13 yaş 20 sn) Vida eksik kareyi elle gösterir — bir kez.</summary>
         public override void Tick()
         {
+            if (!Closed) RobotTick();
             if (Closed || Running || _pathOk || _idleHelped || _sheet != null || _ws && _mission == null) return;
             _idle += Time.unscaledDeltaTime;
             if (_idle < (Older ? 20f : 10f)) return;
@@ -275,6 +277,20 @@ namespace MinikFabrika.Game
                 if (Mode == PlayMode.Apprentice && !Loc.S.Has("tut.l" + _n)) ShowHint();
             }
             Analytics.Track("level_start", ("id", _lv.Id), ("mode", Mode), ("attempt_no", Prog.Tries + 1));
+            // 9–13 yaş: yarım kalmış yol varsa sor (kaldığın yerden / baştan)
+            if (!_ws && Older && _placed.Count > 0 && !_resumeAsked)
+            {
+                _resumeAsked = true;
+                App.RunNextFrame(() =>
+                {
+                    if (Closed) return;
+                    var card = App.Nav.Modal(false);
+                    Ui.Label(card, Loc.T("plan.resume_q"), 46, Theme.Ink, TextAnchor.MiddleCenter, true);
+                    var go = Ui.Button(card, Loc.T("plan.resume_yes"), () => App.Nav.Close(card), Theme.Teal, Color.white, -1, 140, 50, Art.Icon("play"));
+                    go.GetComponentInChildren<Text>().color = Color.white;
+                    Ui.Button(card, Loc.T("plan.resume_no"), () => { App.Nav.Close(card); PushUndo(); _placed.Clear(); SaveDraft(); RefreshAll(); }, Theme.Neutral, Theme.Ink, -1, 120, 46, Art.Icon("trash"));
+                });
+            }
             if (!_ws && Prog.FailedRunsSinceWin >= TogetherAfter) Fx.To(_startBtn, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed) EnterTogether(); }, 0, "together0");   // geri döndü, hâlâ takılı
         }
 
@@ -282,8 +298,10 @@ namespace MinikFabrika.Game
         private void LoadState()
         {
             _prefill = Rules.Prefill(_lv, Mode);
-            _start = _lv.Start.Select(c => c.Clone()).ToList();
+            _start = new List<Cell>();   // akış: başlangıç parçası yok, yol hep çizilir
             _placed.Clear();
+            // 5–8 yaş: bölüme her girişte temiz tahta (eski hatalı yol kafa karıştırıyordu); 9–13: girişte sorulur
+            if (!_ws && !Older && !_resumeAsked) Prog.Draft = new List<Cell>();
             foreach (var d in Prog.Draft)
             {
                 var s0 = _start.FirstOrDefault(s => s.P == d.P);
@@ -310,7 +328,11 @@ namespace MinikFabrika.Game
         }
 
         private int Available(string kind) => (_lv.Inventory.TryGetValue(kind, out var n) ? n : 0) - _prefill.Count(p => p.T == kind);
-        private int Remaining(string kind) => Available(kind) - _placed.Count(p => p.T == kind);
+        /// <summary>Akış: yol parçaları (bant/köşe; bölümde varsa köprü) sınırsız — çocuk sayı değil rota düşünür.</summary>
+        private int Remaining(string kind) =>
+            (kind == CellType.Belt || kind == CellType.Corner) ? 99 :
+            kind == CellType.Bridge ? (_lv.Inventory.ContainsKey(CellType.Bridge) ? 99 : 0) :
+            Available(kind) - _placed.Count(p => p.T == kind);
         private List<Cell> AllPlaced => _start.Concat(_prefill).Concat(_placed).ToList();
 
         private void SaveDraft() { Prog.Draft = _start.Concat(_placed).Select(c => c.Clone()).ToList(); App.Save(); }
@@ -341,6 +363,7 @@ namespace MinikFabrika.Game
                         if (e.Kind == SimEventKind.Move || e.Kind == SimEventKind.Packed) moves.Add((e.From, e.To));
                 ok = sim.Result == Fail.Success;
                 fail = ok ? (Pos?)null : sim.ResultCell;
+                _previewFail = ok ? null : sim.Result; _previewFailCell = fail;
             }
             catch (Exception e) { Debug.LogWarning("[Preview] " + e.Message); }
             bool show = Mode != PlayMode.Master;
@@ -379,8 +402,14 @@ namespace MinikFabrika.Game
         {
             Ui.Clear(_tray);
             float k = K;
-            var kinds = _ws ? new[] { CellType.Belt, CellType.Corner }.Concat(Atolye.Machines.Where(m => Atolye.MachineOpen(App.Profile, m))).ToArray()
-                            : new[] { CellType.Belt, CellType.Corner, CellType.Bridge };
+            // yol parmakla çizilir: tepside yalnız makineler (atölye); fabrikada tepsi yerine kısa ipucu
+            var kinds = _ws ? Atolye.Machines.Where(m => Atolye.MachineOpen(App.Profile, m)).ToArray() : new string[0];
+            if (kinds.Length == 0 || !kinds.Any(kd => _lv.Inventory.ContainsKey(kd)))
+            {
+                var tip = Ui.Label(_tray, Loc.T("plan.flow_tip"), (int)(19 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
+                Ui.Size(tip.gameObject, -1, -1, 1);
+                return;
+            }
             foreach (var kind in kinds)
             {
                 if (!_lv.Inventory.ContainsKey(kind)) continue;
@@ -482,7 +511,7 @@ namespace MinikFabrika.Game
                     var sol0 = _lv.Solution.Concat(_lv.StartSolution).FirstOrDefault(c => c.P == p);
                     if (sol0 == null) { var ex = PieceAt(p); if (ex != null) { PushUndo(); _placed.Remove(ex); Audio.Play("piece_return"); SaveDraft(); RefreshAll(); } return; }
                     var sol = sol0.Clone();
-                    if (_selected != sol.T) { Audio.Play("ui_locked", 0.5f); Guide("atl.pick_glow", true); RefreshTray(); return; }
+                    if (_selected != sol.T && !CellType.IsPlayerPiece(sol.T)) { Audio.Play("ui_locked", 0.5f); Guide("atl.pick_glow", true); RefreshTray(); return; }
                     var old = PieceAt(p); if (old != null) _placed.Remove(old);
                     PushUndo(); _placed.Add(sol);
                     _userActed = true; Audio.Play("piece_place"); Haptic.Medium();
@@ -501,6 +530,14 @@ namespace MinikFabrika.Game
             }
             if (_together && TogetherTap(p)) return;
             var mine = PieceAt(p) ?? _start.FirstOrDefault(s => s.P == p);
+            if (mine != null && _placed.Contains(mine) && CellType.IsPlayerPiece(mine.T))
+            {
+                // akış: yola dokununca o kareden sonrası silinir (çevirme yok)
+                PushUndo(); EraseFrom(mine, true);
+                _userActed = true; Audio.Play("piece_return"); Haptic.Tick();
+                SaveDraft(); RefreshAll(); Guide("plan.erased", false);
+                return;
+            }
             if (mine != null)
             {
                 PushUndo();
@@ -594,6 +631,13 @@ namespace MinikFabrika.Game
                 _drawLast = p; _drawLastIsMine = false; _drawInDir = null; _drawFromMachine = true;
                 return;
             }
+            if (mine != null && CellType.IsPlayerPiece(mine.T) && !IsPathEnd(mine))
+            {
+                // akış: yolun ortasından tutunca sonrası silinir ve çizim oradan devam eder (parça taşıma yok)
+                PushUndo(); EraseFrom(mine, false); RefreshAll();
+                _drawing = true; _drawLast = p; _drawLastIsMine = true; _drawInDir = InDirOf(mine); _stroke.Clear(); _stroke.Add(p);
+                return;
+            }
             if (mine != null && !IsPathEnd(mine))
             {
                 _dragging = mine;               // taşı
@@ -609,6 +653,7 @@ namespace MinikFabrika.Game
             // yol çiz: makine/kaynak, yol ucu ya da boş kareden başlar
             _drawing = true;
             PushUndo();
+            _stroke.Clear(); _stroke.Add(p);
             _drawLast = p;
             _drawLastIsMine = mine != null;
             var anchor = AnyAt(p);
@@ -647,7 +692,42 @@ namespace MinikFabrika.Game
 
         private static char DirOf(Pos a, Pos b) => b.X > a.X ? 'E' : b.X < a.X ? 'W' : b.Y > a.Y ? 'S' : 'N';
 
+        private readonly List<Pos> _stroke = new List<Pos>();
+        /// <summary>Bu hücreden (dahil ya da hariç) sonraki kendi yol parçalarını akış yönünde siler.</summary>
+        private void EraseFrom(Cell start, bool includeSelf)
+        {
+            var cur = start; int guard = 0;
+            if (includeSelf) _placed.Remove(start);
+            while (cur != null && guard++ < 64)
+            {
+                var o = OutDir(cur); if (!o.HasValue) break;
+                var nx = PieceAt(cur.P.Step(o.Value));
+                if (nx == null || !CellType.IsPlayerPiece(nx.T)) break;
+                _placed.Remove(nx); cur = nx;
+            }
+        }
+
         private void DrawStep(Pos next)
+        {
+            // geri sarma: parmak bir önceki kareye dönünce son parça kalkar
+            if (_stroke.Count >= 2 && next == _stroke[_stroke.Count - 2])
+            {
+                var last = PieceAt(_drawLast);
+                if (last != null && CellType.IsPlayerPiece(last.T) && last.T != CellType.Bridge) _placed.Remove(last);
+                _stroke.RemoveAt(_stroke.Count - 1);
+                _drawLast = next;
+                var back = PieceAt(next);
+                _drawLastIsMine = back != null;
+                _drawInDir = back != null ? InDirOf(back) : null;
+                Audio.Note(Math.Max(0, _placed.Count - 1), 0.3f); Haptic.Tick();
+                RefreshAll(); return;
+            }
+            var before = _drawLast;
+            DrawStepInner(next);
+            if (_drawLast != before) _stroke.Add(_drawLast);
+        }
+
+        private void DrawStepInner(Pos next)
         {
             char d = DirOf(_drawLast, next);
             if (_drawFromMachine)
@@ -714,6 +794,25 @@ namespace MinikFabrika.Game
             }
         }
 
+        /// <summary>Çizim bitti: yol tamamsa robot kendiliğinden yola çıkar; yanlış makineye/sepete gidiyorsa Vida hemen söyler.</summary>
+        private void FlowCheck()
+        {
+            if (Running || Closed) return;
+            if (_pathOk)
+            {
+                _guideVida.sprite = Art.Vida("mutlu"); Guide("plan.flow_go", true);
+                Fx.To(_startBtn, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed && !Running && !_drawing && _pathOk) OnStartPressed(); }, 0, "autorun");
+                return;
+            }
+            if (_previewFail != null && _previewFail != "dustu" && _previewFailCell.HasValue && _lv.FixedAt(_previewFailCell.Value) != null)
+            {
+                _guideVida.sprite = Art.Vida("saskin");
+                Guide(null, true, Loc.T("fail." + _previewFail));
+                _board.Blink(_previewFailCell.Value, 2);
+            }
+        }
+        private string _previewFail; private Pos? _previewFailCell;
+
         /// <summary>Hücreyi gelen yönden (inDir) çıkış yönüne (outDir) çevir: düzse bant, dönüşse köşe.</summary>
         private bool OrientToward(Cell c, char? inDir, char outDir)
         {
@@ -739,7 +838,7 @@ namespace MinikFabrika.Game
 
         private void OnBoardDragEnd(Pos? cell, Vector2 screen)
         {
-            if (_drawing) { _drawing = false; SaveDraft(); RefreshAll(); return; }
+            if (_drawing) { _drawing = false; SaveDraft(); RefreshAll(); FlowCheck(); return; }
             EndGhost();
             if (_dragging == null) return;
             var c = _dragging; _dragging = null;
@@ -854,49 +953,73 @@ namespace MinikFabrika.Game
             _run = null;
             SetStartLabel(false);
             bool ok = _sim.Result == Fail.Success;
-            if (!ok) { _board.SetRunning(false, AllPlaced.Concat(_lv.Cells)); Helper("idle"); }
+            if (!ok) { _board.SetRunning(false, AllPlaced.Concat(_lv.Cells)); Helper("fail"); }
             App.Profile.RecordRun(_lv.Id, ok);
             Analytics.Track("level_run", ("id", _lv.Id), ("pieces", _placed.Count), ("result", _sim.Result), ("ticks", _sim.ResultTick));
             if (ok) App.StartCoroutine(_ws ? WorkshopSuccess() : SuccessMoment()); else OnFail(_sim.Result, _sim.ResultCell);
         }
 
-        // ---- bakımcı robot: bandın kenarında süpürür, hat çalışınca sallanır, başarıda zıplar ----
-        private Image _helper; private RectTransform _helperRt; private float _helperW, _helperBaseX, _helperY;
+        // ---- bakımcı robot: tahtanın içinde, kaynağın yanında bekler; hat çalışınca oyuncağı yol boyunca taşır ----
+        private Image _helper; private RectTransform _helperRt; private string _robotMode = "idle"; private float _robotT; private Pos? _robotAt;
         private void BuildHelper(RectTransform area, float w, float h)
         {
-            float k = App.K, s = 62 * k;
-            _helper = Ui.Image(area, Art.Get("robot/bakimci_a"), s, s, "Helper"); _helper.raycastTarget = false;   // tahtadaki dokunuşları asla yutmasın _helper.preserveAspect = true;
-            _helperRt = (RectTransform)_helper.transform; _helperRt.anchorMin = _helperRt.anchorMax = new Vector2(0.5f, 0f); _helperRt.pivot = new Vector2(0.5f, 0f);
-            _helperW = w * 0.5f - s * 0.6f; _helperY = -s * 0.55f; _helperBaseX = -_helperW;
-            _helperRt.anchoredPosition = new Vector2(_helperBaseX, _helperY);
-            Helper("idle");
+            float sz = Mathf.Max(56 * K, _board.TileW * 0.95f);
+            _helper = Ui.Image(Root, Art.Get("robot/bakimci_a"), sz, sz, "Helper"); _helper.raycastTarget = false; _helper.preserveAspect = true;
+            _helperRt = (RectTransform)_helper.transform; _helperRt.anchorMin = _helperRt.anchorMax = new Vector2(0.5f, 0.5f); _helperRt.pivot = new Vector2(0.5f, 0.1f);
+            _robotMode = "idle";
+            Fx.To(_helper, 0.05f, Ease.Linear, _ => { }, () => { if (_helperRt != null) _helperRt.position = RobotHome(); }, 0, "place");
+        }
+        private Vector3 RobotHome()
+        {
+            var src = _lv.Cells.FirstOrDefault(c => c.T == CellType.Source);
+            var rt = src != null ? _board.CellRt(src.P) : null;
+            if (rt == null) return _helperRt.position;
+            // kaynağın hemen yanında (tahtanın içinde, kartın altına düşmez)
+            var right = rt.TransformVector(new Vector3(_board.TileW * 0.55f, 0, 0));
+            var up = rt.TransformVector(new Vector3(0, _board.TileW * 0.15f, 0));
+            return rt.position + (src.X <= 0 ? right : right * -1f) + up;
         }
         private void Helper(string mode)
         {
             if (_helperRt == null) return;
-            Fx.Kill(_helperRt); Fx.Kill(_helper); _helperRt.localRotation = Quaternion.identity; _helperRt.localScale = Vector3.one;
-            if (mode == "idle")
+            _robotMode = mode; _robotT = 0;
+            _helperRt.localRotation = Quaternion.identity; _helperRt.localScale = Vector3.one;
+            if (mode == "fail") { _robotAt = _sim?.ResultCell; _helper.sprite = Art.Get("robot/bakimci_a"); }
+            if (mode == "win") { Audio.Note(7, 0.5f); }
+        }
+        /// <summary>Her kare: boşta süpürür (iki kare) ve hafifçe sallanır; çalışırken ilk oyuncağın üstünde onu taşır; hatada orada omuz silker; başarıda zıplar.</summary>
+        private void RobotTick()
+        {
+            if (_helperRt == null) return;
+            float dt = Time.unscaledDeltaTime; _robotT += dt;
+            Vector3 target = _helperRt.position;
+            if (_robotMode == "run")
             {
-                // kenar boyunca yavaşça gidip gelir, süpürgeyi sallar
-                float x0 = _helperRt.anchoredPosition.x;
-                Fx.To(_helperRt, 9f, Ease.Linear, t =>
-                {
-                    if (_helperRt == null) return;
-                    float x = -_helperW * Mathf.Cos(t * Mathf.PI * 2f);
-                    _helperRt.anchoredPosition = new Vector2(x, _helperY);
-                    _helperRt.localScale = new Vector3(Mathf.Sin(t * Mathf.PI * 2f) >= 0 ? 1 : -1, 1, 1);
-                    _helper.sprite = Art.Get(((int)(t * 30)) % 2 == 0 ? "robot/bakimci_a" : "robot/bakimci_b");
-                }, () => Helper("idle"), 0, "walk");
+                var lead = _board.LeadPart();
+                if (lead != null) target = lead.position + lead.TransformVector(new Vector3(0, _board.TileW * 0.12f, 0));
+                _helper.sprite = Art.Get(((int)(_robotT * 6)) % 2 == 0 ? "robot/bakimci_a" : "robot/bakimci_b");
+                _helperRt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(_robotT * 14f) * 6f);
             }
-            else if (mode == "run")
+            else if (_robotMode == "fail")
             {
-                Fx.To(_helperRt, 0.6f, Ease.Linear, t => { if (_helperRt != null) _helperRt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * Mathf.PI * 4) * 8f); }, () => { if (Running) Helper("run"); }, 0, "wiggle");
+                var rt = _robotAt.HasValue ? _board.CellRt(_robotAt.Value) : null;
+                if (rt != null) target = rt.position;
+                _helperRt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(_robotT * 10f) * 12f * Mathf.Max(0, 1 - _robotT / 1.5f));   // omuz silker
             }
-            else if (mode == "win")
+            else if (_robotMode == "win")
             {
-                var p0 = _helperRt.anchoredPosition;
-                Fx.To(_helperRt, 0.5f, Ease.Linear, t => { if (_helperRt != null) _helperRt.anchoredPosition = p0 + new Vector2(0, Mathf.Sin(t * Mathf.PI) * 60 * App.K); }, () => { if (_helperRt != null) Fx.To(_helperRt, 0.5f, Ease.Linear, t => { if (_helperRt != null) _helperRt.anchoredPosition = p0 + new Vector2(0, Mathf.Sin(t * Mathf.PI) * 40 * App.K); }, null, 0, "jump2"); }, 0, "jump");
+                var outc = _lv.Cells.FirstOrDefault(c => c.T == CellType.Output);
+                var rt = outc != null ? _board.CellRt(outc.P) : null;
+                if (rt != null) target = rt.position + rt.TransformVector(new Vector3(0, _board.TileW * (0.2f + 0.5f * Mathf.Abs(Mathf.Sin(_robotT * 7f))), 0));
             }
+            else
+            {
+                target = RobotHome();
+                _helper.sprite = Art.Get(((int)(_robotT * 2.5f)) % 2 == 0 ? "robot/bakimci_a" : "robot/bakimci_b");
+                _helperRt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(_robotT * 3f) * 4f);
+            }
+            _helperRt.position = Vector3.Lerp(_helperRt.position, target, Mathf.Clamp01(dt * (_robotMode == "run" ? 14f : 6f)));
+            _helperRt.SetAsLastSibling();
         }
 
         /// <summary>Durdur ya da arka plana geçiş: planlamaya dönülür. Durdur deneme sayılır, arka plan sayılmaz.</summary>
