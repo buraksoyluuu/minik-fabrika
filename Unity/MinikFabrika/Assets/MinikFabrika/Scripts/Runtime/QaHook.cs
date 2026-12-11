@@ -70,6 +70,23 @@ namespace MinikFabrika.Game
                         p.P(lv.Id).Draft = cells;
                         break;
                     }
+                    case "fails": { var ab = v.Split(':'); p.P(app.Level(int.Parse(ab[0])).Id).FailedRunsSinceWin = int.Parse(ab[1]); break; }
+                    case "junk":
+                    {
+                        // takılma testi: tüm bantlar çözüm dışı karelerde (Bölüm 8 videosundaki durum)
+                        var lv = app.Level(int.Parse(v));
+                        int belts = lv.Inventory.TryGetValue(CellType.Belt, out var nb) ? nb : 0;
+                        var junk = new System.Collections.Generic.List<Cell>();
+                        for (int y = lv.H - 1; y >= 0 && junk.Count < belts; y--)
+                            for (int x = 0; x < lv.W && junk.Count < belts; x++)
+                            {
+                                var pp = new Pos(x, y);
+                                if (lv.FixedAt(pp) != null || lv.Solution.Concat(lv.StartSolution).Any(c => c.P == pp) || lv.Prefill.Contains(pp)) continue;
+                                junk.Add(Cell.Belt(x, y, 'E'));
+                            }
+                        p.P(lv.Id).Draft = junk;
+                        break;
+                    }
                     case "break": p.Settings.BreakEnabled = true; p.Settings.BreakMinutes = 10; BreakRules.StartRest(p, app.Config, App.Now); break;
                     case "full": p.Full = v == "1"; break;
                     case "shopday": p.ShopDay = int.Parse(v); p.ShopServed = 0; p.ShopPerfect = 0; break;
