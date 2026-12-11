@@ -92,6 +92,7 @@ namespace MinikFabrika.Game
                     case "shopday": p.ShopDay = int.Parse(v); p.ShopServed = 0; p.ShopPerfect = 0; break;
                     case "shopserved": p.ShopServed = int.Parse(v); p.ShopPerfect = int.Parse(v); break;
                     case "shoptoys": foreach (var t in v.Split(',')) p.ShopToys.Add(t); break;
+                    case "shopdone": p.ShopDaysDate = DateTime.Now.ToString("yyyy-MM-dd"); p.ShopDaysToday = int.Parse(v); break;
                     case "hurry": ShopScreen.QaHurry = v == "1"; break;
                     case "pin": p.ParentPin = ParentPinGate.Hash(v, p.InstallId); break;
                     case "mixed": p.ShopMixed = int.Parse(v); break;
