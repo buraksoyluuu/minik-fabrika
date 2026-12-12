@@ -272,7 +272,13 @@ namespace MinikFabrika.Game
                     else { p.X = (same % 3 - 1) * 0.5f; p.Y = 0.55f; p.S = 0.5f; }
                     break;
             }
-            if (Tasarim.Paintable(key)) p.C = _paint ?? "yellow";
+            if (Tasarim.Paintable(key))
+            {
+                // boya seçili değilse gövdeden ayrışan bir renk: sarı gövdede sarı burun "delik" gibi görünüyordu
+                string pref = key == "kalp" || key == "burun" ? "red" : key == "yildiz" ? "yellow" : "blue";
+                if (pref == _d.Color) pref = pref == "blue" ? "red" : "blue";
+                p.C = _paint ?? pref;
+            }
             _d.Parts.Add(p);
             Audio.Play("piece_place"); Audio.Note(_d.Parts.Count, 0.5f); Haptic.Light();
             Redraw();
@@ -286,11 +292,11 @@ namespace MinikFabrika.Game
         {
             if (_design != null) UnityEngine.Object.Destroy(_design.gameObject);
             _partViews.Clear();
-            float size = _benchSize * 0.62f;
+            float size = _benchSize * 0.72f;
             _design = Ui.Rect(_bench, "Design"); _design.anchorMin = _design.anchorMax = new Vector2(0.5f, 0.5f); _design.sizeDelta = new Vector2(size, size);
             var parts = _d.Parts.Select((p, i) => (p, i)).ToList();
             foreach (var (p, i) in parts.Where(x => DesignView.Behind(x.p))) _partViews.Add(MakeBenchPart(p, i, size));
-            var body = Ui.Image(_design, DesignView.BodyArt(_d.Body), size, size, "Body"); body.preserveAspect = true; body.color = DesignView.Tint(_d.Color);
+            var body = Ui.Image(_design, DesignView.BodyArt(_d.Body), size, size, "Body"); body.preserveAspect = true; body.color = DesignView.Tint(_d.Color); body.raycastTarget = true;   // boyama için dokunulabilir
             body.gameObject.AddComponent<Button>().onClick.AddListener(TapBody);
             foreach (var (p, i) in parts.Where(x => !DesignView.Behind(x.p))) _partViews.Add(MakeBenchPart(p, i, size));
         }
