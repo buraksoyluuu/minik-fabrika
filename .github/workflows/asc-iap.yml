@@ -1,0 +1,21 @@
+# App Store Connect uygulama içi ürünleri (liste / oluştur / inceleme ekran görüntüsü) — API anahtarıyla.
+name: ASC IAP
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: list | create | screenshots
+        default: list
+jobs:
+  iap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install pyjwt cryptography requests
+      - run: |
+          if [ "${{ inputs.cmd }}" = "screenshots" ]; then python Tools/asc/asc_iap.py screenshots Tools/asc/iap_review.png; else python Tools/asc/asc_iap.py ${{ inputs.cmd }}; fi
+        env:
+          APPSTORE_KEY_ID: ${{ vars.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: 3da5eccb-1939-4eb8-9db6-8ebf7aee4c9a
+          APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
