@@ -727,5 +727,16 @@
  "atl2.sp.yuzgec": "¡Una aleta!",
  "atl2.sp.dokunac": "¡Tentáculos ondulados!",
  "atl2.sp.baloncuk": "¡Burbujas!",
- "atl2.sp.periskop": "¡Un periscopio!"
+ "atl2.sp.periskop": "¡Un periscopio!",
+ "ad.topup": "Ver un anuncio, +15 monedas",
+ "ad.topup_free": "Regalo: +15 monedas",
+ "ad.got15": "¡+15 monedas!",
+ "ad.week_title": "Juguete de la semana",
+ "ad.week_desc": "Mira dos anuncios cortos y este juguete irá a tu vitrina. ¡Si no quieres, no pasa nada!",
+ "ad.week_desc_free": "¡El juguete de esta semana está listo para ti!",
+ "ad.week_watch": "Ver anuncio ({n}/{m})",
+ "ad.week_free": "Tómalo ya",
+ "ad.week_done": "¡El juguete de esta semana está en tu vitrina! Otro llega la próxima semana.",
+ "ad.week_got": "¡El juguete de la semana llegó a tu vitrina!",
+ "ad.limit": "Eso es todo por hoy. ¡Vuelve mañana!"
 }

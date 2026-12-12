@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using MinikFabrika.Core;
 using UnityEngine;
@@ -31,6 +32,13 @@ namespace MinikFabrika.Game
             var title = Ui.Label(top, Loc.T("town.vitrin"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(title.gameObject, -1, -1, 1);
             _favPill = Ui.Pill(top, Art.Icon("star"), "", 92 * k, 42 * k);
             Ui.IconButton(top, Art.Icon("badge_workshop"), Loc.T("atl.button"), () => FactoryScreen.StartWorkshop(App), 46 * k);
+            // haftanın oyuncağı (isteğe bağlı ödüllü reklam; önceden görünür, rastgele değil)
+            if (AdRewards.Open(P) && AdUi.Available(P))
+            {
+                var wb = Ui.IconButton(top, Art.Icon("gift"), Loc.T("ad.week_title"), () => AdUi.Weekly(App, () => App.Nav.Show(new VitrinScreen())), 46 * k,
+                    AdRewards.WeekOpen(P, DateTime.Now) ? Theme.Yellow : Theme.Panel);
+                if (AdRewards.WeekOpen(P, DateTime.Now)) Fx.Breathe(wb.transform, 0.1f, 0.9f);
+            }
 
             var tip = Ui.Box(root, "Tip", Theme.A(Color.white, 0.9f), 0, 0, Art.Pill); Ui.InkLine(tip, 3);
             ((RectTransform)tip.transform).Place(x0 + 12 * k, 64 * k, 366 * k, 44 * k);
@@ -50,7 +58,7 @@ namespace MinikFabrika.Game
 
         private void Refresh()
         {
-            if (_content != null) Object.Destroy(_content.gameObject);
+            if (_content != null) UnityEngine.Object.Destroy(_content.gameObject);
             _content = Ui.Rect(_root, "Content"); _content.Stretch();
             _favPill.text = Kasaba.FavCount(P) + "/" + Kasaba.FavSlots(P);
 

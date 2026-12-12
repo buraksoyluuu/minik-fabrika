@@ -732,5 +732,16 @@
  "atl2.sp.yuzgec": "Eine Flosse!",
  "atl2.sp.dokunac": "Wackelige Tentakel!",
  "atl2.sp.baloncuk": "Blubberblasen!",
- "atl2.sp.periskop": "Ein Periskop!"
+ "atl2.sp.periskop": "Ein Periskop!",
+ "ad.topup": "Werbung ansehen, +15 Münzen",
+ "ad.topup_free": "Geschenk: +15 Münzen",
+ "ad.got15": "+15 Münzen!",
+ "ad.week_title": "Spielzeug der Woche",
+ "ad.week_desc": "Schau zwei kurze Werbungen und dieses Spielzeug kommt in deine Vitrine. Wenn du nicht willst, ist das okay!",
+ "ad.week_desc_free": "Das Spielzeug dieser Woche ist bereit für dich!",
+ "ad.week_watch": "Werbung ansehen ({n}/{m})",
+ "ad.week_free": "Jetzt holen",
+ "ad.week_done": "Das Spielzeug dieser Woche ist in deiner Vitrine! Nächste Woche kommt ein neues.",
+ "ad.week_got": "Das Spielzeug der Woche ist in deiner Vitrine!",
+ "ad.limit": "Das war's für heute. Komm morgen wieder!"
 }

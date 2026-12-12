@@ -221,6 +221,7 @@ namespace MinikFabrika.Game
                 var m = Loc.F("town.need_coins", ("n", cost - p.Coins));
                 Ui.Label(card, m, 40, Theme.InkSoft, TextAnchor.MiddleCenter, true);
                 Speech.Say(Loc.T("town.need_coins_say"));   // sayılı cümle seslendirilemez: genel cümle
+                AdUi.TopUpButton(card, App, () => { App.Nav.Close(card); if (_coins != null) _coins.text = Fmt.N(App.Profile.Coins); foreach (var x in Kasaba.Buildings) BuildBadge(x); BuildModal(b); });
                 Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 120, 44);
                 return;
             }

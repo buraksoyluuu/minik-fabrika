@@ -1027,7 +1027,7 @@ namespace MinikFabrika.Game
                     dbl.interactable = false;
                     void Give()
                     {
-                        int f = P.Coins; P.Coins += bonus; App.Save();
+                        int f = P.Coins; P.Coins += bonus; AdRewards.CountOther(P, DateTime.Now); App.Save();
                         Fx.Count(_coins, f, P.Coins, 0.6f, Fmt.N); Fx.Count(ct, bonus, bonus * 2, 0.6f, n => Loc.T("shop.day_bonus") + "  +" + n);
                         Audio.Play("coins", 0.9f); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 24); UpgradeNudge();
                         Analytics.Track("shop_double", ("day", day), ("free", Ads.Off));

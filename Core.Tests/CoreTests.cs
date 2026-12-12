@@ -691,6 +691,23 @@ namespace MinikFabrika.Core.Tests
             Assert.True(back.Packs.Count == 4, "paketler kayıttan geri okunur");
         }
 
+        [Test("ADS-01")]
+        public static void OdulluReklam_Sinirlar()
+        {
+            var p = new Profile { ShopDay = 2 }; var now = new DateTime(2026, 12, 14, 10, 0, 0);
+            Assert.True(!AdRewards.CanTopUp(p, now) && !AdRewards.WeekOpen(p, now), "ilk günlerde ödüllü reklam yok");
+            p.ShopDay = 3;
+            for (int i = 0; i < 3; i++) Assert.True(AdRewards.TopUp(p, now), "jeton desteği");
+            Assert.True(!AdRewards.TopUp(p, now) && p.Coins == 45, "günde en çok 3 destek");
+            Assert.True(!AdRewards.WeekAd(p, now) && AdRewards.WeekAd(p, now) && p.Designs.Count == 1 && p.Designs[0].Fav, "2 reklam: haftanın oyuncağı vitrine");
+            Assert.True(!AdRewards.CanWeekAd(p, now), "haftada bir");
+            Assert.True(p.AdsToday == 5 && !AdRewards.CanTopUp(p, now.AddHours(1)), "günde en çok 5");
+            Assert.True(AdRewards.CanTopUp(p, now.AddDays(1)), "ertesi gün sıfırlanır");
+            Assert.True(AdRewards.Weekly(now).Name == AdRewards.Weekly(now.AddDays(1)).Name, "haftanın oyuncağı hafta boyunca aynı");
+            var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(p.ToJson())) as Dictionary<string, object>);
+            Assert.True(back.WeekClaimed && back.AdWeek == p.AdWeek, "sayaçlar kayıttan okunur");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

@@ -386,7 +386,16 @@ namespace MinikFabrika.Game
             if (!Tasarim.PartOpen(P, key))
             {
                 int cost = Tasarim.CostOf(key);
-                if (P.Coins < cost) { Audio.Play("ui_locked"); var m = Loc.F("atl2.need_coins", ("n", cost - P.Coins)); App.Nav.Toast(m); Speech.Say(Loc.T("town.need_coins_say")); return; }
+                if (P.Coins < cost)
+                {
+                    Audio.Play("ui_locked"); var m = Loc.F("atl2.need_coins", ("n", cost - P.Coins)); Speech.Say(Loc.T("town.need_coins_say"));
+                    var nc = App.Nav.Modal(true);
+                    Ui.Icon(nc, Art.Get(Tasarim.ArtOf(key)), 160);
+                    Ui.Label(nc, m, 44, Theme.Ink, TextAnchor.MiddleCenter, true);
+                    AdUi.TopUpButton(nc, App, () => { App.Nav.Close(nc); _coins.text = Fmt.N(P.Coins); RefreshParts(); });
+                    Ui.Button(nc, Loc.T("common.ok"), () => App.Nav.Close(nc), Theme.Neutral, Theme.Ink, -1, 110, 40);
+                    return;
+                }
                 var card = App.Nav.Modal(true);
                 Ui.Icon(card, Art.Get(Tasarim.ArtOf(key)), 160);
                 Ui.Label(card, Loc.F("atl2.buy_q", ("n", cost)), 44, Theme.Ink, TextAnchor.MiddleCenter, true);
