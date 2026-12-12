@@ -170,6 +170,10 @@ namespace MinikFabrika.Game
                     break;
                 case "atolye": app.Nav.Show(new AtolyeScreen()); break;
                 case "vitrin": app.Nav.Show(new VitrinScreen()); break;
+                case "packs": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaPacks(); break; }
+                case "packpreview": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaPreview(new[] { "dino", "uzay", "masal", "deniz" }[Mathf.Clamp(n, 0, 3)]); break; }
+                case "packbuy": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaBuy("dino"); break; }
+                case "packuse": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaUse(new[] { "dino", "uzay", "masal", "deniz" }[Mathf.Clamp(n, 0, 3)]); break; }
                 case "atolyeold": app.Nav.Show(PlanScreen.Workshop()); break;
                 case "surprise": app.Nav.Show(PlanScreen.Surprise(n, Core.Surprise.Build(app.Level(n)))); break;
                 case "lock": app.Nav.Show(new LockScreen()); break;

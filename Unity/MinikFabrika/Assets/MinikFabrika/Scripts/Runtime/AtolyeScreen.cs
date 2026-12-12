@@ -201,6 +201,12 @@ namespace MinikFabrika.Game
             pb.gameObject.AddComponent<Button>().onClick.AddListener(OpenPacks);
         }
 
+#if MF_QA
+        public void QaPacks() => OpenPacks();
+        public void QaPreview(string id) => PreviewPack(id);
+        public void QaBuy(string id) => PackBuyCard(id);
+        public void QaUse(string id) => UsePack(id);
+#endif
         // ---------------- tema paketleri ----------------
         private void OpenPacks()
         {
