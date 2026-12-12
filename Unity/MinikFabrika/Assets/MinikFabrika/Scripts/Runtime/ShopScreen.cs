@@ -925,6 +925,10 @@ namespace MinikFabrika.Game
             return true;
         }
 
+#if MF_QA
+        /// <summary>Test: gün sonu kartını hemen aç.</summary>
+        public void QaDayEnd() => DayEnd();
+#endif
         // ---------------- gün sonu ----------------
         private void DayEnd()
         {

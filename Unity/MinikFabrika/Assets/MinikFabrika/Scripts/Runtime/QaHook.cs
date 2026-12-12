@@ -147,6 +147,7 @@ namespace MinikFabrika.Game
                 case "break": app.Nav.Show(new BreakScreen()); break;
                 case "factory": app.Nav.Show(new FactoryScreen()); break;
                 case "shop": app.Nav.Show(new ShopScreen()); break;
+                case "dayend": { var ss = new ShopScreen(); app.Nav.Show(ss); ss.QaDayEnd(); break; }
                 case "home": app.Nav.Show(new HomeScreen()); break;
                 case "gohome": app.GoHome(); break;
                 case "offer": app.Nav.Show(new HomeScreen()); Offer.Open(app); break;
