@@ -65,6 +65,8 @@ namespace MinikFabrika.Core
             // kasaba büyüdükçe gelen parçalar (jetonsuz; Kasaba.PartGates)
             ("gozluk", "atolye/gozluk", true, 0), ("kulak", "atolye/kulak", true, 0), ("kuyruk", "atolye/kuyruk", true, 0),
         };
+        /// <summary>Teker yüksekliği: araba gövdesi alçak (alt kenarı -0,34), diğerleri gövdenin altına oturur.</summary>
+        public static float WheelY(string body) => body == "govde" ? -0.5f : -0.85f;
         public static bool Paintable(string key) => Parts.Any(p => p.key == key && p.paint);
         public static string ArtOf(string key) => Parts.FirstOrDefault(p => p.key == key).art ?? "atolye/yildiz";
         public static int CostOf(string key) => Parts.FirstOrDefault(p => p.key == key).cost;
@@ -152,7 +154,7 @@ namespace MinikFabrika.Core
             var hats = open.Where(k => k.StartsWith("sapka") || k == "anten" || k == "pervane").ToList();
             if (hats.Count > 0) d.Parts.Add(new DesignPart { K = hats[r.Next(hats.Count)], X = 0, Y = 0.85f, S = 1f, C = Colors[r.Next(6)] });
             if (open.Contains("kanat") && r.Next(2) == 0) { d.Parts.Add(new DesignPart { K = "kanat", X = -0.85f, Y = 0.1f, C = Colors[r.Next(6)] }); d.Parts.Add(new DesignPart { K = "kanat", X = 0.85f, Y = 0.1f, C = d.Parts[d.Parts.Count - 1].C }); }
-            else if (d.Body != "vagon") { d.Parts.Add(new DesignPart { K = "teker", X = -0.5f, Y = -0.85f, S = 0.8f }); d.Parts.Add(new DesignPart { K = "teker", X = 0.5f, Y = -0.85f, S = 0.8f }); }
+            else if (d.Body != "vagon") { d.Parts.Add(new DesignPart { K = "teker", X = -0.5f, Y = WheelY(d.Body), S = 0.8f }); d.Parts.Add(new DesignPart { K = "teker", X = 0.5f, Y = WheelY(d.Body), S = 0.8f }); }
             var stick = open.Where(k => k == "yildiz" || k == "kalp").ToList();
             if (stick.Count > 0 && r.Next(2) == 0) d.Parts.Add(new DesignPart { K = stick[r.Next(stick.Count)], X = 0.55f, Y = 0.55f, S = 0.5f, C = Colors[r.Next(6)] });
             return d;

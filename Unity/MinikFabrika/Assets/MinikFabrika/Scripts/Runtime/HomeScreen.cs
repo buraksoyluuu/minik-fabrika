@@ -89,8 +89,8 @@ namespace MinikFabrika.Game
             if (ord != null)
             {
                 var oc = _cards["atolye"].card;
-                var face = Ui.Image(oc.transform, Art.Get($"musteri/{ord.Value.cust}_mutlu"), 40 * k, 40 * k, "Order"); face.raycastTarget = false;
-                ((RectTransform)face.transform).Place(-8 * k, -12 * k, 40 * k, 40 * k);
+                var face = Ui.Image(oc.transform, Art.Get($"musteri/{ord.Value.cust}_mutlu"), 36 * k, 36 * k, "Order"); face.raycastTarget = false;
+                ((RectTransform)face.transform).Place(-4 * k, -10 * k, 36 * k, 36 * k);
                 Fx.Breathe(face.transform, 0.1f, 0.9f);
             }
             // ilk kez bir bina büyümeye hazır: Vida bir kez söyler (çekice dokun)
@@ -189,8 +189,8 @@ namespace MinikFabrika.Game
             var w = ((RectTransform)card.transform).rect.width;
             bool ok = st == Kasaba.State.Ready;
             var badge = Ui.Box(card.transform, "Build_" + b, ok ? Theme.Yellow : Theme.A(Color.white, 0.9f), 0, 0, Art.Round); Ui.InkLine(badge, 3);
-            ((RectTransform)badge.transform).Place(w - 34 * k, -10 * k, 44 * k, 44 * k);
-            var ic = Ui.Image(badge.transform, Art.Icon("hammer"), 30 * k, 30 * k, "Hammer"); ic.raycastTarget = false; ic.preserveAspect = true;
+            ((RectTransform)badge.transform).Place(w - 40 * k, -10 * k, 40 * k, 40 * k);   // kartın içinde kalır: yandaki kartın üstüne taşmaz
+            var ic = Ui.Image(badge.transform, Art.Icon("hammer"), 28 * k, 28 * k, "Hammer"); ic.raycastTarget = false; ic.preserveAspect = true;
             if (!ok) ic.color = Theme.A(Color.white, 0.55f);
             var btn = badge.gameObject.AddComponent<Button>(); btn.targetGraphic = badge;
             btn.onClick.AddListener(() => { Audio.Click(); Haptic.Tick(); BuildModal(b); });

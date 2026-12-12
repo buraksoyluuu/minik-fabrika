@@ -1134,7 +1134,7 @@ namespace MinikFabrika.Game
                 // tasarım (gövde + teker/kanat gibi taşan parçalar) çarpışma dairesine sığacak boyda çizilir: tekerler yere gömülmez, havada asılı görünmez
                 float ext = 0.4f;
                 foreach (var x in d.Parts) ext = Mathf.Max(ext, Mathf.Sqrt(x.X * x.X + x.Y * x.Y) * 0.5f + 0.21f * x.S);
-                float ds = Mathf.Min(tsize * 1.05f, 0.42f * tsize / ext);
+                float ds = Mathf.Min(tsize * 1.05f, 0.48f * tsize / ext);   // biraz taşabilir: daire ile görsel arasında boşluk kalmasın
                 float rm = 0.4f * tsize / ds;
                 var dtb = AddToy(DesignView.BodyArt(d.Body), "design_" + di, d.Body == "top" ? "top" : "blok", ds, 60 + di, false, false, rm);
                 var timg = dtb.GetComponent<Image>(); if (timg != null) timg.color = DesignView.Tint(d.Color);

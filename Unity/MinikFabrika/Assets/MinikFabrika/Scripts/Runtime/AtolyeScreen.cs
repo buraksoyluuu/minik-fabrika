@@ -291,7 +291,7 @@ namespace MinikFabrika.Game
                 case "goz": p.X = 0; p.Y = 0.18f; p.S = 0.9f; break;
                 case "agiz": p.X = 0; p.Y = -0.3f; p.S = 0.6f; break;
                 case "burun": p.X = 0; p.Y = -0.05f; p.S = 0.4f; break;
-                case "teker": p.X = same % 2 == 0 ? -0.5f : 0.5f; p.Y = -0.85f; p.S = 0.75f; break;
+                case "teker": p.X = same % 2 == 0 ? -0.5f : 0.5f; p.Y = Tasarim.WheelY(_d.Body); p.S = 0.75f; break;
                 case "kanat": p.X = same % 2 == 0 ? -0.85f : 0.85f; p.Y = 0.1f; break;
                 case "bayrak": p.X = 0.6f; p.Y = 0.75f; p.S = 0.8f; break;
                 case "gozluk": p.X = 0; p.Y = 0.18f; p.S = 1f; break;
@@ -557,7 +557,7 @@ namespace MinikFabrika.Game
     public sealed class PartLife : MonoBehaviour
     {
         private string _k; private Vector3 _s; private float _ph, _boost;
-        private static readonly string[] Kinds = { "pervane", "kanat", "teker", "kuyruk", "bayrak", "anten", "yildiz", "kalp", "kulak" };
+        private static readonly string[] Kinds = { "pervane", "kanat", "kuyruk", "bayrak", "anten", "yildiz", "kalp", "kulak" };   // teker yandan görünüş: dönünce yamuk durur
         public static void Attach(Image img, string k)
         {
             if (System.Array.IndexOf(Kinds, k) < 0) return;
@@ -575,7 +575,6 @@ namespace MinikFabrika.Game
             {
                 case "pervane": tr.localScale = new Vector3(_s.x * (0.25f + 0.75f * Mathf.Abs(Mathf.Cos(t * 9f))), _s.y, 1); break;
                 case "kanat": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 6f) * 14f * sg); break;
-                case "teker": tr.localRotation = Quaternion.Euler(0, 0, -t * 90f); break;
                 case "kuyruk": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 4.5f) * 16f * sg); break;
                 case "bayrak": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 3f) * 7f); break;
                 case "kulak": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.8f) * 6f * sg); break;
