@@ -1131,10 +1131,11 @@ namespace MinikFabrika.Game
             int di = 0;
             foreach (var d in roomDesigns)
             {
-                float ds = tsize * 1.05f;
-                // tekerli/altı parçalı tasarımın çarpışma dairesi parçaları da kapsar (tekerler yere gömülmesin)
-                float lowest = d.Parts.Count == 0 ? 0f : d.Parts.Min(x => x.Y - 0.42f * x.S);
-                float rm = Mathf.Clamp(Mathf.Max(0.4f, -lowest * 0.5f), 0.4f, 0.55f);
+                // tasarım (gövde + teker/kanat gibi taşan parçalar) çarpışma dairesine sığacak boyda çizilir: tekerler yere gömülmez, havada asılı görünmez
+                float ext = 0.4f;
+                foreach (var x in d.Parts) ext = Mathf.Max(ext, Mathf.Sqrt(x.X * x.X + x.Y * x.Y) * 0.5f + 0.21f * x.S);
+                float ds = Mathf.Min(tsize * 1.05f, 0.42f * tsize / ext);
+                float rm = 0.4f * tsize / ds;
                 var dtb = AddToy(DesignView.BodyArt(d.Body), "design_" + di, d.Body == "top" ? "top" : "blok", ds, 60 + di, false, false, rm);
                 var timg = dtb.GetComponent<Image>(); if (timg != null) timg.color = DesignView.Tint(d.Color);
                 DesignView.Decorate(dtb.transform, d, ds);

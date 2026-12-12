@@ -209,7 +209,7 @@ namespace MinikFabrika.Game
             var card = App.Nav.Modal(true);
             var row = Ui.HStack(card, 20, 0, TextAnchor.MiddleCenter);
             Ui.Icon(row, Art.Get($"kasaba/{b}_{lv}"), 200);
-            Ui.Icon(row, Art.Icon("arrow"), 70);
+            var arr = Ui.Icon(row, Art.Icon("arrow"), 70); arr.transform.localRotation = Quaternion.Euler(0, 0, 90);   // sağa: şimdiki → sonraki
             var nx = Ui.Icon(row, Art.Get($"kasaba/{b}_{lv + 1}"), 260); Fx.Breathe(nx.transform, 0.05f, 1f);
             var title = Loc.T("town.grow_q." + b);
             Ui.Label(card, title, 50, Theme.Ink, TextAnchor.MiddleCenter, true);
