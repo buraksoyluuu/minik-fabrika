@@ -1,0 +1,561 @@
+12-12 19:33:55.629  5260  5260 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 19:33:55.645  5260  5260 I AndroidRuntime: Using default boot image
+12-12 19:33:55.645  5260  5260 I AndroidRuntime: Leaving lock profiling enabled
+12-12 19:33:56.124  5260  5260 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 19:33:56.134  5260  5260 D AndroidRuntime: Shutting down VM
+12-12 19:33:56.164  5260  5354 I AndroidRuntime: NOTE: attach of thread 'Binder:5260_2' failed
+12-12 19:33:57.056  5397  5397 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 19:33:57.069  5397  5397 I AndroidRuntime: Using default boot image
+12-12 19:33:57.069  5397  5397 I AndroidRuntime: Leaving lock profiling enabled
+12-12 19:33:57.186  5397  5397 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-12 19:33:57.309  5397  5397 I AndroidRuntime: VM exiting with result code 0.
+12-12 19:34:19.595  5762  5762 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 19:34:21.663  6087  6087 W es.minikfabrik: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 19:34:21.698  6087  6087 I es.minikfabrik: The ClassLoaderContext is a special shared library.
+12-12 19:34:21.702  6087  6087 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-12 19:34:21.702  6087  6087 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-12 19:34:21.707  6087  6087 D FirebaseSessions: Dependency to CRASHLYTICS added.
+12-12 19:34:21.708  6087  6087 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-12 19:34:21.714  6087  6087 D FirebaseSessions: Initializing Firebase Sessions 4.0.1.
+12-12 19:34:21.721  6087  6087 I FirebaseCrashlytics: Initializing Firebase Crashlytics 21.0.1 for com.kilimgames.minikfabrika
+12-12 19:34:21.725  6087  6087 D FirebaseSessions: Subscriber CRASHLYTICS registered.
+12-12 19:34:21.735  6087  6112 I DynamiteModule: Considering local module com.google.android.gms.measurement.dynamite:216 and remote module com.google.android.gms.measurement.dynamite:13
+12-12 19:34:21.735  6087  6112 I DynamiteModule: Selected local version of com.google.android.gms.measurement.dynamite
+12-12 19:34:21.753  6087  6121 D Phlogger: Application doesn't implement PhenotypeApplication interface, falling back to globally set context. See go/phenotype-flag#process-stable-init for more info.
+12-12 19:34:21.758  6087  6087 I FirebaseInitProvider: FirebaseApp initialization successful
+12-12 19:34:21.761  6087  6087 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-12 19:34:21.763  6087  6087 I TetheringManager: registerTetheringEventCallback:com.kilimgames.minikfabrika
+12-12 19:34:21.769  6087  6106 D FirebaseSessions: Notified CRASHLYTICS of new session f0b498b7d11f4c198798b17a64cd6f1b
+12-12 19:34:21.772  6087  6120 I FA      : App measurement initialized, version: 192000
+12-12 19:34:21.772  6087  6120 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-12 19:34:21.776  6087  6120 I FA      : To enable faster debug mode event logging run:
+12-12 19:34:21.776  6087  6120 I FA      :   adb shell setprop debug.firebase.analytics.app com.kilimgames.minikfabrika
+12-12 19:34:21.779  6087  6126 I FirebaseCrashlytics: Saved version control info
+12-12 19:34:21.783  6087  6087 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-12 19:34:21.795  6087  6087 D gti.InputConnection: InputConnection created
+12-12 19:34:21.858  6087  6087 I IL2CPP  : JNI_OnLoad
+12-12 19:34:21.858  6087  6087 V Unity   : Context Type: GameActivity
+12-12 19:34:21.860  6087  6087 I GameActivity: Looking for library libgame.so
+12-12 19:34:21.860  6087  6087 I GameActivity: Found library libgame.so. Loading...
+12-12 19:34:21.862  6087  6087 D GameActivity: GameActivity_register
+12-12 19:34:21.862  6087  6087 D GameActivity: SDK version: 30
+12-12 19:34:21.862  6087  6137 I Unity   : UnityApplication::CreateInstance
+12-12 19:34:21.862  6087  6137 I Unity   : GameActivity Package Version '3.0.5'
+12-12 19:34:21.862  6087  6137 I Unity   : Starting Game Loop
+12-12 19:34:21.865  6087  6137 I Unity   : Handle cmd APP_CMD_START(11)
+12-12 19:34:21.866  6087  6087 D FirebaseSessions: App foregrounded on com.kilimgames.minikfabrika
+12-12 19:34:21.866  6087  6087 D FirebaseSessions: Session f0b498b7d11f4c198798b17a64cd6f1b has not backgrounded yet
+12-12 19:34:21.866  6087  6087 D FirebaseSessions: Process com.kilimgames.minikfabrika is stale
+12-12 19:34:21.867  6087  6108 D FirebaseSessions: Session f0b498b7d11f4c198798b17a64cd6f1b has not backgrounded yet
+12-12 19:34:21.868  6087  6108 D FirebaseSessions: Cold app start detected
+12-12 19:34:21.868  6087  6108 D FirebaseSessions: Process com.kilimgames.minikfabrika is stale
+12-12 19:34:21.868  6087  6137 I Unity   : Handle cmd APP_CMD_RESUME(12)
+12-12 19:34:21.870  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:21.870  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:21.870  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:21.878  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:21.878  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:21.879  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:21.879  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:21.879  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:21.879  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:21.880  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:21.880  6087  6137 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 1 line
+12-12 19:34:21.880  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:21.880  6087  6137 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-12 19:34:21.894  6087  6126 D FirebaseSessions: Notified CRASHLYTICS of new session fba1db7268a04113bff4e415d19a0895
+12-12 19:34:21.903  6087  6137 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+12-12 19:34:21.908  6087  6087 I Gralloc4: mapper 4.x is not supported
+12-12 19:34:21.909  6087  6087 D HostConnection: createUnique: call
+12-12 19:34:21.916  6087  6087 D HostConnection: HostConnection::get() New Host Connection established 0x754ae25e8ad0, tid 6087
+12-12 19:34:21.936  6087  6087 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 19:34:21.937  6087  6137 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+12-12 19:34:21.981  6087  6108 D FirebaseSessions: Session Event Type: SESSION_START
+12-12 19:34:22.017  6087  6108 D FirebaseSessions: Successfully logged Session Start event.
+12-12 19:34:22.023  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.023  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.023  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.023  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.026  6087  6137 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 2, Memory = 3929mb
+12-12 19:34:22.027  6087  6137 I Unity   : ApplicationInfo 'com.kilimgames.minikfabrika', Version '1.3.0', Min API Level '24', Target API Level '36'
+12-12 19:34:22.027  6087  6137 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+12-12 19:34:22.027  6087  6137 I Unity   : Device Model 'Google sdk_gphone_x86_64', OS 'Android OS 11 (API 30)'
+12-12 19:34:22.042  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.042  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.045  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.045  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.049  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.049  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.049  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.049  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.156  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.156  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.156  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.156  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.259  6087  6137 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+12-12 19:34:22.262  6087  6137 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 14 lines
+12-12 19:34:22.263  6087  6137 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+12-12 19:34:22.277  6087  6137 I Unity   : Company Name: Burak Soylu
+12-12 19:34:22.277  6087  6137 I Unity   : Product Name: Minik Fabrika
+12-12 19:34:22.287  6087  6137 D HostConnection: HostConnection::get() New Host Connection established 0x754ae25ec790, tid 6137
+12-12 19:34:22.289  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.289  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.296  6087  6137 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 19:34:22.303  6087  6137 D vulkan  : searching for layers in '/data/app/~~7Hb9pSln5DnA0r1GdARegw==/com.kilimgames.minikfabrika-jp8ZD6kKxX_t7hey_ImT_g==/lib/x86_64'
+12-12 19:34:22.303  6087  6137 D vulkan  : searching for layers in '/data/app/~~7Hb9pSln5DnA0r1GdARegw==/com.kilimgames.minikfabrika-jp8ZD6kKxX_t7hey_ImT_g==/base.apk!/lib/x86_64'
+12-12 19:34:22.321  6087  6137 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-12 19:34:22.322  6087  6137 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 2 lines
+12-12 19:34:22.322  6087  6137 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-12 19:34:22.324  6087  6137 I SwappyWrapper: SwappyWrapperInit() succeeded. Build: Sat Dec 12 19:24:12 2026
+12-12 19:34:22.324  6087  6137 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-12 19:34:22.325  6087  6137 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 4 lines
+12-12 19:34:22.325  6087  6137 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-12 19:34:22.415  6087  6137 E SwappyDisplayManager: dalvik.system.InMemoryDexClassLoader[DexPathList[[dex file "InMemoryDexFile[cookie=[128965291279632, 128964754529264]]"],nativeLibraryDirectories=[/system/lib64, /system_ext/lib64]]] couldn't find "libgame.so"
+12-12 19:34:22.415  6087  6170 I SwappyDisplayManager: Starting looper thread
+12-12 19:34:22.418  6087  6137 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-12 19:34:22.419  6087  6167 D HostConnection: HostConnection::get() New Host Connection established 0x754ae25e8c50, tid 6167
+12-12 19:34:22.426  6087  6137 I AAudio  : AAudioStreamBuilder_openStream() called ----------------------------------------
+12-12 19:34:22.426  6087  6137 I AudioStreamBuilder: rate   =  24000, channels  = 2, format   = 5, sharing = SH, dir = OUTPUT
+12-12 19:34:22.426  6087  6137 I AudioStreamBuilder: device =      0, sessionId = -1, perfMode = 12, callback: ON with frames = 512
+12-12 19:34:22.426  6087  6137 I AudioStreamBuilder: usage  =      0, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+12-12 19:34:22.426  6087  6137 I AudioStreamBuilder: privacy sensitive = false
+12-12 19:34:22.426  6087  6137 D es.minikfabrik: PlayerBase::PlayerBase()
+12-12 19:34:22.427  6087  6137 D AudioStreamTrack: open(), request notificationFrames = 512, frameCount = 8192
+12-12 19:34:22.428  6087  6137 D AudioTrack: createTrack_l(1852139636): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 8192 -> 8192
+12-12 19:34:22.428  6087  6137 D AAudioStream: setState(s#1) from 0 to 2
+12-12 19:34:22.429  6087  6137 W AudioStreamTrack: open() flags changed from 0x00000104 to 0x00000000
+12-12 19:34:22.429  6087  6137 W AudioStreamTrack: open() perfMode changed from 12 to 10
+12-12 19:34:22.429  6087  6137 I AAudio  : AAudioStreamBuilder_openStream() returns 0 = AAUDIO_OK for s#1 ----------------
+12-12 19:34:22.429  6087  6137 D AAudio  : AAudioStream_requestStart(s#1) called --------------
+12-12 19:34:22.429  6087  6137 D AAudioStream: setState(s#1) from 2 to 3
+12-12 19:34:22.430  6087  6137 D es.minikfabrik: PlayerBase::start() from IPlayer
+12-12 19:34:22.430  6087  6137 D AAudio  : AAudioStream_requestStart(s#1) returned 0 ---------
+12-12 19:34:22.430  6087  6087 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-12 19:34:22.434  6087  6104 D AudioStreamLegacy: onAudioDeviceUpdate() devId 2 => 2
+12-12 19:34:22.434  6087  6172 D AAudioStream: setState(s#1) from 3 to 4
+12-12 19:34:22.482  6087  6137 I Unity   :     HasWindow = 1, HasFocus = 0
+12-12 19:34:22.483  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-12 19:34:22.483  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-12 19:34:22.483  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:22.483  6087  6137 I chatty  : uid=10167(com.kilimgames.minikfabrika) UnityMain identical 2 lines
+12-12 19:34:22.483  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:22.483  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-12 19:34:22.484  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-12 19:34:22.484  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:22.484  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:22.484  6087  6137 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-12 19:34:22.484  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:22.484  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:22.484  6087  6137 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+12-12 19:34:22.484  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:22.513  6087  6170 I SwappyDisplayManager: Terminating looper thread
+12-12 19:34:22.528  6087  6137 E SwappyDisplayManager: dalvik.system.InMemoryDexClassLoader[DexPathList[[dex file "InMemoryDexFile[cookie=[128965291401424, 128964754469456]]"],nativeLibraryDirectories=[/system/lib64, /system_ext/lib64]]] couldn't find "libgame.so"
+12-12 19:34:22.528  6087  6178 I SwappyDisplayManager: Starting looper thread
+12-12 19:34:22.596  6087  6087 D GameActivity: ************** mainWorkCallback *********
+12-12 19:34:22.617  6087  6137 I IL2CPP  : Locale en-US
+12-12 19:34:22.624  6087  6137 I Unity   : [ev] app_start version=1.3.0 save=B
+12-12 19:34:22.624  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.624  6087  6137 I Unity   : MinikFabrika.Game.Analytics:Track(String, ValueTuple`2[])
+12-12 19:34:22.624  6087  6137 I Unity   : MinikFabrika.Game.App:Awake()
+12-12 19:34:22.624  6087  6137 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-12 19:34:22.624  6087  6137 I Unity   : UnityEngine.GameObject:AddComponent()
+12-12 19:34:22.624  6087  6137 I Unity   : 
+12-12 19:34:22.627  6087  6137 I Unity   : [prop] age_group=7_8
+12-12 19:34:22.627  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.627  6087  6137 I Unity   : MinikFabrika.Game.Analytics:Prop(String, String)
+12-12 19:34:22.627  6087  6137 I Unity   : MinikFabrika.Game.Analytics:RefreshProps(Profile)
+12-12 19:34:22.627  6087  6137 I Unity   : MinikFabrika.Game.App:Awake()
+12-12 19:34:22.627  6087  6137 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-12 19:34:22.627  6087  6137 I Unity   : UnityEngine.GameObject:AddComponent()
+12-12 19:34:22.627  6087  6137 I Unity   : 
+12-12 19:34:22.628  6087  6137 I Unity   : [prop] app_lang=en
+12-12 19:34:22.628  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.628  6087  6137 I Unity   : MinikFabrika.Game.Analytics:Prop(String, String)
+12-12 19:34:22.628  6087  6137 I Unity   : MinikFabrika.Game.Analytics:RefreshProps(Profile)
+12-12 19:34:22.628  6087  6137 I Unity   : MinikFabrika.Game.App:Awake()
+12-12 19:34:22.628  6087  6137 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-12 19:34:22.628  6087  6137 I Unity   : UnityEngine.GameObject:AddComponent()
+12-12 19:34:22.628  6087  6137 I Unity   : 
+12-12 19:34:22.628  6087  6137 I Unity   : [prop] town_level=0
+12-12 19:34:22.628  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.628  6087  6137 I Unity   : MinikFabrika.Game.Analytics:Prop(String, String)
+12-12 19:34:22.628  6087  6137 I Unity   : MinikFabrika.Game.Analytics:RefreshProps(Profile)
+12-12 19:34:22.628  6087  6137 I Unity   : MinikFabrika.Game.App:Awake()
+12-12 19:34:22.628  6087  6137 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-12 19:34:22.628  6087  6137 I Unity   : UnityEngine.GameObject:AddComponent()
+12-12 19:34:22.628  6087  6137 I Unity   : 
+12-12 19:34:22.628  6087  6137 I Unity   : [prop] designs=3_9
+12-12 19:34:22.628  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.628  6087  6137 I Unity   : MinikFabrika.Game.Analytics:Prop(String, String)
+12-12 19:34:22.628  6087  6137 I Unity   : MinikFabrika.Game.Analytics:RefreshProps(Profile)
+12-12 19:34:22.628  6087  6137 I Unity   : MinikFabrika.Game.App:Awake()
+12-12 19:34:22.628  6087  6137 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-12 19:34:22.628  6087  6137 I Unity   : UnityEngine.GameObject:AddComponent()
+12-12 19:34:22.628  6087  6137 I Unity   : 
+12-12 19:34:22.631  6087  6137 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-12 19:34:22.645  6087  6182 I WebViewFactory: Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+12-12 19:34:22.647  6087  6182 I es.minikfabrik: The ClassLoaderContext is a special shared library.
+12-12 19:34:22.647  6087  6182 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-12 19:34:22.647  6087  6182 I es.minikfabrik: The ClassLoaderContext is a special shared library.
+12-12 19:34:22.647  6087  6182 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-12 19:34:22.651  6087  6137 D CompatibilityChangeReporter: Compat change id reported: 147600208; UID 10167; state: ENABLED
+12-12 19:34:22.657  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.657  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.657  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:22.657  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:22.657  6087  6087 I TextToSpeech: Connected to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-12 19:34:22.664  6087  6188 I TextToSpeech: Set up connection to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-12 19:34:22.716  6087  6087 I Unity   : [Speech] ses: en-US-language kalite 400
+12-12 19:34:22.716  6087  6087 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.716  6087  6087 I Unity   : MinikFabrika.Game.Speech:PickBestVoice(String)
+12-12 19:34:22.716  6087  6087 I Unity   : MinikFabrika.Game.Speech:SetLang(String)
+12-12 19:34:22.716  6087  6087 I Unity   : System.Reflection.RuntimeMethodInfo:Invoke(Object, BindingFlags, Binder, Object[], CultureInfo)
+12-12 19:34:22.716  6087  6087 I Unity   : System.Reflection.MethodBase:Invoke(Object, Object[])
+12-12 19:34:22.716  6087  6087 I Unity   : UnityEngine.AndroidJavaProxy:Invoke(String, Object[])
+12-12 19:34:22.716  6087  6087 I Unity   : UnityEngine.AndroidJavaProxy:Invoke(String, IntPtr)
+12-12 19:34:22.716  6087  6087 I Unity   : UnityEngine._AndroidJNIHelper:InvokeJavaProxyMethod(AndroidJavaProxy, IntPtr, IntPtr)
+12-12 19:34:22.716  6087  6087 I Unity   : 
+12-12 19:34:22.717  6087  6087 I Unity   : [Speech] en hazır
+12-12 19:34:22.717  6087  6087 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.717  6087  6087 I Unity   : MinikFabrika.Game.Speech:SetLang(String)
+12-12 19:34:22.717  6087  6087 I Unity   : System.Reflection.RuntimeMethodInfo:Invoke(Object, BindingFlags, Binder, Object[], CultureInfo)
+12-12 19:34:22.717  6087  6087 I Unity   : System.Reflection.MethodBase:Invoke(Object, Object[])
+12-12 19:34:22.717  6087  6087 I Unity   : UnityEngine.AndroidJavaProxy:Invoke(String, Object[])
+12-12 19:34:22.717  6087  6087 I Unity   : UnityEngine.AndroidJavaProxy:Invoke(String, IntPtr)
+12-12 19:34:22.717  6087  6087 I Unity   : UnityEngine._AndroidJNIHelper:InvokeJavaProxyMethod(AndroidJavaProxy, IntPtr, IntPtr)
+12-12 19:34:22.717  6087  6087 I Unity   : 
+12-12 19:34:22.717  6087  6087 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-12 19:34:22.718  6087  6087 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-12 19:34:22.720  6087  6087 I cr_VariationsUtils: Loaded seed with age 47s
+12-12 19:34:22.772  6087  6246 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.minikfabrika.  Requires 212800000 but found 201817023
+12-12 19:34:22.773  6087  6119 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.minikfabrika.  Requires 212800000 but found 201817023
+12-12 19:34:22.774  6087  6119 W GoogleApiManager: The service for com.google.android.gms.internal.appset.zzd is not available: ConnectionResult{statusCode=SERVICE_VERSION_UPDATE_REQUIRED, resolution=null, message=null, clientMethodKey=null, errorResolutionInfo=null}
+12-12 19:34:22.791  6087  6137 W Unity   : Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+12-12 19:34:22.791  6087  6137 W Unity   : - Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+12-12 19:34:22.791  6087  6137 W Unity   : or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+12-12 19:34:22.791  6087  6137 W Unity   : - If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+12-12 19:34:22.791  6087  6137 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.791  6087  6137 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IStoreListener, ConfigurationBuilder, ILogger, String, IAnalyticsAdapter, IAnalyticsAdapter, ICatalogProvider, IUnityServicesInitializationChecker)
+12-12 19:34:22.791  6087  6137 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IDetailedStoreListener, Configurat
+12-12 19:34:22.795  6087  6206 W cr_media: Requires BLUETOOTH permission
+12-12 19:34:22.807  6087  6254 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-12 19:34:22.809  6087  6254 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-12 19:34:22.810  6087  6254 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-12 19:34:22.823  6087  6254 D HostConnection: HostConnection::get() New Host Connection established 0x754ae25f2f10, tid 6254
+12-12 19:34:22.825  6087  6254 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 19:34:22.827  6087  6254 D EGL_emulation: eglCreateContext: 0x754ad2651400: maj 3 min 0 rcv 3
+12-12 19:34:22.827  6087  6254 D EGL_emulation: eglMakeCurrent: 0x754ad2651400: ver 3 0 (tinfo 0x754a726693e0) (first time)
+12-12 19:34:22.847  6087  6254 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-12 19:34:22.847  6087  6254 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+12-12 19:34:22.848  6087  6254 D EGL_emulation: eglCreateContext: 0x754ad265ce50: maj 3 min 0 rcv 3
+12-12 19:34:22.890  6087  6137 I Unity   : [QA] uygulandı: reset;age=7;kidage=7;seen=all;done=12;caldone=1;noremind;designs=5;favs=2;shoptoys=top_red,blok_blue,araba_yellow,top_green,blok_red,araba_purple,top_blue,blok_yellow,araba_red,top_purple,blok_green,araba_blue;screen=playroom
+12-12 19:34:22.890  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.890  6087  6137 I Unity   : MinikFabrika.Game.QaHook:Apply(App, String)
+12-12 19:34:22.890  6087  6137 I Unity   : MinikFabrika.Game.App:Start()
+12-12 19:34:22.890  6087  6137 I Unity   : 
+12-12 19:34:22.947  6087  6181 I firebase: Firebase Analytics API Initializing
+12-12 19:34:22.947  6087  6181 I firebase: analytics API Initialized
+12-12 19:34:22.956  6087  6137 I Unity   : Firebase Analytics API Initializing
+12-12 19:34:22.956  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:22.956  6087  6137 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-12 19:34:22.956  6087  6137 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-12 19:34:22.956  6087  6137 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-12 19:34:22.956  6087  6137 I Unity   : 
+12-12 19:34:22.974  6087  6269 I Ads     : This request is sent from a test device.
+12-12 19:34:22.981  6087  6271 D GASS    : Clearcut logging disabled
+12-12 19:34:22.985  6087  6272 D zzbcr   : File /data/user/0/com.kilimgames.minikfabrika/cache/1782164920746.dex not found. No need for deletion
+12-12 19:34:22.996  6087  6334 D GASS    : Clearcut logging disabled
+12-12 19:34:23.022  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:23.022  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:23.026  6087  6269 I Ads     : This request is sent from a test device.
+12-12 19:34:23.026  6087  6137 I firebase: Firebase Analytics API Initializing
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase Analytics API Initializing
+12-12 19:34:23.027  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.AppUtilPINVOKE:FirebaseApp_CreateInternal__SWIG_0()
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.FirebaseApp:CreateInternal()
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.FirebaseApp:CreateAndTrack(CreateDelegate, FirebaseApp)
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:.cctor()
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-12 19:34:23.027  6087  6137 I Unity   : MinikFabrika.FirebaseImpl.<>c:<Boot>b__2_0(Task`1)
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.Dispatcher:PollJobs()
+12-12 19:34:23.027  6087  6137 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-12 19:34:23.027  6087  6137 I Unity   : 
+12-12 19:34:23.027  6087  6137 I firebase: analytics API Initialized
+12-12 19:34:23.031  6087  6238 W Ads     : Not retrying to fetch app settings
+12-12 19:34:23.032  6087  6137 I Unity   : analytics API Initialized
+12-12 19:34:23.032  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.AppUtilPINVOKE:FirebaseApp_CreateInternal__SWIG_0()
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.FirebaseApp:CreateInternal()
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.FirebaseApp:CreateAndTrack(CreateDelegate, FirebaseApp)
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:.cctor()
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-12 19:34:23.032  6087  6137 I Unity   : MinikFabrika.FirebaseImpl.<>c:<Boot>b__2_0(Task`1)
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.Dispatcher:PollJobs()
+12-12 19:34:23.032  6087  6137 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-12 19:34:23.032  6087  6137 I Unity   : 
+12-12 19:34:23.034  6087  6245 W Ads     : Not retrying to fetch app settings
+12-12 19:34:23.036  6087  6137 D libcrashlytics: Initializing libcrashlytics version 3.2.0
+12-12 19:34:23.039  6087  6137 D libcrashlytics: Initializing native crash handling successful.
+12-12 19:34:23.040  6087  6137 I firebase: SetConsent: 777 -> 789
+12-12 19:34:23.042  6087  6346 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.minikfabrika.  Requires 254730000 but found 201817023
+12-12 19:34:23.043  6087  6347 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.minikfabrika.  Requires 254730000 but found 201817023
+12-12 19:34:23.044  6087  6137 I Unity   : SetConsent: 777 -> 789
+12-12 19:34:23.044  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:23.044  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-12 19:34:23.044  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-12 19:34:23.044  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-12 19:34:23.044  6087  6137 I Unity   : MinikFabrika.FirebaseImpl.<>c:<Boot>b__2_0(Task`1)
+12-12 19:34:23.044  6087  6137 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-12 19:34:23.044  6087  6137 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-12 19:34:23.044  6087  6137 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-12 19:34:23.044  6087  6137 I Unity   : Firebase.Dispatcher:PollJobs()
+12-12 19:34:23.044  6087  6137 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-12 19:34:23.044  6087  6137 I Unity   : 
+12-12 19:34:23.045  6087  6137 I firebase: SetConsent: 769 -> 793
+12-12 19:34:23.045  6087  6137 I Unity   : SetConsent: 769 -> 793
+12-12 19:34:23.045  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-12 19:34:23.045  6087  6137 I Unity   : MinikFabrika.FirebaseImpl.<>c:<Boot>b__2_0(Task`1)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Dispatcher:PollJobs()
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-12 19:34:23.045  6087  6137 I Unity   : 
+12-12 19:34:23.045  6087  6137 I firebase: SetConsent: 773 -> 785
+12-12 19:34:23.045  6087  6137 I Unity   : SetConsent: 773 -> 785
+12-12 19:34:23.045  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-12 19:34:23.045  6087  6137 I Unity   : MinikFabrika.FirebaseImpl.<>c:<Boot>b__2_0(Task`1)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Dispatcher:PollJobs()
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-12 19:34:23.045  6087  6137 I Unity   : 
+12-12 19:34:23.045  6087  6137 I firebase: SetConsent: 777 -> 789
+12-12 19:34:23.045  6087  6137 I Unity   : SetConsent: 777 -> 789
+12-12 19:34:23.045  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-12 19:34:23.045  6087  6137 I Unity   : MinikFabrika.FirebaseImpl.<>c:<Boot>b__2_0(Task`1)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Dispatcher:PollJobs()
+12-12 19:34:23.045  6087  6137 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-12 19:34:23.045  6087  6137 I Unity   : 
+12-12 19:34:23.049  6087  6348 D HostConnection: HostConnection::get() New Host Connection established 0x754ae25e8e90, tid 6348
+12-12 19:34:23.077  6087  6087 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1121)
+12-12 19:34:23.077  6087  6087 I chromium: [INFO:CONSOLE(1121)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1121)
+12-12 19:34:23.304  6087  6087 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1114)
+12-12 19:34:23.304  6087  6087 I chromium: [INFO:CONSOLE(1114)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02 (1114)
+12-12 19:34:23.325  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:23.325  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:23.325  6087  6087 D gti.InputConnection: onApplyWindowInsetsfalse
+12-12 19:34:23.325  6087  6087 V GameActivity: onImeInsetsChanged from Text Listener
+12-12 19:34:23.457  6087  6137 I Unity   : [ev] remote_config min=0.0.0 rec=0.0.0
+12-12 19:34:23.457  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:23.457  6087  6137 I Unity   : MinikFabrika.Game.Analytics:Track(String, ValueTuple`2[])
+12-12 19:34:23.457  6087  6137 I Unity   : MinikFabrika.Game.App:ApplyRemote(String)
+12-12 19:34:23.457  6087  6137 I Unity   : MinikFabrika.FirebaseImpl.<>c__DisplayClass9_0:<FetchRemote>b__1(Task`1)
+12-12 19:34:23.457  6087  6137 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-12 19:34:23.457  6087  6137 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-12 19:34:23.457  6087  6137 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-12 19:34:23.457  6087  6137 I Unity   : Firebase.Dispatcher:PollJobs()
+12-12 19:34:23.457  6087  6137 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-12 19:34:23.457  6087  6137 I Unity   : 
+12-12 19:34:23.480  6087  6229 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-12 19:34:23.481  6087  6229 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 19:34:23.491  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:23.491  6087  6137 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-12 19:34:23.497  6087  6243 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-12 19:34:23.497  6087  6243 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 19:34:23.843  6087  6099 I es.minikfabrik: Background young concurrent copying GC freed 243103(14MB) AllocSpace objects, 51(1592KB) LOS objects, 82% free, 5324KB/29MB, paused 23.367ms total 179.664ms
+12-12 19:34:24.454  6087  6099 I es.minikfabrik: Background concurrent copying GC freed 57037(2390KB) AllocSpace objects, 37(21MB) LOS objects, 49% free, 21MB/43MB, paused 42us total 221.961ms
+12-12 19:34:24.910  6087  6137 W BillingClient: There was an exception while unbinding service!
+12-12 19:34:24.910  6087  6137 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbw@eeea649
+12-12 19:34:24.910  6087  6137 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-12 19:34:24.910  6087  6137 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-12 19:34:24.910  6087  6137 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-12 19:34:24.910  6087  6137 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbj(com.android.billingclient:billing@@8.3.0:1)
+12-12 19:34:24.910  6087  6137 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbi(com.android.billingclient:billing@@8.3.0:10)
+12-12 19:34:24.910  6087  6137 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.3.0:2)
+12-12 19:34:25.781  6087  6099 I es.minikfabrik: Background concurrent copying GC freed 156748(5697KB) AllocSpace objects, 45(43MB) LOS objects, 49% free, 24MB/48MB, paused 60us total 513.920ms
+12-12 19:34:26.167  6087  6099 I es.minikfabrik: Background young concurrent copying GC freed 314934(10MB) AllocSpace objects, 25(13MB) LOS objects, 0% free, 49MB/49MB, paused 3.600ms total 144.782ms
+12-12 19:34:27.062  6087  6137 W BillingClient: There was an exception while unbinding service!
+12-12 19:34:27.062  6087  6137 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbw@36a82d5
+12-12 19:34:27.062  6087  6137 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-12 19:34:27.062  6087  6137 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-12 19:34:27.062  6087  6137 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-12 19:34:27.062  6087  6137 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbj(com.android.billingclient:billing@@8.3.0:1)
+12-12 19:34:27.062  6087  6137 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbi(com.android.billingclient:billing@@8.3.0:10)
+12-12 19:34:27.062  6087  6137 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.3.0:2)
+12-12 19:34:27.153  6087  6137 W Unity   : [Shop] PurchasingUnavailable GoogleBillingResponseCode: BillingUnavailable
+12-12 19:34:27.153  6087  6137 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:27.153  6087  6137 W Unity   : MinikFabrika.Game.Listener:OnInitializeFailed(InitializationFailureReason, String)
+12-12 19:34:27.153  6087  6137 W Unity   : UnityEngine.Purchasing.Extension.UnityUtil:Update()
+12-12 19:34:27.153  6087  6137 W Unity   : 
+12-12 19:34:27.224  6087  6364 D ProfileInstaller: Skipping profile installation for com.kilimgames.minikfabrika
+12-12 19:34:27.775  6087  6137 I Unity   : [toy] top_blue pos=(100.28, -1853.03) r=100 sleep=True frozen=False held=False v=(0.00, 0.00)
+12-12 19:34:27.775  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:27.775  6087  6137 I Unity   : MinikFabrika.Game.<>c:<Show>b__2_2()
+12-12 19:34:27.775  6087  6137 I Unity   : MinikFabrika.Game.Fx:Update()
+12-12 19:34:27.775  6087  6137 I Unity   : 
+12-12 19:34:27.775  6087  6137 I Unity   : [toy] araba_blue pos=(98.06, -1511.72) r=100 sleep=True frozen=False held=False v=(0.00, 0.00)
+12-12 19:34:27.775  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:27.775  6087  6137 I Unity   : MinikFabrika.Game.<>c:<Show>b__2_2()
+12-12 19:34:27.775  6087  6137 I Unity   : MinikFabrika.Game.Fx:Update()
+12-12 19:34:27.775  6087  6137 I Unity   : 
+12-12 19:34:27.775  6087  6137 I Unity   : [toy] blok_green pos=(205.47, -1681.08) r=100 sleep=True frozen=False held=False v=(0.00, 0.00)
+12-12 19:34:27.775  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:27.775  6087  6137 I Unity   : MinikFabrika.Game.<>c:<Show>b__2_2()
+12-12 19:34:27.775  6087  6137 I Unity   : MinikFabrika.Game.Fx:Update()
+12-12 19:34:27.775  6087  6137 I Unity   : 
+12-12 19:34:27.776  6087  6137 I Unity   : [toy] blok_red pos=(308.69, -1853.03) r=100 sleep=True frozen=False held=False v=(0.00, 0.00)
+12-12 19:34:27.776  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:27.776  6087  6137 I Unity   : MinikFabrika.Game.<>c:<Show>b__2_2()
+12-12 19:34:27.776  6087  6137 I Unity   : MinikFabrika.Game.Fx:Update()
+12-12 19:34:27.776  6087  6137 I Unity   : 
+12-12 19:34:27.776  6087  6137 I Unity   : [toy] top_green pos=(408.38, -1678.66) r=100 sleep=True frozen=False held=False v=(0.00, 0.00)
+12-12 19:34:27.776  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:27.776  6087  6137 I Unity   : MinikFabrika.Game.<>c:<Show>b__2_2()
+12-12 19:34:27.776  6087  6137 I Unity   : MinikFabrika.Game.Fx:Update()
+12-12 19:34:27.776  6087  6137 I Unity   : 
+12-12 19:34:27.776  6087  6137 I Unity   : [toy] design_0 pos=(507.90, -1853.03) r=100 sleep=True frozen=False held=False v=(0.00, 0.00)
+12-12 19:34:27.776  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:27.776  6087  6137 I Unity   : MinikFabrika.Game.<>c:<Show>b__2_2()
+12-12 19:34:27.776  6087  6137 I Unity   : MinikFabrika.Game.Fx:Update()
+12-12 19:34:27.776  6087  6137 I Unity   : 
+12-12 19:34:27.776  6087  6137 I Unity   : [toy] design_1 pos=(611.20, -1681.13) r=100 sleep=True frozen=False held=False v=(0.00, 0.00)
+12-12 19:34:27.776  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:27.776  6087  6137 I Unity   : MinikFabrika.Game.<>c:<Show>b__2_2()
+12-12 19:34:27.776  6087  6137 I Unity   : MinikFabrika.Game.Fx:Update()
+12-12 19:34:27.776  6087  6137 I Unity   : 
+12-12 19:34:27.897  6087  6087 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1121)
+12-12 19:34:27.897  6087  6087 I chromium: [INFO:CONSOLE(1121)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1121)
+12-12 19:34:28.085  6087  6206 D es.minikfabrik: PlayerBase::PlayerBase()
+12-12 19:34:28.085  6087  6206 D es.minikfabrik: TrackPlayerBase::TrackPlayerBase()
+12-12 19:34:28.085  6087  6206 I libOpenSLES: Emulating old channel mask behavior (ignoring positional mask 0x3, using default mask 0x3 based on channel count of 2)
+12-12 19:34:28.088  6087  6087 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-12 19:34:28.103  6087  6209 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/x-vnd.on2.vp9
+12-12 19:34:28.117  6087  6374 I OMXClient: IOmx service obtained
+12-12 19:34:28.123  6087  6373 I MediaCodec: MediaCodec will operate in async mode
+12-12 19:34:28.123  6087  6373 D SurfaceUtils: connecting to surface 0x754bd260ff90, reason connectToSurface
+12-12 19:34:28.123  6087  6373 I MediaCodec: [OMX.android.goldfish.vp9.decoder] setting surface generation to 6233089
+12-12 19:34:28.123  6087  6373 D SurfaceUtils: disconnecting from surface 0x754bd260ff90, reason connectToSurface(reconnect)
+12-12 19:34:28.123  6087  6373 D SurfaceUtils: connecting to surface 0x754bd260ff90, reason connectToSurface(reconnect)
+12-12 19:34:28.126  6087  6374 E ACodec  : [OMX.android.goldfish.vp9.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-12 19:34:28.129  6087  6374 D SurfaceUtils: disconnecting from surface 0x754bd260ff90, reason setNativeWindowSizeFormatAndUsage
+12-12 19:34:28.129  6087  6374 D SurfaceUtils: connecting to surface 0x754bd260ff90, reason setNativeWindowSizeFormatAndUsage
+12-12 19:34:28.129  6087  6374 D SurfaceUtils: set up nativeWindow 0x754bd260ff90 for 640x360, color 0x13, rotation 0, usage 0x1002900
+12-12 19:34:28.129  6087  6374 W Gralloc4: allocator 3.x is not supported
+12-12 19:34:28.284  6087  6087 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 19:34:28.285  6087  6087 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-12 19:34:28.326  6087  6087 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 19:34:28.326  6087  6087 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-IsDownloaded"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-12 19:34:28.328  6087  6087 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 19:34:28.328  6087  6087 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-CachedBytes"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-12 19:34:28.339  6087  6087 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 19:34:28.339  6087  6087 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-12 19:34:28.339  6087  6087 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 19:34:28.339  6087  6087 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-IsDownloaded"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-12 19:34:28.339  6087  6087 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 19:34:28.339  6087  6087 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-CachedBytes"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-12 19:34:28.422  6087  6206 D es.minikfabrik: PlayerBase::PlayerBase()
+12-12 19:34:28.423  6087  6206 D es.minikfabrik: TrackPlayerBase::TrackPlayerBase()
+12-12 19:34:28.423  6087  6206 I libOpenSLES: Emulating old channel mask behavior (ignoring positional mask 0x3, using default mask 0x3 based on channel count of 2)
+12-12 19:34:28.464  6087  6087 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-12 19:34:28.711  6087  6209 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/x-vnd.on2.vp9
+12-12 19:34:28.731  6087  6384 I OMXClient: IOmx service obtained
+12-12 19:34:28.733  6087  6383 I MediaCodec: MediaCodec will operate in async mode
+12-12 19:34:28.734  6087  6383 D SurfaceUtils: connecting to surface 0x754bd260dd80, reason connectToSurface
+12-12 19:34:28.734  6087  6383 I MediaCodec: [OMX.android.goldfish.vp9.decoder] setting surface generation to 6233090
+12-12 19:34:28.734  6087  6383 D SurfaceUtils: disconnecting from surface 0x754bd260dd80, reason connectToSurface(reconnect)
+12-12 19:34:28.734  6087  6383 D SurfaceUtils: connecting to surface 0x754bd260dd80, reason connectToSurface(reconnect)
+12-12 19:34:28.734  6087  6384 E ACodec  : [OMX.android.goldfish.vp9.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-12 19:34:28.736  6087  6384 D SurfaceUtils: disconnecting from surface 0x754bd260dd80, reason setNativeWindowSizeFormatAndUsage
+12-12 19:34:28.736  6087  6384 D SurfaceUtils: connecting to surface 0x754bd260dd80, reason setNativeWindowSizeFormatAndUsage
+12-12 19:34:28.736  6087  6384 D SurfaceUtils: set up nativeWindow 0x754bd260dd80 for 640x360, color 0x13, rotation 0, usage 0x1002900
+12-12 19:34:28.960  6087  6206 D es.minikfabrik: PlayerBase::stop() from IPlayer
+12-12 19:34:28.960  6087  6206 D AudioTrack: stop(19): called with 36116 frames delivered
+12-12 19:34:29.032  6087  6209 W cr_MediaCodecBridge: Releasing: OMX.android.goldfish.vp9.decoder
+12-12 19:34:29.032  6087  6373 D SurfaceUtils: connecting to surface 0x754bd262dc70, reason connectToSurface
+12-12 19:34:29.032  6087  6373 I MediaCodec: [OMX.android.goldfish.vp9.decoder] setting surface generation to 6233091
+12-12 19:34:29.032  6087  6373 D SurfaceUtils: disconnecting from surface 0x754bd262dc70, reason connectToSurface(reconnect)
+12-12 19:34:29.032  6087  6373 D SurfaceUtils: connecting to surface 0x754bd262dc70, reason connectToSurface(reconnect)
+12-12 19:34:29.100  6087  6087 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-12 19:34:29.156  6087  6374 D SurfaceUtils: disconnecting from surface 0x754bd262dc70, reason setNativeWindowSizeFormatAndUsage
+12-12 19:34:29.156  6087  6374 D SurfaceUtils: connecting to surface 0x754bd262dc70, reason setNativeWindowSizeFormatAndUsage
+12-12 19:34:29.156  6087  6374 D SurfaceUtils: set up nativeWindow 0x754bd262dc70 for 640x360, color 0x13, rotation 0, usage 0x1002900
+12-12 19:34:29.156  6087  6373 D SurfaceUtils: disconnecting from surface 0x754bd260ff90, reason disconnectFromSurface
+12-12 19:34:29.156  6087  6209 W cr_MediaCodecBridge: Codec released
+12-12 19:34:29.294  6087  6373 D SurfaceUtils: disconnecting from surface 0x754bd262dc70, reason disconnectFromSurface
+12-12 19:34:29.623  6087  6206 D es.minikfabrik: PlayerBase::stop() from IPlayer
+12-12 19:34:29.623  6087  6206 D AudioTrack: stop(20): called with 46944 frames delivered
+12-12 19:34:29.635  6087  6087 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-12 19:34:29.636  6087  6209 W cr_MediaCodecBridge: Releasing: OMX.android.goldfish.vp9.decoder
+12-12 19:34:29.636  6087  6383 D SurfaceUtils: connecting to surface 0x754bd26165c0, reason connectToSurface
+12-12 19:34:29.636  6087  6383 I MediaCodec: [OMX.android.goldfish.vp9.decoder] setting surface generation to 6233092
+12-12 19:34:29.636  6087  6383 D SurfaceUtils: disconnecting from surface 0x754bd26165c0, reason connectToSurface(reconnect)
+12-12 19:34:29.636  6087  6383 D SurfaceUtils: connecting to surface 0x754bd26165c0, reason connectToSurface(reconnect)
+12-12 19:34:29.637  6087  6384 D SurfaceUtils: disconnecting from surface 0x754bd26165c0, reason setNativeWindowSizeFormatAndUsage
+12-12 19:34:29.637  6087  6384 D SurfaceUtils: connecting to surface 0x754bd26165c0, reason setNativeWindowSizeFormatAndUsage
+12-12 19:34:29.637  6087  6384 D SurfaceUtils: set up nativeWindow 0x754bd26165c0 for 640x360, color 0x13, rotation 0, usage 0x1002900
+12-12 19:34:29.637  6087  6383 D SurfaceUtils: disconnecting from surface 0x754bd260dd80, reason disconnectFromSurface
+12-12 19:34:29.637  6087  6209 W cr_MediaCodecBridge: Codec released
+12-12 19:34:29.640  6087  6383 D SurfaceUtils: disconnecting from surface 0x754bd26165c0, reason disconnectFromSurface
+12-12 19:34:31.745  6087  6119 W GoogleApiManager: com.google.android.gms.internal.measurement.zzmw could not execute call because it requires feature (get_storage_info_api, 1).
+12-12 19:34:42.608  6634  6634 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 19:34:42.680  6634  6634 I AndroidRuntime: Using default boot image
+12-12 19:34:42.680  6634  6634 I AndroidRuntime: Leaving lock profiling enabled
+12-12 19:34:42.883  6634  6634 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 19:34:42.889  6634  6634 D AndroidRuntime: Shutting down VM
+12-12 19:34:42.977  6087  6137 I Unity   : [QA] down 64,2200 → Sky<PlayroomScreen
+12-12 19:34:42.977  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:42.977  6087  6137 I Unity   : MinikFabrika.Game.QaProbe:Update()
+12-12 19:34:42.977  6087  6137 I Unity   : 
+12-12 19:34:49.561  6649  6649 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 19:34:49.595  6649  6649 I AndroidRuntime: Using default boot image
+12-12 19:34:49.595  6649  6649 I AndroidRuntime: Leaving lock profiling enabled
+12-12 19:34:49.712  6649  6649 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 19:34:49.750  6649  6649 D AndroidRuntime: Shutting down VM
+12-12 19:34:49.780  6087  6137 I Unity   : [QA] down 432,1404 → Sky<PlayroomScreen
+12-12 19:34:49.780  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:49.780  6087  6137 I Unity   : MinikFabrika.Game.QaProbe:Update()
+12-12 19:34:49.780  6087  6137 I Unity   : 
+12-12 19:34:53.793  6087  6125 I TRuntime.CctTransportBackend: Making request to: https://firebaselogging.googleapis.com/v0cc/log/batch?format=json_proto3
+12-12 19:34:54.502  6087  6125 I TRuntime.CctTransportBackend: Status Code: 200
+12-12 19:34:54.583  6087  6125 I TRuntime.CctTransportBackend: Making request to: https://firebaselogging-pa.googleapis.com/v1/firelog/legacy/batchlog
+12-12 19:34:56.323  6753  6753 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 19:34:56.341  6753  6753 I AndroidRuntime: Using default boot image
+12-12 19:34:56.341  6753  6753 I AndroidRuntime: Leaving lock profiling enabled
+12-12 19:34:56.484  6753  6753 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 19:34:56.494  6753  6753 D AndroidRuntime: Shutting down VM
+12-12 19:34:56.597  6087  6137 I Unity   : [ev] mode_time mode=playroom sec=34
+12-12 19:34:56.597  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:56.597  6087  6137 I Unity   : MinikFabrika.Game.Analytics:Track(String, ValueTuple`2[])
+12-12 19:34:56.597  6087  6137 I Unity   : MinikFabrika.Game.Analytics:FlushMode(Single)
+12-12 19:34:56.597  6087  6137 I Unity   : MinikFabrika.Game.Analytics:EnterMode(String)
+12-12 19:34:56.597  6087  6137 I Unity   : MinikFabrika.Game.Navigator:Show(UiScreen)
+12-12 19:34:56.597  6087  6137 I Unity   : MinikFabrika.Game.PlayroomScreen:OnBack()
+12-12 19:34:56.597  6087  6137 I Unity   : 
+12-12 19:34:56.647  6087  6137 I Unity   : [ev] town_first_ready building=fabrika
+12-12 19:34:56.647  6087  6137 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-12 19:34:56.647  6087  6137 I Unity   : MinikFabrika.Game.Analytics:Track(String, ValueTuple`2[])
+12-12 19:34:56.647  6087  6137 I Unity   : MinikFabrika.Game.HomeScreen:Build(RectTransform)
+12-12 19:34:56.647  6087  6137 I Unity   : MinikFabrika.Game.Navigator:Show(UiScreen)
+12-12 19:34:56.647  6087  6137 I Unity   : MinikFabrika.Game.PlayroomScreen:OnBack()
+12-12 19:34:56.647  6087  6137 I Unity   : 
+12-12 19:34:56.793  6087  6125 I TRuntime.CctTransportBackend: Status Code: 200
