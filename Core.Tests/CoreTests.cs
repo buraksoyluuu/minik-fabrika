@@ -676,6 +676,21 @@ namespace MinikFabrika.Core.Tests
             Assert.True(back.DesignOrder == "ayi|green|kanat" && back.OrdersDone == 1, "sipariş kaydı geri okunur");
         }
 
+        [Test("PACK-01")]
+        public static void TemaPaketleri_KilitVeAcilis()
+        {
+            var p = new Profile();
+            Assert.True(!Tasarim.BodyOpen(p, "dino") && !Tasarim.PartOpen(p, "dikenler"), "paket alınmadan kilitli");
+            Assert.True(Tasarim.Surprise(p, new Random(1)).Parts.All(x => Tasarim.PackOfPart(x.K) == null), "sürpriz paket parçası kullanmaz");
+            Tasarim.GrantPack(p, "dino");
+            Assert.True(Tasarim.BodyOpen(p, "dino") && Tasarim.PartOpen(p, "yaprak") && !Tasarim.PartOpen(p, "kask"), "yalnız alınan paket açılır");
+            Tasarim.GrantPack(p, "all");
+            Assert.True(Tasarim.Packs.All(x => Tasarim.BodyOpen(p, x.body) && x.parts.All(k => Tasarim.PartOpen(p, k))) && p.Full, "Hepsi: tüm paketler + reklamsız");
+            Assert.True(Tasarim.Packs.All(x => Tasarim.PackPreview(x.id).Body == x.body), "ön izleme doğru gövdeyle");
+            var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(p.ToJson())) as Dictionary<string, object>);
+            Assert.True(back.Packs.Count == 4, "paketler kayıttan geri okunur");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

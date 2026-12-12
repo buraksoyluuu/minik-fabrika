@@ -64,17 +64,55 @@ namespace MinikFabrika.Core
             ("sapka_sihir", "dukkan/sapka_sihir", false, 30), ("sapka_cicek", "dukkan/sapka_cicek", false, 25), ("sapka_kep", "dukkan/sapka_kep", false, 20),
             // kasaba büyüdükçe gelen parçalar (jetonsuz; Kasaba.PartGates)
             ("gozluk", "atolye/gozluk", true, 0), ("kulak", "atolye/kulak", true, 0), ("kuyruk", "atolye/kuyruk", true, 0),
+            // tema paketleri (gerçek parayla, ebeveyn satın alır): Packs
+            ("dikenler", "atolye/dikenler", true, 0), ("yumurta", "atolye/yumurta", true, 0), ("kemik", "atolye/kemik", true, 0), ("yaprak", "atolye/yaprak", true, 0),
+            ("kask", "atolye/kask", false, 0), ("alev", "atolye/alev", true, 0), ("uydu", "atolye/uydu", true, 0), ("gezegen", "atolye/gezegen", true, 0),
+            ("boynuz", "atolye/boynuz", true, 0), ("pelerin", "atolye/pelerin", true, 0), ("asa", "atolye/asa", true, 0), ("peri_kanat", "atolye/peri_kanat", true, 0),
+            ("yuzgec", "atolye/yuzgec", true, 0), ("dokunac", "atolye/dokunac", true, 0), ("baloncuk", "atolye/baloncuk", true, 0), ("periskop", "atolye/periskop", true, 0),
         };
         /// <summary>Teker yüksekliği: araba gövdesi alçak (alt kenarı -0,34), diğerleri gövdenin altına oturur.</summary>
         public static float WheelY(string body) => body == "govde" ? -0.5f : -0.85f;
+        /// <summary>Tema paketleri: kimlik, gövde, 4 parça. Mağaza ürünü: minikfabrika.pack.&lt;kimlik&gt;; "Hepsi" paketi hepsini + reklamsızı açar.</summary>
+        public static readonly (string id, string body, string[] parts)[] Packs =
+        {
+            ("dino", "dino", new[] { "dikenler", "yumurta", "kemik", "yaprak" }),
+            ("uzay", "roket", new[] { "kask", "alev", "uydu", "gezegen" }),
+            ("masal", "masal", new[] { "boynuz", "pelerin", "asa", "peri_kanat" }),
+            ("deniz", "denizalti", new[] { "yuzgec", "dokunac", "baloncuk", "periskop" }),
+        };
+        public static string PackOfPart(string key) { foreach (var pk in Packs) if (Array.IndexOf(pk.parts, key) >= 0) return pk.id; return null; }
+        public static string PackOfBody(string body) { foreach (var pk in Packs) if (pk.body == body) return pk.id; return null; }
+        public static bool PackOwned(Profile p, string id) => id == null || p.Packs.Contains(id);
+        /// <summary>Paket satın alındı (ya da "Hepsi" paketi).</summary>
+        public static void GrantPack(Profile p, string id)
+        {
+            if (id == "all") { foreach (var pk in Packs) p.Packs.Add(pk.id); p.Full = true; return; }
+            p.Packs.Add(id);
+        }
+        /// <summary>Paketin vitrin/ön izleme tasarımı.</summary>
+        public static Design PackPreview(string id)
+        {
+            var d = new Design();
+            switch (id)
+            {
+                case "dino": d.Body = "dino"; d.Color = "green"; d.Parts.Add(new DesignPart { K = "dikenler", X = 0, Y = 0.85f, S = 1f, C = "orange" }); d.Parts.Add(new DesignPart { K = "yumurta", X = -0.75f, Y = -0.6f, S = 0.55f, C = "yellow" }); break;
+                case "uzay": d.Body = "roket"; d.Color = "red"; d.Parts.Add(new DesignPart { K = "alev", X = 0, Y = -1.05f, S = 0.8f, C = "orange" }); d.Parts.Add(new DesignPart { K = "gezegen", X = 0.75f, Y = 0.7f, S = 0.55f, C = "purple" }); break;
+                case "masal": d.Body = "masal"; d.Color = "purple"; d.Parts.Add(new DesignPart { K = "boynuz", X = 0, Y = 0.95f, S = 0.7f, C = "yellow" }); d.Parts.Add(new DesignPart { K = "asa", X = 0.8f, Y = -0.25f, S = 0.65f, C = "yellow" }); break;
+                default: d.Body = "denizalti"; d.Color = "yellow"; d.Parts.Add(new DesignPart { K = "periskop", X = -0.25f, Y = 0.9f, S = 0.75f, C = "blue" }); d.Parts.Add(new DesignPart { K = "baloncuk", X = 0.75f, Y = 0.65f, S = 0.6f }); break;
+            }
+            d.Parts.Add(new DesignPart { K = "goz", X = 0, Y = id == "deniz" ? 0.0f : 0.15f, S = 0.8f });
+            d.Parts.Add(new DesignPart { K = "agiz", X = 0, Y = id == "deniz" ? -0.35f : -0.3f, S = 0.55f });
+            return d;
+        }
         public static bool Paintable(string key) => Parts.Any(p => p.key == key && p.paint);
         public static string ArtOf(string key) => Parts.FirstOrDefault(p => p.key == key).art ?? "atolye/yildiz";
         public static int CostOf(string key) => Parts.FirstOrDefault(p => p.key == key).cost;
-        public static bool PartOpen(Profile p, string key) => Kasaba.PartGateOpen(p, key) && (CostOf(key) == 0 || p.SeenIntros.Contains("atl2.part:" + key));
+        public static bool PartOpen(Profile p, string key) => PackOwned(p, PackOfPart(key)) && Kasaba.PartGateOpen(p, key) && (CostOf(key) == 0 || p.SeenIntros.Contains("atl2.part:" + key));
         /// <summary>Gövdeler fabrikayla açılır: araba gövdesi birleştiriciyle (1. kat 11. bölüm), vagon 3. katta.</summary>
         public static string BodyUnlockLevel(string body) => body == "govde" ? "k1_011" : body == "vagon" ? "k3_009" : null;
         public static bool BodyOpen(Profile p, string body)
         {
+            if (!PackOwned(p, PackOfBody(body))) return false;
             var lv = BodyUnlockLevel(body);
             return lv == null || (p.Levels.TryGetValue(lv, out var pr) && pr.Stars > 0);
         }

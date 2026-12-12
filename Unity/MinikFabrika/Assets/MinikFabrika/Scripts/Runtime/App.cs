@@ -322,6 +322,7 @@ namespace MinikFabrika.Game
             Prop("town_level", Kasaba.TownLevel(p).ToString());
             int d = p.DesignsMade;
             Prop("designs", d == 0 ? "0" : d <= 2 ? "1_2" : d <= 9 ? "3_9" : "10_plus");
+            Prop("packs", p.Packs.Count.ToString());
         }
 
         // ---- mod süresi: hangi bölümde ne kadar kalınıyor (mode_time: mode, sec) ----

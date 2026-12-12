@@ -15,6 +15,12 @@ namespace MinikFabrika.Game
     public static class Shop
     {
         public const string FullId = "minikfabrika.full";
+        /// <summary>Tema paketleri (tek seferlik) ve "Hepsi + reklamsız" paketi.</summary>
+        public const string PackPrefix = "minikfabrika.pack.", AllId = "minikfabrika.allpacks";
+        public static string PackId(string pack) => pack == "all" ? AllId : PackPrefix + pack;
+        private static readonly System.Collections.Generic.Dictionary<string, string> _prices = new System.Collections.Generic.Dictionary<string, string>();
+        /// <summary>Mağazanın yerel fiyat yazısı (yüklenmediyse boş).</summary>
+        public static string PriceOf(string productId) => _prices.TryGetValue(productId, out var v) ? v : "";
         public enum Result { Ok, Pending, Failed, Unavailable }
 
         public static bool Ready { get; private set; }
@@ -32,19 +38,24 @@ namespace MinikFabrika.Game
                 _listener = new Listener();
                 var b = ConfigurationBuilder.Instance(StandardPurchasingModule.Instance());
                 b.AddProduct(FullId, ProductType.NonConsumable);
+                foreach (var pk in Core.Tasarim.Packs) b.AddProduct(PackId(pk.id), ProductType.NonConsumable);
+                b.AddProduct(AllId, ProductType.NonConsumable);
                 UnityPurchasing.Initialize(_listener, b);
             }
             catch (Exception e) { Debug.LogWarning("[Shop] " + e.Message); }
 #endif
         }
 
-        public static void BuyFull(Action<Result> done)
+        public static void BuyFull(Action<Result> done) => Buy(FullId, done);
+
+        /// <summary>Herhangi bir ürünü satın al (yalnız ebeveyn kapısının arkasından çağrılır).</summary>
+        public static void Buy(string productId, Action<Result> done)
         {
 #if MF_IAP
-            if (!Ready || _ctrl == null) { done?.Invoke(Result.Unavailable); return; }
+            if (!Ready || _ctrl == null || _ctrl.products.WithID(productId) == null) { done?.Invoke(Result.Unavailable); return; }
             _onBuy = done;
-            Analytics.Track("iap_start", ("product", FullId));
-            _ctrl.InitiatePurchase(FullId);
+            Analytics.Track("iap_start", ("product", productId));
+            _ctrl.InitiatePurchase(productId);
 #else
             done?.Invoke(Result.Unavailable);
 #endif
@@ -55,8 +66,8 @@ namespace MinikFabrika.Game
         {
 #if MF_IAP
             if (!Ready || _ext == null) { done?.Invoke(false); return; }
-            bool before = App.I.Profile.Full;
-            Action<bool, string> cb = (ok, _) => Main(() => { Sync(); done?.Invoke(App.I.Profile.Full && (ok || before)); });
+            bool before = App.I.Profile.Full || App.I.Profile.Packs.Count > 0;
+            Action<bool, string> cb = (ok, _) => Main(() => { Sync(); var pp = App.I.Profile; done?.Invoke((pp.Full || pp.Packs.Count > 0) && (ok || before)); });
             if (Application.platform == RuntimePlatform.IPhonePlayer) _ext.GetExtension<IAppleExtensions>().RestoreTransactions(cb);
             else _ext.GetExtension<IGooglePlayStoreExtensions>().RestoreTransactions(cb);
 #else
@@ -64,12 +75,19 @@ namespace MinikFabrika.Game
 #endif
         }
 
-        private static void Unlock()
+        private static void Unlock() => Grant(FullId);
+
+        /// <summary>Ürünün karşılığını profile işle (tekrar çağrılırsa zararsız).</summary>
+        private static void Grant(string id)
         {
             var p = App.I.Profile;
-            if (p.Full) return;
-            p.Full = true; App.I.Save();
-            Analytics.Track("iap_unlock", ("product", FullId));
+            bool changed = false;
+            if (id == FullId) { if (!p.Full) { p.Full = true; changed = true; } }
+            else if (id == AllId) { if (!p.Full || p.Packs.Count < Core.Tasarim.Packs.Length) { Core.Tasarim.GrantPack(p, "all"); changed = true; } }
+            else if (id.StartsWith(PackPrefix)) { var pk = id.Substring(PackPrefix.Length); if (!p.Packs.Contains(pk)) { Core.Tasarim.GrantPack(p, pk); changed = true; } }
+            if (!changed) return;
+            App.I.Save();
+            Analytics.Track("iap_unlock", ("product", id));
             Changed?.Invoke();
         }
 
@@ -83,10 +101,15 @@ namespace MinikFabrika.Game
 
         private static void Sync()
         {
-            var pr = _ctrl?.products.WithID(FullId);
-            if (pr == null) return;
-            Price = pr.metadata?.localizedPriceString ?? "";
-            if (pr.hasReceipt) Unlock();
+            if (_ctrl == null) return;
+            foreach (var pr in _ctrl.products.all)
+            {
+                if (pr == null) continue;
+                var id = pr.definition.id;
+                _prices[id] = pr.metadata?.localizedPriceString ?? "";
+                if (id == FullId) Price = _prices[id];
+                if (pr.hasReceipt) Grant(id);
+            }
             Changed?.Invoke();
         }
 
@@ -107,7 +130,8 @@ namespace MinikFabrika.Game
             public void OnInitializeFailed(InitializationFailureReason error, string message) => Debug.LogWarning($"[Shop] {error} {message}");
             public PurchaseProcessingResult ProcessPurchase(PurchaseEventArgs e)
             {
-                if (e.purchasedProduct.definition.id == FullId) Main(() => { Unlock(); _onBuy?.Invoke(Result.Ok); _onBuy = null; });
+                var pid = e.purchasedProduct.definition.id;
+                Main(() => { Grant(pid); _onBuy?.Invoke(Result.Ok); _onBuy = null; });
                 return PurchaseProcessingResult.Complete;
             }
             public void OnPurchaseFailed(Product product, PurchaseFailureReason reason) => Fail(reason.ToString());
@@ -115,7 +139,7 @@ namespace MinikFabrika.Game
             private static void Fail(string why)
             {
                 Analytics.Track("iap_fail", ("reason", why));
-                Main(() => { _onBuy?.Invoke(why == "DuplicateTransaction" ? Result.Ok : Result.Failed); _onBuy = null; if (why == "DuplicateTransaction") Unlock(); });
+                Main(() => { _onBuy?.Invoke(why == "DuplicateTransaction" ? Result.Ok : Result.Failed); _onBuy = null; if (why == "DuplicateTransaction") Sync(); });
             }
         }
 #endif

@@ -35,7 +35,7 @@ namespace MinikFabrika.Game
         {
             foreach (var p in d.Parts) AddPart(toy, p, size, true);
         }
-        public static bool Behind(DesignPart p) => p.K == "kanat" || p.K == "teker" || p.K == "kulak" || p.K == "kuyruk";
+        public static bool Behind(DesignPart p) => p.K == "kanat" || p.K == "teker" || p.K == "kulak" || p.K == "kuyruk" || p.K == "pelerin" || p.K == "peri_kanat" || p.K == "dokunac" || p.K == "alev";
         public static Image AddPart(Transform root, DesignPart p, float size, bool live = false)
         {
             float s = PartSize(size, p);
@@ -44,6 +44,7 @@ namespace MinikFabrika.Game
             var rt = (RectTransform)img.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(p.X * size * 0.5f, p.Y * size * 0.5f);
             if ((p.K == "kanat" || p.K == "kulak") && p.X > 0) rt.localScale = new Vector3(-1, 1, 1);   // sağdaki kanat/kulak aynalanır
+            if (p.K == "peri_kanat" && p.X < 0) rt.localScale = new Vector3(-1, 1, 1);   // peri kanadı dışa açılır
             if (p.K == "kuyruk" && p.X < 0) rt.localScale = new Vector3(-1, 1, 1);   // kuyruk hangi taraftaysa dışarı bakar
             if (live) PartLife.Attach(img, p.K);
             return img;
@@ -72,7 +73,7 @@ namespace MinikFabrika.Game
         private Image _benchRing;
         private Design _d = new Design { Body = "top", Color = "yellow" };
         private readonly Stack<Design> _undo = new Stack<Design>();
-        private string _paint, _tab = "face";
+        private string _paint, _tab = "face", _pack;   // _pack: paket parçaları gösteriliyor
         private readonly List<RectTransform> _partViews = new List<RectTransform>();
         private bool _busy;
         private static readonly Dictionary<string, string[]> Tabs = new Dictionary<string, string[]>
@@ -177,7 +178,7 @@ namespace MinikFabrika.Game
             {
                 bool open = Tasarim.BodyOpen(P, b), sel = _d.Body == b;
                 var bg = Ui.Box(_bodyRow, "Body_" + b, sel ? Theme.Yellow : Theme.A(Color.white, 0.85f), 0, 0, Art.Round); Ui.InkLine(bg, sel ? 4 : 2);
-                Ui.Size(bg.gameObject, 76 * k, 56 * k);
+                Ui.Size(bg.gameObject, 64 * k, 56 * k);
                 var ic = Ui.Image(bg.transform, DesignView.BodyArt(b), 44 * k, 44 * k); ic.preserveAspect = true; ic.raycastTarget = false;
                 ic.color = open ? DesignView.Tint(sel ? _d.Color : "none") : Theme.A(Color.white, 0.35f);
                 if (!open) { var l = Ui.Image(bg.transform, Art.Icon("lock"), 22 * k, 22 * k); ((RectTransform)l.transform).anchoredPosition = new Vector2(24 * k, 16 * k); l.raycastTarget = false; }
@@ -189,6 +190,121 @@ namespace MinikFabrika.Game
                     Snap(); _d.Body = bb; Speech.Say(Loc.T("atl2.sb." + bb)); Audio.Play("piece_place"); Haptic.Light(); RefreshBodies(); Redraw(); Fx.Pop(_design, 1.15f, 0.3f);
                 });
             }
+            // tema paketleri: tek düğme (seçili paket gövdesi varsa onu gösterir)
+            var packBody = Tasarim.PackOfBody(_d.Body) != null ? _d.Body : null;
+            var pb = Ui.Box(_bodyRow, "Packs", packBody != null ? Theme.Yellow : Theme.Hex("E9E1FF"), 0, 0, Art.Round); Ui.InkLine(pb, packBody != null ? 4 : 3);
+            Ui.Size(pb.gameObject, 64 * k, 56 * k);
+            var pic = Ui.Image(pb.transform, packBody != null ? DesignView.BodyArt(packBody) : Art.Get("atolye/body_dino"), 40 * k, 40 * k); pic.preserveAspect = true; pic.raycastTarget = false;
+            pic.color = DesignView.Tint(packBody != null ? _d.Color : "green");
+            var sp = Ui.Image(pb.transform, Art.Icon("sparkle"), 22 * k, 22 * k); sp.raycastTarget = false; ((RectTransform)sp.transform).anchoredPosition = new Vector2(22 * k, 18 * k);
+            if (packBody == null && P.Packs.Count == 0) Fx.Breathe(pb.transform, 0.05f, 1.4f);
+            pb.gameObject.AddComponent<Button>().onClick.AddListener(OpenPacks);
+        }
+
+        // ---------------- tema paketleri ----------------
+        private void OpenPacks()
+        {
+            Audio.Play("ui_open"); Analytics.Track("pack_list");
+            var card = App.Nav.Modal(true);
+            Ui.Label(card, Loc.T("atl2.packs"), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
+            var grid = Ui.VStack(card, 16, 0, TextAnchor.UpperCenter);
+            for (int r = 0; r < 2; r++)
+            {
+                var row = Ui.HStack(grid, 16, 0, TextAnchor.MiddleCenter);
+                for (int c = 0; c < 2; c++)
+                {
+                    var pk = Tasarim.Packs[r * 2 + c]; string id = pk.id; bool own = Tasarim.PackOwned(P, id);
+                    var cell = Ui.Box(row, "Pack_" + id, own ? Theme.Hex("DDF5EE") : Theme.Hex("F3ECFF"), 0, 0, Art.Round); Ui.InkLine(cell, 3);
+                    Ui.Size(cell.gameObject, 330, 330);
+                    var v = DesignView.Build(cell.transform, Tasarim.PackPreview(id), 200, "V", true); v.anchoredPosition = new Vector2(0, 40);
+                    foreach (var g in v.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+                    var nl = Ui.Label(cell.transform, Loc.T("atl2.pack." + id), 34, Theme.Ink, TextAnchor.MiddleCenter, true);
+                    var nrt = (RectTransform)nl.transform; nrt.anchorMin = new Vector2(0, 0); nrt.anchorMax = new Vector2(1, 0); nrt.pivot = new Vector2(0.5f, 0); nrt.sizeDelta = new Vector2(-16, 60); nrt.anchoredPosition = new Vector2(0, 10);
+                    nl.resizeTextForBestFit = true; nl.resizeTextMinSize = 20; nl.resizeTextMaxSize = 34;
+                    var badge = Ui.Image(cell.transform, Art.Icon(own ? "check" : "lock"), 56, 56, "Badge"); badge.raycastTarget = false;
+                    var brt = (RectTransform)badge.transform; brt.anchorMin = brt.anchorMax = new Vector2(1, 1); brt.anchoredPosition = new Vector2(-36, -36);
+                    cell.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+                    {
+                        Audio.Click();
+                        if (Tasarim.PackOwned(P, id)) { App.Nav.Close(card); UsePack(id); }
+                        else { App.Nav.Close(card); PreviewPack(id); }
+                    });
+                }
+            }
+            Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
+            Speech.Say(Loc.T("atl2.packs_say"));
+        }
+
+        /// <summary>Sahip olunan paket: gövdesi tezgâha gelir, parça sırası paketin parçalarını gösterir.</summary>
+        private void UsePack(string id)
+        {
+            var pk = Tasarim.Packs.First(x => x.id == id);
+            _pack = id;
+            if (_d.Body != pk.body) { Snap(); _d.Body = pk.body; }
+            Audio.Play("piece_place"); Haptic.Light();
+            Speech.Say(Loc.T("atl2.sb." + pk.body));
+            RefreshBodies(); RefreshTabs(); RefreshParts(); Redraw(); Fx.Pop(_design, 1.15f, 0.3f);
+            Analytics.Track("pack_use", ("pack", id));
+        }
+
+        /// <summary>Kilitli paket: çocuk canlı ön izlemeyi görür; satın alma yalnız ebeveyn kapısının arkasında.</summary>
+        private void PreviewPack(string id)
+        {
+            Analytics.Track("pack_preview", ("pack", id));
+            var card = App.Nav.Modal(true);
+            var stage = Ui.Rect(card, "Stage"); Ui.Size(stage.gameObject, 520, 520);
+            var glow = Ui.Image(stage, Art.Icon("glow"), 560, 560, "Glow"); glow.raycastTarget = false; glow.color = Theme.A(Theme.Yellow, 0.6f);
+            var grt = (RectTransform)glow.transform; grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f); grt.anchoredPosition = Vector2.zero;
+            var v = DesignView.Build(stage, Tasarim.PackPreview(id), 420, "V", true);
+            PartLife.BoostAll(v, 99f);
+            Fx.PopIn(v, 0.45f);
+            Fx.To(v, 30f, Ease.Linear, t => { if (v != null) { v.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 60f) * 5f); v.anchoredPosition = new Vector2(0, Mathf.Abs(Mathf.Sin(t * 45f)) * 14f); } }, null, 0, "pdance");
+            var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
+            foreach (var key in Tasarim.Packs.First(x => x.id == id).parts)
+            {
+                var ic = Ui.Icon(row, Art.Get(Tasarim.ArtOf(key)), 96, Tasarim.Paintable(key) ? DesignView.Tint("yellow") : (Color?)null);
+                Fx.Breathe(ic.transform, 0.06f, 1.1f);
+            }
+            Ui.Label(card, Loc.T("atl2.pack." + id), 52, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("atl2.pack_say"), 36, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            Speech.Say(Loc.T("atl2.pack_say"));
+            Audio.Play("rare");
+            var show = Ui.Button(card, Loc.T("atl2.pack_parent"), () => { App.Nav.Close(card); ParentGateModal.Open(App, () => PackBuyCard(id)); }, Theme.Yellow, Theme.Ink, -1, 130, 46, Art.Icon("key"));
+            Fx.Breathe(show.transform, 0.04f, 1.1f);
+            Ui.Button(card, Loc.T("atl2.no"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
+        }
+
+        /// <summary>Ebeveyn kartı: net fiyat, tek paket ya da "Hepsi + reklamsız", geri yükle.</summary>
+        private void PackBuyCard(string id)
+        {
+            Analytics.Track("pack_parent", ("pack", id));
+            var card = App.Nav.Modal(true);
+            Ui.Label(card, Loc.T("atl2.pack." + id), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("pack.desc"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            string one = Shop.PriceOf(Shop.PackId(id)), all = Shop.PriceOf(Shop.AllId);
+            if (!Shop.Ready || string.IsNullOrEmpty(one))
+            {
+                Ui.Label(card, Loc.T("iap.unavailable"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
+                return;
+            }
+            System.Action<string> buy = pid => Shop.Buy(pid, r =>
+            {
+                string key = r == Shop.Result.Ok ? "ok" : r == Shop.Result.Pending ? "pending" : r == Shop.Result.Unavailable ? null : "fail";
+                App.Nav.Close(card);
+                if (key == null) { App.Nav.Toast(Loc.T("iap.unavailable")); return; }
+                if (r == Shop.Result.Ok) { Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40); Audio.Play("set_complete"); Speech.Say(Loc.T("atl2.pack_new_say")); RefreshBodies(); UsePack(id); _coins.text = Fmt.N(P.Coins); return; }
+                App.Nav.Confirm(Loc.T($"iap.{key}_title"), Loc.T($"iap.{key}_body"), Loc.T("iap.back"), null, null, null);
+            });
+            var b1 = Ui.Button(card, Loc.F("pack.buy", ("price", one)), () => buy(Shop.PackId(id)), Theme.Teal, Color.white, -1, 130, 42);
+            b1.GetComponentInChildren<Text>().color = Color.white;
+            if (!string.IsNullOrEmpty(all) && !(P.Full && P.Packs.Count >= Tasarim.Packs.Length))
+            {
+                Ui.Label(card, Loc.T("pack.all_desc"), 32, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                Ui.Button(card, Loc.F("pack.all_buy", ("price", all)), () => buy(Shop.AllId), Theme.Yellow, Theme.Ink, -1, 130, 42, Art.Icon("star"));
+            }
+            Ui.Button(card, Loc.T("pack.restore"), () => Shop.Restore(ok => { App.Nav.Close(card); App.Nav.Toast(Loc.T(ok ? "pack.restored" : "pack.restore_none")); if (ok) RefreshBodies(); }), Theme.Neutral, Theme.Ink, -1, 100, 34);
+            Ui.Button(card, Loc.T("atl2.no"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 100, 36);
         }
 
         private void RefreshTabs()
@@ -196,8 +312,8 @@ namespace MinikFabrika.Game
             Clear(_tabsRow);
             foreach (var t in new[] { "face", "hat", "move" })
             {
-                bool sel = _tab == t; string tt = t;
-                var b = Ui.Button(_tabsRow, Loc.T("atl2.tab." + t), () => { _tab = tt; Audio.Click(); Speech.Say(Loc.T("atl2.st." + tt)); RefreshTabs(); RefreshParts(); },
+                bool sel = _pack == null && _tab == t; string tt = t;
+                var b = Ui.Button(_tabsRow, Loc.T("atl2.tab." + t), () => { _tab = tt; _pack = null; Audio.Click(); Speech.Say(Loc.T("atl2.st." + tt)); RefreshTabs(); RefreshParts(); },
                     sel ? Theme.Ink : Theme.A(Color.white, 0.85f), sel ? Color.white : Theme.Ink, 112 * k, 32 * k, (int)(15 * k));
                 if (sel) b.GetComponentInChildren<Text>().color = Color.white;
             }
@@ -206,7 +322,7 @@ namespace MinikFabrika.Game
         private void RefreshParts()
         {
             Clear(_partsRow);
-            foreach (var key in Tabs[_tab])
+            foreach (var key in _pack != null ? Tasarim.Packs.First(x => x.id == _pack).parts : Tabs[_tab])
             {
                 bool open = Tasarim.PartOpen(P, key); string kk = key;
                 var bg = Ui.Box(_partsRow, "Pick_" + key, Theme.A(Color.white, 0.92f), 0, 0, Art.Round); Ui.InkLine(bg, 2);
@@ -297,6 +413,23 @@ namespace MinikFabrika.Game
                 case "gozluk": p.X = 0; p.Y = 0.18f; p.S = 1f; break;
                 case "kulak": p.X = same % 2 == 0 ? -0.62f : 0.62f; p.Y = 0.78f; p.S = 0.62f; break;
                 case "kuyruk": p.X = 0.92f; p.Y = -0.35f; p.S = 0.8f; break;
+                // tema paketleri
+                case "dikenler": p.X = 0; p.Y = 0.85f; p.S = 1f; break;
+                case "yumurta": p.X = -0.75f; p.Y = -0.6f; p.S = 0.55f; break;
+                case "kemik": p.X = 0.7f; p.Y = -0.6f; p.S = 0.55f; break;
+                case "yaprak": p.X = 0.7f; p.Y = 0.6f; p.S = 0.6f; break;
+                case "kask": p.X = 0; p.Y = 0.75f; p.S = 1f; break;
+                case "alev": p.X = 0; p.Y = -1.05f; p.S = 0.8f; break;
+                case "uydu": p.X = 0.6f; p.Y = 0.85f; p.S = 0.7f; break;
+                case "gezegen": p.X = -0.7f; p.Y = 0.7f; p.S = 0.55f; break;
+                case "boynuz": p.X = 0; p.Y = 0.95f; p.S = 0.7f; break;
+                case "pelerin": p.X = 0; p.Y = -0.1f; p.S = 1.6f; break;
+                case "asa": p.X = 0.8f; p.Y = -0.25f; p.S = 0.65f; break;
+                case "peri_kanat": p.X = same % 2 == 0 ? -0.85f : 0.85f; p.Y = 0.1f; break;
+                case "yuzgec": p.X = 0; p.Y = 0.85f; p.S = 0.8f; break;
+                case "dokunac": p.X = 0; p.Y = -0.85f; p.S = 1.2f; break;
+                case "baloncuk": p.X = 0.7f; p.Y = 0.7f; p.S = 0.6f; break;
+                case "periskop": p.X = -0.3f; p.Y = 0.95f; p.S = 0.8f; break;
                 default:
                     if (key.StartsWith("sapka") || key == "anten" || key == "pervane") { p.X = 0; p.Y = 0.85f; }
                     else { p.X = (same % 3 - 1) * 0.5f; p.Y = 0.55f; p.S = 0.5f; }
@@ -557,7 +690,7 @@ namespace MinikFabrika.Game
     public sealed class PartLife : MonoBehaviour
     {
         private string _k; private Vector3 _s; private float _ph, _boost;
-        private static readonly string[] Kinds = { "pervane", "kanat", "kuyruk", "bayrak", "anten", "yildiz", "kalp", "kulak" };   // teker yandan görünüş: dönünce yamuk durur
+        private static readonly string[] Kinds = { "pervane", "kanat", "kuyruk", "bayrak", "anten", "yildiz", "kalp", "kulak", "peri_kanat", "alev", "baloncuk", "dokunac", "gezegen", "asa" };   // teker yandan görünüş: dönünce yamuk durur
         public static void Attach(Image img, string k)
         {
             if (System.Array.IndexOf(Kinds, k) < 0) return;
@@ -578,6 +711,12 @@ namespace MinikFabrika.Game
                 case "kuyruk": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 4.5f) * 16f * sg); break;
                 case "bayrak": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 3f) * 7f); break;
                 case "kulak": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.8f) * 6f * sg); break;
+                case "peri_kanat": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 8f) * 12f * sg); break;
+                case "alev": { float a = 1f + Mathf.Sin(t * 13f) * 0.08f; tr.localScale = new Vector3(_s.x * (2f - a), _s.y * a, 1); break; }
+                case "baloncuk": { float a = 1f + Mathf.Sin(t * 2.2f) * 0.07f; tr.localScale = new Vector3(_s.x * a, _s.y * a, 1); tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.3f) * 6f); break; }
+                case "dokunac": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 2.6f) * 5f); break;
+                case "gezegen": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.2f) * 10f); break;
+                case "asa": tr.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 3f) * 8f); break;
                 case "anten": { float a = 1f + Mathf.Sin(t * 4f) * 0.08f; tr.localScale = new Vector3(_s.x * a, _s.y * a, 1); break; }
                 case "yildiz": { float a = 1f + Mathf.Max(0f, Mathf.Sin(t * 2.5f)) * 0.14f; tr.localScale = new Vector3(_s.x * a, _s.y * a, 1); break; }
                 case "kalp": { float b = Mathf.Max(0f, Mathf.Sin(t * 4f)); float a = 1f + b * b * b * b * 0.12f; tr.localScale = new Vector3(_s.x * a, _s.y * a, 1); break; }

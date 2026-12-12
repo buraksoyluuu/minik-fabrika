@@ -109,6 +109,7 @@ namespace MinikFabrika.Game
                         }
                     case "order": p.DesignOrder = v.Replace('/', '|'); break;
                     case "noremind": p.Settings.Remind = 0; break;
+                    case "packs": foreach (var pk in v.Split(',')) Tasarim.GrantPack(p, pk); break;
                     case "favs": for (int fi = 0; fi < p.Designs.Count; fi++) p.Designs[fi].Fav = fi < int.Parse(v); break;
                     case "super": foreach (var t in v.Split(',')) p.PlaySuper.Add(t); break;
                     case "wsstage": p.WorkshopStage = int.Parse(v); break;
