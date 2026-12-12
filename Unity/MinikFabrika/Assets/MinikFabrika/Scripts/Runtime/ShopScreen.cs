@@ -1111,14 +1111,14 @@ namespace MinikFabrika.Game
             _vidaImg = Ui.Image(_room, Art.Vida("idle"), 150 * k, 150 * k, "Vida"); _vidaImg.raycastTarget = false;
             _vida = (RectTransform)_vidaImg.transform; _vida.anchorMin = _vida.anchorMax = new Vector2(0, 1); _vida.pivot = new Vector2(0.5f, 0.5f);
             _vida.anchoredPosition = new Vector2(App.Width - 82 * k, -(floorY - 70 * k));
-            // oda sade kalsın: en fazla 10 oyuncak (süper ≤3, kendi tasarımı ≤3 — vitrindekiler önce, kalan yer dükkân oyuncakları; her girişte karışık)
-            const int RoomMax = 10;
-            int superN = Mathf.Min(3, Catalog.SuperToys.Count(t => p.PlaySuper.Contains(t.Item1)));
-            var roomDesigns = Kasaba.Walkers(p, 3);
+            // oda sade kalsın: en fazla 7 oyuncak (yere 3 sığar, gerisi küçük bir yığın). Süper ≤2, kendi tasarımı ≤2 (vitrindekiler önce), kalanı dükkân oyuncakları; her girişte karışık
+            const int RoomMax = 7;
+            int superN = Mathf.Min(2, Catalog.SuperToys.Count(t => p.PlaySuper.Contains(t.Item1)));
+            var roomDesigns = Kasaba.Walkers(p, 2);
             int shopN = Mathf.Min(toys.Count, RoomMax - superN - roomDesigns.Count);
             var rndRoom = new System.Random(Environment.TickCount);
             toys = toys.OrderBy(_ => rndRoom.Next()).Take(Mathf.Max(0, shopN)).ToList();
-            float tsize = 108 * k;
+            float tsize = 96 * k;
             _toyTotal = toys.Count + superN + roomDesigns.Count;
             for (int i = 0; i < toys.Count; i++)
             {
@@ -1738,7 +1738,11 @@ namespace MinikFabrika.Game
                 // diğer oyuncağa doğru giden hızı sil (üstte duran oyuncakta yerçekimi birikip sonra fırlatmasın)
                 float into = -(_v.x * nrm.x + _v.y * nrm.y);
                 if (into > 0) _v += nrm * into * (active ? 1.2f : 1f);
-                if (!active && nrm.y > 0.25f) { restOn = true; _v.x *= 0.85f; if (Mathf.Abs(_v.x) < 20f) _v.x = 0; }   // bir şeyin üstünde duruyor
+                if (!active && nrm.y > 0.25f)
+                {
+                    restOn = true;   // bir şeyin üstünde duruyor
+                    if (Mathf.Abs(nrm.x) < 0.3f) { _v.x *= 0.85f; if (Mathf.Abs(_v.x) < 20f) _v.x = 0; }   // tam üstteyse durur; kenardaysa kayıp yanına iner (havada asılı kalmaz)
+                }
                 // hız aktarımı yalnız çocuğun attığı oyuncaktan: duran oyuncaklar birbirini itip uçurmasın / sepete sokmasın
                 if (active || o.Active)
                 {

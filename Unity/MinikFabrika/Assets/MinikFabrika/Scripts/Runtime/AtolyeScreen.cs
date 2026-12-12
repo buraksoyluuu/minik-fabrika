@@ -446,7 +446,7 @@ namespace MinikFabrika.Game
 
         private void ShowResult(RectTransform ov)
         {
-            var big = DesignView.Build(ov, _d, 230 * k, "Result", true); big.anchoredPosition = new Vector2(0, 120 * k);
+            var big = DesignView.Build(ov, _d, 200 * k, "Result", true); big.anchoredPosition = new Vector2(0, 150 * k);   // isim yazısının üstünde kalır
             Fx.PopIn(big, 0.45f);
             Fx.To(big, 3f, Ease.Linear, t => { if (big != null) big.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 6.28f * 1.5f) * 5f); }, null, 0, "dance");
             var q = Ui.Label(ov, Loc.T("atl2.name_q"), (int)(26 * k), Color.white, TextAnchor.MiddleCenter, true);
