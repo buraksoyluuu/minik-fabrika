@@ -86,7 +86,10 @@ def create():
     terr = [t["id"] for t in call("GET", "/v1/territories", params={"limit": 200})["data"]]
     for pid, ref, usd, trn, trd, enn, end in PRODUCTS:
         if pid in have:
-            print("var:", pid, have[pid]["attributes"].get("state"))
+            st = have[pid]["attributes"].get("state")
+            print("var:", pid, st)
+            if st in ("WAITING_FOR_REVIEW", "IN_REVIEW", "APPROVED", "PENDING_BINARY_APPROVAL"):
+                continue   # incelemedeki ürün değiştirilemez
             iid = have[pid]["id"]
         else:
             d = call("POST", "/v2/inAppPurchases", {"data": {"type": "inAppPurchases", "attributes": {
