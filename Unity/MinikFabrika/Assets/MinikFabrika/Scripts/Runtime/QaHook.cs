@@ -158,7 +158,15 @@ namespace MinikFabrika.Game
                 case "gift": app.Nav.Show(new HomeScreen()); GiftBox.Open(app); break;
                 case "updatehard": app.Nav.Show(new UpdateRequiredScreen()); break;
                 case "gate": app.Nav.Show(new HomeScreen()); ParentGateModal.Open(app, () => app.Nav.Show(new ParentScreen())); break;
-                case "playroom": app.Nav.Show(new PlayroomScreen()); break;
+                case "playroom":
+                    app.Nav.Show(new PlayroomScreen());
+                    // test: 5 sn sonra her oyuncağın durumu logcat'e
+                    Fx.To(app.Nav.ScreenLayer, 0.01f, Ease.Linear, _ => { }, () =>
+                    {
+                        foreach (var tb in ToyBody.All)
+                            if (tb != null) Debug.Log($"[toy] {tb.name} pos={tb.Pos} r={tb.R:0} sleep={tb.Sleeping} frozen={tb.Frozen} held={tb.Held} v={tb.Vel}");
+                    }, 5f, "qadump");
+                    break;
                 case "atolye": app.Nav.Show(new AtolyeScreen()); break;
                 case "vitrin": app.Nav.Show(new VitrinScreen()); break;
                 case "atolyeold": app.Nav.Show(PlanScreen.Workshop()); break;
