@@ -738,5 +738,6 @@
  "ad.week_free": "Tómalo ya",
  "ad.week_done": "¡El juguete de esta semana está en tu vitrina! Otro llega la próxima semana.",
  "ad.week_got": "¡El juguete de la semana llegó a tu vitrina!",
- "ad.limit": "Eso es todo por hoy. ¡Vuelve mañana!"
+ "ad.limit": "Eso es todo por hoy. ¡Vuelve mañana!",
+ "ad.not_ready": "El anuncio aún no está listo. ¡Inténtalo en un momento!"
 }

@@ -33,7 +33,7 @@ namespace MinikFabrika.Game
             _favPill = Ui.Pill(top, Art.Icon("star"), "", 92 * k, 42 * k);
             Ui.IconButton(top, Art.Icon("badge_workshop"), Loc.T("atl.button"), () => FactoryScreen.StartWorkshop(App), 46 * k);
             // haftanın oyuncağı (isteğe bağlı ödüllü reklam; önceden görünür, rastgele değil)
-            if (AdRewards.Open(P) && AdUi.Available(P))
+            if (AdRewards.Open(P) && Ads.Enabled)   // reklam henüz yüklenmemiş olabilir: pencere bunu söyler
             {
                 var wb = Ui.IconButton(top, Art.Icon("gift"), Loc.T("ad.week_title"), () => AdUi.Weekly(App, () => App.Nav.Show(new VitrinScreen())), 46 * k,
                     AdRewards.WeekOpen(P, DateTime.Now) ? Theme.Yellow : Theme.Panel);

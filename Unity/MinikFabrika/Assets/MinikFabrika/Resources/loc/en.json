@@ -496,6 +496,7 @@
  "play.round_next": "Round {n}! The basket got a bit smaller.",
  "play.round_next_move": "Round {n}! Now the basket moves up and down too.",
  "break.soon": "Break in 2 minutes! You can finish this level.",
+ "ad.not_ready": "The ad isn't ready yet. Try again in a moment!",
  "ad.topup": "Watch an ad, +15 coins",
  "ad.topup_free": "Gift: +15 coins",
  "ad.got15": "+15 coins!",

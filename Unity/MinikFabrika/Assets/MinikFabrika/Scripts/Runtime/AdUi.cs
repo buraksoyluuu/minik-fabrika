@@ -61,7 +61,9 @@ namespace MinikFabrika.Game
             bool can = free ? AdRewards.WeekOpen(p, now) : AdRewards.CanWeekAd(p, now) && Ads.RewardReady;
             if (!can)
             {
-                Ui.Label(card, Loc.T("ad.limit"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                // günlük sınır mı, reklam mı hazır değil?
+                bool limit = !free && !AdRewards.CanWeekAd(p, now);
+                Ui.Label(card, Loc.T(limit ? "ad.limit" : "ad.not_ready"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
                 Ui.Button(card, Loc.T("common.ok"), () => app.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
                 return;
             }

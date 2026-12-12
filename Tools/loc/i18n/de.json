@@ -743,5 +743,6 @@
  "ad.week_free": "Jetzt holen",
  "ad.week_done": "Das Spielzeug dieser Woche ist in deiner Vitrine! Nächste Woche kommt ein neues.",
  "ad.week_got": "Das Spielzeug der Woche ist in deiner Vitrine!",
- "ad.limit": "Das war's für heute. Komm morgen wieder!"
+ "ad.limit": "Das war's für heute. Komm morgen wieder!",
+ "ad.not_ready": "Die Werbung ist noch nicht bereit. Versuch es gleich nochmal!"
 }

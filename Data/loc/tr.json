@@ -496,6 +496,7 @@
  "play.round_next": "{n}. tur! Sepet biraz küçüldü.",
  "play.round_next_move": "{n}. tur! Sepet artık yukarı aşağı da gidiyor.",
  "break.soon": "2 dakika sonra paydos! Bu bölümü bitirebilirsin.",
+ "ad.not_ready": "Reklam henüz hazır değil. Biraz sonra yine dene!",
  "ad.topup": "Reklam izle, +15 jeton",
  "ad.topup_free": "Hediye: +15 jeton",
  "ad.got15": "+15 jeton!",

@@ -484,6 +484,7 @@ u("play.combo_say", "Arka arkaya! Puanlar iki katı!", "Back to back! Double poi
 u("play.round_next", "{n}. tur! Sepet biraz küçüldü.", "Round {n}! The basket got a bit smaller.", "v0.9.9")
 u("play.round_next_move", "{n}. tur! Sepet artık yukarı aşağı da gidiyor.", "Round {n}! Now the basket moves up and down too.", "v0.9.9")
 u("break.soon", "2 dakika sonra paydos! Bu bölümü bitirebilirsin.", "Break in 2 minutes! You can finish this level.", "v0.9.9")
+u("ad.not_ready", "Reklam henüz hazır değil. Biraz sonra yine dene!", "The ad isn't ready yet. Try again in a moment!", "v1.4.0c")
 u("ad.topup", "Reklam izle, +15 jeton", "Watch an ad, +15 coins", "v1.4.0b")
 u("ad.topup_free", "Hediye: +15 jeton", "Gift: +15 coins", "v1.4.0b")
 u("ad.got15", "+15 jeton!", "+15 coins!", "v1.4.0b")
