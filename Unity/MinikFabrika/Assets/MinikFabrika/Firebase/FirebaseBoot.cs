@@ -27,6 +27,7 @@ namespace MinikFabrika.FirebaseImpl
         {
             if (Application.isEditor) return;
             Analytics.Sink = Send;
+            Analytics.PropSink = SendProp;
             FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(t =>
             {
                 if (t.IsFaulted || t.Result != DependencyStatus.Available) { Debug.LogWarning("[FB] bağımlılık: " + (t.IsFaulted ? t.Exception?.Message : t.Result.ToString())); return; }
@@ -44,11 +45,25 @@ namespace MinikFabrika.FirebaseImpl
                     Crashlytics.ReportUncaughtExceptionsAsFatal = true;
                     Crashlytics.SetCustomKey("lang", Application.systemLanguage.ToString());
                     _ready = true;
+                    foreach (var kv in PendingProps) SetProp(kv.Key, kv.Value);
+                    PendingProps.Clear();
                     while (Pending.Count > 0) { var (ev, ps) = Pending.Dequeue(); Log(ev, ps); }
                     FetchRemote();
                 }
                 catch (Exception e) { Debug.LogWarning("[FB] başlatma: " + e.Message); }
             });
+        }
+
+        private static readonly Dictionary<string, string> PendingProps = new Dictionary<string, string>();
+        private static void SendProp(string name, string value)
+        {
+            if (!_ready) { PendingProps[name] = value; return; }
+            SetProp(name, value);
+        }
+        private static void SetProp(string name, string value)
+        {
+            try { FirebaseAnalytics.SetUserProperty(Clean(name, 24), value != null && value.Length > 36 ? value.Substring(0, 36) : value); }
+            catch (Exception e) { Debug.LogWarning("[FB] özellik: " + e.Message); }
         }
 
         private static void Send(string ev, (string k, object v)[] ps)

@@ -68,6 +68,7 @@ namespace MinikFabrika.Game
             Analytics.Track("app_start", ("version", Application.version), ("save", src.ToString()));
 
             Loc.Load(Profile.Settings.Lang);
+            Analytics.RefreshProps(Profile);
             Speech.Init();
             ApplySettings();
             BuildCanvas();
@@ -189,8 +190,9 @@ namespace MinikFabrika.Game
 
         private void OnApplicationPause(bool paused)
         {
-            if (!paused) { Speech.RefreshAudio(); return; }
+            if (!paused) { Speech.RefreshAudio(); Analytics.Resume(); return; }
             if (Profile == null) return;
+            Analytics.Pause();
             (Nav?.Current as PlanScreen)?.CancelRun();
             Save();
             Notify.Reschedule(this);   // son ilerlemeye göre Vida'nın çağrıları
@@ -298,6 +300,70 @@ namespace MinikFabrika.Game
             Debug.Log(sb.ToString());
             try { Sink?.Invoke(ev, ps); } catch (Exception e) { Debug.LogWarning("[ev] sink " + e.Message); }
         }
+
+        /// <summary>Kullanıcı özelliği sağlayıcısı (Firebase SetUserProperty). Kişisel veri değil: yaş grubu, dil, kasaba seviyesi.</summary>
+        public static Action<string, string> PropSink;
+        private static readonly System.Collections.Generic.Dictionary<string, string> _props = new System.Collections.Generic.Dictionary<string, string>();
+        public static void Prop(string name, string value)
+        {
+            if (_props.TryGetValue(name, out var old) && old == value) return;
+            _props[name] = value;
+            Debug.Log("[prop] " + name + "=" + value);
+            try { PropSink?.Invoke(name, value); } catch (Exception e) { Debug.LogWarning("[prop] sink " + e.Message); }
+        }
+
+        /// <summary>Ölçüm için kaba gruplar (ham yaş ya da sayaç gönderilmez).</summary>
+        public static void RefreshProps(Profile p)
+        {
+            if (p == null) return;
+            int a = p.KidAge;
+            Prop("age_group", a <= 0 ? (p.Age == AgeBand.Unset ? "unset" : p.Age.ToString()) : a <= 6 ? "5_6" : a <= 8 ? "7_8" : a <= 10 ? "9_10" : "11_plus");
+            Prop("app_lang", Loc.Lang);
+            Prop("town_level", Kasaba.TownLevel(p).ToString());
+            int d = p.DesignsMade;
+            Prop("designs", d == 0 ? "0" : d <= 2 ? "1_2" : d <= 9 ? "3_9" : "10_plus");
+        }
+
+        // ---- mod süresi: hangi bölümde ne kadar kalınıyor (mode_time: mode, sec) ----
+        private static string _mode; private static float _modeAt, _sessionAt = -1; private static int _modes;
+        public static string ModeOf(object screen)
+        {
+            switch (screen?.GetType().Name)
+            {
+                case "HomeScreen": return "home";
+                case "ShopScreen": return "shop";
+                case "PlanScreen": case "FactoryScreen": return "factory";
+                case "AtolyeScreen": return "atelier";
+                case "PlayroomScreen": return "playroom";
+                case "VitrinScreen": return "vitrin";
+                default: return "other";
+            }
+        }
+        public static void EnterMode(string mode)
+        {
+            float now = Time.realtimeSinceStartup;
+            if (_sessionAt < 0) _sessionAt = now;
+            if (mode == _mode) return;
+            FlushMode(now);
+            _mode = mode; _modeAt = now; _modes++;
+        }
+        private static void FlushMode(float now)
+        {
+            if (_mode == null) return;
+            int sec = Mathf.RoundToInt(now - _modeAt);
+            if (sec >= 1) Track("mode_time", ("mode", _mode), ("sec", Mathf.Min(sec, 3600)));
+            _modeAt = now;
+        }
+        /// <summary>Uygulama arka plana: açık modun süresi + oturum özeti yazılır.</summary>
+        public static void Pause()
+        {
+            float now = Time.realtimeSinceStartup;
+            FlushMode(now);
+            if (_sessionAt >= 0) Track("session_end", ("sec", Mathf.Min(Mathf.RoundToInt(now - _sessionAt), 4 * 3600)), ("modes", _modes), ("last", _mode ?? "none"));
+            _sessionAt = -1; _modes = 0;
+        }
+        /// <summary>Geri gelince yeni oturum sayacı başlar (mod aynı kalır).</summary>
+        public static void Resume() { float now = Time.realtimeSinceStartup; _sessionAt = now; _modeAt = now; _modes = _mode == null ? 0 : 1; }
     }
 
 }

@@ -628,6 +628,36 @@ namespace MinikFabrika.Core.Tests
             Assert.True(sp.Parts.Count >= 2 && sp.Parts.All(x => Tasarim.PartOpen(p, x.K)), "sürpriz yalnız açık parçalardan");
         }
 
+        [Test("TOWN-01")]
+        public static void Kasaba_Buyume_JetonParcaVitrin()
+        {
+            var p = new Profile();
+            Assert.True(Kasaba.Buildings.All(b => Kasaba.LevelOf(p, b) == 1) && Kasaba.TownLevel(p) == 0, "her bina 1. seviyede başlar");
+            Assert.True(Kasaba.StateOf(p, "dukkan") == Kasaba.State.NotReady, "iş yapılmadan hazır değil");
+            p.ShopDay = 4; Assert.True(Kasaba.StateOf(p, "dukkan") == Kasaba.State.NeedCoins, "3 gün kapandı ama jeton yok");
+            Assert.True(!Kasaba.Build(p, "dukkan", out _), "jetonsuz inşa yok");
+            p.Coins = 100; Assert.True(Kasaba.Build(p, "dukkan", out var np) && p.Coins == 60 && Kasaba.LevelOf(p, "dukkan") == 2 && np.Count == 0, "40 jetonla 2. seviye");
+            Assert.True(!Tasarim.PartOpen(p, "gozluk"), "gözlük kasaba 2'de gelir");
+            p.PlayRounds = 3; p.Coins = 40;
+            Assert.True(Kasaba.Build(p, "oyun", out np) && np.SequenceEqual(new[] { "gozluk" }) && Tasarim.PartOpen(p, "gozluk"), "kasaba 2: gözlük açılır");
+            Assert.True(Kasaba.StateOf(p, "vitrin") == Kasaba.State.NeedCoins, "vitrin diğer binalar büyüyünce hazır");
+            // en fazla 3. seviye
+            p.Town["fabrika"] = 3; Assert.True(Kasaba.StateOf(p, "fabrika") == Kasaba.State.Max, "3 son seviye");
+            // vitrin favorileri: seviye x 3
+            for (int i = 0; i < 5; i++) p.Designs.Add(new Design { Name = i });
+            Assert.True(Kasaba.FavSlots(p) == 3, "vitrin 1: 3 yer");
+            for (int i = 0; i < 3; i++) Assert.True(Kasaba.ToggleFav(p, p.Designs[i]), "favoriye konur");
+            Assert.True(!Kasaba.ToggleFav(p, p.Designs[3]) && Kasaba.FavCount(p) == 3, "vitrin dolu");
+            Assert.True(Kasaba.Walkers(p, 4).Take(3).All(d => d.Fav), "sokakta önce favoriler yürür");
+            // raf dolunca favoriler silinmez
+            p.Designs[4].Fav = false; p.Designs.Insert(0, new Design { Name = 9, Fav = true });
+            while (p.Designs.Count < Tasarim.MaxSaved) p.Designs.Add(new Design());
+            Tasarim.Save(p, new Design { Name = 1 }, new DateTime(2026, 12, 12));
+            Assert.True(p.Designs.Count == Tasarim.MaxSaved && p.Designs.Count(d => d.Fav) == 4 && p.DesignsMade >= Tasarim.MaxSaved, "raf taşınca favori olmayan gider; sayaç büyür");
+            var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(p.ToJson())) as Dictionary<string, object>);
+            Assert.True(back.Town["dukkan"] == 2 && back.Town["oyun"] == 2 && back.Designs.Count(d => d.Fav) == 4 && back.DesignsMade == p.DesignsMade, "kasaba ve vitrin kaydı geri okunur");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

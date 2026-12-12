@@ -13,6 +13,7 @@ namespace MinikFabrika.Game
     public sealed class HomeScreen : UiScreen
     {
         private static bool _greeted;
+        private bool _busy; private Text _coins;
         public override void Build(RectTransform root)
         {
             float k = App.K, x0 = App.PadX, Hd = App.Height / k;
@@ -38,38 +39,65 @@ namespace MinikFabrika.Game
             ((RectTransform)bubble.transform.parent).Place(x0 + 124 * k, 136 * k, 248 * k, 72 * k);
             if (!_greeted) { _greeted = true; Speech.Say(Loc.T("home.vida")); }
 
-            // Oyun merkezleri: hepsi ana ekranda, resimli büyük kartlar
-            // 1) Oyuncak Dükkânı (ana oyun, en büyük)
+            // Minik Kasaba: oyun merkezleri bina; her bina çocuğun işiyle büyür (Kasaba.cs). Resimli büyük kartlar.
+            Analytics.RefreshProps(p);
+            _cards.Clear();
+            // 1) Oyuncak Dükkânı (ana oyun, en büyük) — önünde çocuğun tasarımları yürür
             var shop = Card(root, x0 + 16 * k, 236 * k, 358 * k, 150 * k, Theme.Teal, () => App.Nav.Show(new ShopScreen()));
             if (p.StarsTotal == 0 && p.ShopDay <= 1 && p.ShopServed == 0) { Coach.Hand(shop.transform, 86 * k); Fx.Breathe(shop.transform, 0.03f, 1.2f); }   // Vida "dükkânı açalım" der: el dükkânı gösterir
             var sl = Ui.Label(shop.transform, Loc.T("shop.title"), (int)(24 * k), Color.white, TextAnchor.UpperLeft, true);
-            ((RectTransform)sl.transform).Place(16 * k, 12 * k, 214 * k, 30 * k);
+            ((RectTransform)sl.transform).Place(16 * k, 12 * k, 200 * k, 30 * k);
             sl.resizeTextForBestFit = true; sl.resizeTextMinSize = (int)(14 * k); sl.resizeTextMaxSize = (int)(24 * k); sl.horizontalOverflow = HorizontalWrapMode.Wrap; sl.verticalOverflow = VerticalWrapMode.Truncate;
             var sd = Ui.Label(shop.transform, Loc.F("shop.day", ("n", day)) + "  ▶", (int)(20 * k), Theme.Hex("FFF3CC"), TextAnchor.UpperLeft, true);
-            ((RectTransform)sd.transform).Place(16 * k, 50 * k, 200 * k, 28 * k);
-            var cust = Ui.Image(shop.transform, Art.Get($"musteri/{Dukkan.Customer(day, 0)}_mutlu"), 120 * k, 120 * k, "Cust");
-            ((RectTransform)cust.transform).Place(228 * k, 14 * k, 120 * k, 120 * k);
-            for (int i = 0; i < 3; i++)
+            ((RectTransform)sd.transform).Place(16 * k, 46 * k, 200 * k, 28 * k);
+            var shopArt = Ui.Image(shop.transform, Art.Get("kasaba/dukkan_" + Kasaba.LevelOf(p, "dukkan")), 132 * k, 132 * k, "Building"); shopArt.preserveAspect = true; shopArt.raycastTarget = false;
+            ((RectTransform)shopArt.transform).Place(218 * k, 4 * k, 132 * k, 132 * k);
+            var shopStars = Stars(shop.transform, 16 * k, 76 * k, 16 * k, Kasaba.LevelOf(p, "dukkan"));
+            _cards["dukkan"] = (shop, shopArt, shopStars, 132 * k);
+            var walkers = Kasaba.Walkers(p, 4);
+            var street = Ui.Rect(shop.transform, "Street"); street.Place(8 * k, 100 * k, 206 * k, 46 * k);
+            if (walkers.Count == 0)
             {
-                var toy = Ui.Image(shop.transform, Art.Part(new[] { "top", "blok", "araba" }[i], new[] { "red", "purple", "blue" }[i]), 40 * k, 40 * k, "Toy");
-                ((RectTransform)toy.transform).Place((16 + i * 46) * k, 96 * k, 40 * k, 40 * k);
+                for (int i = 0; i < 3; i++)
+                {
+                    var toy = Ui.Image(street, Art.Part(new[] { "top", "blok", "araba" }[i], new[] { "red", "purple", "blue" }[i]), 38 * k, 38 * k, "Toy");
+                    ((RectTransform)toy.transform).Place((8 + i * 46) * k, 4 * k, 38 * k, 38 * k); toy.raycastTarget = false;
+                }
+            }
+            else
+            {
+                for (int i = 0; i < walkers.Count; i++)
+                {
+                    var d = DesignView.Build(street, walkers[i], 40 * k, "Walker");
+                    foreach (var g in d.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+                    d.anchorMin = d.anchorMax = new Vector2(0, 0.5f);
+                    var w = d.gameObject.AddComponent<Walker>();
+                    w.Init(20 * k, 186 * k, (12 + i * 7) * k, i * 0.37f + 0.1f, i % 2 == 0);
+                }
             }
             Fx.Breathe(shop.transform, 0.025f, 1.3f);
 
-            // 2) Fabrika bulmacaları, 3) Atölye, 4) Oyun odası
-            float cw = 112 * k, cy = 398 * k, ch = 150 * k;
-            Small(root, x0 + 16 * k, cy, cw, ch, Theme.Yellow, Art.Get("dukkan/fabrika"), Loc.T("shop.factory"), () => App.GoFactory());
-            Small(root, x0 + 139 * k, cy, cw, ch, Theme.Hex("BDE7F7"), Art.Icon("badge_workshop"), Loc.T("atl.button"), () =>
+            // 2) Fabrika, 3) Atölye, 4) Oyun odası, 5) Vitrin — dört bina yan yana
+            float gap = 8 * k, cw = (358 * k - 3 * gap) / 4f, cy = 398 * k, ch = 150 * k;
+            Building(root, "fabrika", x0 + 16 * k, cy, cw, ch, Theme.Yellow, Loc.T("shop.factory"), () => App.GoFactory());
+            Building(root, "atolye", x0 + 16 * k + (cw + gap), cy, cw, ch, Theme.Hex("BDE7F7"), Loc.T("atl.button"), () => FactoryScreen.StartWorkshop(App));
+            Building(root, "oyun", x0 + 16 * k + 2 * (cw + gap), cy, cw, ch, Theme.Hex("FFD6E0"), Loc.T("shop.playroom"), () => App.Nav.Show(new PlayroomScreen()));
+            Building(root, "vitrin", x0 + 16 * k + 3 * (cw + gap), cy, cw, ch, Theme.Hex("E9E1FF"), Loc.T("town.vitrin"), () => App.Nav.Show(new VitrinScreen()));
+            foreach (var b in Kasaba.Buildings) BuildBadge(b);
+            // ilk kez bir bina büyümeye hazır: Vida bir kez söyler (çekice dokun)
+            var ready = Kasaba.Buildings.FirstOrDefault(b => Kasaba.StateOf(p, b) == Kasaba.State.Ready);
+            if (ready != null && p.SeenIntros.Add("town.first_ready"))
             {
-                if (!Atolye.IsOpen(p)) { App.Nav.Toast(Loc.F("atl.locked", ("n", Atolye.UnlockAfterLevel))); App.GoFactory(); return; }
-                FactoryScreen.StartWorkshop(App);
-            }, !Atolye.IsOpen(p));
-            Small(root, x0 + 262 * k, cy, cw, ch, Theme.Hex("FFD6E0"), Art.Get("dukkan/oyun_odasi"), Loc.T("shop.playroom"), () => App.Nav.Show(new PlayroomScreen()));
+                App.Save();
+                var msg = Loc.T("town.first_ready." + ready);
+                bubble.text = msg; Fx.To(root, 0.6f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(msg); }, 0, "townsay");
+                Analytics.Track("town_first_ready", ("building", ready));
+            }
 
             // jeton + koleksiyon + rekor
             var stats = Ui.HStack(root, 12 * k, 0, TextAnchor.MiddleCenter);
             stats.Place(x0 + 20 * k, 566 * k, 350 * k, 48 * k);
-            Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 112 * k, 44 * k);
+            _coins = Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 112 * k, 44 * k);
             Ui.Pill(stats, Art.Get("dukkan/sandik"), $"{p.ShopToys.Count}/{Dukkan.TotalToys}", 112 * k, 44 * k);
             if (p.PlayBest > 0 && !p.Little) Ui.Pill(stats, Art.Icon("trophy"), p.PlayBest.ToString(), 90 * k, 44 * k);
             // görev + hediye ikinci satırda (tek satıra sığmıyor, sağdakiler ekran dışına taşıyordu)
@@ -96,27 +124,156 @@ namespace MinikFabrika.Game
 
         public override bool OnBack() => false;
 
-        private static Image Card(RectTransform root, float x, float y, float w, float h, Color bg, System.Action onTap)
+        private Image Card(RectTransform root, float x, float y, float w, float h, Color bg, System.Action onTap)
         {
             var box = Ui.Box(root, "Card", bg); Ui.Depth(box, bg, 6); Ui.InkLine(box, 4);
             ((RectTransform)box.transform).Place(x, y, w, h);
             var b = box.gameObject.AddComponent<Button>(); b.targetGraphic = box;
-            b.onClick.AddListener(() => { Audio.Click(); Haptic.Tick(); onTap(); });
+            b.onClick.AddListener(() => { if (_busy) return; Audio.Click(); Haptic.Tick(); onTap(); });   // inşaat sürerken kart açılmaz
             return box;
         }
 
-        /// <summary>Küçük oyun merkezi kartı: büyük resim + ad (okumayan çocuk resimden tanır).</summary>
-        private void Small(RectTransform root, float x, float y, float w, float h, Color bg, Sprite icon, string label, System.Action onTap, bool locked = false)
+        private readonly System.Collections.Generic.Dictionary<string, (Image card, Image art, RectTransform stars, float artSize)> _cards = new System.Collections.Generic.Dictionary<string, (Image, Image, RectTransform, float)>();
+        private readonly System.Collections.Generic.Dictionary<string, GameObject> _badges = new System.Collections.Generic.Dictionary<string, GameObject>();
+
+        /// <summary>Bina kartı: bina resmi (seviyesine göre) + seviye yıldızları + ad (okumayan çocuk resimden tanır).</summary>
+        private void Building(RectTransform root, string b, float x, float y, float w, float h, Color bg, string label, System.Action onTap)
         {
-            float k = App.K;
+            float k = App.K; int lv = Kasaba.LevelOf(App.Profile, b);
             var c = Card(root, x, y, w, h, bg, onTap);
-            var ic = Ui.Image(c.transform, icon, 78 * k, 78 * k, "Icon");
-            ((RectTransform)ic.transform).Place((w / k - 78) / 2 * k, 14 * k, 78 * k, 78 * k);
-            if (locked) { ic.color = new Color(1, 1, 1, 0.5f); var lk = Ui.Image(c.transform, Art.Icon("lock"), 30 * k, 30 * k, "Lock"); ((RectTransform)lk.transform).Place(w - 38 * k, 8 * k, 30 * k, 30 * k); }
-            var t = Ui.Label(c.transform, label, (int)(15 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
-            ((RectTransform)t.transform).Place(4 * k, 96 * k, w - 8 * k, h - 100 * k);
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = (int)(11 * k); t.resizeTextMaxSize = (int)(15 * k);
-        }   // ana ekranda geri: sistem (uygulamadan çıkış)
+            float a = Mathf.Min(w - 6 * k, 78 * k);
+            var art = Ui.Image(c.transform, Art.Get($"kasaba/{b}_{lv}"), a, a, "Building"); art.preserveAspect = true; art.raycastTarget = false;
+            ((RectTransform)art.transform).Place((w - a) / 2, 6 * k, a, a);
+            var st = Stars(c.transform, (w - 3 * 14 * k - 4 * k) / 2, 88 * k, 14 * k, lv);
+            var t = Ui.Label(c.transform, label, (int)(14 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
+            ((RectTransform)t.transform).Place(3 * k, 104 * k, w - 6 * k, h - 108 * k);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = (int)(9 * k); t.resizeTextMaxSize = (int)(14 * k);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate;
+            _cards[b] = (c, art, st, a);
+        }
+
+        /// <summary>Seviye göstergesi: 3 küçük yıldız (dolu = kazanılan seviye).</summary>
+        private static RectTransform Stars(Transform parent, float x, float y, float size, int lv)
+        {
+            float gap = size / 7f;
+            var row = Ui.Rect(parent, "Level"); row.Place(x, y, 3 * size + 2 * gap, size);
+            for (int i = 0; i < Kasaba.MaxLevel; i++)
+            {
+                var s = Ui.Image(row, Art.Icon(i < lv ? "star" : "star_empty"), size, size, "Lv" + i); s.raycastTarget = false;
+                ((RectTransform)s.transform).Place(i * (size + gap), 0, size, size);
+            }
+            return row;
+        }
+        private static void SetStars(RectTransform row, int lv)
+        {
+            for (int i = 0; i < row.childCount && i < Kasaba.MaxLevel; i++) row.GetChild(i).GetComponent<Image>().sprite = Art.Icon(i < lv ? "star" : "star_empty");
+        }
+
+        /// <summary>Büyütme rozeti (çekiç): hazırsa sarı ve nabız gibi; jeton eksikse soluk. Hazır değilse rozet yok (çocuğu dürtmez).</summary>
+        private void BuildBadge(string b)
+        {
+            if (_badges.TryGetValue(b, out var old) && old != null) Destroy(old);
+            _badges.Remove(b);
+            var st = Kasaba.StateOf(App.Profile, b);
+            if (st != Kasaba.State.Ready && st != Kasaba.State.NeedCoins) return;
+            float k = App.K; var card = _cards[b].card;
+            var w = ((RectTransform)card.transform).rect.width;
+            bool ok = st == Kasaba.State.Ready;
+            var badge = Ui.Box(card.transform, "Build_" + b, ok ? Theme.Yellow : Theme.A(Color.white, 0.9f), 0, 0, Art.Round); Ui.InkLine(badge, 3);
+            ((RectTransform)badge.transform).Place(w - 34 * k, -10 * k, 44 * k, 44 * k);
+            var ic = Ui.Image(badge.transform, Art.Icon("hammer"), 30 * k, 30 * k, "Hammer"); ic.raycastTarget = false; ic.preserveAspect = true;
+            if (!ok) ic.color = Theme.A(Color.white, 0.55f);
+            var btn = badge.gameObject.AddComponent<Button>(); btn.targetGraphic = badge;
+            btn.onClick.AddListener(() => { Audio.Click(); Haptic.Tick(); BuildModal(b); });
+            if (ok) { Fx.Breathe(badge.transform, 0.12f, 0.8f); Fx.Shimmer(badge); }
+            _badges[b] = badge.gameObject;
+        }
+
+        private static void Destroy(GameObject go) { if (go != null) UnityEngine.Object.Destroy(go); }
+
+        /// <summary>Büyüt penceresi: şimdiki → sonraki bina, ne yapıldı (✓), jetonla inşa et.</summary>
+        private void BuildModal(string b)
+        {
+            var p = App.Profile; int lv = Kasaba.LevelOf(p, b); if (lv >= Kasaba.MaxLevel) return;
+            var st = Kasaba.StateOf(p, b); int cost = Kasaba.Cost(lv + 1);
+            Analytics.Track("town_view", ("building", b), ("level", lv), ("state", st.ToString()));
+            var card = App.Nav.Modal(true);
+            var row = Ui.HStack(card, 20, 0, TextAnchor.MiddleCenter);
+            Ui.Icon(row, Art.Get($"kasaba/{b}_{lv}"), 200);
+            Ui.Icon(row, Art.Icon("arrow"), 70);
+            var nx = Ui.Icon(row, Art.Get($"kasaba/{b}_{lv + 1}"), 260); Fx.Breathe(nx.transform, 0.05f, 1f);
+            var title = Loc.T("town.grow_q." + b);
+            Ui.Label(card, title, 50, Theme.Ink, TextAnchor.MiddleCenter, true);
+            var need = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
+            Ui.Icon(need, Art.Icon("check"), 52);
+            Ui.Label(need, Loc.F("town.need." + b, ("n", Kasaba.Need(b, lv + 1))), 38, Theme.InkSoft, TextAnchor.MiddleLeft, true);
+            if (st == Kasaba.State.NeedCoins)
+            {
+                var m = Loc.F("town.need_coins", ("n", cost - p.Coins));
+                Ui.Label(card, m, 40, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                Speech.Say(Loc.T("town.need_coins_say"));   // sayılı cümle seslendirilemez: genel cümle
+                Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 120, 44);
+                return;
+            }
+            Speech.Say(title);
+            var go = Ui.Button(card, Loc.F("town.build", ("n", cost)), () => { App.Nav.Close(card); DoBuild(b); }, Theme.Yellow, Theme.Ink, -1, 140, 50, Art.Icon("coin"));
+            Fx.Breathe(go.transform, 0.04f, 1f);
+            Ui.Button(card, Loc.T("atl2.no"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
+        }
+
+        /// <summary>İnşaat: iskele + çekiç sesleri + sarsıntı → yeni bina, konfeti. Kasaba yeni parça açtıysa atölyeye davet.</summary>
+        private void DoBuild(string b)
+        {
+            var p = App.Profile;
+            if (!Kasaba.Build(p, b, out var newParts)) return;
+            App.Save();
+            int lv = Kasaba.LevelOf(p, b);
+            Analytics.Track("town_build", ("building", b), ("level", lv), ("town", Kasaba.TownLevel(p)));
+            Analytics.RefreshProps(p);
+            Destroy(_badges.TryGetValue(b, out var bg) ? bg : null); _badges.Remove(b);
+            if (_coins != null) _coins.text = Fmt.N(p.Coins);
+            var (card, art, stars, size) = _cards[b];
+            var crt = (RectTransform)card.transform;
+            _busy = true;
+            var scaf = Ui.Image(card.transform, Art.Get("kasaba/iskele"), size, size, "Scaffold"); scaf.raycastTarget = true; scaf.preserveAspect = true;   // inşaatta karta dokunulmaz
+            var srt = (RectTransform)scaf.transform; var art0 = (RectTransform)art.transform;
+            srt.anchorMin = art0.anchorMin; srt.anchorMax = art0.anchorMax; srt.pivot = art0.pivot; srt.anchoredPosition = art0.anchoredPosition; srt.sizeDelta = art0.sizeDelta;
+            Fx.PopIn(srt, 0.25f);
+            for (int i = 0; i < 3; i++)
+            {
+                int ii = i;
+                Fx.To(card, 0.01f, Ease.Linear, _ => { }, () => { if (Closed) return; Audio.Play("piece_place"); Haptic.Light(); Fx.Shake(art0, 6 * App.K, 0.2f); }, 0.2f + ii * 0.45f, "hammer" + ii);
+            }
+            Fx.To(card, 0.01f, Ease.Linear, _ => { }, () =>
+            {
+                if (Closed) return;
+                Destroy(scaf.gameObject);
+                art.sprite = Art.Get($"kasaba/{b}_{lv}");
+                SetStars(stars, lv);
+                Fx.Pop(art.transform, 1.25f, 0.4f);
+                Audio.Play("set_complete"); Haptic.Success();
+                Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 40);
+                var msg = Loc.T("town.built." + b);
+                App.Nav.Toast(msg, 3f); Speech.Say(msg);
+                foreach (var x in Kasaba.Buildings) BuildBadge(x);   // jeton azaldı: diğer rozetler güncellenir
+                _busy = false;
+                if (newParts.Count > 0) Fx.To(card, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) NewParts(newParts); }, 2.2f, "newparts");
+            }, 1.6f, "built");
+        }
+
+        private void NewParts(System.Collections.Generic.List<string> parts)
+        {
+            var card = App.Nav.Modal(true);
+            var row = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
+            foreach (var key in parts) { var ic = Ui.Icon(row, Art.Get(Tasarim.ArtOf(key)), 200, DesignView.Tint("yellow")); Fx.Pop(ic.transform, 1.2f, 0.4f); }
+            var m = Loc.T("town.new_part." + parts[0]);
+            Ui.Label(card, m, 48, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Speech.Say(m); Audio.Play("new_item");
+            var go = Ui.Button(card, Loc.T("town.go_atelier"), () => { App.Nav.Close(card); FactoryScreen.StartWorkshop(App); }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("badge_workshop"));
+            go.GetComponentInChildren<Text>().color = Color.white;
+            Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
+        }
+
     }
 
     /// <summary>Hediye kutusu: içerik listesi önce gösterilir; açınca eksik bir şapka / süs / tema çıkar (tekrar yok).</summary>
@@ -161,6 +318,34 @@ namespace MinikFabrika.Game
             var id = key.Substring(key.IndexOf(':') + 1);
             if (key.StartsWith("theme:")) return Art.Get("oda/tema_" + id);
             return id == "sus_saksi" ? Art.Decor("zemin_saksi") : id == "sus_flama" ? Art.Decor("tavan_flama") : Art.Get("dukkan/" + id);
+        }
+    }
+
+    /// <summary>Dükkânın önünde yürüyen tasarım: sağa-sola gider, döner, hafifçe zıplar. Dokunulmaz (kart tıklaması bozulmasın).</summary>
+    public sealed class Walker : MonoBehaviour
+    {
+        private RectTransform _rt; private float _min, _max, _speed, _x, _t; private int _dir;
+        public void Init(float min, float max, float speed, float phase, bool right)
+        {
+            _rt = (RectTransform)transform; _min = min; _max = max; _speed = speed;
+            _x = Mathf.Lerp(min, max, phase - Mathf.Floor(phase)); _dir = right ? 1 : -1; _t = phase * 10f;
+            Apply();
+        }
+        private void Update()
+        {
+            if (_rt == null) return;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            _t += dt; _x += _dir * _speed * dt;
+            if (_x > _max) { _x = _max; _dir = -1; }
+            if (_x < _min) { _x = _min; _dir = 1; }
+            Apply();
+        }
+        private void Apply()
+        {
+            float hop = Mathf.Abs(Mathf.Sin(_t * 6f)) * 3f * App.I.K;
+            _rt.anchoredPosition = new Vector2(_x, hop);
+            _rt.localScale = new Vector3(_dir, 1, 1);
+            _rt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(_t * 6f) * 4f);
         }
     }
 }

@@ -1048,7 +1048,7 @@ namespace MinikFabrika.Game
                     var b = Ui.Button(card, Loc.NativeName[l], () =>
                     {
                         App.Nav.Close(card);
-                        p.Settings.Lang = l; App.Save(); Loc.Load(l); Speech.SetLang(l);
+                        p.Settings.Lang = l; App.Save(); Loc.Load(l); Speech.SetLang(l); Analytics.RefreshProps(p);
                         Analytics.Track("lang_set", ("lang", l));
                         App.Nav.Show(new ParentScreen());
                     }, l == Loc.Lang ? Theme.Yellow : Theme.Neutral, Theme.Ink, -1, 120, 48);

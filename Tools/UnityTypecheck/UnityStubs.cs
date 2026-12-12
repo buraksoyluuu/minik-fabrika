@@ -154,7 +154,7 @@ namespace UnityEngine
         public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float v) { }
     }
     public enum RuntimePlatform { IPhonePlayer, Android, WindowsEditor, OSXEditor }
-    public static class Time { public static float unscaledTime => 0; public static float unscaledDeltaTime => 0; }
+    public static class Time { public static float unscaledTime => 0; public static float unscaledDeltaTime => 0; public static float realtimeSinceStartup => 0; }
     public static class PlayerPrefs
     {
         public static string GetString(string k, string d) => d; public static void SetString(string k, string v) { }

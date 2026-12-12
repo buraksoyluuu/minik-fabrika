@@ -67,6 +67,7 @@ namespace MinikFabrika.Game
             var root = Ui.Rect(_screenLayer, s.GetType().Name).Stretch();
             s.Root = root;
             Current = s;
+            Analytics.EnterMode(Analytics.ModeOf(s));
             s.Build(root);
             // Çentik/durum çubuğu bölgesi ekranın zeminiyle aynı renk olsun
             for (int i = 0; i < root.childCount; i++)

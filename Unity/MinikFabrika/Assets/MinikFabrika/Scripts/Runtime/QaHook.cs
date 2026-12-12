@@ -100,6 +100,14 @@ namespace MinikFabrika.Game
                     case "mixed": p.ShopMixed = int.Parse(v); break;
                     case "shopowned": foreach (var t in v.Split(',')) p.ShopOwned.Add(t); break;
                     case "playrounds": p.PlayRounds = int.Parse(v); break;
+                    case "town": foreach (var tp in v.Split(',')) { var tkv = tp.Split(':'); if (tkv.Length == 2) p.Town[tkv[0]] = int.Parse(tkv[1]); } break;
+                    case "designs":
+                        {
+                            var rnd = new System.Random(7); p.Designs.Clear();
+                            for (int di = 0; di < int.Parse(v); di++) { var dz = Tasarim.Surprise(p, rnd); dz.Day = "2026-12-01"; p.Designs.Add(dz); }
+                            p.DesignsMade = p.Designs.Count; break;
+                        }
+                    case "favs": for (int fi = 0; fi < p.Designs.Count; fi++) p.Designs[fi].Fav = fi < int.Parse(v); break;
                     case "super": foreach (var t in v.Split(',')) p.PlaySuper.Add(t); break;
                     case "wsstage": p.WorkshopStage = int.Parse(v); break;
                     case "ws": { var ab = v.Split(','); p.WorkshopA = ab[0]; p.WorkshopB = ab.Length > 1 ? ab[1] : ""; break; }
@@ -149,6 +157,7 @@ namespace MinikFabrika.Game
                 case "gate": app.Nav.Show(new HomeScreen()); ParentGateModal.Open(app, () => app.Nav.Show(new ParentScreen())); break;
                 case "playroom": app.Nav.Show(new PlayroomScreen()); break;
                 case "atolye": app.Nav.Show(new AtolyeScreen()); break;
+                case "vitrin": app.Nav.Show(new VitrinScreen()); break;
                 case "atolyeold": app.Nav.Show(PlanScreen.Workshop()); break;
                 case "surprise": app.Nav.Show(PlanScreen.Surprise(n, Core.Surprise.Build(app.Level(n)))); break;
                 case "lock": app.Nav.Show(new LockScreen()); break;

@@ -23,11 +23,11 @@ namespace MinikFabrika.Core
     /// <summary>Çocuğun kendi tasarladığı oyuncak: gövde + renk + parçalar + seçtiği isim.</summary>
     public sealed class Design
     {
-        public string Body = "top", Color = "red", Day = ""; public int Name;
+        public string Body = "top", Color = "red", Day = ""; public int Name; public bool Fav;
         public List<DesignPart> Parts = new List<DesignPart>();
-        public Design Clone() => new Design { Body = Body, Color = Color, Day = Day, Name = Name, Parts = Parts.Select(p => p.Clone()).ToList() };
+        public Design Clone() => new Design { Body = Body, Color = Color, Day = Day, Name = Name, Fav = Fav, Parts = Parts.Select(p => p.Clone()).ToList() };
         public Dictionary<string, object> ToJson() => new Dictionary<string, object>
-        { ["b"] = Body, ["c"] = Color, ["d"] = Day, ["n"] = Name, ["p"] = Parts.Select(p => (object)p.ToJson()).ToList() };
+        { ["b"] = Body, ["c"] = Color, ["d"] = Day, ["n"] = Name, ["f"] = Fav ? 1 : 0, ["p"] = Parts.Select(p => (object)p.ToJson()).ToList() };
         public static Design FromJson(Dictionary<string, object> j)
         {
             var d = new Design
@@ -36,6 +36,7 @@ namespace MinikFabrika.Core
                 Color = j.TryGetValue("c", out var c) ? c as string ?? "red" : "red",
                 Day = j.TryGetValue("d", out var dd) ? dd as string ?? "" : "",
                 Name = j.TryGetValue("n", out var n) && n != null ? Convert.ToInt32(n, CultureInfo.InvariantCulture) : 0,
+                Fav = j.TryGetValue("f", out var f) && f != null && Convert.ToInt32(f, CultureInfo.InvariantCulture) != 0,
             };
             if (j.TryGetValue("p", out var ps) && ps is List<object> pl)
                 foreach (var o in pl) if (o is Dictionary<string, object> pd) d.Parts.Add(DesignPart.FromJson(pd));
@@ -61,11 +62,13 @@ namespace MinikFabrika.Core
             ("kanat", "atolye/kanat", true, 20), ("pervane", "atolye/pervane", true, 20), ("bayrak", "atolye/bayrak", true, 15),
             ("sapka_tac", "dukkan/sapka_tac", false, 30), ("sapka_fiyonk", "dukkan/sapka_fiyonk", false, 20),
             ("sapka_sihir", "dukkan/sapka_sihir", false, 30), ("sapka_cicek", "dukkan/sapka_cicek", false, 25), ("sapka_kep", "dukkan/sapka_kep", false, 20),
+            // kasaba büyüdükçe gelen parçalar (jetonsuz; Kasaba.PartGates)
+            ("gozluk", "atolye/gozluk", true, 0), ("kulak", "atolye/kulak", true, 0), ("kuyruk", "atolye/kuyruk", true, 0),
         };
         public static bool Paintable(string key) => Parts.Any(p => p.key == key && p.paint);
         public static string ArtOf(string key) => Parts.FirstOrDefault(p => p.key == key).art ?? "atolye/yildiz";
         public static int CostOf(string key) => Parts.FirstOrDefault(p => p.key == key).cost;
-        public static bool PartOpen(Profile p, string key) => CostOf(key) == 0 || p.SeenIntros.Contains("atl2.part:" + key);
+        public static bool PartOpen(Profile p, string key) => Kasaba.PartGateOpen(p, key) && (CostOf(key) == 0 || p.SeenIntros.Contains("atl2.part:" + key));
         /// <summary>Gövdeler fabrikayla açılır: araba gövdesi birleştiriciyle (1. kat 11. bölüm), vagon 3. katta.</summary>
         public static string BodyUnlockLevel(string body) => body == "govde" ? "k1_011" : body == "vagon" ? "k3_009" : null;
         public static bool BodyOpen(Profile p, string body)
@@ -98,8 +101,10 @@ namespace MinikFabrika.Core
         {
             string day = now.ToString("yyyy-MM-dd");
             d.Day = day;
-            p.Designs.Insert(0, d.Clone());
-            while (p.Designs.Count > MaxSaved) p.Designs.RemoveAt(p.Designs.Count - 1);
+            var keep = d.Clone(); keep.Fav = false;
+            p.Designs.Insert(0, keep); p.DesignsMade = Math.Max(p.DesignsMade, p.Designs.Count - 1) + 1;
+            // raf dolunca en eski favori olmayan gider (vitrindekiler korunur)
+            while (p.Designs.Count > MaxSaved) { int i = p.Designs.FindLastIndex(x => !x.Fav); p.Designs.RemoveAt(i < 0 ? p.Designs.Count - 1 : i); }
             int coins = 0; bool first = false, idea = false;
             if (!p.SeenIntros.Contains("atl2.first:" + day)) { p.SeenIntros.Add("atl2.first:" + day); coins += FirstOfDayCoins; first = true; }
             if (Matches(d, Idea(p, now)) && !p.SeenIntros.Contains("atl2.idea:" + day)) { p.SeenIntros.Add("atl2.idea:" + day); coins += IdeaCoins; idea = true; p.IdeasDone++; }
