@@ -1212,7 +1212,7 @@ namespace MinikFabrika.Game
             }, 0.3f, "demo");
         }
 
-        private ToyBody AddToy(Sprite sp, string name, string shape, float size, int i, bool super, bool shiny, float radiusMul = 0.4f)
+        private ToyBody AddToy(Sprite sp, string name, string shape, float size, int i, bool super, bool shiny, float radiusMul = -1f)
         {
             var img = Ui.Image(_room, sp, 0, 0, name); img.raycastTarget = true; img.preserveAspect = true;
             if (shiny) Fx.Shimmer(img, 1.8f, 0.7f);
@@ -1222,6 +1222,8 @@ namespace MinikFabrika.Game
             int slot = ToyBody.All.Count, n = Mathf.Max(1, _toyTotal);   // eşit aralıkla diz: üst üste binmesin
             rt.anchoredPosition = new Vector2(App.Width * (0.08f + 0.62f * (n == 1 ? 0.5f : (float)slot / (n - 1))), -(_floorYc - size));   // Vida sağ köşede: oyuncaklar onun üstüne doğmaz
             var b = img.gameObject.AddComponent<ToyBody>();
+            // çarpışma dairesi resmin gerçek boyuna yakın: blok/araba resmi karenin ~%56'sını kaplar (eskiden 0,4 → üst üste duranlar arasında boşluk, "havada asılı" görünüyordu)
+            if (radiusMul <= 0) radiusMul = super || shape == "top" ? 0.4f : 0.29f;
             b.Init(_room, shape, size * radiusMul, App.Width, _floorYc, i);
             b.Super = super;
             b.Ceiling = -TopLimit * k;
