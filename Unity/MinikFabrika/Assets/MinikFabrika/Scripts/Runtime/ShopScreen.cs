@@ -1096,18 +1096,25 @@ namespace MinikFabrika.Game
             _vidaImg = Ui.Image(_room, Art.Vida("idle"), 150 * k, 150 * k, "Vida"); _vidaImg.raycastTarget = false;
             _vida = (RectTransform)_vidaImg.transform; _vida.anchorMin = _vida.anchorMax = new Vector2(0, 1); _vida.pivot = new Vector2(0.5f, 0.5f);
             _vida.anchoredPosition = new Vector2(App.Width - 82 * k, -(floorY - 70 * k));
-            float tsize = (toys.Count > 14 ? 90 : 112) * k;
-            _toyTotal = Mathf.Min(toys.Count, 30) + Catalog.SuperToys.Count(t => p.PlaySuper.Contains(t.Item1)) + Mathf.Min(p.Designs.Count, 8);
-            for (int i = 0; i < toys.Count && i < 30; i++)
+            // oda sade kalsın: en fazla 10 oyuncak (süper ≤3, kendi tasarımı ≤3 — vitrindekiler önce, kalan yer dükkân oyuncakları; her girişte karışık)
+            const int RoomMax = 10;
+            int superN = Mathf.Min(3, Catalog.SuperToys.Count(t => p.PlaySuper.Contains(t.Item1)));
+            var roomDesigns = Kasaba.Walkers(p, 3);
+            int shopN = Mathf.Min(toys.Count, RoomMax - superN - roomDesigns.Count);
+            var rndRoom = new System.Random(Environment.TickCount);
+            toys = toys.OrderBy(_ => rndRoom.Next()).Take(Mathf.Max(0, shopN)).ToList();
+            float tsize = 108 * k;
+            _toyTotal = toys.Count + superN + roomDesigns.Count;
+            for (int i = 0; i < toys.Count; i++)
             {
                 var (shape, color) = Atolye.Split(Dukkan.Base(toys[i]));
                 AddToy(Art.Part(shape, color), toys[i], shape, tsize, i, false, Dukkan.Shiny(toys[i]));
             }
             int si = 0;
-            foreach (var (sid, _) in Catalog.SuperToys) if (p.PlaySuper.Contains(sid)) AddToy(Art.Get("dukkan/super_" + sid), "super_" + sid, sid == "gokkusagi" ? "top" : "blok", 124 * k, 40 + si++, true, true);
-            // atölyede tasarlanan oyuncaklar: çocuğun kendi yaptığı oyuncaklarla oynar (en yeni 8)
+            foreach (var (sid, _) in Catalog.SuperToys) if (p.PlaySuper.Contains(sid) && si < superN) AddToy(Art.Get("dukkan/super_" + sid), "super_" + sid, sid == "gokkusagi" ? "top" : "blok", 124 * k, 40 + si++, true, true);
+            // atölyede tasarlanan oyuncaklar: çocuğun kendi yaptığı oyuncaklarla oynar (vitrindekiler önce, en fazla 3)
             int di = 0;
-            foreach (var d in p.Designs.Take(8))
+            foreach (var d in roomDesigns)
             {
                 float ds = tsize * 1.05f;
                 var dtb = AddToy(DesignView.BodyArt(d.Body), "design_" + di, d.Body == "top" ? "top" : "blok", ds, 60 + di, false, false);
@@ -1606,7 +1613,7 @@ namespace MinikFabrika.Game
         public Action<int> WallHit;
         private float _wallCool;
         /// <summary>Sepetten düşer gibi: yeni yerde, hafif aşağı hızla.</summary>
-        public void Drop(Vector2 at) { _rt.anchoredPosition = at; _v = new Vector2(UnityEngine.Random.Range(-200f, 200f), -200f); Fx.PopIn(transform, 0.25f); }
+        public void Drop(Vector2 at) { Wake(); _rt.anchoredPosition = at; _v = new Vector2(UnityEngine.Random.Range(-200f, 200f), -200f); Fx.PopIn(transform, 0.25f); }
         /// <summary>Sepetten zıplayarak çıkar (yana ve yukarı).</summary>
         /// <summary>Süper oyuncak: sepette 2 kat puan.</summary>
         public bool Super;
@@ -1617,10 +1624,10 @@ namespace MinikFabrika.Game
         /// <summary>Sürükleme bitti (Vida'ya verme denetimi).</summary>
         public Action<ToyBody> Released;
         /// <summary>Vida'nın atışı: duvar puanı yok, sepet puanı var.</summary>
-        public void Launch(Vector2 v, bool counts = true) { Frozen = false; _v = v; ThrownAt = counts ? Time.unscaledTime : -10f; WallUsed = true; }
+        public void Launch(Vector2 v, bool counts = true) { Wake(); Frozen = false; _v = v; ThrownAt = counts ? Time.unscaledTime : -10f; WallUsed = true; }
         /// <summary>Sepete giren oyuncak yerde yeniden belirir (sepetten geri düşmez).</summary>
-        public void Respawn(float x) { Frozen = false; _rt.anchoredPosition = new Vector2(x, -(_floorY - _r)); _rt.localScale = Vector3.one; _rt.localRotation = Quaternion.identity; _v = Vector2.zero; ThrownAt = -10f; Fx.PopIn(transform, 0.35f); }
-        public void PopOut(Vector2 at, float side) { Frozen = false; _rt.anchoredPosition = at; _rt.localScale = Vector3.one; _v = new Vector2(side * 520f, 1300f); ThrownAt = -10f; }
+        public void Respawn(float x) { Wake(); Frozen = false; _rt.anchoredPosition = new Vector2(x, -(_floorY - _r)); _rt.localScale = Vector3.one; _rt.localRotation = Quaternion.identity; _v = Vector2.zero; ThrownAt = -10f; Fx.PopIn(transform, 0.35f); }
+        public void PopOut(Vector2 at, float side) { Wake(); Frozen = false; _rt.anchoredPosition = at; _rt.localScale = Vector3.one; _v = new Vector2(side * 520f, 1300f); ThrownAt = -10f; }
 
         public void Init(RectTransform room, string shape, float radius, float width, float floorY, int note)
         {
@@ -1633,21 +1640,39 @@ namespace MinikFabrika.Game
         /// <summary>Çocuk tuttu ya da son 2,5 sn içinde bıraktı/fırlattı: yalnız böyle oyuncak başkasına hız aktarır ve puan alır.</summary>
         public bool Active => _held || Time.unscaledTime - ThrownAt < 2.5f;
 
+        /// <summary>
+        /// Uyku: çocuk dokunmayan, yerinde duran oyuncak hiç hesaplanmaz (titreme biter). Uyanır: dokunulunca, fırlatılan
+        /// oyuncak çarpınca, altındaki oyuncak kayınca / çekilince.
+        /// </summary>
+        public bool Sleeping { get; private set; }
+        private float _still;
+        public void Wake() { Sleeping = false; _still = 0; }
+        private void WakeAbove(Vector2 at)
+        {
+            foreach (var o in All)
+            {
+                if (o == this || o == null || o._rt == null || !o.Sleeping) continue;
+                var d = o._rt.anchoredPosition - at;
+                if (d.y > 0 && d.magnitude < (_r + o._r) * 1.12f) o.Wake();
+            }
+        }
+
         private void Update()
         {
-            if (_held || Frozen || _rt == null) return;
+            if (_held || Frozen || _rt == null || Sleeping) return;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.033f);
+            bool active = Active;
             _v.y -= 2600f * dt;
-            var old = _rt.anchoredPosition; bool restOn = false, deep = false;
+            var old = _rt.anchoredPosition; bool restOn = false, onGround = false;
             var p = _rt.anchoredPosition + _v * dt;
             float ground = -(_floorY - _r);
             if (p.y < ground)
             {
-                p.y = ground;
+                p.y = ground; onGround = true;
                 if (_v.y < -260f) { Audio.Note(_note, Mathf.Clamp01(-_v.y / 2400f) * 0.5f); }
                 _v.y = -_v.y * _bounce; if (Mathf.Abs(_v.y) < 90f) _v.y = 0;
-                _v.x *= Active ? _roll : 0.8f;   // bırakılmış oyuncak yerde çabuk durur
-                if (!Active && Mathf.Abs(_v.x) < 20f) _v.x = 0;
+                _v.x *= active ? _roll : 0.8f;   // bırakılmış oyuncak yerde çabuk durur
+                if (!active && Mathf.Abs(_v.x) < 20f) _v.x = 0;
             }
             _wallCool -= dt;
             if (p.x < _r) { if (_v.x < -700f && _wallCool <= 0) { _wallCool = 0.3f; WallHit?.Invoke(-1); } p.x = _r; _v.x = Mathf.Abs(_v.x) * 0.7f; }
@@ -1657,27 +1682,36 @@ namespace MinikFabrika.Game
             // oyuncaklar üst üste binmez: yakın olanı yana iter
             foreach (var o in All)
             {
-                if (o == this || o == null || o._rt == null) continue;
+                if (o == this || o == null || o._rt == null || o._held) continue;
                 var d = p - o._rt.anchoredPosition; float min = _r + o._r, dist = d.magnitude;
                 if (dist >= min || dist < 0.01f) continue;
-                var nrm = d / dist; float push = (min - dist) * 0.5f;
-                if (min - dist > 0.08f * min) deep = true;
+                var nrm = d / dist;
+                float push;
+                if (o.Sleeping)
+                {
+                    if (active) { o.Wake(); push = (min - dist) * 0.5f; }   // fırlatılan oyuncak çarptı: uyanır
+                    else push = min - dist;                                // uyuyan sabit durur, yalnız ben çekilirim
+                }
+                else push = (min - dist) * 0.5f;
                 p += nrm * push;
                 // diğer oyuncağa doğru giden hızı sil (üstte duran oyuncakta yerçekimi birikip sonra fırlatmasın)
                 float into = -(_v.x * nrm.x + _v.y * nrm.y);
-                if (into > 0) _v += nrm * into * (Active ? 1.2f : 1f);
-                if (!Active && nrm.y > 0.5f) { restOn = true; _v.x *= 0.85f; if (Mathf.Abs(_v.x) < 20f) _v.x = 0; }   // üstte duran yavaşça durur
+                if (into > 0) _v += nrm * into * (active ? 1.2f : 1f);
+                if (!active && nrm.y > 0.25f) { restOn = true; _v.x *= 0.85f; if (Mathf.Abs(_v.x) < 20f) _v.x = 0; }   // bir şeyin üstünde duruyor
                 // hız aktarımı yalnız çocuğun attığı oyuncaktan: duran oyuncaklar birbirini itip uçurmasın / sepete sokmasın
-                if (Active || o.Active)
+                if (active || o.Active)
                 {
                     var kick = Vector2.ClampMagnitude(nrm * push * 18f, 420f);
-                    if (Active) _v += kick;
-                    if (!o._held) { var ok2 = -kick; if (!o.Active) ok2.y = Mathf.Min(ok2.y, 0f); o._v += ok2; }
+                    if (active) _v += kick;
+                    var ok2 = -kick; if (!o.Active) ok2.y = Mathf.Min(ok2.y, 0f); o._v += ok2;
                 }
             }
-            if (p.y < ground) { p.y = ground; if (_v.y < 0) _v.y = 0; }   // alttaki oyuncak yere gömülmesin
-            // başka oyuncağın üstünde hafifçe duruyorsa uyusun: kayma/titreme yok (çocuk dokunana kadar)
-            if (!Active && restOn && !deep && _v.magnitude < 60f) { p = old; _v = Vector2.zero; }
+            if (p.y < ground) { p.y = ground; onGround = true; if (_v.y < 0) _v.y = 0; }   // alttaki oyuncak yere gömülmesin
+            float moved = (p - old).magnitude;
+            if (moved > 2f * App.I.K) WakeAbove(old);   // ben kaydım: üstümde uyuyan düşsün
+            // yerinde duruyorsa (0,3 sn) uyu: titreme yok, çocuk dokunana kadar kıpırdamaz
+            if (!active && moved < 0.6f * App.I.K) _still += dt; else _still = 0;
+            if (_still > 0.3f && (onGround || restOn)) { Sleeping = true; _v = Vector2.zero; p = old; }
             _rt.anchoredPosition = p;
             if (_spin > 0) _rt.localRotation = Quaternion.Euler(0, 0, -p.x / _r * 57.3f * 0.5f);
         }
@@ -1687,7 +1721,7 @@ namespace MinikFabrika.Game
             // dokunuş: yalnız ses + küçük tepki (eskiden zıplıyordu; çocuk sürüklemek isterken oyuncak kendi kendine uçuyordu)
             Audio.Note(_note, 0.6f); Haptic.Tick(); Fx.Pop(transform, 1.15f, 0.2f);
         }
-        public void OnBeginDrag(PointerEventData e) { _held = true; _rt.SetAsLastSibling(); _lastPos = _rt.anchoredPosition; }
+        public void OnBeginDrag(PointerEventData e) { Wake(); WakeAbove(_rt.anchoredPosition); _held = true; _rt.SetAsLastSibling(); _lastPos = _rt.anchoredPosition; }
         public void OnDrag(PointerEventData e)
         {
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_room, e.position, null, out var l)) return;
@@ -1695,7 +1729,7 @@ namespace MinikFabrika.Game
             _v = Vector2.Lerp(_v, (l - _lastPos) / dt, 0.5f);
             _lastPos = l; _rt.anchoredPosition = l;
         }
-        public void OnEndDrag(PointerEventData e) { _held = false; _v = Vector2.ClampMagnitude(_v, 3200f); ThrownAt = Time.unscaledTime; WallUsed = _v.magnitude <= 500f; Released?.Invoke(this); }
+        public void OnEndDrag(PointerEventData e) { Wake(); _held = false; _v = Vector2.ClampMagnitude(_v, 3200f); ThrownAt = Time.unscaledTime; WallUsed = _v.magnitude <= 500f; Released?.Invoke(this); }
     }
 
     /// <summary>
