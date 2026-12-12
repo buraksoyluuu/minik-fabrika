@@ -590,7 +590,7 @@ namespace MinikFabrika.Core.Tests
             Assert.True(Season.Open(p, 10) && !Season.Open(p, 11), "2. sezon için 1. kat bitmeli");
             Assert.True(!Season.ClosedToday(p, now), "başta açık");
             for (int d = 8; d <= 10; d++) Season.OnDayDone(p, d, now);
-            Assert.True(Season.ClosedToday(p, now) && p.ShopSeasons == 1, "3 günden sonra kapalı; 10. gün sezonu bitirir");
+            Assert.True(!Season.ClosedToday(p, now) && p.ShopSeasons == 1, "günlük sınır yok; 10. gün sezonu bitirir");
             Assert.True(!Season.ClosedToday(p, now.AddDays(1)), "ertesi gün yeniden açık");
         }
 

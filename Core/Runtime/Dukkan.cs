@@ -24,7 +24,8 @@ namespace MinikFabrika.Core
         public static bool Open(Profile p, int day) { int f = NeedFloor(Of(day)); return f == 0 || p.FloorDone(f); }
         private static string Today(DateTime now) => now.ToString("yyyy-MM-dd");
         public static int DoneToday(Profile p, DateTime now) => p.ShopDaysDate == Today(now) ? p.ShopDaysToday : 0;
-        public static bool ClosedToday(Profile p, DateTime now) => DoneToday(p, now) >= DailyMax;
+        /// <summary>Günlük sınır kaldırıldı (ürün kararı): dükkân hep açık; sayaç yalnız analitik için tutulur.</summary>
+        public static bool ClosedToday(Profile p, DateTime now) => false;
         /// <summary>Gün bitti: günlük sayaç; sezon finali ise sezon sayısı artar. Dönen: sezon bitti mi.</summary>
         public static bool OnDayDone(Profile p, int day, DateTime now)
         {
