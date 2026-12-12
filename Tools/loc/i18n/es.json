@@ -667,5 +667,9 @@
  "atl2.sp.teker": "¡Una rueda!",
  "atl2.sp.kanat": "¡Un ala!",
  "atl2.sp.bayrak": "¡Una bandera!",
- "atl2.sp.kuyruk": "¡Una cola!"
+ "atl2.sp.kuyruk": "¡Una cola!",
+ "atl2.order": "Pedido: un juguete {color} con {part}",
+ "atl2.order_say": "¡Un cliente quiere un juguete especial! Píntalo del color de la imagen y pon esa pieza.",
+ "atl2.order_new": "¡Pedido especial! Este cliente quiere un juguete hecho para él en el taller.",
+ "atl2.order_done": "¡Pedido entregado! Tu cliente está muy contento."
 }

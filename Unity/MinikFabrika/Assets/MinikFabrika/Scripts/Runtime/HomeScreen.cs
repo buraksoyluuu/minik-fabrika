@@ -68,7 +68,7 @@ namespace MinikFabrika.Game
             {
                 for (int i = 0; i < walkers.Count; i++)
                 {
-                    var d = DesignView.Build(street, walkers[i], 40 * k, "Walker");
+                    var d = DesignView.Build(street, walkers[i], 40 * k, "Walker", true);
                     foreach (var g in d.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
                     d.anchorMin = d.anchorMax = new Vector2(0, 0.5f);
                     var w = d.gameObject.AddComponent<Walker>();
@@ -84,6 +84,15 @@ namespace MinikFabrika.Game
             Building(root, "oyun", x0 + 16 * k + 2 * (cw + gap), cy, cw, ch, Theme.Hex("FFD6E0"), Loc.T("shop.playroom"), () => App.Nav.Show(new PlayroomScreen()));
             Building(root, "vitrin", x0 + 16 * k + 3 * (cw + gap), cy, cw, ch, Theme.Hex("E9E1FF"), Loc.T("town.vitrin"), () => App.Nav.Show(new VitrinScreen()));
             foreach (var b in Kasaba.Buildings) BuildBadge(b);
+            // dükkândan tasarım siparişi bekliyor: atölye kartında müşterinin yüzü
+            var ord = Tasarim.Order(p);
+            if (ord != null)
+            {
+                var oc = _cards["atolye"].card;
+                var face = Ui.Image(oc.transform, Art.Get($"musteri/{ord.Value.cust}_mutlu"), 40 * k, 40 * k, "Order"); face.raycastTarget = false;
+                ((RectTransform)face.transform).Place(-8 * k, -12 * k, 40 * k, 40 * k);
+                Fx.Breathe(face.transform, 0.1f, 0.9f);
+            }
             // ilk kez bir bina büyümeye hazır: Vida bir kez söyler (çekice dokun)
             var ready = Kasaba.Buildings.FirstOrDefault(b => Kasaba.StateOf(p, b) == Kasaba.State.Ready);
             if (ready != null && p.SeenIntros.Add("town.first_ready"))

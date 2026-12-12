@@ -956,7 +956,22 @@ namespace MinikFabrika.Game
             // sezon yolu: 10 günlük şerit; final gününde kupa
             SeasonRow(card, day, seasonDone);
             // atölye tasarımının hayranı: kendi oyuncağı dükkânda da ilgi görür (+5)
-            if (P.Designs.Count > 0 && day % 2 == 0)
+            // tasarım siparişi: bazı günlerin sonunda bir müşteri atölyeden özel oyuncak ister (bekleyen tek sipariş)
+            bool newOrder = Tasarim.MaybeNewOrder(P, day, Dukkan.Customer(day + 1, 1), new System.Random(day * 31 + 7));
+            var dOrder = Tasarim.Order(P);
+            if (newOrder) { App.Save(); Analytics.Track("design_order_new", ("day", day)); }
+            if (dOrder != null && newOrder)
+            {
+                Ui.Label(card, Loc.T("atl2.order_new"), 36, Theme.Teal, TextAnchor.MiddleCenter, true);
+                var orw = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter);
+                Ui.Icon(orw, Art.Get($"musteri/{dOrder.Value.cust}_mutlu"), 120);
+                var cdot = Ui.Box(orw, "Color", DesignView.Tint(dOrder.Value.color), 0, 0, Art.Round); Ui.InkLine(cdot, 4); Ui.Size(cdot.gameObject, 64, 64);
+                var pic = Ui.Icon(orw, Art.Get(Tasarim.ArtOf(dOrder.Value.part)), 100, Tasarim.Paintable(dOrder.Value.part) ? DesignView.Tint(dOrder.Value.color) : (Color?)null);
+                Fx.Breathe(pic.transform, 0.06f, 1f);
+                var ogo = Ui.Button(orw, Loc.T("town.go_atelier"), () => { Audio.Duck(false); App.Nav.Close(card); FactoryScreen.StartWorkshop(App); }, Theme.Yellow, Theme.Ink, 330, 100, 34, Art.Icon("badge_workshop"));
+                Fx.To(card, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(Loc.T("atl2.order_new")); }, 3.2f, "ordersay");
+            }
+            else if (P.Designs.Count > 0 && day % 2 == 0)
             {
                 var fd = P.Designs[(day / 2) % P.Designs.Count];
                 P.Coins += 5; App.Save();
@@ -965,7 +980,7 @@ namespace MinikFabrika.Game
                 Ui.Label(fr, Loc.F("atl2.fan", ("name", Loc.T("atl2.n." + fd.Name))), 36, Theme.Teal, TextAnchor.MiddleLeft, true);
             }
             if (seasonDone) { Audio.Play("rare"); Speech.Say(Loc.F("season.done", ("n", Season.Of(day)))); }
-            if (tomorrow != null && !seasonDone)
+            if (tomorrow != null && !seasonDone && !newOrder)   // sipariş günü kart kısa kalsın
             {
                 Ui.Label(card, Loc.T("shop.tomorrow"), 40, Theme.InkSoft, TextAnchor.MiddleCenter);
                 var trow = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
@@ -978,7 +993,7 @@ namespace MinikFabrika.Game
                 foreach (var sp in icons) { var ic = Ui.Icon(trow, sp, 230); Fx.Shimmer(ic); Fx.Breathe(ic.transform, 0.05f, 1.2f); }
                 Ui.Label(card, Loc.T("shop.new." + tomorrow), 50, Theme.Ink, TextAnchor.MiddleCenter, true);
             }
-            else if (!seasonDone)
+            else if (!seasonDone && !newOrder)
             {
                 var trow = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
                 var next = Art.Get($"musteri/{Dukkan.Customer(day + 1, 0)}_mutlu");

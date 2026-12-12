@@ -107,6 +107,7 @@ namespace MinikFabrika.Game
                             for (int di = 0; di < int.Parse(v); di++) { var dz = Tasarim.Surprise(p, rnd); dz.Day = "2026-12-01"; p.Designs.Add(dz); }
                             p.DesignsMade = p.Designs.Count; break;
                         }
+                    case "order": p.DesignOrder = v.Replace('/', '|'); break;
                     case "favs": for (int fi = 0; fi < p.Designs.Count; fi++) p.Designs[fi].Fav = fi < int.Parse(v); break;
                     case "super": foreach (var t in v.Split(',')) p.PlaySuper.Add(t); break;
                     case "wsstage": p.WorkshopStage = int.Parse(v); break;

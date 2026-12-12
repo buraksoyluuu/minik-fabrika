@@ -112,6 +112,35 @@ namespace MinikFabrika.Core
             return (coins, first, idea);
         }
 
+        // ---------------- dükkândan tasarım siparişi ----------------
+        public const int OrderCoins = 30;
+        public static readonly string[] OrderParts = { "kanat", "teker", "sapka_parti", "anten", "yildiz", "kalp", "pervane", "bayrak", "gozluk", "kulak", "kuyruk" };
+        public static (string cust, string color, string part)? Order(Profile p)
+        {
+            var a = (p.DesignOrder ?? "").Split('|');
+            if (a.Length != 3 || a[0] == "") return null;
+            return (a[0], a[1], a[2]);
+        }
+        /// <summary>Dükkân günü bitince (2. günden sonra, tek günlerde) bekleyen sipariş yoksa yeni sipariş gelir. İstenen parça açık olmalı.</summary>
+        public static bool MaybeNewOrder(Profile p, int day, string customer, Random r)
+        {
+            if (Order(p) != null || day < 2 || day % 2 == 0) return false;
+            var parts = OrderParts.Where(k => PartOpen(p, k)).ToArray();
+            if (parts.Length == 0) return false;
+            p.DesignOrder = customer + "|" + Colors[r.Next(6)] + "|" + parts[r.Next(parts.Length)];
+            return true;
+        }
+        public static bool OrderMatches(Design d, (string cust, string color, string part) o) =>
+            d.Color == o.color && d.Parts.Any(x => x.K == o.part);
+        /// <summary>Tasarım siparişe uyuyorsa teslim: jeton ödülü, sipariş kapanır.</summary>
+        public static bool Deliver(Profile p, Design d)
+        {
+            var o = Order(p);
+            if (o == null || !OrderMatches(d, o.Value)) return false;
+            p.DesignOrder = ""; p.OrdersDone++; p.Coins += OrderCoins;
+            return true;
+        }
+
         /// <summary>Sürpriz tasarım (ilham): açık gövde/parçalardan rastgele, yerleri güzel duran noktalara.</summary>
         public static Design Surprise(Profile p, Random r)
         {

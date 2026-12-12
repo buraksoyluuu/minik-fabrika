@@ -658,6 +658,24 @@ namespace MinikFabrika.Core.Tests
             Assert.True(back.Town["dukkan"] == 2 && back.Town["oyun"] == 2 && back.Designs.Count(d => d.Fav) == 4 && back.DesignsMade == p.DesignsMade, "kasaba ve vitrin kaydı geri okunur");
         }
 
+        [Test("ORDER-01")]
+        public static void TasarimSiparisi_GelirTeslimEdilir()
+        {
+            var p = new Profile(); var r = new Random(5);
+            Assert.True(!Tasarim.MaybeNewOrder(p, 1, "ayi", r) && !Tasarim.MaybeNewOrder(p, 2, "ayi", r), "ilk gün ve çift günde sipariş yok");
+            Assert.True(Tasarim.MaybeNewOrder(p, 3, "ayi", r) && Tasarim.Order(p) != null, "3. gün sipariş gelir");
+            var o = Tasarim.Order(p).Value;
+            Assert.True(Tasarim.PartOpen(p, o.part), "istenen parça açık");
+            Assert.True(!Tasarim.MaybeNewOrder(p, 5, "kedi", r), "bekleyen varken yenisi gelmez");
+            var wrong = new Design { Color = o.color == "red" ? "blue" : "red" }; wrong.Parts.Add(new DesignPart { K = o.part });
+            Assert.True(!Tasarim.Deliver(p, wrong), "renk yanlışsa teslim yok");
+            var ok = new Design { Color = o.color }; ok.Parts.Add(new DesignPart { K = o.part }); int c = p.Coins;
+            Assert.True(Tasarim.Deliver(p, ok) && p.Coins == c + Tasarim.OrderCoins && Tasarim.Order(p) == null && p.OrdersDone == 1, "teslim: +30, sipariş kapanır");
+            p.DesignOrder = "ayi|green|kanat";
+            var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(p.ToJson())) as Dictionary<string, object>);
+            Assert.True(back.DesignOrder == "ayi|green|kanat" && back.OrdersDone == 1, "sipariş kaydı geri okunur");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

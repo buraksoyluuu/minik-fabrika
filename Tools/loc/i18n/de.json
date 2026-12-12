@@ -672,5 +672,9 @@
  "atl2.sp.teker": "Ein Rad!",
  "atl2.sp.kanat": "Ein Flügel!",
  "atl2.sp.bayrak": "Eine Fahne!",
- "atl2.sp.kuyruk": "Ein Schwanz!"
+ "atl2.sp.kuyruk": "Ein Schwanz!",
+ "atl2.order": "Bestellung: ein {color} Spielzeug mit {part}",
+ "atl2.order_say": "Ein Kunde möchte ein besonderes Spielzeug! Mal es in der Farbe vom Bild an und setz das Teil dran.",
+ "atl2.order_new": "Sonderbestellung! Dieser Kunde möchte ein eigenes Spielzeug aus der Werkstatt.",
+ "atl2.order_done": "Bestellung geliefert! Dein Kunde freut sich sehr."
 }

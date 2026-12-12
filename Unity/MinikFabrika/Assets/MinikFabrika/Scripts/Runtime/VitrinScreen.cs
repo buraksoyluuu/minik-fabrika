@@ -119,7 +119,7 @@ namespace MinikFabrika.Game
             float size = Mathf.Min(88f, rowH - 30) * k;
             var hit = Ui.Rect(slot, "Hit"); hit.Place((slotW * k - size) / 2, (rowH - 22) * k - size, size, size);
             var bg = hit.gameObject.AddComponent<Image>(); bg.color = new Color(1, 1, 1, 0);   // dokunma alanı
-            var v = DesignView.Build(hit, d, size, "Design");
+            var v = DesignView.Build(hit, d, size, "Design", true);
             foreach (var g in v.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             Fx.Breathe(v, 0.03f, 1.4f + (d.Name % 5) * 0.1f);
             hit.gameObject.AddComponent<Button>().onClick.AddListener(() => Dance(v, d));
@@ -155,6 +155,16 @@ namespace MinikFabrika.Game
             Haptic.Light();
             int baseNote = d.Name % 4;
             for (int i = 0; i < 4; i++) { int n = baseNote + i; Fx.To(v, 0.01f, Ease.Linear, _ => { }, () => Audio.Note(n, 0.6f), i * 0.16f, "note" + i); }
+            PartLife.BoostAll(v, 1.4f);
+            // her parçanın kendi sesi
+            var kinds = d.Parts.Select(x => x.K).Distinct().ToList(); int si = 0;
+            foreach (var kk in kinds)
+            {
+                string snd = kk == "pervane" ? "tick_belt" : kk == "kanat" ? "piece_rotate" : kk == "anten" ? "hint_blink" : kk == "teker" ? "run_start" : kk == "kuyruk" ? "piece_pick" : kk == "yildiz" ? "star_1" : null;
+                if (snd == null) continue;
+                float at = 0.1f + si++ * 0.22f;
+                Fx.To(v, 0.01f, Ease.Linear, _ => { }, () => Audio.Play(snd, 0.6f), at, "psnd" + si);
+            }
             Fx.To(v, 1.1f, Ease.Linear, t =>
             {
                 if (v == null) return;
