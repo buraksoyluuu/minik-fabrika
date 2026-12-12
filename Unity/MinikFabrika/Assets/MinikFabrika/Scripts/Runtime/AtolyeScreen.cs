@@ -1,0 +1,495 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using MinikFabrika.Core;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace MinikFabrika.Game
+{
+    /// <summary>Tasarımı çizen yardımcı: gövde (renk tonuyla) + parçalar. Tezgâh, raf, sonuç ve oyun odası aynı çizimi kullanır.</summary>
+    public static class DesignView
+    {
+        public static Color Tint(string c) => c switch
+        {
+            "red" => Theme.Hex("FF5A4E"), "orange" => Theme.Hex("FF9838"), "yellow" => Theme.Hex("FFC531"), "green" => Theme.Hex("3DBE6A"),
+            "blue" => Theme.Hex("2F7BF6"), "purple" => Theme.Hex("9B5DE5"), _ => Color.white,
+        };
+        public static Sprite BodyArt(string body) => Art.Get("atolye/body_" + body);
+        public static float PartSize(float size, DesignPart p) => size * 0.42f * p.S;
+
+        /// <summary>Kare bir kök içinde tam tasarım.</summary>
+        public static RectTransform Build(Transform parent, Design d, float size, string name = "Design")
+        {
+            var root = Ui.Rect(parent, name);
+            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f); root.pivot = new Vector2(0.5f, 0.5f); root.sizeDelta = new Vector2(size, size);
+            foreach (var p in d.Parts.Where(Behind)) AddPart(root, p, size);
+            var body = Ui.Image(root, BodyArt(d.Body), size, size, "Body"); body.preserveAspect = true; body.color = Tint(d.Color); body.raycastTarget = false;
+            var brt = (RectTransform)body.transform; brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f); brt.anchoredPosition = Vector2.zero;
+            foreach (var p in d.Parts.Where(x => !Behind(x))) AddPart(root, p, size);
+            return root;
+        }
+        /// <summary>Mevcut bir görselin (oyun odasındaki oyuncak) üstüne parçaları ekler.</summary>
+        public static void Decorate(Transform toy, Design d, float size)
+        {
+            foreach (var p in d.Parts) AddPart(toy, p, size);
+        }
+        public static bool Behind(DesignPart p) => p.K == "kanat" || p.K == "teker";
+        public static Image AddPart(Transform root, DesignPart p, float size)
+        {
+            float s = PartSize(size, p);
+            var img = Ui.Image(root, Art.Get(Tasarim.ArtOf(p.K)), s, s, "Part_" + p.K); img.preserveAspect = true; img.raycastTarget = false;
+            if (p.C != null && Tasarim.Paintable(p.K)) img.color = Tint(p.C);
+            var rt = (RectTransform)img.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(p.X * size * 0.5f, p.Y * size * 0.5f);
+            if (p.K == "kanat" && p.X > 0) rt.localScale = new Vector3(-1, 1, 1);   // sağdaki kanat aynalanır
+            return img;
+        }
+    }
+
+    /// <summary>Tezgâhtaki parça: sürükle = taşı, dışarı at = sil, dokun = boyalıysa boya / değilse büyüt-küçült.</summary>
+    public sealed class BenchPart : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        public AtolyeScreen Owner; public int Index; private bool _dragged;
+        public void OnPointerClick(PointerEventData e) { if (!_dragged) Owner.TapPart(Index); _dragged = false; }
+        public void OnBeginDrag(PointerEventData e) { _dragged = true; Owner.BeginPartDrag(Index); }
+        public void OnDrag(PointerEventData e) => Owner.DragPart(Index, e.position, e.pressEventCamera);
+        public void OnEndDrag(PointerEventData e) => Owner.EndPartDrag(Index);
+    }
+
+    /// <summary>
+    /// Serbest Atölye: "Kendi oyuncağını tasarla". Hata yok, süre yok. Gövde seç → parça tak (sürükle/taşı) → boya → Üret!
+    /// Makine animasyonu, isim seçimi (yazı yok), raf; tasarım oyun odasında fırlatılabilir oyuncak olur.
+    /// </summary>
+    public sealed class AtolyeScreen : UiScreen
+    {
+        private float k, x0, Hd, _benchSize;
+        private RectTransform _root, _bench, _design, _partsRow, _colorsRow, _bodyRow, _tabsRow, _fx;
+        private Text _coins, _ideaText;
+        private Image _benchRing;
+        private Design _d = new Design { Body = "top", Color = "yellow" };
+        private readonly Stack<Design> _undo = new Stack<Design>();
+        private string _paint, _tab = "face";
+        private readonly List<RectTransform> _partViews = new List<RectTransform>();
+        private bool _busy;
+        private static readonly Dictionary<string, string[]> Tabs = new Dictionary<string, string[]>
+        {
+            ["face"] = new[] { "goz", "agiz", "burun", "yildiz", "kalp" },
+            ["hat"] = new[] { "sapka_parti", "anten", "pervane", "sapka_tac", "sapka_fiyonk", "sapka_sihir", "sapka_cicek", "sapka_kep" },
+            ["move"] = new[] { "teker", "kanat", "bayrak" },
+        };
+        private Profile P => App.Profile;
+
+        public override void Build(RectTransform root)
+        {
+            k = App.K; x0 = App.PadX; Hd = App.Height / k; _root = root;
+            Audio.Track("music_planlama_loop");
+            Ui.Panel(root, "Bg", Theme.Hex("FFF1DC"));
+            // ahşap tezgâh zemini
+            var wood = Ui.Box(root, "Wood", Theme.Hex("E9C99A")); ((RectTransform)wood.transform).Place(0, (Hd - 300) * k, App.Width, 300 * k);
+            var woodLine = Ui.Box(root, "WoodLine", Theme.Wood); ((RectTransform)woodLine.transform).Place(0, (Hd - 302) * k, App.Width, 6 * k);
+
+            // üst bar
+            var top = Ui.HStack(root, 10 * k, 0, TextAnchor.MiddleLeft); top.Place(x0 + 12 * k, 10 * k, 366 * k, 48 * k);
+            Ui.IconButton(top, Art.Icon("home"), Loc.T("common.back"), () => App.Nav.Show(new HomeScreen()), 46 * k);
+            var title = Ui.Label(top, Loc.T("atl2.title"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(title.gameObject, -1, -1, 1);
+            _coins = Ui.Pill(top, Art.Icon("coin"), Fmt.N(P.Coins), 92 * k, 42 * k);
+            Ui.IconButton(top, Art.Get("dukkan/sandik"), Loc.T("atl2.shelf"), OpenShelf, 46 * k);
+
+            // Vida'nın fikri
+            var idea = Ui.Box(root, "Idea", Theme.A(Color.white, 0.9f), 0, 0, Art.Pill); Ui.InkLine(idea, 3);
+            ((RectTransform)idea.transform).Place(x0 + 12 * k, 64 * k, 366 * k, 50 * k);
+            var irow = Ui.HStack(idea.transform, 8 * k, 0, TextAnchor.MiddleLeft); irow.Stretch(14 * k, 4 * k, 14 * k, 4 * k);
+            Ui.Icon(irow, Art.Vida("mutlu"), 40 * k);
+            _ideaText = Ui.Label(irow, "", (int)(15 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(_ideaText.gameObject, -1, -1, 1);
+            idea.gameObject.AddComponent<Button>().onClick.AddListener(() => Speech.Say(_ideaText.text));
+
+            // tezgâh: tasarım burada; boş alana dokununca boya seçiliyse gövde boyanır
+            float benchTop = 122, benchBottom = Hd - 312;
+            _benchSize = Mathf.Min(330, benchBottom - benchTop) * k;
+            _bench = Ui.Rect(root, "Bench"); _bench.anchorMin = _bench.anchorMax = new Vector2(0, 1); _bench.pivot = new Vector2(0.5f, 0.5f);
+            _bench.sizeDelta = new Vector2(_benchSize, _benchSize);
+            _bench.anchoredPosition = new Vector2(App.Width * 0.5f, -((benchTop + benchBottom) * 0.5f) * k);
+            var plate = Ui.Image(_bench, Art.Icon("glow"), _benchSize * 1.25f, _benchSize * 1.25f, "Plate"); plate.color = Theme.A(Color.white, 0.8f); plate.raycastTarget = false;
+            _benchRing = Ui.Image(_bench, Art.Ring, _benchSize * 1.08f, _benchSize * 1.08f, "Ring"); _benchRing.color = Theme.A(Theme.Wood, 0.35f); _benchRing.raycastTarget = false;
+            _fx = Ui.Rect(root, "Fx"); _fx.Stretch();
+
+            // alt paneller
+            _bodyRow = Ui.HStack(root, 10 * k, 0, TextAnchor.MiddleCenter); _bodyRow.Place(x0 + 12 * k, (Hd - 292) * k, 366 * k, 58 * k);
+            _tabsRow = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleCenter); _tabsRow.Place(x0 + 12 * k, (Hd - 228) * k, 366 * k, 34 * k);
+            _partsRow = Ui.HStack(root, 4 * k, 0, TextAnchor.MiddleCenter); _partsRow.Place(x0 + 6 * k, (Hd - 190) * k, 378 * k, 60 * k);
+            _colorsRow = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleCenter); _colorsRow.Place(x0 + 12 * k, (Hd - 124) * k, 366 * k, 48 * k);
+            var bottom = Ui.HStack(root, 10 * k, 0, TextAnchor.MiddleCenter); bottom.Place(x0 + 12 * k, (Hd - 68) * k, 366 * k, 58 * k);
+            Ui.IconButton(bottom, Art.Icon("undo"), Loc.T("common.undo"), Undo, 54 * k);
+            Ui.IconButton(bottom, Art.Icon("trash"), Loc.T("atl2.clear"), () => { if (_d.Parts.Count == 0) return; Snap(); _d.Parts.Clear(); Audio.Play("clear_board"); Redraw(); }, 54 * k);
+            Ui.IconButton(bottom, Art.Icon("gift"), Loc.T("atl2.surprise"), Surprise, 54 * k);
+            var make = Ui.Button(bottom, Loc.T("atl2.make"), Make, Theme.Teal, Color.white, -1, 58 * k, (int)(24 * k), Art.Icon("play"));
+            make.GetComponentInChildren<Text>().color = Color.white; Ui.Size(make.gameObject, -1, 58 * k, 1);
+            Fx.Breathe(make.transform, 0.03f, 1.2f);
+
+            // son tasarım taslağı (yarıda kalmışsa) ya da başlangıç
+            if (P.SeenIntros.Contains("atl2.draft") && _draft != null) _d = _draft.Clone();
+            RefreshAll();
+            Analytics.Track("atelier_open", ("designs", P.Designs.Count));
+            bool firstVisit = !P.SeenIntros.Contains("atl2.welcome");
+            if (firstVisit) { P.SeenIntros.Add("atl2.welcome"); App.Save(); }
+            Fx.To(_bench, 0.5f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(Loc.T(firstVisit ? "atl2.welcome" : "atl2.tip_start")); }, 0, "hello");
+        }
+        private static Design _draft;   // oturum içinde atölyeden çıkıp dönünce tasarım kaybolmasın
+        public override void OnClose() { _draft = _d.Clone(); P.SeenIntros.Add("atl2.draft"); }
+
+        private void Snap() { _undo.Push(_d.Clone()); if (_undo.Count > 30) { var arr = _undo.ToArray().Take(30).Reverse().ToArray(); _undo.Clear(); foreach (var a in arr) _undo.Push(a); } }
+        private void Undo()
+        {
+            if (_undo.Count == 0) { Audio.Play("ui_locked", 0.5f); return; }
+            _d = _undo.Pop(); Audio.Play("undo"); RefreshAll();
+        }
+
+        private void RefreshAll() { RefreshIdea(); RefreshBodies(); RefreshTabs(); RefreshParts(); RefreshColors(); Redraw(); _coins.text = Fmt.N(P.Coins); }
+
+        private void RefreshIdea()
+        {
+            var idea = Tasarim.Idea(P, DateTime.Now);
+            bool done = P.SeenIntros.Contains("atl2.idea:" + DateTime.Now.ToString("yyyy-MM-dd"));
+            _ideaText.text = done ? Loc.T("atl2.idea_done")
+                : Loc.F("atl2.idea", ("color", Loc.T("color." + idea.color)), ("body", Loc.T("atl2.body." + idea.body)), ("part", Loc.T("atl2.p." + idea.part)));
+        }
+
+        private void Clear(RectTransform r) { foreach (Transform c in r) UnityEngine.Object.Destroy(c.gameObject); }
+
+        private void RefreshBodies()
+        {
+            Clear(_bodyRow);
+            foreach (var b in Tasarim.Bodies)
+            {
+                bool open = Tasarim.BodyOpen(P, b), sel = _d.Body == b;
+                var bg = Ui.Box(_bodyRow, "Body_" + b, sel ? Theme.Yellow : Theme.A(Color.white, 0.85f), 0, 0, Art.Round); Ui.InkLine(bg, sel ? 4 : 2);
+                Ui.Size(bg.gameObject, 76 * k, 56 * k);
+                var ic = Ui.Image(bg.transform, DesignView.BodyArt(b), 44 * k, 44 * k); ic.preserveAspect = true; ic.raycastTarget = false;
+                ic.color = open ? DesignView.Tint(sel ? _d.Color : "none") : Theme.A(Color.white, 0.35f);
+                if (!open) { var l = Ui.Image(bg.transform, Art.Icon("lock"), 22 * k, 22 * k); ((RectTransform)l.transform).anchoredPosition = new Vector2(24 * k, 16 * k); l.raycastTarget = false; }
+                string bb = b;
+                bg.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+                {
+                    if (!Tasarim.BodyOpen(P, bb)) { Audio.Play("ui_locked"); var msg = Loc.T(bb == "govde" ? "atl2.lock_govde" : "atl2.lock_vagon"); App.Nav.Toast(msg); Speech.Say(msg); return; }
+                    if (_d.Body == bb) return;
+                    Snap(); _d.Body = bb; Audio.Play("piece_place"); Haptic.Light(); RefreshBodies(); Redraw(); Fx.Pop(_design, 1.15f, 0.3f);
+                });
+            }
+        }
+
+        private void RefreshTabs()
+        {
+            Clear(_tabsRow);
+            foreach (var t in new[] { "face", "hat", "move" })
+            {
+                bool sel = _tab == t; string tt = t;
+                var b = Ui.Button(_tabsRow, Loc.T("atl2.tab." + t), () => { _tab = tt; Audio.Click(); RefreshTabs(); RefreshParts(); },
+                    sel ? Theme.Ink : Theme.A(Color.white, 0.85f), sel ? Color.white : Theme.Ink, 112 * k, 32 * k, (int)(15 * k));
+                if (sel) b.GetComponentInChildren<Text>().color = Color.white;
+            }
+        }
+
+        private void RefreshParts()
+        {
+            Clear(_partsRow);
+            foreach (var key in Tabs[_tab])
+            {
+                bool open = Tasarim.PartOpen(P, key); string kk = key;
+                var bg = Ui.Box(_partsRow, "Pick_" + key, Theme.A(Color.white, 0.92f), 0, 0, Art.Round); Ui.InkLine(bg, 2);
+                Ui.Size(bg.gameObject, 40 * k, 56 * k);
+                var ic = Ui.Image(bg.transform, Art.Get(Tasarim.ArtOf(key)), 36 * k, 36 * k); ic.preserveAspect = true; ic.raycastTarget = false;
+                ((RectTransform)ic.transform).anchoredPosition = new Vector2(0, open ? 0 : 6 * k);
+                if (Tasarim.Paintable(key)) ic.color = DesignView.Tint("yellow");
+                if (!open)
+                {
+                    ic.color = Theme.A(ic.color, 0.45f);
+                    var c = Ui.Label(bg.transform, Tasarim.CostOf(key).ToString(), (int)(12 * k), Theme.YellowDark, TextAnchor.LowerCenter, true);
+                    var crt = (RectTransform)c.transform; crt.Stretch(0, 0, 0, 2 * k);
+                }
+                bg.gameObject.AddComponent<Button>().onClick.AddListener(() => PickPart(kk));
+            }
+        }
+
+        private void RefreshColors()
+        {
+            Clear(_colorsRow);
+            foreach (var c in Tasarim.Colors)
+            {
+                bool sel = _paint == c; string cc = c;
+                var dot = Ui.Box(_colorsRow, "Paint_" + c, DesignView.Tint(c), 0, 0, Art.Round); Ui.InkLine(dot, sel ? 5 : 3);
+                Ui.Size(dot.gameObject, sel ? 48 * k : 40 * k, sel ? 48 * k : 40 * k);
+                if (sel) { var br = Ui.Image(dot.transform, Art.Icon("palette"), 24 * k, 24 * k); br.raycastTarget = false; Fx.Breathe(dot.transform, 0.06f, 0.8f); }
+                dot.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+                {
+                    _paint = _paint == cc ? null : cc;
+                    Audio.Play(_paint == null ? "ui_back" : "painter", 0.6f); Haptic.Tick();
+                    if (_paint != null && !_paintSaid) { _paintSaid = true; Speech.Say(Loc.T("atl2.tip_paint")); App.Nav.Toast(Loc.T("atl2.tip_paint"), 2.4f); }
+                    RefreshColors();
+                });
+            }
+        }
+        private bool _paintSaid;
+
+        private void PickPart(string key)
+        {
+            if (!Tasarim.PartOpen(P, key))
+            {
+                int cost = Tasarim.CostOf(key);
+                if (P.Coins < cost) { Audio.Play("ui_locked"); var m = Loc.F("atl2.need_coins", ("n", cost - P.Coins)); App.Nav.Toast(m); Speech.Say(m); return; }
+                var card = App.Nav.Modal(true);
+                Ui.Icon(card, Art.Get(Tasarim.ArtOf(key)), 160);
+                Ui.Label(card, Loc.F("atl2.buy_q", ("n", cost)), 44, Theme.Ink, TextAnchor.MiddleCenter, true);
+                var ok = Ui.Button(card, Loc.F("atl2.buy", ("n", cost)), () =>
+                {
+                    App.Nav.Close(card);
+                    if (Tasarim.Buy(P, key)) { App.Save(); Audio.Play("purchase_ok"); Analytics.Track("atelier_buy", ("part", key)); RefreshParts(); _coins.text = Fmt.N(P.Coins); AddPart(key); }
+                }, Theme.Yellow, Theme.Ink, -1, 130, 48, Art.Icon("coin"));
+                Ui.Button(card, Loc.T("atl2.no"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
+                return;
+            }
+            AddPart(key);
+        }
+
+        private void AddPart(string key)
+        {
+            if (_d.Parts.Count >= Tasarim.MaxParts) { Audio.Play("ui_locked"); App.Nav.Toast(Loc.T("atl2.full")); return; }
+            Snap();
+            // akıllı ilk yer: gözler ortada üstte, ağız altta, şapka/anten tepede, teker/kanat yanlarda (ikinci kez basınca karşı taraf)
+            int same = _d.Parts.Count(x => x.K == key);
+            var p = new DesignPart { K = key };
+            switch (key)
+            {
+                case "goz": p.X = 0; p.Y = 0.18f; p.S = 0.9f; break;
+                case "agiz": p.X = 0; p.Y = -0.3f; p.S = 0.6f; break;
+                case "burun": p.X = 0; p.Y = -0.05f; p.S = 0.4f; break;
+                case "teker": p.X = same % 2 == 0 ? -0.5f : 0.5f; p.Y = -0.85f; p.S = 0.75f; break;
+                case "kanat": p.X = same % 2 == 0 ? -0.85f : 0.85f; p.Y = 0.1f; break;
+                case "bayrak": p.X = 0.6f; p.Y = 0.75f; p.S = 0.8f; break;
+                default:
+                    if (key.StartsWith("sapka") || key == "anten" || key == "pervane") { p.X = 0; p.Y = 0.85f; }
+                    else { p.X = (same % 3 - 1) * 0.5f; p.Y = 0.55f; p.S = 0.5f; }
+                    break;
+            }
+            if (Tasarim.Paintable(key)) p.C = _paint ?? "yellow";
+            _d.Parts.Add(p);
+            Audio.Play("piece_place"); Audio.Note(_d.Parts.Count, 0.5f); Haptic.Light();
+            Redraw();
+            if (_partViews.Count > 0) Fx.PopIn(_partViews[_partViews.Count - 1], 0.3f);
+            if (!_moveSaid && _d.Parts.Count == 2) { _moveSaid = true; App.Nav.Toast(Loc.T("atl2.tip_move"), 2.6f); Speech.Say(Loc.T("atl2.tip_move")); }
+        }
+        private bool _moveSaid;
+
+        /// <summary>Tezgâhı tasarıma göre baştan çizer (parçalar sürüklenebilir).</summary>
+        private void Redraw()
+        {
+            if (_design != null) UnityEngine.Object.Destroy(_design.gameObject);
+            _partViews.Clear();
+            float size = _benchSize * 0.62f;
+            _design = Ui.Rect(_bench, "Design"); _design.anchorMin = _design.anchorMax = new Vector2(0.5f, 0.5f); _design.sizeDelta = new Vector2(size, size);
+            var parts = _d.Parts.Select((p, i) => (p, i)).ToList();
+            foreach (var (p, i) in parts.Where(x => DesignView.Behind(x.p))) _partViews.Add(MakeBenchPart(p, i, size));
+            var body = Ui.Image(_design, DesignView.BodyArt(_d.Body), size, size, "Body"); body.preserveAspect = true; body.color = DesignView.Tint(_d.Color);
+            body.gameObject.AddComponent<Button>().onClick.AddListener(TapBody);
+            foreach (var (p, i) in parts.Where(x => !DesignView.Behind(x.p))) _partViews.Add(MakeBenchPart(p, i, size));
+        }
+        private RectTransform MakeBenchPart(DesignPart p, int i, float size)
+        {
+            var img = DesignView.AddPart(_design, p, size); img.raycastTarget = true;
+            var bp = img.gameObject.AddComponent<BenchPart>(); bp.Owner = this; bp.Index = i;
+            return (RectTransform)img.transform;
+        }
+        private RectTransform ViewOf(int i) => _partViews.FirstOrDefault(v => v != null && v.GetComponent<BenchPart>().Index == i);
+
+        private void TapBody()
+        {
+            if (_paint == null) { Fx.Pop(_design, 1.06f, 0.2f); Audio.Note(UnityEngine.Random.Range(0, 8), 0.4f); if (!_paintHint) { _paintHint = true; App.Nav.Toast(Loc.T("atl2.tip_bucket")); } return; }
+            if (_d.Color == _paint) return;
+            Snap(); _d.Color = _paint; Audio.Play("painter"); Haptic.Light();
+            RefreshBodies(); Redraw(); Fx.Sparkles(_fx, LocalToFx(_bench.position), 10, DesignView.Tint(_paint), 120 * k);
+        }
+        private bool _paintHint;
+
+        public void TapPart(int i)
+        {
+            if (i < 0 || i >= _d.Parts.Count) return;
+            var p = _d.Parts[i];
+            if (_paint != null && Tasarim.Paintable(p.K))
+            {
+                if (p.C == _paint) return;
+                Snap(); p.C = _paint; Audio.Play("painter"); Haptic.Light(); Redraw(); return;
+            }
+            // büyüt → daha büyük → küçük → normal
+            Snap();
+            p.S = p.S < 0.95f ? 1f : p.S < 1.25f ? 1.35f : p.S < 1.6f ? 1.7f : 0.6f;
+            Audio.Note(p.S > 1.5f ? 7 : p.S > 1.2f ? 5 : 2, 0.55f); Haptic.Tick();
+            Redraw(); var v = ViewOf(i); if (v != null) Fx.Pop(v, 1.15f, 0.2f);
+        }
+
+        private Vector2 _dragStartPos;
+        public void BeginPartDrag(int i) { Snap(); Audio.Play("piece_pick", 0.6f); var v = ViewOf(i); if (v != null) { v.SetAsLastSibling(); v.localScale = new Vector3(v.localScale.x * 1.12f, 1.12f, 1); } }
+        public void DragPart(int i, Vector2 screen, Camera cam)
+        {
+            var v = ViewOf(i); if (v == null || i >= _d.Parts.Count) return;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_design, screen, cam, out var lp)) return;
+            v.anchoredPosition = lp;
+            float half = _design.sizeDelta.x * 0.5f;
+            bool outside = lp.magnitude > half * 1.75f;
+            _benchRing.color = outside ? Theme.A(Theme.Red, 0.6f) : Theme.A(Theme.Wood, 0.35f);
+        }
+        public void EndPartDrag(int i)
+        {
+            var v = ViewOf(i); if (v == null || i >= _d.Parts.Count) return;
+            float half = _design.sizeDelta.x * 0.5f;
+            var lp = v.anchoredPosition;
+            _benchRing.color = Theme.A(Theme.Wood, 0.35f);
+            if (lp.magnitude > half * 1.75f)
+            {
+                // tezgâhtan dışarı atıldı: silinir (puf)
+                Fx.Sparkles(_fx, LocalToFx(v.position), 6, Theme.Slate, 60 * k);
+                _d.Parts.RemoveAt(i); Audio.Play("piece_return"); Haptic.Tick(); Redraw(); return;
+            }
+            var p = _d.Parts[i];
+            p.X = Mathf.Clamp(lp.x / half, -1.3f, 1.3f); p.Y = Mathf.Clamp(lp.y / half, -1.3f, 1.3f);
+            Audio.Play("piece_place", 0.6f); Redraw();
+        }
+        private Vector2 LocalToFx(Vector3 world)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_fx, RectTransformUtility.WorldToScreenPoint(null, world), null, out var lp);
+            return lp;
+        }
+
+        private void Surprise()
+        {
+            Snap();
+            _d = Tasarim.Surprise(P, new System.Random(Environment.TickCount));
+            Audio.Play("rare", 0.7f); Haptic.Medium(); RefreshAll(); Fx.Pop(_design, 1.2f, 0.35f);
+            Speech.Say(Loc.T("atl2.surprise_say"));
+            Analytics.Track("atelier_surprise");
+        }
+
+        // ---------------- Üret: makine animasyonu → isim → raf ----------------
+        private void Make()
+        {
+            if (_busy) return;
+            if (_d.Parts.Count == 0) { Audio.Play("ui_locked"); Speech.Say(Loc.T("atl2.need_part")); App.Nav.Toast(Loc.T("atl2.need_part")); Fx.Pop(_partsRow, 1.08f, 0.3f); return; }
+            _busy = true; _paint = null; RefreshColors();
+            Analytics.Track("atelier_make", ("parts", _d.Parts.Count), ("body", _d.Body));
+            var ov = Ui.Panel(App.Nav.Overlay, "Make", Theme.A(Theme.Ink, 0.82f));
+            var machine = Ui.Image(ov, Art.Get("machines/joiner"), 220 * k, 220 * k, "Machine"); machine.preserveAspect = true;
+            var mrt = (RectTransform)machine.transform; mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.5f); mrt.anchoredPosition = new Vector2(0, 40 * k);
+            var flyer = DesignView.Build(ov, _d, 180 * k, "Flyer"); flyer.anchoredPosition = new Vector2(0, -260 * k);
+            Audio.Play("run_start"); Speech.Say(Loc.T("atl2.making"));
+            var lay = (RectTransform)ov;
+            // 1) makineye gir
+            Fx.To(flyer, 0.7f, Ease.OutCubic, t => { if (flyer != null) { flyer.anchoredPosition = Vector2.Lerp(new Vector2(0, -260 * k), new Vector2(0, 40 * k), t); flyer.localScale = Vector3.one * Mathf.Lerp(1f, 0.25f, t); } }, () =>
+            {
+                if (flyer != null) flyer.gameObject.SetActive(false);
+                Audio.Play("joiner"); Haptic.Medium();
+                // 2) makine çalışır: sallanır, kıvılcım
+                Fx.To(mrt, 1.3f, Ease.Linear, t =>
+                {
+                    if (mrt == null) return;
+                    mrt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 60f) * 6f * (1 - t));
+                    mrt.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(t * 40f));
+                }, () =>
+                {
+                    if (mrt == null) return;
+                    Fx.Sparkles(lay, new Vector2(0, 40 * k), 18, Theme.Yellow, 160 * k);
+                    Fx.Confetti(lay, new Vector2(0, 40 * k), 50, 1.2f);
+                    Audio.Play("success"); Haptic.Success();
+                    machine.gameObject.SetActive(false);
+                    ShowResult(ov);
+                }, 0, "shake");
+            }, 0, "enter");
+        }
+
+        private void ShowResult(RectTransform ov)
+        {
+            var big = DesignView.Build(ov, _d, 230 * k, "Result"); big.anchoredPosition = new Vector2(0, 120 * k);
+            Fx.PopIn(big, 0.45f);
+            Fx.To(big, 3f, Ease.Linear, t => { if (big != null) big.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 6.28f * 1.5f) * 5f); }, null, 0, "dance");
+            var q = Ui.Label(ov, Loc.T("atl2.name_q"), (int)(26 * k), Color.white, TextAnchor.MiddleCenter, true);
+            ((RectTransform)q.transform).Place(x0 + 20 * k, (Hd * 0.5f + 20) * k, 350 * k, 40 * k);
+            Speech.Say(Loc.T("atl2.name_q"));
+            var row = Ui.HStack(ov, 10 * k, 0, TextAnchor.MiddleCenter);
+            row.anchorMin = row.anchorMax = new Vector2(0.5f, 1); row.pivot = new Vector2(0.5f, 1); row.sizeDelta = new Vector2(360 * k, 64 * k);
+            row.anchoredPosition = new Vector2(0, -(Hd * 0.5f + 70) * k);
+            var rnd = new System.Random(Environment.TickCount);
+            var names = Enumerable.Range(0, Tasarim.NameCount).OrderBy(_ => rnd.Next()).Take(3).ToList();
+            foreach (var n in names)
+            {
+                int nn = n;
+                var b = Ui.Button(row, Loc.T("atl2.n." + n), () => { Audio.Click(); Finish(ov, nn); }, Theme.Yellow, Theme.Ink, 110 * k, 60 * k, (int)(22 * k));
+                Fx.PopIn(b.transform, 0.3f, 0.15f * names.IndexOf(n));
+            }
+        }
+
+        private void Finish(RectTransform ov, int name)
+        {
+            foreach (Transform c in ov) if (c.name != "Result") UnityEngine.Object.Destroy(c.gameObject);
+            _d.Name = name;
+            var (coins, first, idea) = Tasarim.Save(P, _d, DateTime.Now);
+            App.Save(); _coins.text = Fmt.N(P.Coins);
+            Audio.Play("toy_to_shelf"); Haptic.Success();
+            string nm = Loc.T("atl2.n." + name);
+            var say = Loc.F("atl2.made", ("name", nm));
+            Speech.Say(say);
+            Analytics.Track("atelier_saved", ("idea", idea ? 1 : 0), ("count", P.Designs.Count));
+            var col = Ui.VStack(ov, 12 * k, 0, TextAnchor.UpperCenter);
+            col.anchorMin = col.anchorMax = new Vector2(0.5f, 1); col.pivot = new Vector2(0.5f, 1); col.sizeDelta = new Vector2(350 * k, 300 * k);
+            col.anchoredPosition = new Vector2(0, -(Hd * 0.5f + 10) * k);
+            Ui.Label(col, nm, (int)(34 * k), Theme.Yellow, TextAnchor.MiddleCenter, true);
+            Ui.Label(col, say, (int)(17 * k), Color.white, TextAnchor.MiddleCenter, true);
+            if (coins > 0)
+            {
+                var cr = Ui.HStack(col, 8 * k, 0, TextAnchor.MiddleCenter);
+                Ui.Icon(cr, Art.Icon("coin"), 30 * k);
+                Ui.Label(cr, "+" + coins + (idea ? "  " + Loc.T("atl2.idea_reward") : ""), (int)(18 * k), Theme.Yellow, TextAnchor.MiddleLeft, true);
+                Audio.Play("coins");
+            }
+            var play = Ui.Button(col, Loc.T("atl2.go_play"), () => { _busy = false; App.Nav.Show(new PlayroomScreen()); UnityEngine.Object.Destroy(ov.gameObject); }, Theme.Teal, Color.white, 330 * k, 56 * k, (int)(20 * k), Art.Get("dukkan/oyun_odasi"));
+            play.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(play.transform, 0.04f, 1.1f);
+            Ui.Button(col, Loc.T("atl2.new"), () =>
+            {
+                UnityEngine.Object.Destroy(ov.gameObject); _busy = false;
+                Snap(); _d = new Design { Body = _d.Body, Color = Tasarim.Colors[UnityEngine.Random.Range(0, 6)] }; RefreshAll();
+            }, Theme.Panel, Theme.Ink, 330 * k, 50 * k, (int)(18 * k), Art.Icon("palette"));
+        }
+
+        // ---------------- Rafım ----------------
+        private void OpenShelf()
+        {
+            Audio.Play("ui_open");
+            var card = App.Nav.Modal(true);
+            Ui.Label(card, Loc.F("atl2.shelf_title", ("n", P.Designs.Count)), 50, Theme.Ink, TextAnchor.MiddleCenter, true);
+            if (P.Designs.Count == 0) { Ui.Label(card, Loc.T("atl2.shelf_empty"), 40, Theme.InkSoft, TextAnchor.MiddleCenter, true); Speech.Say(Loc.T("atl2.shelf_empty")); }
+            var grid = Ui.VStack(card, 12, 0, TextAnchor.UpperCenter);
+            for (int r = 0; r < Mathf.Min(4, (P.Designs.Count + 2) / 3); r++)
+            {
+                var row = Ui.HStack(grid, 16, 0, TextAnchor.MiddleCenter);
+                for (int c = 0; c < 3; c++)
+                {
+                    int i = r * 3 + c; if (i >= P.Designs.Count) break;
+                    var d = P.Designs[i];
+                    var cell = Ui.Box(row, "D" + i, Color.white, 0, 0, Art.Round); Ui.InkLine(cell, 2); Ui.Size(cell.gameObject, 250, 290);
+                    var v = DesignView.Build(cell.transform, d, 190, "V"); v.anchoredPosition = new Vector2(0, 30);
+                    var lab = Ui.Label(cell.transform, Loc.T("atl2.n." + d.Name), 34, Theme.Ink, TextAnchor.LowerCenter, true);
+                    ((RectTransform)lab.transform).Stretch(0, 0, 0, 14);
+                    int ii = i;
+                    cell.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+                    {
+                        // raftaki tasarım tezgâha gelir: üstünde değişiklik yapıp yeni bir oyuncak üretilebilir
+                        App.Nav.Close(card); Snap(); _d = P.Designs[ii].Clone(); Audio.Play("piece_pick"); RefreshAll(); Fx.Pop(_design, 1.2f, 0.3f);
+                        Speech.Say(Loc.F("atl2.edit_say", ("name", Loc.T("atl2.n." + P.Designs[ii].Name))));
+                    });
+                }
+            }
+            if (P.Designs.Count > 12) Ui.Label(card, Loc.F("atl2.shelf_more", ("n", P.Designs.Count - 12)), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
+        }
+
+        public override bool OnBack() { App.Nav.Show(new HomeScreen()); return true; }
+    }
+}

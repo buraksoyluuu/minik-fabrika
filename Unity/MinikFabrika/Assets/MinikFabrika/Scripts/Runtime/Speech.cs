@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
@@ -133,6 +134,10 @@ namespace MinikFabrika.Game
             MFAudioSetup();
 #endif
         }
+
+        private static readonly HashSet<string> _once = new HashSet<string>();
+        /// <summary>Bu oturumda bir kez: ekran her açıldığında aynı uzun cümle tekrar okunmasın (yazı ekranda kalır).</summary>
+        public static void SayOnce(string text) { if (string.IsNullOrEmpty(text) || !_once.Add(text)) return; Say(text); }
 
         public static void Say(string text)
         {

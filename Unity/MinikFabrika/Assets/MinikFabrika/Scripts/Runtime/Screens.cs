@@ -363,7 +363,7 @@ namespace MinikFabrika.Game
             var bub = Ui.Bubble(root, bubbleText, 236 * k);
             bub.fontSize = (int)(16 * k);
             ((RectTransform)bub.transform.parent).Place(x0 + 132 * k, 748 * k, 236 * k, 64 * k, 0, 0);   // alt kenarı sabit: uzun cümle yukarı doğru büyür
-            Speech.Say(bubbleText);
+            Speech.SayOnce(bubbleText);   // fabrikaya her dönüşte aynı cümle baştan okunmasın
 
             // Alt: Süsle düğmesi + kat dekoru ilerlemesi
             var deco = Ui.Box(root, "Decor", Theme.Panel);
@@ -460,7 +460,7 @@ namespace MinikFabrika.Game
         {
             var p = app.Profile;
             if (BreakRules.Due(p)) { BreakRules.StartRest(p, app.Config, App.Now); app.Save(); app.Nav.Show(new BreakScreen()); return; }
-            app.Nav.Show(PlanScreen.Workshop());
+            app.Nav.Show(new AtolyeScreen());   // serbest atölye: kendi oyuncağını tasarla
         }
 
         public static void StartSurprise(App app, int afterLevel)

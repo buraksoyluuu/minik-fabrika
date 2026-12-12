@@ -606,6 +606,28 @@ namespace MinikFabrika.Core.Tests
             Assert.True(Rules.MissingCell(lv, placed) == new Pos(2, 1), "gerçek eksik kare bulunur");
         }
 
+        [Test("ATL2-01")]
+        public static void Atolye_Tasarim_KaydetOdulFikirKalicilik()
+        {
+            var p = new Profile(); var now = new DateTime(2026, 12, 12, 15, 0, 0);
+            Assert.True(Tasarim.BodyOpen(p, "top") && !Tasarim.BodyOpen(p, "govde"), "araba gövdesi fabrikada açılır");
+            Assert.True(Tasarim.PartOpen(p, "goz") && !Tasarim.PartOpen(p, "kanat"), "kanat jetonla açılır");
+            Assert.True(!Tasarim.Buy(p, "kanat"), "jeton yoksa alınmaz");
+            p.Coins = 25; Assert.True(Tasarim.Buy(p, "kanat") && p.Coins == 5 && Tasarim.PartOpen(p, "kanat"), "alınır ve kalıcı açılır");
+            var idea = Tasarim.Idea(p, now);
+            var d = new Design { Body = idea.body, Color = idea.color, Name = 3 };
+            d.Parts.Add(new DesignPart { K = idea.part, X = 0.2f, Y = -0.4f, S = 1.3f, C = "blue" });
+            int before = p.Coins;
+            var res = Tasarim.Save(p, d, now);
+            Assert.True(res.first && res.idea && p.Coins == before + 30, "ilk tasarım +10, fikir +20");
+            var res2 = Tasarim.Save(p, d, now);
+            Assert.True(!res2.first && !res2.idea && res2.coins == 0, "aynı gün ikinci kez ödül yok");
+            var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(p.ToJson())) as Dictionary<string, object>);
+            Assert.True(back.Designs.Count == 2 && back.Designs[0].Parts[0].K == idea.part && Math.Abs(back.Designs[0].Parts[0].Y + 0.4f) < 0.01f && back.Designs[0].Parts[0].C == "blue", "kayıt geri okunur");
+            var sp = Tasarim.Surprise(p, new Random(4));
+            Assert.True(sp.Parts.Count >= 2 && sp.Parts.All(x => Tasarim.PartOpen(p, x.K)), "sürpriz yalnız açık parçalardan");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

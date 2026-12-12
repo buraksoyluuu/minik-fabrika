@@ -26,7 +26,8 @@ namespace MinikFabrika.Core
         public static readonly string[] Colors = { "red", "blue", "yellow", "green" };
         public static readonly string[] Machines = { CellType.Cutter, CellType.Painter, CellType.Joiner };
 
-        public static bool IsOpen(Profile p) => p.P(Profile.LevelId(UnlockAfterLevel)).Stars > 0;
+        /// <summary>Atölye artık serbest tasarım alanı: baştan açık.</summary>
+        public static bool IsOpen(Profile p) => true;
 
         /// <summary>Makine atölyede kullanılabilir mi: tanıtıldığı bölüm bitirildiyse.</summary>
         public static bool MachineOpen(Profile p, string kind)

@@ -955,6 +955,15 @@ namespace MinikFabrika.Game
             var ct = Ui.Label(crow, Loc.T("shop.day_bonus") + "  +" + bonus, 46, Theme.Ink, TextAnchor.MiddleLeft, true);
             // sezon yolu: 10 günlük şerit; final gününde kupa
             SeasonRow(card, day, seasonDone);
+            // atölye tasarımının hayranı: kendi oyuncağı dükkânda da ilgi görür (+5)
+            if (P.Designs.Count > 0 && day % 2 == 0)
+            {
+                var fd = P.Designs[(day / 2) % P.Designs.Count];
+                P.Coins += 5; App.Save();
+                var fr = Ui.HStack(card, 10, 0, TextAnchor.MiddleCenter);
+                var fv = DesignView.Build(fr, fd, 90, "Fan"); Ui.Size(fv.gameObject, 90, 90);
+                Ui.Label(fr, Loc.F("atl2.fan", ("name", Loc.T("atl2.n." + fd.Name))), 36, Theme.Teal, TextAnchor.MiddleLeft, true);
+            }
             if (seasonDone) { Audio.Play("rare"); Speech.Say(Loc.F("season.done", ("n", Season.Of(day)))); }
             if (tomorrow != null && !seasonDone)
             {
@@ -1073,7 +1082,7 @@ namespace MinikFabrika.Game
 
             ToyBody.All.Clear();
             var toys = p.ShopToys.OrderBy(x => x).ToList();
-            if (toys.Count == 0)
+            if (toys.Count == 0 && p.Designs.Count == 0)
             {
                 // her temada okunur: yarı saydam beyaz kart üstünde koyu yazı (orman/uzay arka planında kayboluyordu)
                 var tb0 = Ui.Box(root, "EmptyCard", Theme.A(Color.white, 0.88f), 0, 0, Art.Pill); Ui.InkLine(tb0, 3);
@@ -1088,7 +1097,7 @@ namespace MinikFabrika.Game
             _vida = (RectTransform)_vidaImg.transform; _vida.anchorMin = _vida.anchorMax = new Vector2(0, 1); _vida.pivot = new Vector2(0.5f, 0.5f);
             _vida.anchoredPosition = new Vector2(App.Width - 82 * k, -(floorY - 70 * k));
             float tsize = (toys.Count > 14 ? 90 : 112) * k;
-            _toyTotal = Mathf.Min(toys.Count, 30) + Catalog.SuperToys.Count(t => p.PlaySuper.Contains(t.Item1));
+            _toyTotal = Mathf.Min(toys.Count, 30) + Catalog.SuperToys.Count(t => p.PlaySuper.Contains(t.Item1)) + Mathf.Min(p.Designs.Count, 8);
             for (int i = 0; i < toys.Count && i < 30; i++)
             {
                 var (shape, color) = Atolye.Split(Dukkan.Base(toys[i]));
@@ -1096,6 +1105,16 @@ namespace MinikFabrika.Game
             }
             int si = 0;
             foreach (var (sid, _) in Catalog.SuperToys) if (p.PlaySuper.Contains(sid)) AddToy(Art.Get("dukkan/super_" + sid), "super_" + sid, sid == "gokkusagi" ? "top" : "blok", 124 * k, 40 + si++, true, true);
+            // atölyede tasarlanan oyuncaklar: çocuğun kendi yaptığı oyuncaklarla oynar (en yeni 8)
+            int di = 0;
+            foreach (var d in p.Designs.Take(8))
+            {
+                float ds = tsize * 1.05f;
+                var dtb = AddToy(DesignView.BodyArt(d.Body), "design_" + di, d.Body == "top" ? "top" : "blok", ds, 60 + di, false, false);
+                var timg = dtb.GetComponent<Image>(); if (timg != null) timg.color = DesignView.Tint(d.Color);
+                DesignView.Decorate(dtb.transform, d, ds);
+                di++;
+            }
 
             // sepet oyuncakların ÖNÜNDE: içine düşen oyuncak sepetin içinde kaybolur
             // sepetteki oyuncak yığını: sepetin ARKASINDA, ağızdan başları görünür (sepet doldukça yükselir)

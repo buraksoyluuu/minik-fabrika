@@ -270,7 +270,7 @@ namespace MinikFabrika.Game
             RefreshAll();
             if (_ws && _mission != null) Guide(Guided ? "atl.guided" : "atl.m." + _mission.Id, true);
             else if (_ws) Guide(_placed.Count == 0 ? "atl.hint" : "plan.hint_rotate", true);
-            else if (IsSurprise) Guide("sur.vida", true);
+            else if (IsSurprise) { Guide("sur.vida", false); Speech.SayOnce(Loc.T("sur.vida")); }
             else
             {
                 Guide(Loc.S.Has("tut.l" + _n) ? "tut.l" + _n : Mode == PlayMode.Apprentice ? null : "plan.hint_rotate", true);
@@ -981,9 +981,9 @@ namespace MinikFabrika.Game
             var rt = src != null ? _board.CellRt(src.P) : null;
             if (rt == null) return _helperRt.position;
             // kaynağın hemen yanında (tahtanın içinde, kartın altına düşmez)
-            var right = rt.TransformVector(new Vector3(_board.TileW * 0.55f, 0, 0));
-            var up = rt.TransformVector(new Vector3(0, _board.TileW * 0.15f, 0));
-            return rt.position + (src.X <= 0 ? right : right * -1f) + up;
+            // kaynak kutunun üstünde durur: çizilecek yol karelerini kapatmaz
+            var up = rt.TransformVector(new Vector3(0, _board.TileW * 0.18f, 0));
+            return rt.position + up;
         }
         private void Helper(string mode)
         {

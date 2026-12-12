@@ -89,6 +89,8 @@ namespace MinikFabrika.Core
         public string GiftWeek = ""; public int GiftsOpened;
         /// <summary>Dükkân sezonu: tamamlanan sezon sayısı; bugün bitirilen dükkân günü (günlük sınır).</summary>
         public int ShopSeasons, ShopDaysToday; public string ShopDaysDate = "";
+        /// <summary>Atölyede tasarlanan oyuncaklar (en yeni başta) ve yapılan "Vida'nın fikri" sayısı.</summary>
+        public List<Design> Designs = new List<Design>(); public int IdeasDone;
         public string InstallId = Guid.NewGuid().ToString();
 
         public PlayMode Mode => Ages.Mode(Age);
@@ -287,7 +289,7 @@ namespace MinikFabrika.Core
                 ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["floor"] = Floor, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
                 ["crate"] = Crate.ToDictionary(k => k.Key, k => (object)k.Value), ["starGates"] = StarGates.OrderBy(x => x).Cast<object>().ToList(),
-                ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["shopSeasons"] = ShopSeasons, ["shopDaysToday"] = ShopDaysToday, ["shopDaysDate"] = ShopDaysDate, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(), ["playSuper"] = PlaySuper.OrderBy(x => x).Cast<object>().ToList(), ["playRounds"] = PlayRounds,
+                ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["shopSeasons"] = ShopSeasons, ["shopDaysToday"] = ShopDaysToday, ["shopDaysDate"] = ShopDaysDate, ["designs"] = Designs.Select(d => (object)d.ToJson()).ToList(), ["ideas"] = IdeasDone, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(), ["playSuper"] = PlaySuper.OrderBy(x => x).Cast<object>().ToList(), ["playRounds"] = PlayRounds,
                 ["daily"] = new Dictionary<string, object> { ["day"] = DayKey, ["wish"] = Wish, ["o"] = DOrders, ["b"] = DBaskets, ["w"] = DWish, ["c"] = DClaimed, ["g"] = GoldToday,
                     ["calDay"] = CalDay, ["calLast"] = CalLast, ["week"] = WeekStat, ["wo"] = WOrders, ["ws"] = WShop, ["wb"] = WBaskets, ["wd"] = WDays },
             };
@@ -330,6 +332,9 @@ namespace MinikFabrika.Core
             foreach (var t in Set("playThemes")) p.PlayThemes.Add(t);
             foreach (var t in Set("playSuper")) p.PlaySuper.Add(t);
             p.PlayRounds = I(j.TryGetValue("playRounds", out var prn) ? prn : 0);
+            if (j.TryGetValue("designs", out var dso) && dso is List<object> dsl)
+                foreach (var o in dsl) if (o is Dictionary<string, object> dsd) p.Designs.Add(Design.FromJson(dsd));
+            p.IdeasDone = I(j.TryGetValue("ideas", out var ido) ? ido : 0);
             if (j.TryGetValue("daily", out var dyo) && dyo is Dictionary<string, object> dy)
             {
                 string Sx(string k) => dy.TryGetValue(k, out var v) ? v as string ?? "" : "";

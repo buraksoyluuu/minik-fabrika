@@ -1,0 +1,127 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+namespace MinikFabrika.Core
+{
+    /// <summary>Atölyede takılan bir parça: konum gövde biriminde (-1..1), boyut çarpanı, boya (null = boyanmamış).</summary>
+    public sealed class DesignPart
+    {
+        public string K; public float X, Y, S = 1f; public string C;
+        public DesignPart Clone() => new DesignPart { K = K, X = X, Y = Y, S = S, C = C };
+        public Dictionary<string, object> ToJson() => new Dictionary<string, object>
+        { ["k"] = K, ["x"] = (int)Math.Round(X * 100), ["y"] = (int)Math.Round(Y * 100), ["s"] = (int)Math.Round(S * 100), ["c"] = C ?? "" };
+        public static DesignPart FromJson(Dictionary<string, object> j)
+        {
+            int I(string k, int d) => j.TryGetValue(k, out var v) && v != null ? Convert.ToInt32(v, CultureInfo.InvariantCulture) : d;
+            var c = j.TryGetValue("c", out var cv) ? cv as string : null;
+            return new DesignPart { K = j.TryGetValue("k", out var kv) ? kv as string ?? "" : "", X = I("x", 0) / 100f, Y = I("y", 0) / 100f, S = I("s", 100) / 100f, C = string.IsNullOrEmpty(c) ? null : c };
+        }
+    }
+
+    /// <summary>Çocuğun kendi tasarladığı oyuncak: gövde + renk + parçalar + seçtiği isim.</summary>
+    public sealed class Design
+    {
+        public string Body = "top", Color = "red", Day = ""; public int Name;
+        public List<DesignPart> Parts = new List<DesignPart>();
+        public Design Clone() => new Design { Body = Body, Color = Color, Day = Day, Name = Name, Parts = Parts.Select(p => p.Clone()).ToList() };
+        public Dictionary<string, object> ToJson() => new Dictionary<string, object>
+        { ["b"] = Body, ["c"] = Color, ["d"] = Day, ["n"] = Name, ["p"] = Parts.Select(p => (object)p.ToJson()).ToList() };
+        public static Design FromJson(Dictionary<string, object> j)
+        {
+            var d = new Design
+            {
+                Body = j.TryGetValue("b", out var b) ? b as string ?? "top" : "top",
+                Color = j.TryGetValue("c", out var c) ? c as string ?? "red" : "red",
+                Day = j.TryGetValue("d", out var dd) ? dd as string ?? "" : "",
+                Name = j.TryGetValue("n", out var n) && n != null ? Convert.ToInt32(n, CultureInfo.InvariantCulture) : 0,
+            };
+            if (j.TryGetValue("p", out var ps) && ps is List<object> pl)
+                foreach (var o in pl) if (o is Dictionary<string, object> pd) d.Parts.Add(DesignPart.FromJson(pd));
+            return d;
+        }
+    }
+
+    /// <summary>
+    /// Serbest Atölye kuralları: hata yok, süre yok. Gövdeler fabrikada ilerledikçe, parçalar jetonla açılır (gerçek para yok).
+    /// Günün ilk tasarımı ve "Vida'nın fikri" küçük jeton ödülü verir.
+    /// </summary>
+    public static class Tasarim
+    {
+        public const int MaxParts = 12, MaxSaved = 30, FirstOfDayCoins = 10, IdeaCoins = 20, NameCount = 16;
+        public static readonly string[] Bodies = { "top", "blok", "govde", "vagon" };
+        public static readonly string[] Colors = { "red", "orange", "yellow", "green", "blue", "purple", "none" };
+        /// <summary>Parçalar: anahtar, sanat yolu, boyanabilir mi, açma bedeli (0 = baştan açık).</summary>
+        public static readonly (string key, string art, bool paint, int cost)[] Parts =
+        {
+            ("goz", "atolye/goz", false, 0), ("agiz", "atolye/agiz", false, 0), ("teker", "parts/teker", false, 0),
+            ("yildiz", "atolye/yildiz", true, 0), ("kalp", "atolye/kalp", true, 0), ("burun", "atolye/burun", true, 0),
+            ("sapka_parti", "dukkan/sapka_parti", false, 0), ("anten", "atolye/anten", true, 15),
+            ("kanat", "atolye/kanat", true, 20), ("pervane", "atolye/pervane", true, 20), ("bayrak", "atolye/bayrak", true, 15),
+            ("sapka_tac", "dukkan/sapka_tac", false, 30), ("sapka_fiyonk", "dukkan/sapka_fiyonk", false, 20),
+            ("sapka_sihir", "dukkan/sapka_sihir", false, 30), ("sapka_cicek", "dukkan/sapka_cicek", false, 25), ("sapka_kep", "dukkan/sapka_kep", false, 20),
+        };
+        public static bool Paintable(string key) => Parts.Any(p => p.key == key && p.paint);
+        public static string ArtOf(string key) => Parts.FirstOrDefault(p => p.key == key).art ?? "atolye/yildiz";
+        public static int CostOf(string key) => Parts.FirstOrDefault(p => p.key == key).cost;
+        public static bool PartOpen(Profile p, string key) => CostOf(key) == 0 || p.SeenIntros.Contains("atl2.part:" + key);
+        /// <summary>Gövdeler fabrikayla açılır: araba gövdesi birleştiriciyle (1. kat 11. bölüm), vagon 3. katta.</summary>
+        public static string BodyUnlockLevel(string body) => body == "govde" ? "k1_011" : body == "vagon" ? "k3_009" : null;
+        public static bool BodyOpen(Profile p, string body)
+        {
+            var lv = BodyUnlockLevel(body);
+            return lv == null || (p.Levels.TryGetValue(lv, out var pr) && pr.Stars > 0);
+        }
+        /// <summary>Parça satın al: yeterli jeton varsa düşer ve kalıcı açılır.</summary>
+        public static bool Buy(Profile p, string key)
+        {
+            int c = CostOf(key);
+            if (PartOpen(p, key) || p.Coins < c) return false;
+            p.Coins -= c; p.SeenIntros.Add("atl2.part:" + key); return true;
+        }
+
+        /// <summary>Vida'nın günlük fikri (tarihten belirlenir): renk + gövde + parça.</summary>
+        public static (string body, string color, string part) Idea(Profile p, DateTime now)
+        {
+            int seed = now.Year * 400 + now.DayOfYear;
+            var bodies = Bodies.Where(b => BodyOpen(p, b) && b != "vagon").ToArray();
+            var parts = new[] { "kanat", "sapka_parti", "anten", "yildiz", "kalp", "pervane", "teker", "goz" };
+            var cols = Colors.Take(6).ToArray();
+            return (bodies[seed % bodies.Length], cols[(seed / 3) % cols.Length], parts[(seed / 7) % parts.Length]);
+        }
+        public static bool Matches(Design d, (string body, string color, string part) idea) =>
+            d.Body == idea.body && d.Color == idea.color && d.Parts.Any(x => x.K == idea.part);
+
+        /// <summary>Tasarım üretildi: rafa eklenir (en yeni başta). Ödüller: günün ilk tasarımı +10, fikir +20 (günde bir).</summary>
+        public static (int coins, bool first, bool idea) Save(Profile p, Design d, DateTime now)
+        {
+            string day = now.ToString("yyyy-MM-dd");
+            d.Day = day;
+            p.Designs.Insert(0, d.Clone());
+            while (p.Designs.Count > MaxSaved) p.Designs.RemoveAt(p.Designs.Count - 1);
+            int coins = 0; bool first = false, idea = false;
+            if (!p.SeenIntros.Contains("atl2.first:" + day)) { p.SeenIntros.Add("atl2.first:" + day); coins += FirstOfDayCoins; first = true; }
+            if (Matches(d, Idea(p, now)) && !p.SeenIntros.Contains("atl2.idea:" + day)) { p.SeenIntros.Add("atl2.idea:" + day); coins += IdeaCoins; idea = true; p.IdeasDone++; }
+            p.Coins += coins;
+            return (coins, first, idea);
+        }
+
+        /// <summary>Sürpriz tasarım (ilham): açık gövde/parçalardan rastgele, yerleri güzel duran noktalara.</summary>
+        public static Design Surprise(Profile p, Random r)
+        {
+            var bodies = Bodies.Where(b => BodyOpen(p, b)).ToArray();
+            var d = new Design { Body = bodies[r.Next(bodies.Length)], Color = Colors[r.Next(6)], Name = r.Next(NameCount) };
+            var open = Parts.Where(x => PartOpen(p, x.key)).Select(x => x.key).ToList();
+            d.Parts.Add(new DesignPart { K = "goz", X = 0, Y = 0.15f, S = 0.9f });
+            if (r.Next(2) == 0) d.Parts.Add(new DesignPart { K = "agiz", X = 0, Y = -0.3f, S = 0.6f });
+            var hats = open.Where(k => k.StartsWith("sapka") || k == "anten" || k == "pervane").ToList();
+            if (hats.Count > 0) d.Parts.Add(new DesignPart { K = hats[r.Next(hats.Count)], X = 0, Y = 0.85f, S = 1f, C = Colors[r.Next(6)] });
+            if (open.Contains("kanat") && r.Next(2) == 0) { d.Parts.Add(new DesignPart { K = "kanat", X = -0.85f, Y = 0.1f, C = Colors[r.Next(6)] }); d.Parts.Add(new DesignPart { K = "kanat", X = 0.85f, Y = 0.1f, C = d.Parts[d.Parts.Count - 1].C }); }
+            else if (d.Body != "vagon") { d.Parts.Add(new DesignPart { K = "teker", X = -0.5f, Y = -0.85f, S = 0.8f }); d.Parts.Add(new DesignPart { K = "teker", X = 0.5f, Y = -0.85f, S = 0.8f }); }
+            var stick = open.Where(k => k == "yildiz" || k == "kalp").ToList();
+            if (stick.Count > 0 && r.Next(2) == 0) d.Parts.Add(new DesignPart { K = stick[r.Next(stick.Count)], X = 0.55f, Y = 0.55f, S = 0.5f, C = Colors[r.Next(6)] });
+            return d;
+        }
+    }
+}

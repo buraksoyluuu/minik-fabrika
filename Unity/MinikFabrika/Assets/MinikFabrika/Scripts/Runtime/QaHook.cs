@@ -148,7 +148,8 @@ namespace MinikFabrika.Game
                 case "updatehard": app.Nav.Show(new UpdateRequiredScreen()); break;
                 case "gate": app.Nav.Show(new HomeScreen()); ParentGateModal.Open(app, () => app.Nav.Show(new ParentScreen())); break;
                 case "playroom": app.Nav.Show(new PlayroomScreen()); break;
-                case "atolye": app.Nav.Show(PlanScreen.Workshop()); break;
+                case "atolye": app.Nav.Show(new AtolyeScreen()); break;
+                case "atolyeold": app.Nav.Show(PlanScreen.Workshop()); break;
                 case "surprise": app.Nav.Show(PlanScreen.Surprise(n, Core.Surprise.Build(app.Level(n)))); break;
                 case "lock": app.Nav.Show(new LockScreen()); break;
                 case "result":
