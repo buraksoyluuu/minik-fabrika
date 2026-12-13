@@ -41,11 +41,11 @@ namespace MinikFabrika.Game
             }
 
             var tip = Ui.Box(root, "Tip", Theme.A(Color.white, 0.9f), 0, 0, Art.Pill); Ui.InkLine(tip, 3);
-            ((RectTransform)tip.transform).Place(x0 + 12 * k, 64 * k, 366 * k, 44 * k);
+            ((RectTransform)tip.transform).Place(x0 + 12 * k, 62 * k, 366 * k, 50 * k);
             var trow = Ui.HStack(tip.transform, 8 * k, 0, TextAnchor.MiddleLeft); trow.Stretch(12 * k, 3 * k, 12 * k, 3 * k);
             Ui.Icon(trow, Art.Vida("mutlu"), 36 * k);
             var tt = Ui.Label(trow, Loc.T("town.vitrin_tip"), (int)(14 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(tt.gameObject, -1, -1, 1);
-            tt.resizeTextForBestFit = true; tt.resizeTextMinSize = (int)(10 * k); tt.resizeTextMaxSize = (int)(14 * k);
+            tt.resizeTextForBestFit = true; tt.resizeTextMinSize = (int)(9 * k); tt.resizeTextMaxSize = (int)(13 * k); tt.verticalOverflow = VerticalWrapMode.Truncate;
             tip.gameObject.AddComponent<Button>().onClick.AddListener(() => Speech.Say(Loc.T("town.vitrin_tip")));
 
             Refresh();
