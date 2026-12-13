@@ -275,43 +275,22 @@ namespace MinikFabrika.Game
             Ui.Label(card, Loc.T("atl2.pack_say"), 36, Theme.InkSoft, TextAnchor.MiddleCenter, true);
             Speech.Say(Loc.T("atl2.pack_say"));
             Audio.Play("rare");
+            bool wished = P.Wishes.Contains("pack:" + id);
+            Button wb = null;
+            wb = Ui.Button(card, Loc.T(wished ? "wish.added" : "wish.add"), () =>
+            {
+                if (!P.Wishes.Add("pack:" + id)) return;
+                App.Save(); Audio.Play("rare"); Haptic.Success();
+                wb.GetComponentInChildren<Text>().text = Loc.T("wish.added"); Speech.Say(Loc.T("wish.added_say"));
+                Analytics.Track("wish_add", ("item", "pack:" + id));
+            }, Theme.Hex("E9E1FF"), Theme.Ink, -1, 120, 44, Art.Icon("star"));
             var show = Ui.Button(card, Loc.T("atl2.pack_parent"), () => { App.Nav.Close(card); ParentGateModal.Open(App, () => PackBuyCard(id)); }, Theme.Yellow, Theme.Ink, -1, 130, 46, Art.Icon("key"));
             Fx.Breathe(show.transform, 0.04f, 1.1f);
             Ui.Button(card, Loc.T("atl2.no"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
         }
 
         /// <summary>Ebeveyn kartı: net fiyat, tek paket ya da "Hepsi + reklamsız", geri yükle.</summary>
-        private void PackBuyCard(string id)
-        {
-            Analytics.Track("pack_parent", ("pack", id));
-            var card = App.Nav.Modal(true);
-            Ui.Label(card, Loc.T("atl2.pack." + id), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
-            Ui.Label(card, Loc.T("pack.desc"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
-            string one = Shop.PriceOf(Shop.PackId(id)), all = Shop.PriceOf(Shop.AllId);
-            if (!Shop.Ready || string.IsNullOrEmpty(one))
-            {
-                Ui.Label(card, Loc.T("iap.unavailable"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
-                Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
-                return;
-            }
-            System.Action<string> buy = pid => Shop.Buy(pid, r =>
-            {
-                string key = r == Shop.Result.Ok ? "ok" : r == Shop.Result.Pending ? "pending" : r == Shop.Result.Unavailable ? null : "fail";
-                App.Nav.Close(card);
-                if (key == null) { App.Nav.Toast(Loc.T("iap.unavailable")); return; }
-                if (r == Shop.Result.Ok) { Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40); Audio.Play("set_complete"); Speech.Say(Loc.T("atl2.pack_new_say")); RefreshBodies(); UsePack(id); _coins.text = Fmt.N(P.Coins); return; }
-                App.Nav.Confirm(Loc.T($"iap.{key}_title"), Loc.T($"iap.{key}_body"), Loc.T("iap.back"), null, null, null);
-            });
-            var b1 = Ui.Button(card, Loc.F("pack.buy", ("price", one)), () => buy(Shop.PackId(id)), Theme.Teal, Color.white, -1, 130, 42);
-            b1.GetComponentInChildren<Text>().color = Color.white;
-            if (!string.IsNullOrEmpty(all) && !(P.Full && P.Packs.Count >= Tasarim.Packs.Length))
-            {
-                Ui.Label(card, Loc.T("pack.all_desc"), 32, Theme.InkSoft, TextAnchor.MiddleCenter, true);
-                Ui.Button(card, Loc.F("pack.all_buy", ("price", all)), () => buy(Shop.AllId), Theme.Yellow, Theme.Ink, -1, 130, 42, Art.Icon("star"));
-            }
-            Ui.Button(card, Loc.T("pack.restore"), () => Shop.Restore(ok => { App.Nav.Close(card); App.Nav.Toast(Loc.T(ok ? "pack.restored" : "pack.restore_none")); if (ok) RefreshBodies(); }), Theme.Neutral, Theme.Ink, -1, 100, 34);
-            Ui.Button(card, Loc.T("atl2.no"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 100, 36);
-        }
+        private void PackBuyCard(string id) => PackOffer.Open(App, id, () => { Speech.Say(Loc.T("atl2.pack_new_say")); RefreshBodies(); UsePack(id); _coins.text = Fmt.N(P.Coins); });
 
         private void RefreshTabs()
         {
@@ -648,8 +627,15 @@ namespace MinikFabrika.Game
                 Ui.Label(cr, "+" + coins + (idea ? "  " + Loc.T("atl2.idea_reward") : ""), (int)(18 * k), Theme.Yellow, TextAnchor.MiddleLeft, true);
                 Audio.Play("coins");
             }
-            var play = Ui.Button(col, Loc.T("atl2.go_play"), () => { _busy = false; App.Nav.Show(new PlayroomScreen()); UnityEngine.Object.Destroy(ov.gameObject); }, Theme.Teal, Color.white, 330 * k, 52 * k, (int)(19 * k), Art.Get("dukkan/oyun_odasi"));
-            play.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(play.transform, 0.04f, 1.1f);
+            // atölye → dükkân: ürettiğini dükkânda sat (müşteri gelir, satın alır), sonra günün siparişleri
+            var sell = Ui.Button(col, Loc.F("atl2.sell", ("n", Sirada.SellCoins)), () =>
+            {
+                _busy = false; UnityEngine.Object.Destroy(ov.gameObject);
+                ShopScreen.SellIndex = 0;   // az önce üretilen (rafın başı)
+                Analytics.Track("atelier_to_shop");
+                App.Nav.Show(new ShopScreen());
+            }, Theme.Teal, Color.white, 330 * k, 52 * k, (int)(19 * k), Art.Get("dukkan/sandik"));
+            sell.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(sell.transform, 0.04f, 1.1f);
             // kalıcılık: yeni tasarımı vitrine koy (favori) → Vitrin
             Ui.Button(col, Loc.T("town.to_vitrin"), () =>
             {
@@ -659,11 +645,14 @@ namespace MinikFabrika.Game
                 Analytics.Track("vitrin_put", ("full", full ? 1 : 0));
                 App.Nav.Show(new VitrinScreen(full));
             }, Theme.Yellow, Theme.Ink, 330 * k, 48 * k, (int)(18 * k), Art.Icon("star"));
-            Ui.Button(col, Loc.T("atl2.new"), () =>
+            var two = Ui.HStack(col, 8 * k, 0, TextAnchor.MiddleCenter);
+            Ui.Button(two, Loc.T("atl2.go_play_short"), () => { _busy = false; App.Nav.Show(new PlayroomScreen()); UnityEngine.Object.Destroy(ov.gameObject); }, Theme.Panel, Theme.Ink, 161 * k, 44 * k, (int)(15 * k), Art.Get("dukkan/oyun_odasi"));
+            Ui.Button(two, Loc.T("atl2.new_short"), () =>
             {
                 UnityEngine.Object.Destroy(ov.gameObject); _busy = false;
-                Snap(); _d = new Design { Body = _d.Body, Color = Tasarim.Colors[UnityEngine.Random.Range(0, 6)] }; RefreshAll();
-            }, Theme.Panel, Theme.Ink, 330 * k, 44 * k, (int)(17 * k), Art.Icon("palette"));
+                // doğal mola: yeni tasarıma geçerken (sınırlı) geçiş reklamı
+                Ads.Interstitial("atelier_new", P.ShopDay, () => { Snap(); _d = new Design { Body = _d.Body, Color = Tasarim.Colors[UnityEngine.Random.Range(0, 6)] }; RefreshAll(); });
+            }, Theme.Panel, Theme.Ink, 161 * k, 44 * k, (int)(15 * k), Art.Icon("palette"));
         }
 
         // ---------------- Rafım ----------------
@@ -736,6 +725,43 @@ namespace MinikFabrika.Game
                 case "yildiz": { float a = 1f + Mathf.Max(0f, Mathf.Sin(t * 2.5f)) * 0.14f; tr.localScale = new Vector3(_s.x * a, _s.y * a, 1); break; }
                 case "kalp": { float b = Mathf.Max(0f, Mathf.Sin(t * 4f)); float a = 1f + b * b * b * b * 0.12f; tr.localScale = new Vector3(_s.x * a, _s.y * a, 1); break; }
             }
+        }
+    }
+
+    /// <summary>Tema paketi satın alma kartı (yalnız ebeveyn kapısından sonra; atölye ve ebeveyn panelinin dilek listesi kullanır).</summary>
+    public static class PackOffer
+    {
+        public static void Open(App App, string id, System.Action onOk)
+        {
+            var P = App.Profile;
+            Analytics.Track("pack_parent", ("pack", id));
+            var card = App.Nav.Modal(true);
+            Ui.Label(card, Loc.T("atl2.pack." + id), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("pack.desc"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            string one = Shop.PriceOf(Shop.PackId(id)), all = Shop.PriceOf(Shop.AllId);
+            if (!Shop.Ready || string.IsNullOrEmpty(one))
+            {
+                Ui.Label(card, Loc.T("iap.unavailable"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
+                return;
+            }
+            System.Action<string> buy = pid => Shop.Buy(pid, r =>
+            {
+                string key = r == Shop.Result.Ok ? "ok" : r == Shop.Result.Pending ? "pending" : r == Shop.Result.Unavailable ? null : "fail";
+                App.Nav.Close(card);
+                if (key == null) { App.Nav.Toast(Loc.T("iap.unavailable")); return; }
+                if (r == Shop.Result.Ok) { Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40); Audio.Play("set_complete"); P.Wishes.Remove("pack:" + id); if (pid == Shop.AllId) P.Wishes.Remove("full"); App.Save(); onOk?.Invoke(); return; }
+                App.Nav.Confirm(Loc.T($"iap.{key}_title"), Loc.T($"iap.{key}_body"), Loc.T("iap.back"), null, null, null);
+            });
+            var b1 = Ui.Button(card, Loc.F("pack.buy", ("price", one)), () => buy(Shop.PackId(id)), Theme.Teal, Color.white, -1, 130, 42);
+            b1.GetComponentInChildren<Text>().color = Color.white;
+            if (!string.IsNullOrEmpty(all) && !(P.Full && P.Packs.Count >= Tasarim.Packs.Length))
+            {
+                Ui.Label(card, Loc.T("pack.all_desc"), 32, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                Ui.Button(card, Loc.F("pack.all_buy", ("price", all)), () => buy(Shop.AllId), Theme.Yellow, Theme.Ink, -1, 130, 42, Art.Icon("star"));
+            }
+            Ui.Button(card, Loc.T("pack.restore"), () => Shop.Restore(ok => { App.Nav.Close(card); App.Nav.Toast(Loc.T(ok ? "pack.restored" : "pack.restore_none")); if (ok) onOk?.Invoke(); }), Theme.Neutral, Theme.Ink, -1, 100, 34);
+            Ui.Button(card, Loc.T("atl2.no"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 100, 36);
         }
     }
 }

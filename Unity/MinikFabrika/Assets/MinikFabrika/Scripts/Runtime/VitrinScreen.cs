@@ -25,7 +25,8 @@ namespace MinikFabrika.Game
             _root = root; k = App.K; x0 = App.PadX; Hd = App.Height / k;
             Audio.Track("music_oyun_loop");
             Ui.Panel(root, "Wall", Theme.Hex("F3ECFF"));
-            var floor = Ui.Box(root, "Floor", Theme.Hex("E8D3B4")); ((RectTransform)floor.transform).Place(0, (Hd - 230) * k, App.Width, 230 * k); floor.raycastTarget = false;
+            var floor = Ui.Box(root, "Floor", Theme.Hex("E8D3B4")); ((RectTransform)floor.transform).Place(0, (Hd - 282) * k, App.Width, 282 * k); floor.raycastTarget = false;
+            GameNav.Build(root, App, "vitrin", (Hd - 68) * k, 56 * k);
 
             var top = Ui.HStack(root, 10 * k, 0, TextAnchor.MiddleLeft); top.Place(x0 + 12 * k, 10 * k, 366 * k, 48 * k);
             Ui.IconButton(top, Art.Icon("home"), Loc.T("common.back"), () => App.Nav.Show(new HomeScreen()), 46 * k);
@@ -65,7 +66,7 @@ namespace MinikFabrika.Game
             // sergi: 3 sıra x 3 kaide; vitrin seviyesi kadar sıra açık
             var favs = P.Designs.Where(d => d.Fav).ToList();
             int open = Kasaba.FavSlots(P);
-            float rowH = Mathf.Min(124f, (Hd - 116 - 250) / 3f), slotW = 116;
+            float rowH = Mathf.Min(120f, (Hd - 116 - 300) / 3f), slotW = 116;
             for (int i = 0; i < 9; i++)
             {
                 int r = i / 3, c = i % 3;
@@ -92,7 +93,7 @@ namespace MinikFabrika.Game
             }
 
             // raf: vitrinde olmayan tasarımlar (dokun → vitrine koy)
-            float shelfY = Hd - 222;
+            float shelfY = Hd - 274;
             var lbl = Ui.Label(_content, Loc.T("town.my_toys"), (int)(17 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             ((RectTransform)lbl.transform).Place(x0 + 20 * k, shelfY * k, 350 * k, 28 * k);
             var rest = P.Designs.Where(d => !d.Fav).Take(12).ToList();

@@ -190,7 +190,38 @@ namespace MinikFabrika.Game
             // sezon kapısı / günlük sınır: yeni güne başlamadan (gün ortasında kesilmez)
             if (_index == 0 && Gate()) return;
             if (_index == 0 && Season.Finale(_day)) { Fx.To(_stage, 0.6f, Ease.Linear, _ => { }, () => { if (!Closed) { App.Nav.Toast(Loc.T("season.finale_day"), 3f); Speech.Say(Loc.T("season.finale_day")); } }, 0, "finale"); }
+            // atölye → dükkân: çocuğun yaptığı oyuncağı bir müşteri satın alır, sonra günlük siparişler sürer
+            if (SellIndex >= 0) { int si = SellIndex; SellIndex = -1; SellModal(si, NextCustomer); return; }
             NextCustomer();
+        }
+
+        /// <summary>Atölyeden "Dükkânda sat" ile gelinince satılacak tasarım (-1 = yok).</summary>
+        public static int SellIndex = -1;
+
+        private void SellModal(int index, Action then)
+        {
+            var p = App.Profile;
+            if (index < 0 || index >= p.Designs.Count || p.Designs[index].Sold) { then(); return; }
+            var d = p.Designs[index];
+            var cust = Dukkan.Customer(_day + 7, 2);
+            var card = App.Nav.Modal(false);
+            var row = Ui.HStack(card, 24, 0, TextAnchor.MiddleCenter);
+            var cf = Ui.Icon(row, Art.Get($"musteri/{cust}_mutlu"), 200); Fx.Breathe(cf.transform, 0.05f, 1f);
+            var stage = Ui.Rect(row, "Toy"); Ui.Size(stage.gameObject, 240, 240);
+            var v = DesignView.Build(stage, d, 220, "V", true); Fx.Breathe(v, 0.05f, 1.2f);
+            Ui.Label(card, Loc.T("sell.ask"), 46, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Speech.Say(Loc.T("sell.ask"));
+            var sb = Ui.Button(card, Loc.F("sell.btn", ("n", Sirada.SellCoins)), () =>
+            {
+                App.Nav.Close(card);
+                if (!Sirada.Sell(p, index)) { then(); return; }
+                App.Save(); if (_coins != null) _coins.text = Fmt.N(p.Coins);
+                Audio.Play("coins"); Haptic.Success(); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 30);
+                App.Nav.Toast(Loc.T("sell.done"), 2.6f); Speech.Say(Loc.T("sell.done"));
+                Analytics.Track("design_sold", ("n", p.Designs.Count(x => x.Sold)));
+                Fx.To(_stage, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) then(); }, 2.6f, "aftersell");
+            }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("coin"));
+            sb.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(sb.transform, 0.04f, 1.1f);
         }
 
         private void Station(string key, float x, float y, float size, Sprite icon, Color bg, Action onTap, Sprite badge)
@@ -1087,11 +1118,7 @@ namespace MinikFabrika.Game
             var floor = Ui.Box(root, "Floor", Theme.Hex(floorCol)); ((RectTransform)floor.transform).Place(0, (Hd - FloorH) * k, App.Width, FloorH * k);
             var line = Ui.Box(root, "Line", lineCol == null ? Theme.Wood : Theme.Hex(lineCol)); ((RectTransform)line.transform).Place(0, (Hd - FloorH - 4) * k, App.Width, 8 * k);
             var rug = Ui.Box(root, "Rug", Theme.A(Color.white, 0.22f), 0, 0, Art.Pill); ((RectTransform)rug.transform).Place(18 * k, (Hd - FloorH + 18) * k, App.Width - 36 * k, 26 * k);
-            for (int si0 = 0; si0 < 7; si0++)
-            {
-                var dot = Ui.Box(root, "RugDot", Theme.A(Color.white, 0.35f), 0, 0, Art.Pill);
-                ((RectTransform)dot.transform).Place(App.Width * (0.07f + si0 * 0.14f), (Hd - FloorH + 56) * k, 34 * k, 10 * k);
-            }
+
             // oyun alanının tavanı: tabela altında ince çizgi
             var ceil = Ui.Box(root, "Ceiling", Theme.A(Theme.Wood, 0.35f)); ((RectTransform)ceil.transform).Place(0, (TopLimit - 4) * k, App.Width, 4 * k);
 
@@ -1186,6 +1213,8 @@ namespace MinikFabrika.Game
             else if (toys.Count > 0 && ShopSaid.Add("playroom")) Speech.Say(Loc.T("play.goal"));
             var today = System.DateTime.Now.ToString("yyyy-MM-dd");
             if (p.PlayCoinsDate != today) { p.PlayCoinsDate = today; p.PlayCoins = 0; }
+            // alt bantta oyunlar arası geçiş (üstteki ev düğmesine uzanmak zor)
+            GameNav.Build(root, App, "oyun", (Hd - FloorH + 30) * k, 58 * k);
         }
 
         /// <summary>İlk giriş gösterisi: el en yakın oyuncağı tutar, kavisle sepete doğru götürür (oyuncak yerinde kalır; sadece el).</summary>
@@ -1383,6 +1412,8 @@ namespace MinikFabrika.Game
             if (_pile != null) _pile.anchoredPosition = _basket.anchoredPosition;
             if (_halo != null) { _halo.sizeDelta = new Vector2(w * 1.9f, w * 1.6f); _halo.anchoredPosition = _basket.anchoredPosition; }
         }
+
+        public override void OnClose() { base.OnClose(); if (_points > App.Profile.PlayBest) { App.Profile.PlayBest = _points; App.Save(); } }   // alt çubukla çıkışta da rekor kaydolur
 
         private void Leave()
         {
@@ -1813,12 +1844,12 @@ namespace MinikFabrika.Game
 
         public static void Interstitial(string placement, int day, Action done)
         {
-            // Çocuk dostu sıklık: 7 yaş altına hiç; büyüklere 3 günde bir (Tam Fabrika'da hiç).
+            // Çocuk dostu sıklık (ürün kararı 1.5): yalnız doğal molalarda (gün sonu, bölüm sonu, tur sonu, yeni tasarım);
+            // ilk 3 gün yok, günde en çok 4 (7 yaş altı 2), arada en az 4 dakika; Tam Fabrika / reklamsızda hiç.
             var kid = App.I.Profile;
-            bool young = kid.KidAge > 0 && kid.KidAge < 7;
-            bool show = !Off && !young && day >= FirstDayWithAds && day % EveryDays == 0 && Provider.Ready && App.Now - _lastShown >= MinGapSec;
+            bool show = !Off && Provider.Ready && AdRewards.InterAllowed(kid, DateTime.Now, App.Now - _lastShown);
             if (!show) { done(); return; }
-            _lastShown = App.Now;
+            _lastShown = App.Now; AdRewards.CountInter(kid, DateTime.Now); App.I.Save();
             Analytics.Track("ad_show", ("placement", placement), ("day", day));
             Pause();
             Provider.Show(() => { Resume(); done(); });

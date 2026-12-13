@@ -536,15 +536,26 @@ namespace MinikFabrika.Game
             var col = Ui.VStack(root, 14 * k, (int)(24 * k), TextAnchor.MiddleCenter); col.Stretch(App.PadX, 50 * k, App.PadX, 36 * k);
             var teaser = Ui.Image(col, Art.Get("scenes/kat3_bg"), 330 * k, 190 * k); Ui.InkLine(teaser, 5);
             var lk = Ui.Icon(teaser.transform, Art.Icon("lock"), 72 * k); Fx.Breathe(lk.transform, 0.06f, 1.2f);
-            var v = Ui.Image(col, Art.Vida("saskin"), 120 * k, 120 * k); Fx.Breathe(v.transform, 0.04f, 1.6f);
+            var v = Ui.Image(col, Art.Vida("mutlu"), 120 * k, 120 * k); Fx.Breathe(v.transform, 0.04f, 1.6f);   // ceza değil merak: Vida neşeli
             Ui.Label(col, Loc.T("lock.title"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
-            Ui.Label(col, Loc.T("lock.body"), (int)(17 * k), Theme.InkSoft, TextAnchor.MiddleCenter);
-            Speech.Say(Loc.T("lock.title") + ". " + Loc.T("lock.body"));
+            Ui.Label(col, Loc.T("lock.body2"), (int)(17 * k), Theme.InkSoft, TextAnchor.MiddleCenter);
+            Speech.Say(Loc.T("lock.body2"));
             Analytics.Track("paywall_teaser", ("level", App.Profile.Levels.Count));
             Ui.Spacer(col);
+            // dilek listesi: çocuk ister, ebeveyn panelinde görür (satış çocuktan değil ebeveynden geçer)
+            bool wished = App.Profile.Wishes.Contains("full");
+            Button wb = null;
+            wb = Ui.Button(col, Loc.T(wished ? "wish.added" : "wish.add"), () =>
+            {
+                if (!App.Profile.Wishes.Add("full")) return;
+                App.Save(); Audio.Play("rare"); Haptic.Success(); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 100), 24);
+                wb.GetComponentInChildren<Text>().text = Loc.T("wish.added"); Speech.Say(Loc.T("wish.added_say"));
+                Analytics.Track("wish_add", ("item", "full"));
+            }, Theme.Yellow, Theme.Ink, -1, 60 * k, (int)(21 * k), Art.Icon("star"));
+            if (!wished) Fx.Breathe(wb.transform, 0.05f, 1.0f);
             var pb = Ui.Button(col, Loc.T("lock.parent"), () => { Analytics.Track("paywall_gate_open"); ParentGateModal.Open(App, () => Offer.Open(App)); },
-                Theme.Teal, Color.white, -1, 64 * k, (int)(22 * k), Art.Icon("key"));
-            pb.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(pb.transform, 0.04f, 1.1f);
+                Theme.Teal, Color.white, -1, 54 * k, (int)(19 * k), Art.Icon("key"));
+            pb.GetComponentInChildren<Text>().color = Color.white;
             var row = Ui.HStack(col, 12 * k, 0, TextAnchor.MiddleCenter);
             Ui.Size(Ui.Button(row, Loc.T("lock.shop"), () => App.Nav.Show(new ShopScreen()), Theme.Yellow, Theme.Ink, -1, 54 * k, (int)(17 * k), Art.Get("dukkan/sandik")).gameObject, -1, 54 * k, 1);
             if (Atolye.IsOpen(App.Profile))
@@ -587,6 +598,21 @@ namespace MinikFabrika.Game
                 }, Theme.Teal, Color.white);
                 buy.GetComponentInChildren<Text>().color = Color.white;
                 Fx.Breathe(buy.transform, 0.03f, 1.2f);
+            }
+            // en avantajlı: Tam Fabrika + tüm tema paketleri tek seferde
+            string all = Shop.PriceOf(Shop.AllId);
+            if (ready && !string.IsNullOrEmpty(all) && p.Packs.Count < Tasarim.Packs.Length)
+            {
+                Ui.Label(card, Loc.T("offer.all_desc"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+                var ab = Ui.Button(card, Loc.F("offer.all_buy", ("price", all)), () => Shop.Buy(Shop.AllId, res =>
+                {
+                    app.Nav.Close(card);
+                    if (res == Shop.Result.Ok) { Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 40); app.Nav.Confirm(Loc.T("iap.ok_title"), Loc.T("iap.ok_body"), Loc.T("iap.back"), () => app.GoHome(), null, null); }
+                    else if (res != Shop.Result.Unavailable) app.Nav.Confirm(Loc.T(res == Shop.Result.Pending ? "iap.pending_title" : "iap.fail_title"), Loc.T(res == Shop.Result.Pending ? "iap.pending_body" : "iap.fail_body"), Loc.T("iap.back"), null, null, null);
+                }), Theme.Yellow, Theme.Ink, -1, 120, 40, Art.Icon("star"));
+                var tag = Ui.Box(ab.transform, "Best", Theme.Red, 0, 0, Art.Pill); var trt = (RectTransform)tag.transform;
+                trt.anchorMin = trt.anchorMax = new Vector2(1, 1); trt.pivot = new Vector2(1, 0.5f); trt.sizeDelta = new Vector2(260, 54); trt.anchoredPosition = new Vector2(-20, 0);
+                var tl = Ui.Label(tag.transform, Loc.T("offer.best"), 28, Color.white, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();
             }
             Ui.Button(card, Loc.T("parent.restore"), () => Shop.Restore(ok => { app.Nav.Toast(Loc.T(ok ? "iap.restored" : "iap.nothing_to_restore")); if (ok) { app.Nav.Close(card); app.GoHome(); } }), Theme.Panel);
             Ui.Button(card, Loc.T("offer.later"), () => { Analytics.Track("paywall_later"); app.Nav.Close(card); }, Theme.Panel);
@@ -817,6 +843,9 @@ namespace MinikFabrika.Game
                 // katın son bölümü: fabrikaya dön (asansör töreni orada); yoksa sıradaki bölüm
                 if (last || _n == Catalog.LastOf(Catalog.FloorOf(_n))) App.GoFactory(); else FactoryScreen.StartLevel(App, _n + 1);
             }, Theme.Ink, Color.white, -1, 66 * k, (int)(26 * k)).GetComponentInChildren<Text>().color = Color.white;
+            // fabrika → dükkân: yapılan oyuncaklar koliye gitti, dükkânda sat
+            if (_r.CrateToys != null && _r.CrateToys.Count > 0)
+                Ui.Button(col, Loc.T("result.to_shop"), () => { Audio.Duck(false); Ads.Interstitial("level_done", App.Profile.ShopDay, () => App.Nav.Show(new ShopScreen())); }, Theme.Yellow, Theme.Ink, -1, 54 * k, (int)(18 * k), Art.Get("dukkan/sandik"));
             if (_r.Stars < 3 && _lv == null) Ui.Button(col, Loc.T("result.retry_star"), () => { Audio.Duck(false); App.Nav.Show(new PlanScreen(_n)); }, Theme.Panel, Theme.Ink, -1, 52 * k, (int)(16 * k));
             Ui.Button(col, Loc.T("common.back_factory"), () => { Audio.Duck(false); App.GoHome(); }, Theme.A(Color.white, 0.6f), Theme.Ink, -1, 52 * k, (int)(16 * k));
             if (_r.Stars == 3 || _r.Costume != null) Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 40);
@@ -1035,6 +1064,23 @@ namespace MinikFabrika.Game
             var wk = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wk.gameObject, -1, 150 * k);   // dikey yığında yükseklik sabit verilmezse üst üste biner
             Ui.Label(wk, Loc.T("parent.week_title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Label(wk, Loc.F("parent.week_body", ("d", p.WDays), ("o", p.WOrders), ("s", p.WShop), ("b", p.WBaskets)), (int)(15 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
+            // çocuğun dilek listesi: ebeveyn hediye eder (satın alma ebeveyn alanında)
+            var wishes = p.Wishes.Where(w => w == "full" ? !p.HasFull : w.StartsWith("pack:") && !p.Packs.Contains(w.Substring(5))).ToList();
+            if (wishes.Count > 0)
+            {
+                var wc = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wc.gameObject, -1, (46 + 58 * wishes.Count) * k);
+                Ui.Label(wc, Loc.T("wish.parent_title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+                foreach (var w in wishes)
+                {
+                    var r = Ui.HStack(wc, 10 * k, 0, TextAnchor.MiddleLeft); Ui.Size(r.gameObject, -1, 50 * k);
+                    bool full = w == "full"; string pk = full ? null : w.Substring(5);
+                    if (full) Ui.Icon(r, Art.Icon("star"), 40 * k);
+                    else { var dv = DesignView.Build(Ui.Rect(r, "Ic"), Tasarim.PackPreview(pk), 40 * k, "V"); Ui.Size(dv.parent.gameObject, 40 * k, 40 * k); }
+                    var l = Ui.Label(r, Loc.T(full ? "parent.noads_title" : "atl2.pack." + pk), (int)(16 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(l.gameObject, -1, -1, 1);
+                    Ui.Button(r, Loc.T("wish.gift"), () => { Analytics.Track("wish_open", ("item", w)); if (full) Offer.Open(App); else PackOffer.Open(App, pk, () => App.Nav.Show(new ParentScreen())); },
+                        Theme.Teal, Color.white, 130 * k, 44 * k, (int)(15 * k), Art.Icon("gift")).GetComponentInChildren<Text>().color = Color.white;
+                }
+            }
             if (Ads.Enabled) FullCard(col, k);   // reklam sağlayıcısı bağlanınca "reklamsız" satın alma görünür
             Row(col, Loc.T("shop.factory_big"), "", () => App.GoFactory());
             Row(col, Loc.T("parent.mode"), Loc.T(p.Mode == PlayMode.Apprentice ? "mode.apprentice" : p.Mode == PlayMode.Engineer ? "mode.engineer" : "mode.master"), () => App.Nav.Show(new AgeScreen(true)));

@@ -144,7 +144,6 @@ namespace MinikFabrika.Game
                 case "newel": app.Nav.Show(new NewElementScreen(n, Catalog.NewElementIntro[n])); break;
                 case "shelf": app.Nav.Show(new ShelfScreen()); break;
                 case "settings": app.Nav.Show(new SettingsScreen()); break;
-                case "parent": app.Nav.Show(new ParentScreen()); break;
                 case "break": app.Nav.Show(new BreakScreen()); break;
                 case "factory": app.Nav.Show(new FactoryScreen()); break;
                 case "shop": app.Nav.Show(new ShopScreen()); break;
@@ -177,6 +176,9 @@ namespace MinikFabrika.Game
                 case "atolyeold": app.Nav.Show(PlanScreen.Workshop()); break;
                 case "surprise": app.Nav.Show(PlanScreen.Surprise(n, Core.Surprise.Build(app.Level(n)))); break;
                 case "lock": app.Nav.Show(new LockScreen()); break;
+                case "sell": ShopScreen.SellIndex = Sirada.FirstUnsold(app.Profile); app.Nav.Show(new ShopScreen()); break;
+                case "wish": app.Profile.Wishes.Add("full"); app.Profile.Wishes.Add("pack:dino"); app.Save(); break;
+                case "next": Debug.Log("[next] " + Sirada.Next(app.Profile, System.DateTime.Now)); break;
                 case "result":
                 {
                     var lv = app.Level(n);

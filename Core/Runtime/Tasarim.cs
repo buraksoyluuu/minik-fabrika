@@ -23,11 +23,11 @@ namespace MinikFabrika.Core
     /// <summary>Çocuğun kendi tasarladığı oyuncak: gövde + renk + parçalar + seçtiği isim.</summary>
     public sealed class Design
     {
-        public string Body = "top", Color = "red", Day = ""; public int Name; public bool Fav;
+        public string Body = "top", Color = "red", Day = ""; public int Name; public bool Fav, Sold;
         public List<DesignPart> Parts = new List<DesignPart>();
-        public Design Clone() => new Design { Body = Body, Color = Color, Day = Day, Name = Name, Fav = Fav, Parts = Parts.Select(p => p.Clone()).ToList() };
+        public Design Clone() => new Design { Body = Body, Color = Color, Day = Day, Name = Name, Fav = Fav, Sold = Sold, Parts = Parts.Select(p => p.Clone()).ToList() };
         public Dictionary<string, object> ToJson() => new Dictionary<string, object>
-        { ["b"] = Body, ["c"] = Color, ["d"] = Day, ["n"] = Name, ["f"] = Fav ? 1 : 0, ["p"] = Parts.Select(p => (object)p.ToJson()).ToList() };
+        { ["b"] = Body, ["c"] = Color, ["d"] = Day, ["n"] = Name, ["f"] = Fav ? 1 : 0, ["s"] = Sold ? 1 : 0, ["p"] = Parts.Select(p => (object)p.ToJson()).ToList() };
         public static Design FromJson(Dictionary<string, object> j)
         {
             var d = new Design
@@ -37,6 +37,7 @@ namespace MinikFabrika.Core
                 Day = j.TryGetValue("d", out var dd) ? dd as string ?? "" : "",
                 Name = j.TryGetValue("n", out var n) && n != null ? Convert.ToInt32(n, CultureInfo.InvariantCulture) : 0,
                 Fav = j.TryGetValue("f", out var f) && f != null && Convert.ToInt32(f, CultureInfo.InvariantCulture) != 0,
+                Sold = j.TryGetValue("s", out var so) && so != null && Convert.ToInt32(so, CultureInfo.InvariantCulture) != 0,
             };
             if (j.TryGetValue("p", out var ps) && ps is List<object> pl)
                 foreach (var o in pl) if (o is Dictionary<string, object> pd) d.Parts.Add(DesignPart.FromJson(pd));

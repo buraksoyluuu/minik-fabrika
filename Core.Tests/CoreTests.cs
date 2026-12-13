@@ -708,6 +708,25 @@ namespace MinikFabrika.Core.Tests
             Assert.True(back.WeekClaimed && back.AdWeek == p.AdWeek, "sayaçlar kayıttan okunur");
         }
 
+        [Test("NEXT-01")]
+        public static void SiradakiAdim_DonguyuIzler()
+        {
+            var p = new Profile { ShopDay = 2 }; var now = new DateTime(2026, 12, 14, 10, 0, 0);
+            Assert.True(Sirada.Next(p, now) == "shop", "bugün dükkân açılmadıysa dükkân");
+            Season.OnDayDone(p, 2, now);
+            Assert.True(Sirada.Next(p, now) == "atelier", "tasarım yoksa atölye");
+            p.Designs.Add(new Design());
+            Assert.True(Sirada.Next(p, now) == "sell", "satılmamış tasarım: dükkânda sat");
+            Assert.True(Sirada.Sell(p, 0) && p.Coins == Sirada.SellCoins && !Sirada.Sell(p, 0), "bir kez satılır");
+            Assert.True(Sirada.Next(p, now) == "vitrin", "vitrinde yer var: vitrine koy");
+            p.DesignOrder = "ayi|red|kanat";
+            Assert.True(Sirada.Next(p, now) == "order", "sipariş öncelikli");
+            p.PlayRounds = 3; p.Coins = 100;
+            Assert.True(Sirada.Next(p, now) == "build", "bina hazırsa önce büyüt");
+            var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(p.ToJson())) as Dictionary<string, object>);
+            Assert.True(back.Designs[0].Sold, "satıldı bilgisi kayıtlı");
+        }
+
         [Test("GIFT-01")]
         public static void HediyeKutusu_HaftalikBedava_JetonlaTekrarsiz()
         {

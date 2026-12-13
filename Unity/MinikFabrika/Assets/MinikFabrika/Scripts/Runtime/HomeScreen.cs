@@ -12,7 +12,7 @@ namespace MinikFabrika.Game
     /// </summary>
     public sealed class HomeScreen : UiScreen
     {
-        private static bool _greeted;
+        private static bool _greeted; private static string _nextSaid;
         private bool _busy; private Text _coins;
         public override void Build(RectTransform root)
         {
@@ -38,6 +38,16 @@ namespace MinikFabrika.Game
             var bubble = Ui.Bubble(root, Loc.T("home.vida"), 240 * k); bubble.fontSize = (int)(16 * k);
             ((RectTransform)bubble.transform.parent).Place(x0 + 124 * k, 136 * k, 248 * k, 72 * k);
             if (!_greeted) { _greeted = true; Speech.Say(Loc.T("home.vida")); }
+            else if (p.ShopDay > 1 || p.ShopServed > 0)
+            {
+                // oyun bütünlüğü: Vida sıradaki adımı söyler; balona dokununca oraya gider
+                var next = Sirada.Next(p, System.DateTime.Now);
+                bubble.text = Loc.T("next." + next) + "  ▶";
+                var bb = bubble.transform.parent.gameObject.AddComponent<Button>(); bb.transition = Selectable.Transition.None;
+                bb.onClick.AddListener(() => { if (_busy) return; Audio.Click(); GameNav.Go(App, next); });
+                Fx.Breathe(bubble.transform.parent, 0.03f, 1.3f);
+                if (_nextSaid != next) { _nextSaid = next; Fx.To(root, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(Loc.T("next." + next)); }, 0, "nextsay"); }
+            }
 
             // Minik Kasaba: oyun merkezleri bina; her bina çocuğun işiyle büyür (Kasaba.cs). Resimli büyük kartlar.
             Analytics.RefreshProps(p);

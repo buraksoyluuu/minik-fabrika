@@ -17,11 +17,22 @@ namespace MinikFabrika.Core
 
         static void Roll(Profile p, DateTime now)
         {
-            if (p.AdDay != Day(now)) { p.AdDay = Day(now); p.AdsToday = 0; p.TopUpsToday = 0; }
+            if (p.AdDay != Day(now)) { p.AdDay = Day(now); p.AdsToday = 0; p.TopUpsToday = 0; p.InterToday = 0; }
             if (p.AdWeek != Week(now)) { p.AdWeek = Week(now); p.WeekAdsDone = 0; p.WeekClaimed = false; }
         }
 
         public static bool Open(Profile p) => p.ShopDay >= FirstDay;
+
+        // ---- geçiş reklamı: yalnız doğal molalarda (gün sonu, bölüm sonu, tur sonu, üretim sonrası) ----
+        public const int InterGapSec = 240, InterMax = 4, InterMaxYoung = 2;
+        /// <summary>Geçiş reklamı gösterilebilir mi: ilk 3 gün yok, günde en çok 4 (7 yaş altı 2), arada en az 4 dakika.</summary>
+        public static bool InterAllowed(Profile p, DateTime now, long secSinceLast)
+        {
+            Roll(p, now);
+            bool young = p.KidAge > 0 && p.KidAge < 7;
+            return Open(p) && p.InterToday < (young ? InterMaxYoung : InterMax) && secSinceLast >= InterGapSec;
+        }
+        public static void CountInter(Profile p, DateTime now) { Roll(p, now); p.InterToday++; }
         public static bool CanTopUp(Profile p, DateTime now) { Roll(p, now); return Open(p) && p.TopUpsToday < TopUpPerDay && p.AdsToday < DailyMax; }
         /// <summary>Jeton yetmedi: +15 (reklam izlendikten ya da reklamsız ailede hemen).</summary>
         public static bool TopUp(Profile p, DateTime now)
