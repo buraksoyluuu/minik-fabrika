@@ -158,6 +158,7 @@ namespace MinikFabrika.Game
                 case "gift": app.Nav.Show(new HomeScreen()); GiftBox.Open(app); break;
                 case "updatehard": app.Nav.Show(new UpdateRequiredScreen()); break;
                 case "gate": app.Nav.Show(new HomeScreen()); ParentGateModal.Open(app, () => app.Nav.Show(new ParentScreen())); break;
+                case "parentscreen": app.Nav.Show(new ParentScreen()); break;
                 case "playroom":
                     app.Nav.Show(new PlayroomScreen());
                     // test: 5 sn sonra her oyuncağın durumu logcat'e
