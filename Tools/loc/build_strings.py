@@ -357,7 +357,7 @@ u("sur.vida", "Sürpriz sipariş geldi! Bitirince parlak oyuncak senin.", "A sur
 u("lock.title", "Bu siparişler tam sürümde", "These orders are in the full version", "v0.3")
 u("lock.body", "Bir büyüğüne göster. Atölye'de oynamaya devam edebilirsin!", "Show a grown-up. You can keep playing in the Workshop!", "v0.3")
 u("lock.parent", "Büyüğüme göster", "Show a grown-up", "v0.3")
-u("lock.workshop", "Atölye'ye git", "Go to the Workshop", "v0.3")
+u("lock.workshop", "Atölye'ye git", "Workshop", "v0.3")
 u("parent.full", "Tam sürüm", "Full version", "v0.3")
 u("parent.full_desc", "Bölüm {a}–{b} ve gelecek katlar. Tek seferlik ödeme; abonelik ve reklam yok.", "Levels {a}–{b} and future floors. One-time payment; no subscription, no ads.", "v0.3")
 u("parent.full_buy", "Satın al · {price}", "Buy · {price}", "v0.3")

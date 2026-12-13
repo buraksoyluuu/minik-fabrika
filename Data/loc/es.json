@@ -375,7 +375,7 @@
  "lock.title": "¡Nuevas plantas te esperan!",
  "lock.body": "Hay 20 niveles más en la Dulcería y el Taller de Trenes. Puedes abrirlos con un adulto. ¡Mientras tanto, sigue jugando en la tienda!",
  "lock.parent": "Llamar a un adulto",
- "lock.workshop": "Ir al Taller",
+ "lock.workshop": "Taller",
  "parent.full": "Versión completa",
  "parent.full_desc": "Niveles {a}–{b} y futuras plantas. Pago único; sin suscripción ni anuncios.",
  "parent.full_buy": "Comprar · {price}",

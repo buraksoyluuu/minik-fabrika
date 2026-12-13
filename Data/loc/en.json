@@ -375,7 +375,7 @@
  "lock.title": "New floors are waiting for you!",
  "lock.body": "There are 20 more levels in the Candy Shop and the Train Workshop. You can unlock them with a grown-up. Meanwhile, keep playing in the shop!",
  "lock.parent": "Call a grown-up",
- "lock.workshop": "Go to the Workshop",
+ "lock.workshop": "Workshop",
  "parent.full": "Full version",
  "parent.full_desc": "Levels {a}–{b} and future floors. One-time payment; no subscription, no ads.",
  "parent.full_buy": "Buy · {price}",

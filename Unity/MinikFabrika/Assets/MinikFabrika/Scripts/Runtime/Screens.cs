@@ -534,11 +534,11 @@ namespace MinikFabrika.Game
             float k = App.K;
             Ui.Panel(root, "Bg", Theme.SkyLight);
             var col = Ui.VStack(root, 14 * k, (int)(24 * k), TextAnchor.MiddleCenter); col.Stretch(App.PadX, 50 * k, App.PadX, 36 * k);
-            var teaser = Ui.Image(col, Art.Get("scenes/kat3_bg"), 330 * k, 190 * k); Ui.InkLine(teaser, 5);
+            var teaser = Ui.Image(col, Art.Get("scenes/kat3_bg"), 290 * k, 150 * k); Ui.InkLine(teaser, 5);
             var lk = Ui.Icon(teaser.transform, Art.Icon("lock"), 72 * k); Fx.Breathe(lk.transform, 0.06f, 1.2f);
-            var v = Ui.Image(col, Art.Vida("mutlu"), 120 * k, 120 * k); Fx.Breathe(v.transform, 0.04f, 1.6f);   // ceza değil merak: Vida neşeli
-            Ui.Label(col, Loc.T("lock.title"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
-            Ui.Label(col, Loc.T("lock.body2"), (int)(17 * k), Theme.InkSoft, TextAnchor.MiddleCenter);
+            var v = Ui.Image(col, Art.Vida("mutlu"), 96 * k, 96 * k); Fx.Breathe(v.transform, 0.04f, 1.6f);   // ceza değil merak: Vida neşeli
+            Ui.Size(Ui.Label(col, Loc.T("lock.title"), (int)(23 * k), Theme.Ink, TextAnchor.MiddleCenter, true).gameObject, -1, 64 * k);   // iki satıra sığar, gövdeyle çakışmaz
+            Ui.Size(Ui.Label(col, Loc.T("lock.body2"), (int)(16 * k), Theme.InkSoft, TextAnchor.MiddleCenter).gameObject, -1, 72 * k);
             Speech.Say(Loc.T("lock.body2"));
             Analytics.Track("paywall_teaser", ("level", App.Profile.Levels.Count));
             Ui.Spacer(col);
@@ -557,9 +557,9 @@ namespace MinikFabrika.Game
                 Theme.Teal, Color.white, -1, 54 * k, (int)(19 * k), Art.Icon("key"));
             pb.GetComponentInChildren<Text>().color = Color.white;
             var row = Ui.HStack(col, 12 * k, 0, TextAnchor.MiddleCenter);
-            Ui.Size(Ui.Button(row, Loc.T("lock.shop"), () => App.Nav.Show(new ShopScreen()), Theme.Yellow, Theme.Ink, -1, 54 * k, (int)(17 * k), Art.Get("dukkan/sandik")).gameObject, -1, 54 * k, 1);
+            Ui.Size(Ui.Button(row, Loc.T("lock.shop"), () => App.Nav.Show(new ShopScreen()), Theme.Yellow, Theme.Ink, -1, 54 * k, (int)(15 * k), Art.Get("dukkan/sandik")).gameObject, -1, 54 * k, 1);
             if (Atolye.IsOpen(App.Profile))
-                Ui.Size(Ui.Button(row, Loc.T("lock.workshop"), () => FactoryScreen.StartWorkshop(App), Theme.Panel, Theme.Ink, -1, 54 * k, (int)(17 * k), Art.Icon("badge_workshop")).gameObject, -1, 54 * k, 1);
+                Ui.Size(Ui.Button(row, Loc.T("lock.workshop"), () => FactoryScreen.StartWorkshop(App), Theme.Panel, Theme.Ink, -1, 54 * k, (int)(15 * k), Art.Icon("badge_workshop")).gameObject, -1, 54 * k, 1);
             Ui.Button(col, Loc.T("common.back_factory"), () => App.GoHome(), Theme.A(Color.white, 0.6f), Theme.Ink, -1, 48 * k, (int)(15 * k));
         }
     }
