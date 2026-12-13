@@ -1,0 +1,21 @@
+12-13 23:50:30.630  2756  2756 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-13 23:50:30.632  2756  2756 I AndroidRuntime: Using default boot image
+12-13 23:50:30.632  2756  2756 I AndroidRuntime: Leaving lock profiling enabled
+12-13 23:50:31.198  2756  2756 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-13 23:50:31.216  2756  2756 D AndroidRuntime: Shutting down VM
+12-13 23:50:31.322  2756  2819 I AndroidRuntime: NOTE: attach of thread 'Binder:2756_1' failed
+12-13 23:50:32.765  2926  2926 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-13 23:50:32.775  2926  2926 I AndroidRuntime: Using default boot image
+12-13 23:50:32.775  2926  2926 I AndroidRuntime: Leaving lock profiling enabled
+12-13 23:50:33.038  2926  2926 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-13 23:50:33.079  2926  2926 I AndroidRuntime: VM exiting with result code -1.
+12-13 23:50:54.059  5648  5648 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-13 23:50:54.061  5648  5648 I AndroidRuntime: Using default boot image
+12-13 23:50:54.061  5648  5648 I AndroidRuntime: Leaving lock profiling enabled
+12-13 23:50:54.117  5648  5648 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-13 23:50:54.120  5648  5648 D AndroidRuntime: Shutting down VM
+12-13 23:51:24.215  5836  5836 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-13 23:51:24.217  5836  5836 I AndroidRuntime: Using default boot image
+12-13 23:51:24.217  5836  5836 I AndroidRuntime: Leaving lock profiling enabled
+12-13 23:51:24.273  5836  5836 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-13 23:51:24.276  5836  5836 D AndroidRuntime: Shutting down VM
