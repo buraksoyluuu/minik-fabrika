@@ -29,13 +29,13 @@ namespace MinikFabrika.Game
 
             var top = Ui.HStack(root, 10 * k, 0, TextAnchor.MiddleLeft); top.Place(x0 + 12 * k, 10 * k, 366 * k, 48 * k);
             Ui.IconButton(top, Art.Icon("home"), Loc.T("common.back"), () => App.Nav.Show(new HomeScreen()), 46 * k);
-            var title = Ui.Label(top, Loc.T("town.vitrin"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(title.gameObject, -1, -1, 1);
-            _favPill = Ui.Pill(top, Art.Icon("star"), "", 92 * k, 42 * k);
-            Ui.IconButton(top, Art.Icon("badge_workshop"), Loc.T("atl.button"), () => FactoryScreen.StartWorkshop(App), 46 * k);
+            var title = Ui.Label(top, Loc.T("town.vitrin"), (int)(22 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(title.gameObject, -1, -1, 1);
+            _favPill = Ui.Pill(top, Art.Icon("star"), "", 80 * k, 42 * k);
+            Ui.IconButton(top, Art.Icon("badge_workshop"), Loc.T("atl.button"), () => FactoryScreen.StartWorkshop(App), 42 * k);
             // haftanın oyuncağı (isteğe bağlı ödüllü reklam; önceden görünür, rastgele değil)
             if (AdRewards.Open(P) && Ads.Enabled)   // reklam henüz yüklenmemiş olabilir: pencere bunu söyler
             {
-                var wb = Ui.IconButton(top, Art.Icon("gift"), Loc.T("ad.week_title"), () => AdUi.Weekly(App, () => App.Nav.Show(new VitrinScreen())), 46 * k,
+                var wb = Ui.IconButton(top, Art.Icon("gift"), Loc.T("ad.week_title"), () => AdUi.Weekly(App, () => App.Nav.Show(new VitrinScreen())), 42 * k,
                     AdRewards.WeekOpen(P, DateTime.Now) ? Theme.Yellow : Theme.Panel);
                 if (AdRewards.WeekOpen(P, DateTime.Now)) Fx.Breathe(wb.transform, 0.1f, 0.9f);
             }
