@@ -605,7 +605,7 @@ namespace MinikFabrika.Game
 
         private void ShowResult(RectTransform ov)
         {
-            var big = DesignView.Build(ov, _d, 200 * k, "Result", true); big.anchoredPosition = new Vector2(0, 150 * k);   // isim yazısının üstünde kalır
+            var big = DesignView.Build(ov, _d, 180 * k, "Result", true); big.anchoredPosition = new Vector2(0, 190 * k);   // isim yazısının üstünde kalır
             Fx.PopIn(big, 0.45f);
             Fx.To(big, 3f, Ease.Linear, t => { if (big != null) big.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 6.28f * 1.5f) * 5f); }, null, 0, "dance");
             var q = Ui.Label(ov, Loc.T("atl2.name_q"), (int)(26 * k), Color.white, TextAnchor.MiddleCenter, true);
@@ -639,8 +639,8 @@ namespace MinikFabrika.Game
             Speech.Say(Loc.T(delivered ? "atl2.order_done" : "atl2.made_say"));   // isimli cümle seslendirilemez: okumayan çocuk için genel cümle
             Analytics.Track("atelier_saved", ("idea", idea ? 1 : 0), ("count", P.Designs.Count));
             var col = Ui.VStack(ov, 12 * k, 0, TextAnchor.UpperCenter);
-            col.anchorMin = col.anchorMax = new Vector2(0.5f, 1); col.pivot = new Vector2(0.5f, 1); col.sizeDelta = new Vector2(350 * k, 300 * k);
-            col.anchoredPosition = new Vector2(0, -(Hd * 0.5f + 10) * k);
+            col.anchorMin = col.anchorMax = new Vector2(0.5f, 1); col.pivot = new Vector2(0.5f, 1); col.sizeDelta = new Vector2(350 * k, 410 * k);   // tüm düğmeler + oyun çubuğu sıkışmadan sığar
+            col.anchoredPosition = new Vector2(0, -(Hd * 0.5f - 30) * k);
             Ui.Label(col, nm, (int)(34 * k), Theme.Yellow, TextAnchor.MiddleCenter, true);
             if (delivered && ordCust != null)
             {
