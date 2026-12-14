@@ -164,8 +164,8 @@ namespace MinikFabrika.Game
             Ui.Clear(_toastLayer); // üst üste binmesin
             var box = Ui.Box(_toastLayer, "Toast", Theme.A(Theme.Ink, 0.94f));
             var rt = (RectTransform)box.transform;
-            rt.anchorMin = new Vector2(0.08f, 0.12f);
-            rt.anchorMax = new Vector2(0.92f, 0.12f);
+            rt.anchorMin = new Vector2(0.08f, 0.2f);   // alttaki oyun çubuğunun üstünde kalır
+            rt.anchorMax = new Vector2(0.92f, 0.2f);
             rt.sizeDelta = new Vector2(0, 130);
             box.raycastTarget = false;
             var t = Ui.Label(box.transform, text, 44, Color.white, TextAnchor.MiddleCenter);

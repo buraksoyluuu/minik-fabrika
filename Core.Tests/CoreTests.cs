@@ -691,6 +691,18 @@ namespace MinikFabrika.Core.Tests
             Assert.True(back.Packs.Count == 4, "paketler kayıttan geri okunur");
         }
 
+        [Test("ADS-02")]
+        public static void GecisReklami_IlkGunYok()
+        {
+            var day1 = new DateTime(2026, 12, 14, 10, 0, 0);
+            var p = new Profile { ShopDay = 5 }; AdRewards.Seen(p, day1);
+            Assert.True(!AdRewards.InterAllowed(p, day1.AddHours(3), 9999), "ilk takvim günü geçiş reklamı yok");
+            Assert.True(AdRewards.InterAllowed(p, day1.AddDays(1), 9999), "ertesi gün izinli");
+            Assert.True(!AdRewards.InterAllowed(p, day1.AddDays(1), 100), "4 dakika aralık");
+            p.KidAge = 5; for (int i = 0; i < 2; i++) AdRewards.CountInter(p, day1.AddDays(1));
+            Assert.True(!AdRewards.InterAllowed(p, day1.AddDays(1), 9999), "7 yaş altı günde en çok 2");
+        }
+
         [Test("ADS-01")]
         public static void OdulluReklam_Sinirlar()
         {

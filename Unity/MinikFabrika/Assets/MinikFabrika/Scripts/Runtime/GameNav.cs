@@ -12,29 +12,56 @@ namespace MinikFabrika.Game
     /// </summary>
     public static class GameNav
     {
-        public static void Build(RectTransform parent, App app, string current, float yTop, float height)
+        private static (string key, Sprite art, Action go)[] Items(App app)
         {
-            float k = app.K, x0 = app.PadX;
+            int L(string b) => Math.Max(1, Kasaba.LevelOf(app.Profile, b));
             var items = new (string key, Sprite art, Action go)[]
             {
                 ("home", Art.Icon("home"), () => app.Nav.Show(new HomeScreen())),
-                ("dukkan", Art.Get("kasaba/dukkan_" + System.Math.Max(1, Kasaba.LevelOf(app.Profile, "dukkan"))), () => app.Nav.Show(new ShopScreen())),
-                ("fabrika", Art.Get("kasaba/fabrika_" + System.Math.Max(1, Kasaba.LevelOf(app.Profile, "fabrika"))), () => app.GoFactory()),
-                ("atolye", Art.Get("kasaba/atolye_" + System.Math.Max(1, Kasaba.LevelOf(app.Profile, "atolye"))), () => FactoryScreen.StartWorkshop(app)),
-                ("oyun", Art.Get("kasaba/oyun_" + System.Math.Max(1, Kasaba.LevelOf(app.Profile, "oyun"))), () => app.Nav.Show(new PlayroomScreen())),
-                ("vitrin", Art.Get("kasaba/vitrin_" + System.Math.Max(1, Kasaba.LevelOf(app.Profile, "vitrin"))), () => app.Nav.Show(new VitrinScreen())),
+                ("dukkan", Art.Get("kasaba/dukkan_" + L("dukkan")), () => app.Nav.Show(new ShopScreen())),
+                ("fabrika", Art.Get("kasaba/fabrika_" + L("fabrika")), () => app.GoFactory()),
+                ("atolye", Art.Get("kasaba/atolye_" + L("atolye")), () => FactoryScreen.StartWorkshop(app)),
+                ("oyun", Art.Get("kasaba/oyun_" + L("oyun")), () => app.Nav.Show(new PlayroomScreen())),
+                ("vitrin", Art.Get("kasaba/vitrin_" + L("vitrin")), () => app.Nav.Show(new VitrinScreen())),
             };
+            if (Loc.Rtl) Array.Reverse(items);   // sağdan sola dilde ev sağda
+            return items;
+        }
+
+        private static void Tile(Transform b, (string key, Sprite art, Action go) it, string current, float icon, Action before)
+        {
+            var ic = Ui.Image(b, it.art, icon, icon); ic.preserveAspect = true; ic.raycastTarget = false;
+            if (it.key == current) return;
+            var go = it.go; string key = it.key;
+            b.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Click(); Haptic.Tick(); Analytics.Track("nav_bar", ("from", current), ("to", key)); before?.Invoke(); go(); });
+        }
+
+        public static void Build(RectTransform parent, App app, string current, float yTop, float height)
+        {
+            float k = app.K, x0 = app.PadX;
+            var items = Items(app);
             float gap = 6 * k, w = (366 * k - gap * (items.Length - 1)) / items.Length;
             var bar = Ui.Rect(parent, "GameNav"); bar.Place(x0 + 12 * k, yTop, 366 * k, height);
             for (int i = 0; i < items.Length; i++)
             {
-                var it = items[i]; bool cur = it.key == current;
-                var b = Ui.Box(bar, "Nav_" + it.key, cur ? Theme.Yellow : Theme.A(Color.white, 0.92f), 0, 0, Art.Round); Ui.InkLine(b, cur ? 4 : 2);
+                bool cur = items[i].key == current;
+                var b = Ui.Box(bar, "Nav_" + items[i].key, cur ? Theme.Yellow : Theme.A(Color.white, 0.92f), 0, 0, Art.Round); Ui.InkLine(b, cur ? 4 : 2);
                 ((RectTransform)b.transform).Place(i * (w + gap), 0, w, height);
-                var ic = Ui.Image(b.transform, it.art, Mathf.Min(w, height) - 10 * k, Mathf.Min(w, height) - 10 * k); ic.preserveAspect = true; ic.raycastTarget = false;
-                if (cur) continue;
-                var go = it.go; string key = it.key;
-                b.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Click(); Haptic.Tick(); Analytics.Track("nav_bar", ("from", current), ("to", key)); go(); });
+                Tile(b.transform, items[i], current, Mathf.Min(w, height) - 10 * k, null);
+            }
+        }
+
+        /// <summary>Pencere (modal) içinde aynı geçiş satırı: gün sonu, bölüm sonu, atölye sonu. before: pencereyi kapat.</summary>
+        public static void Row(Transform parent, App app, string current, float tile, Action before)
+        {
+            var row = Ui.HStack(parent, tile * 0.08f, 0, TextAnchor.MiddleCenter);
+            row.GetComponent<HorizontalLayoutGroup>().reverseArrangement = false;   // sıra Items'ta ayarlı
+            foreach (var it in Items(app))
+            {
+                bool cur = it.key == current;
+                var b = Ui.Box(row, "Nav_" + it.key, cur ? Theme.Yellow : Theme.A(Color.white, 0.92f), 0, 0, Art.Round); Ui.InkLine(b, cur ? 4 : 2);
+                Ui.Size(b.gameObject, tile, tile);
+                Tile(b.transform, it, current, tile * 0.82f, before);
             }
         }
 

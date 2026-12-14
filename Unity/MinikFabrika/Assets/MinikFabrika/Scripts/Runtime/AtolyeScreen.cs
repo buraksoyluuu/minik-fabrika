@@ -301,8 +301,14 @@ namespace MinikFabrika.Game
                 var b = Ui.Button(_tabsRow, Loc.T("atl2.tab." + t), () => { _tab = tt; _pack = null; Audio.Click(); Speech.Say(Loc.T("atl2.st." + tt)); RefreshTabs(); RefreshParts(); },
                     sel ? Theme.Ink : Theme.A(Color.white, 0.85f), sel ? Color.white : Theme.Ink, 112 * k, 32 * k, (int)(15 * k));
                 if (sel) b.GetComponentInChildren<Text>().color = Color.white;
+                if (!sel && OrderTab() == tt) Fx.Breathe(b.transform, 0.08f, 0.7f);   // sipariş parçası bu sekmede
             }
         }
+
+        /// <summary>Açık siparişin hâlâ eksik parçası (yoksa null).</summary>
+        private string OrderPartMissing() { var o = Tasarim.Order(P); return o != null && !_d.Parts.Any(x => x.K == o.Value.part) ? o.Value.part : null; }
+        private string OrderTab() { var part = OrderPartMissing(); return part == null ? null : Tabs.FirstOrDefault(t => t.Value.Contains(part)).Key; }
+        private string OrderColorMissing() { var o = Tasarim.Order(P); return o != null && _d.Color != o.Value.color ? o.Value.color : null; }
 
         private void RefreshParts()
         {
@@ -331,6 +337,7 @@ namespace MinikFabrika.Game
                 {
                     Fx.Breathe(bg.transform, 0.08f, 0.7f);   // kasabadan yeni geldi: ilk takılana kadar nabız
                 }
+                if (open && kk == OrderPartMissing()) { Fx.Breathe(bg.transform, 0.12f, 0.6f); bg.color = Theme.Yellow; }   // siparişin istediği parça parlar
                 bg.gameObject.AddComponent<Button>().onClick.AddListener(() => PickPart(kk));
             }
         }
@@ -344,6 +351,7 @@ namespace MinikFabrika.Game
                 var dot = Ui.Box(_colorsRow, "Paint_" + c, DesignView.Tint(c), 0, 0, Art.Round); Ui.InkLine(dot, sel ? 5 : 3);
                 Ui.Size(dot.gameObject, sel ? 48 * k : 40 * k, sel ? 48 * k : 40 * k);
                 if (sel) { var br = Ui.Image(dot.transform, Art.Icon("palette"), 24 * k, 24 * k); br.raycastTarget = false; Fx.Breathe(dot.transform, 0.06f, 0.8f); }
+                else if (c == OrderColorMissing()) { Fx.Breathe(dot.transform, 0.14f, 0.6f); Ui.InkLine(dot, 6); }   // siparişin istediği renk
                 dot.gameObject.AddComponent<Button>().onClick.AddListener(() =>
                 {
                     _paint = _paint == cc ? null : cc;
@@ -354,7 +362,7 @@ namespace MinikFabrika.Game
                 });
             }
         }
-        private bool _paintSaid;
+        private bool _paintSaid, _orderWarned;
 
         private void PickPart(string key)
         {
@@ -437,7 +445,8 @@ namespace MinikFabrika.Game
                 p.C = _paint ?? pref;
             }
             _d.Parts.Add(p);
-            if (Kasaba.PartGate(key) > 0 && P.SeenIntros.Add("atl2.newpart:" + key)) RefreshParts();
+            bool ordPart = Tasarim.Order(P)?.part == key;
+            if ((Kasaba.PartGate(key) > 0 && P.SeenIntros.Add("atl2.newpart:" + key)) || ordPart) { RefreshParts(); RefreshTabs(); }
             // okumayan çocuk için parçanın adı (ikinci parçada uzun "taşı" ipucu konuşur)
             if (_moveSaid || _d.Parts.Count != 2) Speech.Say(Loc.T("atl2.sp." + key));
             Audio.Play("piece_place"); Audio.Note(_d.Parts.Count, 0.5f); Haptic.Light();
@@ -473,7 +482,7 @@ namespace MinikFabrika.Game
             if (_paint == null) { Fx.Pop(_design, 1.06f, 0.2f); Audio.Note(UnityEngine.Random.Range(0, 8), 0.4f); if (!_paintHint) { _paintHint = true; App.Nav.Toast(Loc.T("atl2.tip_bucket")); } return; }
             if (_d.Color == _paint) return;
             Snap(); _d.Color = _paint; Audio.Play("painter"); Haptic.Light();
-            RefreshBodies(); Redraw(); Fx.Sparkles(_fx, LocalToFx(_bench.position), 10, DesignView.Tint(_paint), 120 * k);
+            RefreshBodies(); Redraw(); if (Tasarim.Order(P) != null) RefreshColors(); Fx.Sparkles(_fx, LocalToFx(_bench.position), 10, DesignView.Tint(_paint), 120 * k);
         }
         private bool _paintHint;
 
@@ -540,6 +549,29 @@ namespace MinikFabrika.Game
         {
             if (_busy) return;
             if (_d.Parts.Count == 0) { Audio.Play("ui_locked"); Speech.Say(Loc.T("atl2.need_part")); App.Nav.Toast(Loc.T("atl2.need_part")); Fx.Pop(_partsRow, 1.08f, 0.3f); return; }
+            // sipariş uymuyorsa bir kez nazikçe hatırlat (çocuk yine de serbest)
+            var ordm = Tasarim.Order(P);
+            if (ordm != null && !Tasarim.OrderMatches(_d, ordm.Value) && !_orderWarned)
+            {
+                _orderWarned = true;
+                var o = ordm.Value;
+                var card = App.Nav.Modal(true);
+                var row = Ui.HStack(card, 20, 0, TextAnchor.MiddleCenter);
+                Ui.Icon(row, Art.Get($"musteri/{o.cust}_mutlu"), 180);
+                var dot = Ui.Box(row, "Want", DesignView.Tint(o.color), 0, 0, Art.Round); Ui.InkLine(dot, 4); Ui.Size(dot.gameObject, 110, 110);
+                var pi = Ui.Icon(row, Art.Get(Tasarim.ArtOf(o.part)), 130, Tasarim.Paintable(o.part) ? DesignView.Tint(o.color) : (Color?)null);
+                Ui.Label(card, Loc.F("atl2.order_miss", ("color", Loc.T("color." + o.color)), ("part", Loc.T("atl2.p." + o.part))), 44, Theme.Ink, TextAnchor.MiddleCenter, true);
+                Speech.Say(Loc.T("atl2.order_miss_say"));
+                var fix = Ui.Button(card, Loc.T("atl2.order_fix"), () =>
+                {
+                    App.Nav.Close(card);
+                    var t = OrderTab(); if (t != null) { _tab = t; _pack = null; }
+                    RefreshAll();
+                }, Theme.Yellow, Theme.Ink, -1, 130, 48, Art.Icon("palette"));
+                Fx.Breathe(fix.transform, 0.04f, 1f);
+                Ui.Button(card, Loc.T("atl2.order_anyway"), () => { App.Nav.Close(card); Make(); }, Theme.Neutral, Theme.Ink, -1, 110, 40);
+                return;
+            }
             _busy = true; _paint = null; RefreshColors();
             Analytics.Track("atelier_make", ("parts", _d.Parts.Count), ("body", _d.Body));
             var ov = Ui.Panel(App.Nav.Overlay, "Make", Theme.A(Theme.Ink, 0.82f));
@@ -645,14 +677,13 @@ namespace MinikFabrika.Game
                 Analytics.Track("vitrin_put", ("full", full ? 1 : 0));
                 App.Nav.Show(new VitrinScreen(full));
             }, Theme.Yellow, Theme.Ink, 330 * k, 48 * k, (int)(18 * k), Art.Icon("star"));
-            var two = Ui.HStack(col, 8 * k, 0, TextAnchor.MiddleCenter);
-            Ui.Button(two, Loc.T("atl2.go_play_short"), () => { _busy = false; App.Nav.Show(new PlayroomScreen()); UnityEngine.Object.Destroy(ov.gameObject); }, Theme.Panel, Theme.Ink, 161 * k, 44 * k, (int)(15 * k), Art.Get("dukkan/oyun_odasi"));
-            Ui.Button(two, Loc.T("atl2.new_short"), () =>
+            Ui.Button(col, Loc.T("atl2.new_short"), () =>
             {
                 UnityEngine.Object.Destroy(ov.gameObject); _busy = false;
                 // doğal mola: yeni tasarıma geçerken (sınırlı) geçiş reklamı
-                Ads.Interstitial("atelier_new", P.ShopDay, () => { Snap(); _d = new Design { Body = _d.Body, Color = Tasarim.Colors[UnityEngine.Random.Range(0, 6)] }; RefreshAll(); });
-            }, Theme.Panel, Theme.Ink, 161 * k, 44 * k, (int)(15 * k), Art.Icon("palette"));
+                Ads.Interstitial("atelier_new", P.ShopDay, () => { Snap(); _orderWarned = false; _d = new Design { Body = _d.Body, Color = Tasarim.Colors[UnityEngine.Random.Range(0, 6)] }; RefreshAll(); });
+            }, Theme.Panel, Theme.Ink, 330 * k, 44 * k, (int)(15 * k), Art.Icon("palette"));
+            GameNav.Row(col, App, "atolye", 50 * k, () => { _busy = false; UnityEngine.Object.Destroy(ov.gameObject); });
         }
 
         // ---------------- Rafım ----------------

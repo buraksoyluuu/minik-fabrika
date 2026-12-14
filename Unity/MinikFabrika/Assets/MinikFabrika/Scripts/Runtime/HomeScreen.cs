@@ -12,7 +12,7 @@ namespace MinikFabrika.Game
     /// </summary>
     public sealed class HomeScreen : UiScreen
     {
-        private static bool _greeted; private static string _nextSaid;
+        private static bool _greeted, _firstBuildSaid; private static string _nextSaid;
         private bool _busy; private Text _coins;
         public override void Build(RectTransform root)
         {
@@ -44,7 +44,12 @@ namespace MinikFabrika.Game
                 var next = Sirada.Next(p, System.DateTime.Now);
                 bubble.text = Loc.T("next." + next) + "  ▶";
                 var bb = bubble.transform.parent.gameObject.AddComponent<Button>(); bb.transition = Selectable.Transition.None;
-                bb.onClick.AddListener(() => { if (_busy) return; Audio.Click(); GameNav.Go(App, next); });
+                bb.onClick.AddListener(() =>
+                {
+                    if (_busy) return; Audio.Click();
+                    if (next == "build") { var rb = Kasaba.Buildings.FirstOrDefault(x => Kasaba.StateOf(App.Profile, x) == Kasaba.State.Ready); if (rb != null) { BuildModal(rb); return; } }
+                    GameNav.Go(App, next);
+                });
                 Fx.Breathe(bubble.transform.parent, 0.03f, 1.3f);
                 if (_nextSaid != next) { _nextSaid = next; Fx.To(root, 0.8f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(Loc.T("next." + next)); }, 0, "nextsay"); }
             }
@@ -94,6 +99,16 @@ namespace MinikFabrika.Game
             Building(root, "oyun", x0 + 16 * k + 2 * (cw + gap), cy, cw, ch, Theme.Hex("FFD6E0"), Loc.T("shop.playroom"), () => App.Nav.Show(new PlayroomScreen()));
             Building(root, "vitrin", x0 + 16 * k + 3 * (cw + gap), cy, cw, ch, Theme.Hex("E9E1FF"), Loc.T("town.vitrin"), () => App.Nav.Show(new VitrinScreen()));
             foreach (var b in Kasaba.Buildings) BuildBadge(b);
+            // ilk büyütme rehberli: kasaba hiç büyümediyse ve bir bina hazırsa el çekici gösterir
+            if (Kasaba.TownLevel(p) == 0)
+            {
+                var rb = Kasaba.Buildings.FirstOrDefault(x => Kasaba.StateOf(p, x) == Kasaba.State.Ready);
+                if (rb != null && _badges.TryGetValue(rb, out var bgo) && bgo != null)
+                {
+                    Coach.Hand(bgo.transform, 64 * k);
+                    if (!_firstBuildSaid) { _firstBuildSaid = true; Fx.To(root, 1.6f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(Loc.T("town.first_build")); }, 0, "fbsay"); }
+                }
+            }
             // dükkândan tasarım siparişi bekliyor: atölye kartında müşterinin yüzü
             var ord = Tasarim.Order(p);
             if (ord != null)
@@ -117,8 +132,7 @@ namespace MinikFabrika.Game
             var stats = Ui.HStack(root, 12 * k, 0, TextAnchor.MiddleCenter);
             stats.Place(x0 + 20 * k, 566 * k, 350 * k, 48 * k);
             _coins = Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 112 * k, 44 * k);
-            Ui.Pill(stats, Art.Get("dukkan/sandik"), $"{p.ShopToys.Count}/{Dukkan.TotalToys}", 112 * k, 44 * k);
-            if (p.PlayBest > 0 && !p.Little) Ui.Pill(stats, Art.Icon("trophy"), p.PlayBest.ToString(), 90 * k, 44 * k);
+            // ana ekranda tek sayaç: jeton (koleksiyon ve rekor ebeveyn köşesinde / kendi ekranlarında)
             // görev + hediye ikinci satırda (tek satıra sığmıyor, sağdakiler ekran dışına taşıyordu)
             // kısa ekranda alttaki ayarlar satırına girer (üst üste binmesin)
             bool tall = Hd >= 770;

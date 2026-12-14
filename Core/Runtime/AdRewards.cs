@@ -29,9 +29,14 @@ namespace MinikFabrika.Core
         public static bool InterAllowed(Profile p, DateTime now, long secSinceLast)
         {
             Roll(p, now);
+            if (p.FirstSeen == "") p.FirstSeen = Day(now);
             bool young = p.KidAge > 0 && p.KidAge < 7;
-            return Open(p) && p.InterToday < (young ? InterMaxYoung : InterMax) && secSinceLast >= InterGapSec;
+            // ilk takvim gününde hiç geçiş reklamı yok (yeni ailenin ilk izlenimi reklamsız)
+            return Open(p) && string.CompareOrdinal(Day(now), p.FirstSeen) > 0
+                && p.InterToday < (young ? InterMaxYoung : InterMax) && secSinceLast >= InterGapSec;
         }
+        /// <summary>İlk açılış gününü kaydet (uygulama açılışında çağrılır).</summary>
+        public static void Seen(Profile p, DateTime now) { if (p.FirstSeen == "") p.FirstSeen = Day(now); }
         public static void CountInter(Profile p, DateTime now) { Roll(p, now); p.InterToday++; }
         public static bool CanTopUp(Profile p, DateTime now) { Roll(p, now); return Open(p) && p.TopUpsToday < TopUpPerDay && p.AdsToday < DailyMax; }
         /// <summary>Jeton yetmedi: +15 (reklam izlendikten ya da reklamsız ailede hemen).</summary>

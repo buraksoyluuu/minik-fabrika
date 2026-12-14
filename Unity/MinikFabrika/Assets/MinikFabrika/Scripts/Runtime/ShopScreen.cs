@@ -949,9 +949,7 @@ namespace MinikFabrika.Game
                 Speech.Say(msg);
                 var f = Ui.Button(card, Loc.T(closed ? "season.go_factory" : "season.go_floor"), () => { App.Nav.Close(card); App.GoFactory(); }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
                 f.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(f.transform, 0.04f, 1.1f);
-                var row2 = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
-                Ui.Button(row2, Loc.T("shop.playroom"), () => { App.Nav.Close(card); App.Nav.Show(new PlayroomScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Get("dukkan/oyun_odasi"));
-                Ui.Button(row2, Loc.T("shop.home"), () => { App.Nav.Close(card); App.Nav.Show(new HomeScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Icon("home"));
+                GameNav.Row(card, App, "dukkan", 140, () => App.Nav.Close(card));
             });
             return true;
         }
@@ -1046,9 +1044,8 @@ namespace MinikFabrika.Game
             }, Theme.Teal, Color.white, -1, 160, 58, Art.Icon("play"));
             go.GetComponentInChildren<Text>().color = Color.white;
             Fx.Breathe(go.transform, 0.04f, 1.1f);
-            var row2 = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
-            Ui.Button(row2, Loc.T("shop.playroom"), () => { Audio.Duck(false); App.Nav.Close(card); App.Nav.Show(new PlayroomScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Get("dukkan/oyun_odasi"));
-            Ui.Button(row2, Loc.T("shop.home"), () => { Audio.Duck(false); App.Nav.Close(card); App.Nav.Show(new HomeScreen()); }, Theme.Neutral, Theme.Ink, 480, 120, 44, Art.Icon("home"));
+            // diğer oyunlara geçiş: her yerde aynı resimli satır (alt çubukla aynı)
+            GameNav.Row(card, App, "dukkan", 140, () => { Audio.Duck(false); App.Nav.Close(card); });
             // ×2 jeton: en altta ve küçük (video: çocuk Yeni gün'ün altındaki reklam düğmesine yanlışlıkla basıyordu); ilk 3 gün hiç yok
             if (bonus > 0 && day >= 3 && (Ads.RewardReady || (Ads.Enabled && Ads.Off)))
             {
@@ -1601,6 +1598,13 @@ namespace MinikFabrika.Game
             cont.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(cont.transform, 0.04f, 1.1f);
             if (key != null && key.StartsWith("super."))
                 Ui.Button(card, Loc.T("super.title"), () => { App.Nav.Close(card); SuperShop(); }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("coin"));
+            // döngüye dönüş: sıradaki iş (vitrin / atölye / dükkân) + tüm oyunlar
+            var nxt = Sirada.Next(p, DateTime.Now);
+            if (nxt != "playroom" && nxt != "build")
+            {
+                var nb = Ui.Button(card, Loc.T("next.btn." + nxt), () => { App.Nav.Close(card); GameNav.Go(App, nxt); }, Theme.Yellow, Theme.Ink, -1, 120, 44, Art.Icon("play"));
+            }
+            GameNav.Row(card, App, "oyun", 130, () => App.Nav.Close(card));
             // geçiş reklamı: yalnız 3 turda bir, 7+ yaş, Tam Fabrika'da hiç (kurallar Ads.Interstitial içinde)
             if (bonus > 0 && Ads.RewardReady && p.PlayRounds >= 3)
                 Ui.Button(card, Loc.T("play.double"), () => Ads.Rewarded("play_round", ok =>
@@ -1839,7 +1843,7 @@ namespace MinikFabrika.Game
         public static bool Off => !Enabled || App.I == null || App.I.Profile.NoAds || App.I.Profile.HasFull;
         public static event Action Changed;
         public static void RaiseChanged() => Changed?.Invoke();
-        private static long _lastShown;
+        private static long _lastShown = App.Now;   // oturumun ilk 4 dakikasında geçiş reklamı yok
         public const int MinGapSec = 150, FirstDayWithAds = 3, EveryDays = 3;
 
         public static void Interstitial(string placement, int day, Action done)

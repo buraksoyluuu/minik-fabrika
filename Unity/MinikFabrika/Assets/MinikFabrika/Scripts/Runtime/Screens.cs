@@ -847,7 +847,7 @@ namespace MinikFabrika.Game
             if (_r.CrateToys != null && _r.CrateToys.Count > 0)
                 Ui.Button(col, Loc.T("result.to_shop"), () => { Audio.Duck(false); Ads.Interstitial("level_done", App.Profile.ShopDay, () => App.Nav.Show(new ShopScreen())); }, Theme.Yellow, Theme.Ink, -1, 54 * k, (int)(18 * k), Art.Get("dukkan/sandik"));
             if (_r.Stars < 3 && _lv == null) Ui.Button(col, Loc.T("result.retry_star"), () => { Audio.Duck(false); App.Nav.Show(new PlanScreen(_n)); }, Theme.Panel, Theme.Ink, -1, 52 * k, (int)(16 * k));
-            Ui.Button(col, Loc.T("common.back_factory"), () => { Audio.Duck(false); App.GoHome(); }, Theme.A(Color.white, 0.6f), Theme.Ink, -1, 52 * k, (int)(16 * k));
+            GameNav.Row(col, App, "", 52 * k, () => Audio.Duck(false));   // fabrika kat ekranı dahil tüm oyunlar
             if (_r.Stars == 3 || _r.Costume != null) Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 40);
         }
 

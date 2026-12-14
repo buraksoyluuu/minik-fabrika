@@ -92,6 +92,7 @@ namespace MinikFabrika.Game
         {
             var p = app.Profile; var s = p.Settings;
             if (s.Remind != -1 || p.StarsTotal < 1) return;
+            if (p.FirstSeen == "" || p.FirstSeen == DateTime.Now.ToString("yyyy-MM-dd")) return;   // ilk gün oyunu bölmez: ertesi gün sorulur
             var parts = (s.RemindAsked ?? "").Split('|');
             int asked = parts.Length > 1 && int.TryParse(parts[1], out var a) ? a : 0;
             if (asked >= 3) return;

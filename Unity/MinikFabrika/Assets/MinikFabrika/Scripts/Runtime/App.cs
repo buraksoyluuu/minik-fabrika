@@ -63,7 +63,7 @@ namespace MinikFabrika.Game
 
             Store = new SaveStore(Application.persistentDataPath);
             var (p, src, recovered) = Store.Load();
-            Profile = p;
+            Profile = p; if (Profile != null) AdRewards.Seen(Profile, System.DateTime.Now);
             SaveWasRecovered = recovered;
             Analytics.Track("app_start", ("version", Application.version), ("save", src.ToString()));
 
