@@ -301,7 +301,7 @@ namespace MinikFabrika.Game
                 var msg = Loc.T("town.built." + b);
                 App.Nav.Toast(msg, 3f); Speech.Say(msg);
                 if (_bubble != null) _bubble.text = msg;   // "büyümeye hazır" eski kalmasın
-                foreach (var h in crt.parent.GetComponentsInChildren<Image>(true)) if (h != null && h.name == "CoachHand") Destroy(h.gameObject);
+                foreach (var h in crt.parent.GetComponentsInChildren<Image>()) if (h != null && h.name == "CoachHand") Destroy(h.gameObject);
                 foreach (var x in Kasaba.Buildings) BuildBadge(x);   // jeton azaldı: diğer rozetler güncellenir
                 _busy = false;
                 if (newParts.Count > 0) Fx.To(card, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) NewParts(newParts); }, 2.2f, "newparts");
