@@ -12,7 +12,7 @@ namespace MinikFabrika.Game
     /// </summary>
     public sealed class HomeScreen : UiScreen
     {
-        private static bool _greeted, _firstBuildSaid; private static string _nextSaid;
+        private Text _bubble; private static bool _greeted, _firstBuildSaid; private static string _nextSaid;
         private bool _busy; private Text _coins;
         public override void Build(RectTransform root)
         {
@@ -35,7 +35,7 @@ namespace MinikFabrika.Game
             Fx.Breathe(vida.transform, 0.05f, 1.2f);
             var vb = vida.gameObject.AddComponent<Button>(); vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(() => { Speech.Say(Loc.T("home.vida")); Fx.Pop(vida.transform, 1.1f, 0.25f); });
-            var bubble = Ui.Bubble(root, Loc.T("home.vida"), 240 * k); bubble.fontSize = (int)(16 * k);
+            var bubble = Ui.Bubble(root, Loc.T("home.vida"), 240 * k); bubble.fontSize = (int)(16 * k); _bubble = bubble;
             ((RectTransform)bubble.transform.parent).Place(x0 + 124 * k, 136 * k, 248 * k, 72 * k);
             if (!_greeted) { _greeted = true; Speech.Say(Loc.T("home.vida")); }
             else if (p.ShopDay > 1 || p.ShopServed > 0)
@@ -131,7 +131,12 @@ namespace MinikFabrika.Game
             if (ready != null && bubble.transform.parent.GetComponent<Button>() == null)
             {
                 var rbb = bubble.transform.parent.gameObject.AddComponent<Button>(); rbb.transition = Selectable.Transition.None;
-                string rdy = ready; rbb.onClick.AddListener(() => { if (_busy) return; Audio.Click(); BuildModal(rdy); });
+                rbb.onClick.AddListener(() =>
+                {
+                    if (_busy) return; Audio.Click();
+                    var r2 = Kasaba.Buildings.FirstOrDefault(x => Kasaba.StateOf(App.Profile, x) == Kasaba.State.Ready);
+                    if (r2 != null) BuildModal(r2); else GameNav.Go(App, Sirada.Next(App.Profile, System.DateTime.Now));
+                });
             }
 
             // jeton + koleksiyon + rekor
@@ -295,6 +300,8 @@ namespace MinikFabrika.Game
                 Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 40);
                 var msg = Loc.T("town.built." + b);
                 App.Nav.Toast(msg, 3f); Speech.Say(msg);
+                if (_bubble != null) _bubble.text = msg;   // "büyümeye hazır" eski kalmasın
+                foreach (var h in App.Nav.Overlay.root.GetComponentsInChildren<Image>(true)) if (h != null && h.name == "CoachHand") Destroy(h.gameObject);
                 foreach (var x in Kasaba.Buildings) BuildBadge(x);   // jeton azaldı: diğer rozetler güncellenir
                 _busy = false;
                 if (newParts.Count > 0) Fx.To(card, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) NewParts(newParts); }, 2.2f, "newparts");
