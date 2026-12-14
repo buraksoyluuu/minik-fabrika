@@ -497,7 +497,7 @@
  "play.round_next_move": "Round {n}! Now the basket moves up and down too.",
  "break.soon": "Break in 2 minutes! You can finish this level.",
  "town.first_build": "You have enough coins! Tap the hammer and let's grow your shop!",
- "atl2.order_miss": "The customer wanted a {color} toy with a {part}.",
+ "atl2.order_miss": "The customer wanted a {color} toy with {part}.",
  "atl2.order_miss_say": "That's not what the customer asked for. Look at the shining color and part!",
  "atl2.order_fix": "Let's fix it",
  "atl2.order_anyway": "Make it anyway",

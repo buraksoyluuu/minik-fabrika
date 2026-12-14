@@ -106,7 +106,7 @@ namespace MinikFabrika.Game
                 if (rb != null && _badges.TryGetValue(rb, out var bgo) && bgo != null)
                 {
                     Coach.Hand(bgo.transform, 64 * k);
-                    if (!_firstBuildSaid) { _firstBuildSaid = true; Fx.To(root, 1.6f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(Loc.T("town.first_build")); }, 0, "fbsay"); }
+                    if (!_firstBuildSaid && p.SeenIntros.Contains("town.first_ready")) { _firstBuildSaid = true; Fx.To(root, 1.6f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(Loc.T("town.first_build")); }, 0, "fbsay"); }
                 }
             }
             // dükkândan tasarım siparişi bekliyor: atölye kartında müşterinin yüzü
@@ -126,6 +126,12 @@ namespace MinikFabrika.Game
                 var msg = Loc.T("town.first_ready." + ready);
                 bubble.text = msg; Fx.To(root, 0.6f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(msg); }, 0, "townsay");
                 Analytics.Track("town_first_ready", ("building", ready));
+            }
+            // balon hangi metni gösterirse göstersin: bina hazırsa dokununca büyütme penceresi açılır
+            if (ready != null && bubble.transform.parent.GetComponent<Button>() == null)
+            {
+                var rbb = bubble.transform.parent.gameObject.AddComponent<Button>(); rbb.transition = Selectable.Transition.None;
+                string rdy = ready; rbb.onClick.AddListener(() => { if (_busy) return; Audio.Click(); BuildModal(rdy); });
             }
 
             // jeton + koleksiyon + rekor

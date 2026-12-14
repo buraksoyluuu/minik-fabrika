@@ -485,7 +485,7 @@ u("play.round_next", "{n}. tur! Sepet biraz küçüldü.", "Round {n}! The baske
 u("play.round_next_move", "{n}. tur! Sepet artık yukarı aşağı da gidiyor.", "Round {n}! Now the basket moves up and down too.", "v0.9.9")
 u("break.soon", "2 dakika sonra paydos! Bu bölümü bitirebilirsin.", "Break in 2 minutes! You can finish this level.", "v0.9.9")
 u("town.first_build", "Jetonun yetti! Çekice dokun, dükkânını büyütelim!", "You have enough coins! Tap the hammer and let's grow your shop!", "1.5.1")
-u("atl2.order_miss", "Müşteri {color} renkli ve {part} olan bir oyuncak istiyordu.", "The customer wanted a {color} toy with a {part}.", "1.5.1")
+u("atl2.order_miss", "Müşteri {color} renkli ve {part} olan bir oyuncak istiyordu.", "The customer wanted a {color} toy with {part}.", "1.5.1")
 u("atl2.order_miss_say", "Müşterinin istediği bu değil. Parlayan renge ve parçaya bak!", "That's not what the customer asked for. Look at the shining color and part!", "1.5.1")
 u("atl2.order_fix", "Düzeltelim", "Let's fix it", "1.5.1")
 u("atl2.order_anyway", "Yine de yap", "Make it anyway", "1.5.1")
