@@ -67,8 +67,8 @@ AİLELER İÇİN
 • Dinozor, Uzay, Masal ve Deniz tema paketleri isteğe bağlıdır.
 • Türkçe, İngilizce, İspanyolca, Almanca ve Arapça.
 """
-FULL_TR = ("Tam Fabrika", "Tüm katlar, gelecek katlar ve reklamsız oyun. Tek seferlik.")
-FULL_EN = ("Full Factory", "All floors, future floors and no ads. One-time purchase.")
+FULL_TR = ("Tam Fabrika", "Tüm katlar ve reklamsız oyun. Tek seferlik.")
+FULL_EN = ("Full Factory", "All floors and no ads. One-time purchase.")
 
 
 def text_for(locale):
