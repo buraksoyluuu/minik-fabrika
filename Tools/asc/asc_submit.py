@@ -81,9 +81,26 @@ def find_or_create_version(aid, ver, create):
     return r["data"]
 
 
+def cancel(aid, ver):
+    d = call("GET", "/v1/reviewSubmissions", params={"filter[app]": aid, "filter[platform]": "IOS", "limit": 20})
+    for rs in d["data"]:
+        st = rs["attributes"].get("state")
+        print("inceleme gönderimi", rs["id"], st)
+        if st in ("WAITING_FOR_REVIEW", "IN_REVIEW", "READY_FOR_REVIEW", "UNRESOLVED_ISSUES"):
+            call("PATCH", f"/v1/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"],
+                 "attributes": {"canceled": True}}})
+            print("GERİ ÇEKİLDİ", rs["id"])
+    time.sleep(8)
+    find_or_create_version(aid, ver, False)
+    for pid, x in existing(aid).items():
+        print("ürün", pid, x["attributes"].get("state"))
+
+
 def main():
     ver = sys.argv[1]
     mode = sys.argv[2] if len(sys.argv) > 2 else "check"
+    if mode == "cancel":
+        return cancel(app_id(), ver)
     go = mode == "submit"
     aid = app_id()
     iaps = existing(aid)

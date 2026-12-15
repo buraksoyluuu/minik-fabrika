@@ -7,7 +7,7 @@ on:
         description: Sürüm (ör. 1.5.2)
         required: true
       mode:
-        description: check | submit
+        description: check | submit | cancel
         default: check
 jobs:
   submit:
