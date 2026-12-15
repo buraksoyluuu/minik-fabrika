@@ -218,7 +218,9 @@ namespace MinikFabrika.Game
                 App.Save(); if (_coins != null) _coins.text = Fmt.N(p.Coins);
                 Audio.Play("coins"); Haptic.Success(); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 30);
                 App.Nav.Toast(Loc.T("sell.done"), 2.6f); Speech.Say(Loc.T("sell.done"));
-                Analytics.Track("design_sold", ("n", p.Designs.Count(x => x.Sold)));
+                int soldN = p.Designs.Count(x => x.Sold);
+                Analytics.Track("design_sold", ("n", soldN));
+                if (soldN == 1) Analytics.Track("first_sale");   // GA hedef olayı
                 Fx.To(_stage, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) then(); }, 2.6f, "aftersell");
             }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("coin"));
             sb.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(sb.transform, 0.04f, 1.1f);

@@ -131,7 +131,14 @@ namespace MinikFabrika.Game
             public PurchaseProcessingResult ProcessPurchase(PurchaseEventArgs e)
             {
                 var pid = e.purchasedProduct.definition.id;
-                Main(() => { Grant(pid); _onBuy?.Invoke(Result.Ok); _onBuy = null; });
+                var md = e.purchasedProduct.metadata;
+                double price = md != null ? (double)md.localizedPrice : 0; string cur = md?.isoCurrencyCode ?? "";
+                Main(() =>
+                {
+                    // yalnız ebeveynin başlattığı satın alma gelir olarak sayılır (geri yükleme / açılıştaki eski işlemler değil)
+                    if (_onBuy != null) Analytics.Track("iap_purchase", ("product", pid), ("value", price), ("currency", cur));
+                    Grant(pid); _onBuy?.Invoke(Result.Ok); _onBuy = null;
+                });
                 return PurchaseProcessingResult.Complete;
             }
             public void OnPurchaseFailed(Product product, PurchaseFailureReason reason) => Fail(reason.ToString());
