@@ -39,6 +39,34 @@ TEXTS = {
 NOTES = ("Kids app (ages 5-10). All purchases and outbound links are behind a parental gate: "
          "Workshop (Atölye) > Packs > pick a pack > 'Show a grown-up', or Home > key icon (parents' corner). "
          "Ads are non-personalized, child-directed, and only between activities. No account or login needed.")
+DESC_TR = """Minik Fabrika'da çocuğunuz kendi oyuncak kasabasını kurar!
+
+OYUNCAK DÜKKÂNI
+Sevimli müşteriler gelir, balonda ne istediklerini gösterir. Çocuk kalıpla keser, boyar, oyuncağı teslim eder ve jeton kazanır. Her gün yeni müşteriler, gün sonunda yıldızlar.
+
+ATÖLYE
+Gövdeni seç, rengini boya; göz, şapka, teker, kanat ekle ve kendi oyuncağını tasarla. Müşteriler özel sipariş verir: istenen renk ve parça parlar, çocuk doğru oyuncağı yapınca sipariş teslim edilir.
+
+DÜKKÂNDA SAT, KASABANI BÜYÜT
+Tasarladığın oyuncağın kopyasını dükkânda sat, jeton kazan. Jetonlarla dükkânını, fabrikanı, atölyeni, oyun odanı ve vitrinini büyüt; her büyütme yeni parçalar açar.
+
+FABRİKA BULMACALARI
+Bantları yerleştir, oyuncakları kolilere ulaştır. Adım adım zorlaşan, sıra ve yön mantığı geliştiren bulmacalar.
+
+VİTRİN VE OYUN ODASI
+En sevdiğin oyuncakları vitrine koy, dokununca dans etsinler. Oyun odasında oyuncaklarınla sepet oyunu oyna.
+
+KOLAY GEZİNME
+Vida sıradaki adımı söyler; alttaki resimli çubukla oyunlar arasında tek dokunuşla geçilir. Tüm yönergeler seslidir; okuma bilmeyen çocuklar da oynayabilir.
+
+AİLELER İÇİN
+• 5–10 yaş için tasarlandı.
+• Satın almalar ve dış bağlantılar ebeveyn kapısının arkasındadır.
+• Reklamlar kişiselleştirilmez, yalnız etkinlik aralarında gösterilir; ilk gün reklam yoktur.
+• Tam Fabrika tek seferlik satın alımla tüm katları açar ve reklamları kaldırır.
+• Dinozor, Uzay, Masal ve Deniz tema paketleri isteğe bağlıdır.
+• Türkçe, İngilizce, İspanyolca, Almanca ve Arapça.
+"""
 FULL_TR = ("Tam Fabrika", "Tüm katlar, gelecek katlar ve reklamsız oyun. Tek seferlik.")
 FULL_EN = ("Full Factory", "All floors, future floors and no ads. One-time purchase.")
 
@@ -122,7 +150,8 @@ def main():
     for l in locs:
         wn, promo = text_for(l["attributes"]["locale"])
         call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations",
-             "id": l["id"], "attributes": {"whatsNew": wn, "promotionalText": promo}}})
+             "id": l["id"], "attributes": dict({"whatsNew": wn, "promotionalText": promo},
+                                               **({"description": DESC_TR} if l["attributes"]["locale"].startswith("tr") else {}))}})
         print("metin", l["attributes"]["locale"])
 
     # inceleme notu
