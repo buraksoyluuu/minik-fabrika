@@ -10,7 +10,7 @@ BUNDLE = "app.minikfabrika.game"
 API = "https://api.appstoreconnect.apple.com"
 PRODUCTS = [
     # (productId, referans adı, USD fiyat, tr ad, tr açıklama, en ad, en açıklama)
-    ("minikfabrika.full", "No ads", "2.99", "Reklamsız oyun", "Oyunda reklam gösterilmez.", "No ads", "Play without ads."),
+    ("minikfabrika.full", "Full Factory", "2.99", "Tam Fabrika", "Tüm katlar, gelecek katlar ve reklamsız oyun. Tek seferlik.", "Full Factory", "All floors, future floors and no ads. One-time purchase."),
     ("minikfabrika.pack.dino", "Pack Dino", "1.99", "Dinozor Vadisi", "1 dinozor gövdesi ve 4 parça.", "Dino Valley", "1 dinosaur body and 4 parts."),
     ("minikfabrika.pack.uzay", "Pack Space", "1.99", "Uzay Yolu", "1 roket gövdesi ve 4 parça.", "Space Trip", "1 rocket body and 4 parts."),
     ("minikfabrika.pack.masal", "Pack Fairy", "1.99", "Masal Diyarı", "1 tek boynuzlu at gövdesi ve 4 parça.", "Fairy Land", "1 unicorn body and 4 parts."),

@@ -1,0 +1,23 @@
+# App Store: sürümü (ve hazır uygulama içi ürünleri) incelemeye gönder. mode=check yalnız durum yazdırır.
+name: ASC submit
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Sürüm (ör. 1.5.2)
+        required: true
+      mode:
+        description: check | submit
+        default: check
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install pyjwt cryptography requests
+      - run: cd Tools/asc && python asc_submit.py "${{ inputs.version }}" "${{ inputs.mode }}"
+        env:
+          APPSTORE_KEY_ID: ${{ vars.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: 3da5eccb-1939-4eb8-9db6-8ebf7aee4c9a
+          APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
