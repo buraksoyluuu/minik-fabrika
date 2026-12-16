@@ -10,31 +10,19 @@ from asc_iap import call, app_id, existing
 
 TEXTS = {
     # dil öneki: (yenilikler, tanıtım metni)
-    "tr": ("Büyük güncelleme!\n• Minik Kasaba: jeton topla, dükkânını, fabrikanı ve atölyeni büyüt.\n"
-           "• Atölye: kendi oyuncağını tasarla, boya, dükkânda sat.\n• Özel siparişler ve vitrin.\n"
-           "• Vida sıradaki adımı gösterir; alttaki çubukla oyunlar arasında kolayca geç.\n"
-           "• Dinozor, uzay, masal ve deniz tema paketleri (ebeveyn kapısının arkasında).\n• Daha az ve daha seyrek reklam.",
-           "Üret, boya, sat, kasabanı büyüt! Kendi oyuncaklarını tasarla, müşterilerin siparişlerini yetiştir."),
-    "en": ("Big update!\n• Tiny Town: earn coins and grow your shop, factory and workshop.\n"
-           "• Workshop: design your own toy, paint it and sell it in the shop.\n• Special orders and a showcase.\n"
-           "• Vida shows the next step; switch games easily with the bottom bar.\n"
-           "• Dino, space, fairy and sea theme packs (behind a parental gate).\n• Fewer, gentler ads.",
-           "Make, paint, sell and grow your town! Design your own toys and fill your customers' orders."),
-    "es": ("¡Gran actualización!\n• Pequeño pueblo: gana monedas y haz crecer tu tienda, fábrica y taller.\n"
-           "• Taller: diseña tu juguete, píntalo y véndelo.\n• Pedidos especiales y vitrina.\n"
-           "• Vida te muestra el siguiente paso; cambia de juego con la barra inferior.\n"
-           "• Packs de dinosaurios, espacio, cuentos y mar (tras un control parental).\n• Menos anuncios.",
-           "¡Fabrica, pinta, vende y haz crecer tu pueblo! Diseña tus juguetes y cumple los pedidos."),
-    "de": ("Großes Update!\n• Kleine Stadt: sammle Münzen und baue Laden, Fabrik und Werkstatt aus.\n"
-           "• Werkstatt: entwirf dein eigenes Spielzeug, male es an und verkaufe es.\n• Sonderbestellungen und Vitrine.\n"
-           "• Vida zeigt den nächsten Schritt; wechsle Spiele über die untere Leiste.\n"
-           "• Themenpakete Dino, Weltraum, Märchen und Meer (hinter einer Elternsperre).\n• Weniger Werbung.",
-           "Bauen, malen, verkaufen und die Stadt wachsen lassen! Entwirf eigene Spielzeuge und erfülle Bestellungen."),
-    "ar": ("تحديث كبير!\n• البلدة الصغيرة: اجمع العملات وكبّر متجرك ومصنعك وورشتك.\n"
-           "• الورشة: صمّم لعبتك ولوّنها وبِعها في المتجر.\n• طلبات خاصة وواجهة عرض.\n"
-           "• فيدا تُظهر الخطوة التالية، وانتقل بين الألعاب من الشريط السفلي.\n"
-           "• حزم الديناصورات والفضاء والحكايات والبحر (خلف بوابة الأهل).\n• إعلانات أقل.",
-           "اصنع، لوّن، بِع وكبّر بلدتك! صمّم ألعابك ولبِّ طلبات الزبائن."),
+    "tr": ("Yeni!\n• Kasabanı süsle: ağaç, çiçek, balon, fener, bank ve çeşme. Kasaban tamamlanınca şenlik!\n"
+           "• Vitrinine her gün bir ziyaretçi gelir; vitrin dolunca Koleksiyoncu rozeti.\n"
+           "• Oyun odasında turlar biriktikçe atölyede altın ve gümüş boya açılır.\n"
+           "• Her gün yeni bir özel sipariş; oyuncak alan müşteriler geri gelip teşekkür eder.\n"
+           "• Yaptığın oyuncağı tam ekranda bir büyüğüne göster.\n"
+           "• Tema paketlerini bir kez ücretsiz dene.\n• Ebeveyn köşesinde haftalık özet.",
+           "Üret, boya, sat, kasabanı büyüt ve süsle! Kendi oyuncaklarını tasarla, müşterilerin siparişlerini yetiştir."),
+    "en": ("New!\n• Decorate your town: tree, flowers, balloons, lamp, bench and fountain. Finish your town for a festival!\n"
+           "• A visitor comes to your showcase every day; fill it for the Collector badge.\n"
+           "• Playroom rounds unlock gold and silver paint in the workshop.\n"
+           "• A special order every day; customers come back to say thank you.\n"
+           "• Show your toy full screen to a grown-up.\n• Try each theme pack once for free.\n• Weekly summary in the parents' corner.",
+           "Make, paint, sell, grow and decorate your town! Design your own toys and fill your customers' orders."),
 }
 NOTES = ("Kids app (ages 5-10). All purchases and outbound links are behind a parental gate: "
          "Workshop (Atölye) > Packs > pick a pack > 'Show a grown-up', or Home > key icon (parents' corner). "
@@ -47,14 +35,14 @@ Sevimli müşteriler gelir, balonda ne istediklerini gösterir. Çocuk kalıpla 
 ATÖLYE
 Gövdeni seç, rengini boya; göz, şapka, teker, kanat ekle ve kendi oyuncağını tasarla. Müşteriler özel sipariş verir: istenen renk ve parça parlar, çocuk doğru oyuncağı yapınca sipariş teslim edilir.
 
-DÜKKÂNDA SAT, KASABANI BÜYÜT
-Tasarladığın oyuncağın kopyasını dükkânda sat, jeton kazan. Jetonlarla dükkânını, fabrikanı, atölyeni, oyun odanı ve vitrinini büyüt; her büyütme yeni parçalar açar.
+DÜKKÂNDA SAT, KASABANI BÜYÜT VE SÜSLE
+Tasarladığın oyuncağın kopyasını dükkânda sat, jeton kazan. Jetonlarla dükkânını, fabrikanı, atölyeni, oyun odanı ve vitrinini büyüt; her büyütme yeni parçalar açar. Ağaç, çiçek, balon, fener, bank ve çeşmeyle kasabanı süsle; kasaban tamamlanınca şenlik! Oyuncak alan müşteriler geri gelip teşekkür eder.
 
 FABRİKA BULMACALARI
 Bantları yerleştir, oyuncakları kolilere ulaştır. Adım adım zorlaşan, sıra ve yön mantığı geliştiren bulmacalar.
 
 VİTRİN VE OYUN ODASI
-En sevdiğin oyuncakları vitrine koy, dokununca dans etsinler. Oyun odasında oyuncaklarınla sepet oyunu oyna.
+En sevdiğin oyuncakları vitrine koy, dokununca dans etsinler; her gün bir ziyaretçi gelir. Oyun odasında oyuncaklarınla sepet oyunu oyna, turlar biriktikçe atölyede altın ve gümüş boya açılsın.
 
 KOLAY GEZİNME
 Vida sıradaki adımı söyler; alttaki resimli çubukla oyunlar arasında tek dokunuşla geçilir. Tüm yönergeler seslidir; okuma bilmeyen çocuklar da oynayabilir.
@@ -62,9 +50,10 @@ Vida sıradaki adımı söyler; alttaki resimli çubukla oyunlar arasında tek d
 AİLELER İÇİN
 • 5–10 yaş için tasarlandı.
 • Satın almalar ve dış bağlantılar ebeveyn kapısının arkasındadır.
+• Ebeveyn köşesinde haftalık özet: tasarımlar, siparişler, bulmacalar, oyun süresi (veriler cihazda kalır).
 • Reklamlar kişiselleştirilmez, yalnız etkinlik aralarında gösterilir; ilk gün reklam yoktur.
 • Tam Fabrika tek seferlik satın alımla tüm katları açar ve reklamları kaldırır.
-• Dinozor, Uzay, Masal ve Deniz tema paketleri isteğe bağlıdır.
+• Dinozor, Uzay, Masal ve Deniz tema paketleri isteğe bağlıdır; her biri bir kez ücretsiz denenebilir.
 • Türkçe, İngilizce, İspanyolca, Almanca ve Arapça.
 """
 FULL_TR = ("Tam Fabrika", "Tüm katlar ve reklamsız oyun. Tek seferlik.")

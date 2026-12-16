@@ -66,7 +66,7 @@ namespace MinikFabrika.Game
             int c = Bag.Visit(P, DateTime.Now); App.Save();
             var m = Loc.F("vitrin.visitor", ("n", c));
             Audio.Play("coins"); Haptic.Success(); Fx.Confetti(App.Nav.Overlay, new Vector2(-200, -300), 18);
-            App.Nav.Toast(m, 3.2f); Speech.Say(Loc.T("vitrin.visitor_say"));
+            App.Nav.Toast(m, 4.5f); Speech.Say(Loc.T("vitrin.visitor_say"));
             Analytics.Track("vitrin_visitor", ("coins", c));
             Fx.To(v.transform, 0.5f, Ease.Linear, t => { if (v != null) v.color = new Color(1, 1, 1, 1 - t); }, () => { if (v != null) UnityEngine.Object.Destroy(v.gameObject); }, 6f, "visitor_out");
         }
