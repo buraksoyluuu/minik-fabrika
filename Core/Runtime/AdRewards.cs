@@ -24,16 +24,17 @@ namespace MinikFabrika.Core
         public static bool Open(Profile p) => p.ShopDay >= FirstDay;
 
         // ---- geçiş reklamı: yalnız doğal molalarda (gün sonu, bölüm sonu, tur sonu, üretim sonrası) ----
-        public const int InterGapSec = 240, InterMax = 4, InterMaxYoung = 2;
-        /// <summary>Geçiş reklamı gösterilebilir mi: ilk 3 gün yok, günde en çok 4 (7 yaş altı 2), arada en az 4 dakika.</summary>
+        // 1.6.1: sıklık uzaktan ayarlanır (Remote Config: ad_gap_sec, ad_first_sec, ad_max_day, ad_max_day_young)
+        public static int InterGapSec = 120, InterFirstSec = 300, InterMax = 10, InterMaxYoung = 5;
+        /// <summary>Geçiş reklamı gösterilebilir mi: yalnız doğal molalarda çağrılır; yeni oyuncuda ilk 5 dakika yok,
+        /// iki reklam arası en az 2 dakika, günde en çok 10 (7 yaş altı 5). secSinceLast: son reklamdan ya da oturum başından beri.</summary>
         public static bool InterAllowed(Profile p, DateTime now, long secSinceLast)
         {
             Roll(p, now);
             if (p.FirstSeen == "") p.FirstSeen = Day(now);
             bool young = p.KidAge > 0 && p.KidAge < 7;
-            // ilk takvim gününde hiç geçiş reklamı yok (yeni ailenin ilk izlenimi reklamsız)
-            return Open(p) && string.CompareOrdinal(Day(now), p.FirstSeen) > 0
-                && p.InterToday < (young ? InterMaxYoung : InterMax) && secSinceLast >= InterGapSec;
+            bool brandNew = p.FirstSeen == Day(now) && p.ShopDay <= 1;
+            return p.InterToday < (young ? InterMaxYoung : InterMax) && secSinceLast >= (brandNew ? Math.Max(InterFirstSec, InterGapSec) : InterGapSec);
         }
         /// <summary>İlk açılış gününü kaydet (uygulama açılışında çağrılır).</summary>
         public static void Seen(Profile p, DateTime now) { if (p.FirstSeen == "") p.FirstSeen = Day(now); }

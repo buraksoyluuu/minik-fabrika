@@ -841,7 +841,8 @@ namespace MinikFabrika.Game
             {
                 Audio.Duck(false);
                 // katın son bölümü: fabrikaya dön (asansör töreni orada); yoksa sıradaki bölüm
-                if (last || _n == Catalog.LastOf(Catalog.FloorOf(_n))) App.GoFactory(); else FactoryScreen.StartLevel(App, _n + 1);
+                // bölüm sonu doğal mola: (sınırlı) geçiş reklamı, sonra sıradaki bölüm
+                Ads.Interstitial("level_next", App.Profile.ShopDay, () => { if (last || _n == Catalog.LastOf(Catalog.FloorOf(_n))) App.GoFactory(); else FactoryScreen.StartLevel(App, _n + 1); });
             }, Theme.Ink, Color.white, -1, 66 * k, (int)(26 * k)).GetComponentInChildren<Text>().color = Color.white;
             // fabrika → dükkân: yapılan oyuncaklar koliye gitti, dükkânda sat
             if (_r.CrateToys != null && _r.CrateToys.Count > 0)

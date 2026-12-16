@@ -231,7 +231,7 @@ namespace MinikFabrika.Game
                 Analytics.Track("design_sold", ("n", soldN));
                 if (soldN == 1) Analytics.Track("first_sale");   // GA hedef olayı
                 Bag.Bought(p, cust); Bag.Count(p, "sales", 1, DateTime.Now);
-                Fx.To(_stage, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) then(); }, 2.6f, "aftersell");
+                Fx.To(_stage, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) Ads.Interstitial("after_sale", _day, () => { if (!Closed) then(); }); }, 2.6f, "aftersell");
             }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("coin"));
             sb.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(sb.transform, 0.04f, 1.1f);
         }
@@ -1029,7 +1029,7 @@ namespace MinikFabrika.Game
                 P.Coins += 5; App.Save();
                 var fr = Ui.HStack(card, 10, 0, TextAnchor.MiddleCenter);
                 var fv = DesignView.Build(fr, fd, 90, "Fan"); Ui.Size(fv.gameObject, 90, 90);
-                Ui.Label(fr, Loc.F("atl2.fan", ("name", Loc.T("atl2.n." + fd.Name))), 36, Theme.Teal, TextAnchor.MiddleLeft, true);
+                Ui.Label(fr, Loc.F("atl2.fan", ("name", DesignView.NameOf(fd))), 36, Theme.Teal, TextAnchor.MiddleLeft, true);
             }
             if (seasonDone) { Audio.Play("rare"); Speech.Say(Loc.F("season.done", ("n", Season.Of(day)))); }
             if (tomorrow != null && !seasonDone && !newOrder)   // sipariş günü kart kısa kalsın
@@ -1206,9 +1206,9 @@ namespace MinikFabrika.Game
             // sade üst bar (çocuk testi: kalabalıktı): ev · puan · süper oyuncaklar · tema. Başlık ve koleksiyon sayısı kalktı.
             Ui.IconButton(head, Art.Icon("home"), Loc.T("shop.home"), Leave, 48 * k);
             var gap = Ui.Rect(head, "Gap"); Ui.Size(gap.gameObject, -1, -1, 1);
-            _score = Ui.Pill(head, Art.Icon("star"), "0", 104 * k, 44 * k);
+            _score = Ui.Pill(head, Art.Icon("star"), p.PlayTotal.ToString(), 104 * k, 44 * k);   // tek sayaç: hiç azalmayan toplam yıldız (her girişte sıfırlanmaz)
             _best = Ui.Pill(head, Art.Icon("trophy"), p.PlayBest.ToString(), 92 * k, 44 * k);
-            if (p.PlayBest <= 0) _best.transform.parent.parent.gameObject.SetActive(false);   // rekor yokken tek sayaç (sadelik)
+            _best.transform.parent.parent.gameObject.SetActive(false);   // 1.6.1: rekor sayacı kalktı (yıldızla hep aynı sayıyı gösteriyordu, kafa karıştırıyordu)
             if (p.Little) _best.transform.parent.parent.gameObject.SetActive(false);   // 5–6 yaş: tek sayı (puan)
             var sbtn = Ui.IconButton(head, Art.Get("dukkan/super_roket"), Loc.T("super.title"), SuperShop, 48 * k);
             if (p.PlaySuper.Count == 0 && p.Coins >= Catalog.SuperToys[0].cost) Fx.Breathe(sbtn.transform, 0.08f, 0.8f);
@@ -1441,9 +1441,11 @@ namespace MinikFabrika.Game
         /// <summary>Puan ekle; her 10 puanda 1 jeton (günlük sınır).</summary>
         private void Add(int n)
         {
-            _points += n; _score.text = _points.ToString(); Fx.Pop(_score.transform.parent, 1.15f, 0.2f);
             var p = App.Profile;
-            if (_points > p.PlayBest) { p.PlayBest = _points; _best.text = _points.ToString(); if (!p.Little) _best.transform.parent.parent.gameObject.SetActive(true); }
+            _points += n;
+            var np = Bag.AddPlay(p, n); if (np != null) { _newPaint = np; Analytics.Track("paint_unlock", ("color", np)); }   // toplam yıldız birikince özel boya açılır
+            _score.text = p.PlayTotal.ToString(); Fx.Pop(_score.transform.parent, 1.15f, 0.2f);
+            if (_points > p.PlayBest) p.PlayBest = _points;
             int due = _points / 10;
             while (_coinsGiven < due && p.PlayCoins < CoinsPerDay)
             {
@@ -1532,12 +1534,21 @@ namespace MinikFabrika.Game
             {
                 if (rt == null || Closed) return;
                 if (b.Golden) { ToyBody.All.Remove(b); UnityEngine.Object.Destroy(rt.gameObject); return; }
-                float bx = _basket.anchoredPosition.x;
-                float x = bx < App.Width / 2 ? App.Width * UnityEngine.Random.Range(0.62f, 0.88f) : App.Width * UnityEngine.Random.Range(0.12f, 0.38f);
+                // yerde en boş noktada belirir (diğer oyuncakların üstüne düşüp "sepetten döküldü" gibi görünmesin)
+                float x = App.Width * 0.5f, bestGap = -1f;
+                for (int c = 0; c < 9; c++)
+                {
+                    float cx = App.Width * (0.1f + 0.1f * c), gapMin = float.MaxValue;
+                    foreach (var o in ToyBody.All) if (o != null && o != b && !o.Frozen) gapMin = Mathf.Min(gapMin, Mathf.Abs(o.Pos.x - cx));
+                    if (gapMin > bestGap) { bestGap = gapMin; x = cx; }
+                }
                 rt.SetAsFirstSibling();
                 b.Respawn(x);
+                var puff = Ui.Rect(rt.parent, "Puff"); puff.anchorMin = rt.anchorMin; puff.anchorMax = rt.anchorMax; puff.pivot = rt.pivot; puff.sizeDelta = Vector2.zero; puff.anchoredPosition = rt.anchoredPosition;
+                Fx.Sparkles(puff, Vector2.zero, 8, Color.white, 90 * k); Audio.Play("pop", 0.4f);
+                Fx.To(puff, 1f, Ease.Linear, _ => { }, () => { if (puff != null) UnityEngine.Object.Destroy(puff.gameObject); });
                 _prevY[b] = b.Pos.y;
-            }, 0, "out");
+            }, 0.6f, "out");
             if (done) Fx.To(_basket, 0.45f, Ease.Linear, _ => { }, RoundDone, 0, "round");
         }
 
@@ -1571,7 +1582,20 @@ namespace MinikFabrika.Game
         }
 
         /// <summary>Hedef tamam: kutlama + jeton, kupa ilerlemesi, sıradaki jeton hedefi; sepet hızlanır, hedef büyür.</summary>
-        private const int PaintPerRound = 25; private string _newPaint;
+        private string _newPaint;
+        public void QaRound() { _points = 37; RoundDone(); }
+        /// <summary>QA: oyuncakları üst üste kule yap; 6 sn sonra kaçı uyudu (titreme testi) logcat'e.</summary>
+        public void QaTower()
+        {
+            int i = 0; var list = new List<ToyBody>();
+            foreach (var tb in ToyBody.All) if (tb != null && !tb.Frozen) { list.Add(tb); if (i < 5) tb.Drop(new Vector2(App.Width * 0.32f, tb.Pos.y + i * 2.05f * tb.R)); i++; }
+            Fx.To(_room, 0.01f, Ease.Linear, _ => { }, () =>
+            {
+                int sl = 0; foreach (var tb in list) if (tb != null && tb.Sleeping) sl++;
+                Debug.Log($"[tower] sleeping={sl}/{list.Count}");
+            }, 6f, "qatower");
+        }
+
         private void RoundDone()
         {
             var p = App.Profile;
@@ -1581,8 +1605,6 @@ namespace MinikFabrika.Game
             if (bonus > 0) { p.PlayCoins += bonus; p.Coins += bonus; }
             EmptyPile();
             p.PlayRounds++;
-            _newPaint = Bag.AddPlay(p, PaintPerRound);   // yeterlilik: turlar birikince atölyede özel boya açılır
-            if (_newPaint != null) Analytics.Track("paint_unlock", ("color", _newPaint));
             bool cup = p.PlayRounds % Catalog.RoundsPerCup == 0;
             _cups = p.PlayCups;
             Analytics.Track("play_round", ("round", _round), ("cups", p.PlayCups), ("cup", cup ? 1 : 0));
@@ -1607,39 +1629,26 @@ namespace MinikFabrika.Game
                 st.color = i < inCup ? Color.white : Theme.A(Color.white, 0.28f);
                 if (i == inCup - 1) Fx.PopIn(st.transform, 0.4f, 0.2f);
             }
-            Ui.Label(card, cup ? Loc.F("play.cup_won", ("n", p.PlayCups)) : Loc.F("play.cup_left", ("n", Catalog.RoundsPerCup - inCup)), 38, cup ? Theme.Teal : Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            // tek hedef satırı (test: üç ayrı hedef penceresi kalabalıktı): yeni boya > kupa > en yakın hedef
             if (cup) Audio.Play("rare");
-            // özel boya: açıldıysa kutla, açılmadıysa kaç tur kaldığını göster (hedef görünür, baskı yok)
+            int stLeft = Bag.NextPaintNeed(p) > 0 ? Bag.NextPaintNeed(p) - p.PlayTotal : 0;
             if (_newPaint != null)
             {
                 var pr = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter);
                 var dot = Ui.Box(pr, "Paint", DesignView.Tint(_newPaint), 0, 0, Art.Round); Ui.InkLine(dot, 4); Ui.Size(dot.gameObject, 80, 80); Fx.Shimmer(dot);
                 Ui.Label(pr, Loc.T("paint.new." + _newPaint), 40, Theme.Teal, TextAnchor.MiddleLeft, true);
-                Speech.Say(Loc.T("paint.new." + _newPaint)); Audio.Play("set_complete"); _newPaint = null;
+                Audio.Play("set_complete");
             }
-            else if (Bag.NextPaintNeed(p) > 0)
-            {
-                int left = Mathf.CeilToInt((Bag.NextPaintNeed(p) - p.PlayTotal) / (float)PaintPerRound);
-                Ui.Label(card, Loc.F("paint.left", ("n", left)), 32, Theme.InkSoft, TextAnchor.MiddleCenter, true);
-            }
-            var (key, cost) = NextBuy(p);   // jetonu nereye harcayacak
-            if (key != null)
-            {
-                var goal = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter);
-                if (key.StartsWith("super.")) Ui.Icon(goal, Art.Get("dukkan/super_" + key.Substring(6)), 96);
-                Ui.Label(goal, p.Coins >= cost ? Loc.F("play.can_buy", ("item", Loc.T(key))) : Loc.F("play.next_goal", ("n", cost - p.Coins), ("item", Loc.T(key))), 36, Theme.Ink, TextAnchor.MiddleLeft, true);
-            }
+            else if (cup) Ui.Label(card, Loc.F("play.cup_won", ("n", p.PlayCups)), 38, Theme.Teal, TextAnchor.MiddleCenter, true);
+            else if (stLeft > 0 && stLeft <= 40) Ui.Label(card, Loc.F("paint.left", ("n", stLeft)), 36, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            else Ui.Label(card, Loc.F("play.cup_left", ("n", Catalog.RoundsPerCup - inCup)), 36, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            var (key, cost) = NextBuy(p);
             // ana düğme en üstte ve en büyük: Devam (reklam düğmesi en altta, küçük)
-            var cont = Ui.Button(card, Loc.T("play.continue"), () => { App.Nav.Close(card); Ads.Interstitial("play_round", n, () => NextRoundNotice()); }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
+            var cont = Ui.Button(card, Loc.T("play.continue"), () => { App.Nav.Close(card); if (n % 2 == 0) Ads.Interstitial("play_round", n, () => NextRoundNotice()); else NextRoundNotice(); }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
             cont.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(cont.transform, 0.04f, 1.1f);
             if (key != null && key.StartsWith("super."))
-                Ui.Button(card, Loc.T("super.title"), () => { App.Nav.Close(card); SuperShop(); }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("coin"));
+                if (p.Coins >= cost) Ui.Button(card, Loc.T("super.title"), () => { App.Nav.Close(card); SuperShop(); }, Theme.Neutral, Theme.Ink, -1, 100, 38, Art.Icon("coin"));   // küçük, yalnız jeton yetiyorsa
             // döngüye dönüş: sıradaki iş (vitrin / atölye / dükkân) + tüm oyunlar
-            var nxt = Sirada.Next(p, DateTime.Now);
-            if (nxt != "playroom" && nxt != "build")
-            {
-                var nb = Ui.Button(card, Loc.T("next.btn." + nxt), () => { App.Nav.Close(card); GameNav.Go(App, nxt); }, Theme.Yellow, Theme.Ink, -1, 120, 44, Art.Icon("play"));
-            }
             GameNav.Row(card, App, "oyun", 130, () => App.Nav.Close(card));
             // geçiş reklamı: yalnız 3 turda bir, 7+ yaş, Tam Fabrika'da hiç (kurallar Ads.Interstitial içinde)
             if (bonus > 0 && Ads.RewardReady && p.PlayRounds >= 3)
@@ -1648,15 +1657,22 @@ namespace MinikFabrika.Game
                     if (ok) { p.Coins += bonus; App.Save(); Audio.Play("coins"); App.Nav.Toast("+" + bonus + " " + Loc.T("play.coin")); }
                     App.Nav.Close(card); NextRoundNotice();
                 }), new Color(0, 0, 0, 0), Theme.InkSoft, 620, 80, 32, Art.Icon("ad_reward"));
-            Speech.Say(cup ? Loc.F("play.cup_won", ("n", p.PlayCups)) : Loc.T("play.round_say"));
+            // her turda aynı cümle boğuyordu: yeni boya/kupa varsa onu, yoksa sırayla kısa övgüler
+            string sayKey = _newPaint != null ? "paint.new." + _newPaint : cup ? "play.cup_say" : "play.praise" + (1 + (n - 1) % 4);
+            _newPaint = null;
+            Speech.Say(Loc.T(sayKey));
         }
 
         /// <summary>Yeni tur başladı: ne değiştiğini söyle (sepet küçüldü / hareket ediyor) ve sepeti zıplat.</summary>
         private void NextRoundNotice()
         {
             if (Closed || _basket == null) return;
-            string msg = Loc.F(_round >= 3 ? "play.round_next_move" : "play.round_next", ("n", _round));
-            App.Nav.Toast(msg, 2.4f); Speech.Say(msg);
+            // değişiklik yalnız ilk kez olduğunda söylenir (2. tur: sepet kayıyor · 3. tur: yukarı aşağı da gidiyor)
+            if (_round == 2 || _round == 3)
+            {
+                string msg = Loc.T(_round == 3 ? "play.change_updown" : "play.change_slide");
+                App.Nav.Toast(msg, 2.4f); if (ShopSaid.Add("chg" + _round)) Speech.Say(msg);
+            }
             Fx.Pop(_basket, 1.3f, 0.45f); if (_halo != null) Fx.Pop(_halo, 1.3f, 0.45f);
         }
 
@@ -1764,7 +1780,7 @@ namespace MinikFabrika.Game
             {
                 if (o == this || o == null || o._rt == null || o._held) continue;
                 var q = o._rt.anchoredPosition;
-                if ((pos - q).magnitude < (_r + o._r) * 1.04f && q.y < pos.y - 0.2f * _r) return true;
+                if ((pos - q).magnitude < (_r + o._r) * 1.12f && q.y < pos.y - 0.15f * _r) return true;   // pay geniş: uyu-uyan döngüsü olmasın
             }
             return false;
         }
@@ -1781,7 +1797,7 @@ namespace MinikFabrika.Game
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.033f);
             bool active = Active;
             _v.y -= 2600f * dt;
-            var old = _rt.anchoredPosition; bool restOn = false, onGround = false, deep = false;
+            var old = _rt.anchoredPosition; bool restOn = false, onGround = false, deep = false, centered = false, supL = false, supR = false;
             var p = _rt.anchoredPosition + _v * dt;
             float ground = -(_floorY - _r);
             if (p.y < ground)
@@ -1819,6 +1835,7 @@ namespace MinikFabrika.Game
                 if (!active && nrm.y > 0.25f)
                 {
                     restOn = true;   // bir şeyin üstünde duruyor
+                    if (Mathf.Abs(nrm.x) < 0.3f) centered = true; else if (nrm.x > 0) supL = true; else supR = true;
                     if (Mathf.Abs(nrm.x) < 0.3f) { _v.x *= 0.85f; if (Mathf.Abs(_v.x) < 20f) _v.x = 0; }   // tam üstteyse durur; kenardaysa kayıp yanına iner (havada asılı kalmaz)
                 }
                 // hız aktarımı yalnız çocuğun attığı oyuncaktan: duran oyuncaklar birbirini itip uçurmasın / sepete sokmasın
@@ -1833,8 +1850,14 @@ namespace MinikFabrika.Game
             float moved = (p - old).magnitude;
             if (moved > 2f * App.I.K) WakeAbove(old);   // ben kaydım: üstümde uyuyan düşsün
             // yerinde duruyorsa (0,3 sn) uyu: titreme yok, çocuk dokunana kadar kıpırdamaz
-            if (!active && moved < 0.6f * App.I.K) _still += dt; else _still = 0;
-            if (_still > 0.3f && (onGround || restOn) && !deep) { Sleeping = true; _v = Vector2.zero; p = old; }
+            // kule titremesi (test videosu): üst üste duran oyuncaklar birbirini iterek hiç uyumuyordu.
+            // Destekli ve neredeyse duran oyuncak yerinde sabitlenir; sıkışmış olsa bile 0,8 sn sonra uyur.
+            bool stable = !active && (onGround || centered || (supL && supR));   // kenarda asılı duran sabitlenmez: kayıp iner
+            bool resting = !active && (onGround || restOn);
+            if (stable && !deep && moved < 0.5f * App.I.K) { _still += dt; p = old; _v = Vector2.zero; }   // minik kıpırtı bastırılır
+            else if (!active && moved < 1.2f * App.I.K) _still += dt;                                       // birbirini iten yığın: küçük titreme "duruyor" sayılır
+            else _still = 0;
+            if (resting && ((_still > 0.3f && !deep) || _still > 0.8f)) { Sleeping = true; _v = Vector2.zero; p = old; }
             _rt.anchoredPosition = p;
             if (_spin > 0) _rt.localRotation = Quaternion.Euler(0, 0, -p.x / _r * 57.3f * 0.5f);
         }
@@ -1879,21 +1902,27 @@ namespace MinikFabrika.Game
         public static bool Off => !Enabled || App.I == null || App.I.Profile.NoAds || App.I.Profile.HasFull;
         public static event Action Changed;
         public static void RaiseChanged() => Changed?.Invoke();
-        private static long _lastShown = App.Now;   // oturumun ilk 4 dakikasında geçiş reklamı yok
+        private static long _lastShown = App.Now;   // oturum başından itibaren sayılır (ilk reklam en erken 2 dk sonra)
         public const int MinGapSec = 150, FirstDayWithAds = 3, EveryDays = 3;
 
         public static void Interstitial(string placement, int day, Action done)
         {
-            // Çocuk dostu sıklık (ürün kararı 1.5): yalnız doğal molalarda (gün sonu, bölüm sonu, tur sonu, yeni tasarım);
-            // ilk 3 gün yok, günde en çok 4 (7 yaş altı 2), arada en az 4 dakika; Tam Fabrika / reklamsızda hiç.
+            // Sıklık (1.6.1, Remote Config ile ayarlanır): yalnız doğal molalarda (bölüm/gün/tur sonu, satış ve üretim sonrası);
+            // yeni oyuncuda ilk 5 dk yok, arada en az 2 dk, günde en çok 10 (7 yaş altı 5); Tam Fabrika / reklamsızda hiç.
             var kid = App.I.Profile;
             bool show = !Off && Provider.Ready && AdRewards.InterAllowed(kid, DateTime.Now, App.Now - _lastShown);
             if (!show) { done(); return; }
             _lastShown = App.Now; AdRewards.CountInter(kid, DateTime.Now); App.I.Save();
             Analytics.Track("ad_show", ("placement", placement), ("day", day));
             Pause();
-            Provider.Show(() => { Resume(); done(); });
+            Provider.Show(() =>
+            {
+                Resume(); done();
+                // her 3 reklamda bir sakin hatırlatma: satın alma çocuğa gösterilmez, büyüğüne sorması söylenir
+                if (++_shownCount % 3 == 0) App.I.Nav.Toast(Loc.T("ad.noads_hint"), 3.5f);
+            });
         }
+        private static int _shownCount;
 
         /// <summary>Ödüllü reklam hazır mı (reklamsız alanlarda ödül zaten bedava verilir, düğme gerekmez).</summary>
         public static bool RewardReady => !Off && Provider.RewardReady;

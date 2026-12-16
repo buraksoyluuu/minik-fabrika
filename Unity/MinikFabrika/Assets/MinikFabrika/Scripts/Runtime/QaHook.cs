@@ -125,6 +125,8 @@ namespace MinikFabrika.Game
                     case "floor": p.Floor = int.Parse(v); break;
                     case "giftweek": p.GiftWeek = v; break;
                     case "kidage": p.KidAge = int.Parse(v); break;
+                    case "ownname": NameInput.QaName = v; break;
+                    case "adgap": AdRewards.InterGapSec = int.Parse(v); AdRewards.InterFirstSec = int.Parse(v); break;
                     case "minver": app.ApplyRemote("{\"min_supported_version\":\"" + v + "\"}"); break;
                     case "recver": app.ApplyRemote("{\"recommended_version\":\"" + v + "\"}"); break;
                     case "theme": p.PlayThemes.Add(v); p.PlayTheme = v; break;
@@ -174,6 +176,10 @@ namespace MinikFabrika.Game
                     }, 5f, "qadump");
                     break;
                 case "atolye": app.Nav.Show(new AtolyeScreen()); break;
+                case "nameask": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaMake(); break; }
+                case "showoff": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaShowOff(); break; }
+                case "roundcard": { var pr = new PlayroomScreen(); app.Nav.Show(pr); pr.QaRound(); break; }
+                case "tower": { var pr = new PlayroomScreen(); app.Nav.Show(pr); pr.QaTower(); break; }
                 case "vitrin": app.Nav.Show(new VitrinScreen()); break;
                 case "packs": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaPacks(); break; }
                 case "packpreview": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaPreview(new[] { "dino", "uzay", "masal", "deniz" }[Mathf.Clamp(n, 0, 3)]); break; }

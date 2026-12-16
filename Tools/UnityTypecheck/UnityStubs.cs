@@ -141,7 +141,7 @@ namespace UnityEngine
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
     public class Texture : Object { public int width => 0; public int height => 0; public TextureWrapMode wrapMode { get; set; } }
     public sealed class Texture2D : Texture { public Texture2D() { } public Texture2D(int w, int h) { } public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
-    public static class ImageConversion { public static bool LoadImage(this Texture2D t, byte[] data) => true; }
+    public static class ImageConversion { public static bool LoadImage(this Texture2D t, byte[] data) => true; public static byte[] EncodeToPNG(this Texture2D t) => null; }
     public enum SpriteMeshType { FullRect, Tight }
     public sealed class Sprite : Object
     {
@@ -166,7 +166,7 @@ namespace UnityEngine
     { public delegate void LogCallback(string condition, string stackTrace, LogType type); public static event LogCallback logMessageReceived;
         public static RuntimePlatform platform => RuntimePlatform.Android;
         public static SystemLanguage systemLanguage => SystemLanguage.Turkish; public static bool isEditor => true;
-        public static string persistentDataPath => ""; public static string version => "";
+        public static string persistentDataPath => ""; public static string temporaryCachePath => ""; public static string version => "";
         public static int targetFrameRate; public static void OpenURL(string u) { } public static bool isFocused => true; public static void Quit() { } public static string identifier => "";
     }
     public static class Screen
@@ -303,7 +303,7 @@ namespace UnityEngine.UI
     public sealed class Text : MaskableGraphic
     {
         public string text; public Font font; public int fontSize; public TextAnchor alignment; public FontStyle fontStyle;
-        public HorizontalWrapMode horizontalOverflow; public VerticalWrapMode verticalOverflow; public float lineSpacing;
+        public HorizontalWrapMode horizontalOverflow; public VerticalWrapMode verticalOverflow; public float lineSpacing; public bool supportRichText;
         public bool resizeTextForBestFit; public int resizeTextMinSize, resizeTextMaxSize;
         public TextGenerator cachedTextGenerator; public float pixelsPerUnit;
         public TextGenerationSettings GetGenerationSettings(Vector2 extents) => default;
@@ -363,4 +363,18 @@ namespace UnityEngine.UI
     public abstract class BaseMeshEffect : UIBehaviour { }
     public class Shadow : BaseMeshEffect { public bool useGraphicAlpha { get; set; } public Color effectColor; public Vector2 effectDistance; }
     public sealed class Outline : Shadow { }
+}
+namespace UnityEngine
+{
+    public sealed class WaitForEndOfFrame { }
+    public static class ScreenCapture { public static Texture2D CaptureScreenshotAsTexture() => null; }
+}
+namespace UnityEngine.UI
+{
+    public sealed class InputField : MonoBehaviour
+    {
+        public enum LineType { SingleLine, MultiLineSubmit, MultiLineNewline }
+        public Text textComponent; public Graphic placeholder; public Graphic targetGraphic; public int characterLimit; public LineType lineType; public string text = "";
+        public void ActivateInputField() { }
+    }
 }

@@ -24,10 +24,12 @@ namespace MinikFabrika.Core
     public sealed class Design
     {
         public string Body = "top", Color = "red", Day = ""; public int Name; public bool Fav, Sold;
+        /// <summary>Çocuğun kendi yazdığı isim (boşsa hazır isim Name kullanılır). Yalnız cihazda kalır; analitiğe gönderilmez.</summary>
+        public string Custom = "";
         public List<DesignPart> Parts = new List<DesignPart>();
-        public Design Clone() => new Design { Body = Body, Color = Color, Day = Day, Name = Name, Fav = Fav, Sold = Sold, Parts = Parts.Select(p => p.Clone()).ToList() };
+        public Design Clone() => new Design { Body = Body, Color = Color, Day = Day, Name = Name, Custom = Custom, Fav = Fav, Sold = Sold, Parts = Parts.Select(p => p.Clone()).ToList() };
         public Dictionary<string, object> ToJson() => new Dictionary<string, object>
-        { ["b"] = Body, ["c"] = Color, ["d"] = Day, ["n"] = Name, ["f"] = Fav ? 1 : 0, ["s"] = Sold ? 1 : 0, ["p"] = Parts.Select(p => (object)p.ToJson()).ToList() };
+        { ["b"] = Body, ["c"] = Color, ["d"] = Day, ["n"] = Name, ["cn"] = Custom ?? "", ["f"] = Fav ? 1 : 0, ["s"] = Sold ? 1 : 0, ["p"] = Parts.Select(p => (object)p.ToJson()).ToList() };
         public static Design FromJson(Dictionary<string, object> j)
         {
             var d = new Design
@@ -36,6 +38,7 @@ namespace MinikFabrika.Core
                 Color = j.TryGetValue("c", out var c) ? c as string ?? "red" : "red",
                 Day = j.TryGetValue("d", out var dd) ? dd as string ?? "" : "",
                 Name = j.TryGetValue("n", out var n) && n != null ? Convert.ToInt32(n, CultureInfo.InvariantCulture) : 0,
+                Custom = j.TryGetValue("cn", out var cn) ? cn as string ?? "" : "",
                 Fav = j.TryGetValue("f", out var f) && f != null && Convert.ToInt32(f, CultureInfo.InvariantCulture) != 0,
                 Sold = j.TryGetValue("s", out var so) && so != null && Convert.ToInt32(so, CultureInfo.InvariantCulture) != 0,
             };
@@ -83,6 +86,15 @@ namespace MinikFabrika.Core
         };
         public static string PackOfPart(string key) { foreach (var pk in Packs) if (Array.IndexOf(pk.parts, key) >= 0) return pk.id; return null; }
         public static string PackOfBody(string body) { foreach (var pk in Packs) if (pk.body == body) return pk.id; return null; }
+        /// <summary>Çocuğun yazdığı ismi temizle: yalnız harf/rakam/boşluk, en çok 12 karakter. Uygun değilse boş döner.</summary>
+        public static string CleanName(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            var sb = new System.Text.StringBuilder();
+            foreach (var ch in raw.Trim()) { if (char.IsLetterOrDigit(ch) || (ch == ' ' && sb.Length > 0 && sb[sb.Length - 1] != ' ')) sb.Append(ch); if (sb.Length >= 12) break; }
+            var t = sb.ToString().Trim();
+            return t.Any(char.IsLetter) ? t : "";
+        }
         public static bool PackOwned(Profile p, string id) => id == null || p.Packs.Contains(id) || (p.TrialActive != null && p.TrialActive == id);   // tadımlık: tek tasarımlık
         /// <summary>Paket satın alındı (ya da "Hepsi" paketi).</summary>
         public static void GrantPack(Profile p, string id)

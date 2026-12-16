@@ -344,6 +344,7 @@ namespace MinikFabrika.Game
             if (_ws) Atolye.SetBasketGoal(_lv, _placed);
             _board.Render(AllPlaced, new HashSet<Pos>(_prefill.Select(p => p.P)), new HashSet<Pos>(_start.Select(s => s.P)));
             if (_piecesText != null) _piecesText.text = Loc.F("plan.pieces_val", ("a", _placed.Count), ("b", _lv.Par));
+            if (_piecesText != null) _piecesText.color = _placed.Count > _lv.Par ? Theme.Hex("D9601A") : Theme.Ink;   // fazla parça: yalnız yıldız düşer
             RefreshTray();
             Preview();
         }
@@ -742,6 +743,18 @@ namespace MinikFabrika.Game
 #if MF_QA
             Debug.Log($"[QA] step {_drawLast.X},{_drawLast.Y}->{next.X},{next.Y} d={d} mine={_drawLastIsMine} in={_drawInDir} free={IsFree(next)} at={AnyAt(next)?.T}");
 #endif
+            // sabit sandık/makine yalnız kendi çıkış yönüne verir: başka yöne çizilirse dur ve doğru kareyi göster
+            if (!_ws && !_drawLastIsMine)
+            {
+                var anc = AnyAt(_drawLast); var od = OutDir(anc);
+                if (anc != null && PieceAt(_drawLast) == null && (anc.T == CellType.Source || CellType.IsMachine(anc.T)) && od.HasValue && od.Value != d)
+                {
+                    _drawing = false; var outCell = _drawLast.Step(od.Value);
+                    _guideVida.sprite = Art.Vida("idle"); Guide(anc.T == CellType.Source ? "plan.src_dir" : "plan.mach_dir", true);
+                    if (InBoard(outCell)) { _board.Blink(outCell, 3); _board.ShowPointer(outCell); }
+                    Haptic.Light(); return;
+                }
+            }
             // köprünün üstünden dönülmez: parça köprüde geldiği yönde devam eder
             if (AnyAt(_drawLast)?.T == CellType.Bridge && _drawInDir.HasValue && d != _drawInDir.Value) { _drawing = false; RefreshAll(); return; }
             if (_drawLastIsMine && PieceAt(_drawLast)?.T != CellType.Bridge)
@@ -842,9 +855,66 @@ namespace MinikFabrika.Game
             return true;
         }
 
+        /// <summary>Sessiz simülasyon puanı: başarı çok yüksek, yoksa parçanın ilerlediği adım sayısı.</summary>
+        private int FlowScore()
+        {
+            try
+            {
+                var sim = new Simulation(_lv, AllPlaced.Select(c => c.Clone()), App.Recipes, App.Config.Sim);
+                int guard = 0, moves = 0;
+                while (!sim.Done && guard++ < 80)
+                    foreach (var e in sim.Step()) if (e.Kind == SimEventKind.Move || e.Kind == SimEventKind.Packed) moves++;
+                return sim.Result == Fail.Success ? 100000 : moves;
+            }
+            catch { return -1; }
+        }
+
+        /// <summary>
+        /// Ters çizilen yol kendiliğinden döner (test: çocuk yolu hedeften kaynağa çiziyor, "yol ters" deyip tıkanıyordu).
+        /// Oyuncunun her bant zinciri tek tek ters çevrilip denenir; parça daha ileri gidiyorsa (ya da bölüm çözülüyorsa) öyle kalır.
+        /// </summary>
+        private bool AutoFlip()
+        {
+            if (_ws || _mission != null) return false;
+            bool any = false;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                int baseScore = FlowScore(); if (baseScore >= 100000) break;
+                var path = _placed.Where(c => c.T == CellType.Belt || c.T == CellType.Corner).ToList();
+                var seen = new HashSet<Cell>(); bool flipped = false;
+                foreach (var seed in path)
+                {
+                    if (seen.Contains(seed)) continue;
+                    // zincir: akış komşuluğuyla bağlı parçalar (iki yöne doğru)
+                    var chain = new List<Cell>(); var q = new Queue<Cell>(); q.Enqueue(seed); seen.Add(seed);
+                    while (q.Count > 0)
+                    {
+                        var c = q.Dequeue(); chain.Add(c);
+                        foreach (var o in path)
+                        {
+                            if (seen.Contains(o)) continue;
+                            bool link = (OutDir(c).HasValue && o.P == c.P.Step(OutDir(c).Value)) || (OutDir(o).HasValue && c.P == o.P.Step(OutDir(o).Value));
+                            if (link) { seen.Add(o); q.Enqueue(o); }
+                        }
+                    }
+                    void Flip() { foreach (var c in chain) { if (c.T == CellType.Belt) c.Dir = Dirs.Opp(c.Dir); else { var t = c.In; c.In = c.Out; c.Out = t; } } }
+                    Flip();
+                    if (FlowScore() > baseScore) { flipped = true; any = true; break; }
+                    Flip();   // işe yaramadı: geri al
+                }
+                if (!flipped) break;
+            }
+            if (any)
+            {
+                Audio.Play("piece_rotate", 0.6f); Haptic.Light(); _guideVida.sprite = Art.Vida("mutlu");
+                Guide("plan.auto_flip", true); Analytics.Track("auto_flip", ("id", _lv.Id));
+            }
+            return any;
+        }
+
         private void OnBoardDragEnd(Pos? cell, Vector2 screen)
         {
-            if (_drawing) { _drawing = false; SaveDraft(); RefreshAll(); FlowCheck(); return; }
+            if (_drawing) { _drawing = false; RefreshAll(); if (!_pathOk && AutoFlip()) RefreshAll(); SaveDraft(); FlowCheck(); return; }
             EndGhost();
             if (_dragging == null) return;
             var c = _dragging; _dragging = null;
@@ -1193,7 +1263,7 @@ namespace MinikFabrika.Game
             if (cell.HasValue) { _board.SetOverlay(cell.Value, "error"); _board.ZoomTo(cell, 1.18f); }
             bool hint = !_ws && Rules.HintAvailable(App.Config, Mode, Prog.FailedRunsSinceWin);
             _guideVida.sprite = Art.Vida("saskin");
-            Guide(null, true, Loc.T("fail." + kind));
+            Guide(null, true, Loc.T(kind == Fail.Dustu && cell.HasValue && IsFree(cell.Value) ? "fail.dustu_here" : "fail." + kind));
             if (!_ws && !_together && Prog.FailedRunsSinceWin >= TogetherAfter)
             {
                 // çok denedi: hata sayfası yerine Vida yardıma gelir
@@ -1220,11 +1290,13 @@ namespace MinikFabrika.Game
             var btns = Ui.HStack(col, 12 * k, 0);
             var edit = Ui.Button(btns, Loc.T("run.edit"), () => { CloseSheet(); _board.ZoomTo(null); RefreshAll(); }, Theme.Yellow, Theme.Ink, -1, 64 * k, (int)(24 * k));
             Ui.Size(edit.gameObject, -1, 64 * k, 1);
-            var hb = Ui.Button(btns, hint ? Loc.T("run.hint") : Loc.F("run.hint_locked", ("n", App.Config.HintAfterFails)), () =>
+            var hb = Ui.Button(btns, Loc.T("run.hint"), () =>
             {
                 CloseSheet(); _board.ZoomTo(null); RefreshAll(); ShowHint();
             }, hint ? Theme.Teal : Theme.Neutral, hint ? Color.white : Theme.InkSoft, -1, 64 * k, (int)(20 * k), Art.Icon(hint ? "hint" : "lightbulb_off"));
             Ui.Size(hb.gameObject, -1, 64 * k, 1);
+            { var ht = hb.GetComponentInChildren<Text>(); ht.resizeTextForBestFit = true; ht.resizeTextMinSize = (int)(12 * k); ht.resizeTextMaxSize = (int)(20 * k); }
+            { var et = edit.GetComponentInChildren<Text>(); et.resizeTextForBestFit = true; et.resizeTextMinSize = (int)(14 * k); et.resizeTextMaxSize = (int)(24 * k); }
             hb.interactable = hint;
             hb.gameObject.SetActive(!_ws);
             Fx.Move(_sheet, new Vector2(0, -220 * k), Vector2.zero, 0.3f, Ease.OutCubic);
@@ -1237,9 +1309,17 @@ namespace MinikFabrika.Game
             var cell = Rules.HintCell(_lv, AllPlaced);
             if (!cell.HasValue) return;
             Analytics.Track("hint_shown", ("id", _lv.Id), ("auto", Mode == PlayMode.Apprentice ? 1 : 0));
+            var want = _lv.Solution.Concat(_lv.StartSolution).FirstOrDefault(s => s.P == cell.Value);
+            // ipucu sıradaki doğru parçayı yerine koyar (yalnız göstermek yetmiyordu: çocuk yine tıkanıyordu)
+            if (want != null && _lv.FixedAt(cell.Value) == null && !_start.Any(c => c.P == cell.Value) && !_prefill.Any(c => c.P == cell.Value))
+            {
+                PushUndo();
+                var old = PieceAt(cell.Value); if (old != null) _placed.Remove(old);
+                _placed.Add(want.Clone()); _userActed = true; Audio.Play("piece_place"); Haptic.Light();
+                SaveDraft(); RefreshAll();
+            }
             _board.Blink(cell.Value);
             _board.ShowPointer(cell);
-            var want = _lv.Solution.Concat(_lv.StartSolution).FirstOrDefault(s => s.P == cell.Value);
             _guideVida.sprite = Art.Vida("idle");
             if (want != null) Guide(null, true, Loc.F("tut.apprentice", ("piece", Loc.T("machine." + want.T).ToLowerInvariant())));
         }

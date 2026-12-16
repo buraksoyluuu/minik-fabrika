@@ -102,7 +102,7 @@ for k, tr, en in (
     ("ters_girdi", "Bu bant ters bakıyor. Dokunup çevir.", "This belt faces the wrong way. Tap to turn it."),
     ("tanimadi", "Bu makine bu parçayı tanımıyor. Sırayı değiştir.", "This machine doesn't know this piece. Change the order."),
     ("carpisti", "İki parça çarpıştı! Yollarını ayır.", "Two pieces bumped! Give them separate paths."),
-    ("yanlis_siparis", "Pakete yanlış oyuncak girdi. Siparişe bak.", "The wrong toy went in the box. Check the order."),
+    ("yanlis_siparis", "Yanlış oyuncak! Parça doğru renk makinesinden geçmeli.", "Wrong toy! The part must pass the right colour machine."),
     ("dongu", "Parça dönüp duruyor. Bir çıkış yolu aç.", "The piece is going in circles. Make a way out."),
     ("takildi", "Hat durdu. Bir parça eşini bekliyor olabilir.", "The line stopped. A piece may be waiting for its partner.")):
     s(f"fail.{k}", "Vida hata mesajı (sesli de okunur)", tr, en, 60)
@@ -484,6 +484,26 @@ u("play.combo_say", "Arka arkaya! Puanlar iki katı!", "Back to back! Double poi
 u("play.round_next", "{n}. tur! Sepet biraz küçüldü.", "Round {n}! The basket got a bit smaller.", "v0.9.9")
 u("play.round_next_move", "{n}. tur! Sepet artık yukarı aşağı da gidiyor.", "Round {n}! Now the basket moves up and down too.", "v0.9.9")
 u("break.soon", "2 dakika sonra paydos! Bu bölümü bitirebilirsin.", "Break in 2 minutes! You can finish this level.", "v0.9.9")
+u("plan.auto_flip", "Yolu ters çizmiştin, ben çevirdim. Bant sandıktan makineye akar.", "You drew it backwards, so I turned it. Belts flow from the crate to the machine.", "1.6.1")
+u("plan.src_dir", "Parçalar sandıktan bu yönde çıkar. Yolu buradan başlat.", "Parts come out of the crate this way. Start the path here.", "1.6.1")
+u("plan.mach_dir", "Makineden parça bu yönde çıkar. Yolu buradan devam ettir.", "Parts leave the machine this way. Continue the path here.", "1.6.1")
+u("fail.dustu_here", "Yol burada bitiyor! Parlayan kareye bir bant daha koy.", "The path ends here! Add a belt on the glowing square.", "1.6.1")
+u("ad.noads_hint", "Reklamsız oynamak ister misin? Bir büyüğüne sor.", "Want to play without ads? Ask a grown-up.", "1.6.1")
+u("play.cup_say", "Yeni kupa kazandın! Sepet artık daha hızlı.", "You won a new cup! The basket is faster now.", "1.6.1")
+u("play.praise1", "Harika atışlar!", "Great shots!", "1.6.1")
+u("play.praise2", "Çok iyi nişan aldın!", "Nice aiming!", "1.6.1")
+u("play.praise3", "Sepet doldu, bravo!", "Basket full, bravo!", "1.6.1")
+u("play.praise4", "Bir tur daha bitti, süpersin!", "Another round done, you rock!", "1.6.1")
+u("play.change_slide", "Şimdi sepet sağa sola kayıyor!", "Now the basket slides side to side!", "1.6.1")
+u("play.change_updown", "Şimdi sepet yukarı aşağı da gidiyor!", "Now the basket moves up and down too!", "1.6.1")
+u("atl2.name_own", "Ben yazayım", "I'll write it", "1.6.1")
+u("atl2.name_own_q", "Oyuncağının adı ne olsun?", "What is your toy's name?", "1.6.1")
+u("atl2.name_ph", "Buraya yaz", "Type here", "1.6.1")
+u("atl2.name_bad", "İsim harflerden oluşsun (en çok 12).", "Use letters for the name (up to 12).", "1.6.1")
+u("atl2.show_brand", "Minik Fabrika'da ben yaptım", "I made this in Minik Fabrika", "1.6.1")
+u("atl2.share", "Paylaş", "Share", "1.6.1")
+u("atl2.share_text", "Minik Fabrika'da yaptım!", "I made this in Minik Fabrika!", "1.6.1")
+u("atl2.share_fail", "Şimdi paylaşılamadı. Sonra tekrar dene.", "Couldn't share right now. Try again later.", "1.6.1")
 u("decor.title", "Kasabanı süsle", "Decorate your town", "1.6.0")
 u("decor.say", "Kasabana ne koyalım? Jetonlarınla süs seç!", "What shall we put in your town? Pick a decoration with your coins!", "1.6.0")
 u("decor.more", "Biraz daha jeton lazım. Dükkânda oyuncak satalım!", "We need a few more coins. Let's sell toys in the shop!", "1.6.0")
@@ -496,7 +516,7 @@ u("vitrin.badge", "Vitrinin doldu! Koleksiyoncu rozetini kazandın!", "Your show
 u("shop.thanks", "Senden aldığım oyuncakla her gün oynuyorum, teşekkürler!", "I play with the toy I got from you every day, thank you!", "1.6.0")
 u("paint.new.gold", "Altın boya açıldı! Atölyede dene.", "Gold paint unlocked! Try it in the workshop.", "1.6.0")
 u("paint.new.silver", "Gümüş boya açıldı! Atölyede dene.", "Silver paint unlocked! Try it in the workshop.", "1.6.0")
-u("paint.left", "Yeni parlak boyaya {n} tur kaldı", "{n} rounds to a new shiny paint", "1.6.0")
+u("paint.left", "Yeni parlak boyaya {n} yıldız kaldı", "{n} more stars to a new shiny paint", "1.6.0")
 u("atl2.sc.gold", "Altın", "Gold", "1.6.0")
 u("atl2.sc.silver", "Gümüş", "Silver", "1.6.0")
 u("atl2.trial", "Bir kez ücretsiz dene", "Try once for free", "1.6.0")
@@ -777,7 +797,7 @@ u("atl2.n.13", "Mimi", "Mimi", "v1.2.0")
 u("atl2.n.14", "Roro", "Roro", "v1.2.0")
 u("atl2.n.15", "Lolo", "Lolo", "v1.2.0")
 u("tut.l1", "Oyuncaktan sepete parmağını kaydır, yolu sen çiz!", "Slide from the toy to the basket to draw the path!", "v1.1.0")
-u("fail.ters_girdi", "Yol ters giriyor. Yola dokunup sil, yeniden çiz.", "The path goes in backwards. Tap it to erase and draw again.", "v1.1.0")
+u("fail.ters_girdi", "Bant ters akıyor! Sandıktan makineye doğru yeniden çiz.", "Belt runs backwards! Redraw it from crate to machine.", "v1.1.0")
 u("newel.corner.1", "Çizerken dönersen köşe kendiliğinden gelir.", "Turn while drawing and the corner appears by itself.", "v1.1.0")
 u("plan.flow_tip", "Oyuncaktan sepete parmağını kaydır · Yola dokun: sil", "Slide your finger from the toy to the basket · Tap the path: erase", "v1.1.0")
 u("plan.erased", "Yolu sildim. Yeniden çiz!", "Path erased. Draw it again!", "v1.1.0")

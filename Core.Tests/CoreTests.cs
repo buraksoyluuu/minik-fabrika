@@ -721,16 +721,28 @@ namespace MinikFabrika.Core.Tests
             Assert.True(q.PlayTotal == 160 && q.TownDecor.Contains("agac") && q.Badges.Contains("koleksiyon1") && q.Trials.Contains("dino") && q.TrialActive == null, "kayıt");
         }
 
+        [Test("NAME-01")]
+        public static void KendiIsmi()
+        {
+            Assert.True(Tasarim.CleanName("  Pamuk  ") == "Pamuk" && Tasarim.CleanName("Süper😀Robot!!") == "SüperRobot", "temizlenir");
+            Assert.True(Tasarim.CleanName("1234") == "" && Tasarim.CleanName("") == "" && Tasarim.CleanName("AbcdefghijklmnopQ").Length == 12, "sınırlar");
+            var d = new Design { Custom = "Pamuk" }; var q = Design.FromJson(d.ToJson());
+            Assert.True(q.Custom == "Pamuk" && d.Clone().Custom == "Pamuk", "kayıt");
+        }
+
         [Test("ADS-02")]
-        public static void GecisReklami_IlkGunYok()
+        public static void GecisReklami_Siklik()
         {
             var day1 = new DateTime(2026, 12, 14, 10, 0, 0);
-            var p = new Profile { ShopDay = 5 }; AdRewards.Seen(p, day1);
-            Assert.True(!AdRewards.InterAllowed(p, day1.AddHours(3), 9999), "ilk takvim günü geçiş reklamı yok");
-            Assert.True(AdRewards.InterAllowed(p, day1.AddDays(1), 9999), "ertesi gün izinli");
-            Assert.True(!AdRewards.InterAllowed(p, day1.AddDays(1), 100), "4 dakika aralık");
-            p.KidAge = 5; for (int i = 0; i < 2; i++) AdRewards.CountInter(p, day1.AddDays(1));
-            Assert.True(!AdRewards.InterAllowed(p, day1.AddDays(1), 9999), "7 yaş altı günde en çok 2");
+            var p = new Profile { ShopDay = 1 }; AdRewards.Seen(p, day1);
+            Assert.True(!AdRewards.InterAllowed(p, day1, 200), "yeni oyuncu: ilk 5 dakika reklam yok");
+            Assert.True(AdRewards.InterAllowed(p, day1, 301), "5 dakikadan sonra izinli");
+            p.ShopDay = 3;
+            Assert.True(!AdRewards.InterAllowed(p, day1, 100) && AdRewards.InterAllowed(p, day1, 121), "iki reklam arası 2 dakika");
+            p.KidAge = 5; for (int i = 0; i < 5; i++) AdRewards.CountInter(p, day1);
+            Assert.True(!AdRewards.InterAllowed(p, day1, 9999), "7 yaş altı günde en çok 5");
+            p.KidAge = 8; Assert.True(AdRewards.InterAllowed(p, day1, 9999), "büyük çocuk: 10'a kadar");
+            Assert.True(AdRewards.InterAllowed(p, day1.AddDays(1), 9999) && p.InterToday == 0, "ertesi gün sayaç sıfırlanır");
         }
 
         [Test("ADS-01")]
