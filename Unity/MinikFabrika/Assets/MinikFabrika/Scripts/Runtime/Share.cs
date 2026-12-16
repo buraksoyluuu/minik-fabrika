@@ -29,7 +29,8 @@ namespace MinikFabrika.Game
             string path = null;
             try
             {
-                var tex = ScreenCapture.CaptureScreenshotAsTexture();
+                var tex = new Texture2D(UnityEngine.Screen.width, UnityEngine.Screen.height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), 0, 0); tex.Apply();
                 var png = tex.EncodeToPNG(); UnityEngine.Object.Destroy(tex);
                 path = Path.Combine(Dir(), "minik-fabrika.png");
                 File.WriteAllBytes(path, png);

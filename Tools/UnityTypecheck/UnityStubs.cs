@@ -140,7 +140,7 @@ namespace UnityEngine
     public struct Vector4 { public Vector4(float x, float y, float z, float w) { } public static implicit operator Vector4(Vector2 v) => default; }
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
     public class Texture : Object { public int width => 0; public int height => 0; public TextureWrapMode wrapMode { get; set; } }
-    public sealed class Texture2D : Texture { public Texture2D() { } public Texture2D(int w, int h) { } public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
+    public sealed class Texture2D : Texture { public Texture2D() { } public Texture2D(int w, int h) { } public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
     public static class ImageConversion { public static bool LoadImage(this Texture2D t, byte[] data) => true; public static byte[] EncodeToPNG(this Texture2D t) => null; }
     public enum SpriteMeshType { FullRect, Tight }
     public sealed class Sprite : Object
@@ -367,7 +367,7 @@ namespace UnityEngine.UI
 namespace UnityEngine
 {
     public sealed class WaitForEndOfFrame { }
-    public static class ScreenCapture { public static Texture2D CaptureScreenshotAsTexture() => null; }
+    public enum TextureFormat { RGB24, RGBA32 }
 }
 namespace UnityEngine.UI
 {
