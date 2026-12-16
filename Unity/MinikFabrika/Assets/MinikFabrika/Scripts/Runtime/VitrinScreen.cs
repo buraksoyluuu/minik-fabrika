@@ -148,10 +148,10 @@ namespace MinikFabrika.Game
             // rozet rafı: kazanılanlar renkli, diğerleri gölge; dokununca hepsi ve nasıl kazanıldıkları
             {
                 var strip = Ui.HStack(_content, 3 * k, 0, TextAnchor.MiddleRight); strip.name = "Badges";
-                strip.Place(x0 + 170 * k, (shelfY - 4) * k, 204 * k, 34 * k);
+                strip.Place(x0 + 158 * k, (shelfY - 10) * k, 218 * k, 46 * k);   // geniş dokunma alanı
                 foreach (var bd in Rozet.All)
                 {
-                    var bi = Ui.Icon(strip, Art.Get(bd.art), 26 * k, P.Badges.Contains(bd.id) ? (Color?)null : new Color(0.25f, 0.25f, 0.35f, 0.28f)); bi.raycastTarget = false;
+                    var bi = Ui.Icon(strip, Art.Get(bd.art), 28 * k, P.Badges.Contains(bd.id) ? (Color?)null : new Color(0.25f, 0.25f, 0.35f, 0.28f)); bi.raycastTarget = false;
                 }
                 var hit = strip.gameObject.AddComponent<Image>(); hit.color = new Color(1, 1, 1, 0);
                 strip.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Click(); BadgeModal(App); });

@@ -1077,7 +1077,7 @@ namespace MinikFabrika.Game
             {
                 var now = DateTime.Now;
                 bool anyBadge = p.Badges.Count > 0;
-                var wc = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wc.gameObject, -1, (380 + (anyBadge ? 34 : 0)) * k);   // tek kart: haftanın özeti (eski iki kart birleşti)
+                var wc = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wc.gameObject, -1, (340 + (anyBadge ? 36 : 0) + (!p.HasFull && Shop.Ready ? 46 : 0)) * k);   // tek kart: haftanın özeti (eski iki kart birleşti)
                 Ui.Label(wc, Loc.T("report.title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
                 var wb = Ui.Label(wc, Loc.F("parent.week_body", ("d", p.WDays), ("o", p.WOrders), ("s", p.WShop), ("b", p.WBaskets)), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft); Ui.Size(wb.gameObject, -1, 76 * k);
                 wb.resizeTextForBestFit = true; wb.resizeTextMinSize = (int)(10 * k); wb.resizeTextMaxSize = (int)(13 * k); wb.verticalOverflow = VerticalWrapMode.Truncate;
