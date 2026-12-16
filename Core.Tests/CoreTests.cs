@@ -662,8 +662,8 @@ namespace MinikFabrika.Core.Tests
         public static void TasarimSiparisi_GelirTeslimEdilir()
         {
             var p = new Profile(); var r = new Random(5);
-            Assert.True(!Tasarim.MaybeNewOrder(p, 1, "ayi", r) && !Tasarim.MaybeNewOrder(p, 2, "ayi", r), "ilk gün ve çift günde sipariş yok");
-            Assert.True(Tasarim.MaybeNewOrder(p, 3, "ayi", r) && Tasarim.Order(p) != null, "3. gün sipariş gelir");
+            Assert.True(!Tasarim.MaybeNewOrder(p, 1, "ayi", r), "ilk gün sipariş yok");
+            Assert.True(Tasarim.MaybeNewOrder(p, 2, "ayi", r) && Tasarim.Order(p) != null, "2. günden itibaren her gün sipariş gelir");
             var o = Tasarim.Order(p).Value;
             Assert.True(Tasarim.PartOpen(p, o.part), "istenen parça açık");
             Assert.True(!Tasarim.MaybeNewOrder(p, 5, "kedi", r), "bekleyen varken yenisi gelmez");
@@ -689,6 +689,36 @@ namespace MinikFabrika.Core.Tests
             Assert.True(Tasarim.Packs.All(x => Tasarim.PackPreview(x.id).Body == x.body), "ön izleme doğru gövdeyle");
             var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(p.ToJson())) as Dictionary<string, object>);
             Assert.True(back.Packs.Count == 4, "paketler kayıttan geri okunur");
+        }
+
+        [Test("BAG-01")]
+        public static void BagVeGelisim()
+        {
+            var now = new DateTime(2026, 12, 16, 10, 0, 0);
+            var p = new Profile { Coins = 200 };
+            // özel boya: oyun odası puanıyla açılır
+            Assert.True(!Bag.PaintOpen(p, "gold") && Bag.PaintOpen(p, "red"), "altın kapalı, normal renk açık");
+            Assert.True(Bag.AddPlay(p, 100) == null && Bag.AddPlay(p, 60) == "gold" && Bag.PaintOpen(p, "gold"), "150 puanda altın açılır");
+            // süs: kasaba seviyesi ve jeton
+            Assert.True(Bag.BuyDecor(p, "agac") && p.Coins == 160 && !Bag.BuyDecor(p, "agac"), "ağaç bir kez alınır");
+            Assert.True(!Bag.BuyDecor(p, "cesme"), "çeşme kasaba büyüyünce açılır");
+            // vitrin ziyaretçisi: günde bir, sergilenen oyuncak başına jeton
+            for (int i = 0; i < 3; i++) p.Designs.Add(new Design { Fav = true, Day = "2026-12-15", Color = "red" });
+            int c = p.Coins;
+            Assert.True(Bag.Visit(p, now) == 9 && p.Coins == c + 9 && Bag.Visit(p, now) == 0, "ziyaretçi günde bir kez 3x3 jeton");
+            Assert.True(Bag.CollectorBadge(p) == "koleksiyon1" && Bag.CollectorBadge(p) == null, "vitrin dolunca rozet bir kez");
+            // teşekkür
+            Bag.Bought(p, "tavsan"); Assert.True(Bag.TakeThanks(p, "tavsan") && !Bag.TakeThanks(p, "tavsan"), "teşekkür bir kez");
+            // tadımlık
+            Assert.True(!Tasarim.PackOwned(p, "dino") && Bag.StartTrial(p, "dino") && Tasarim.PackOwned(p, "dino"), "tadımlıkta paket açık");
+            Bag.EndTrial(p); Assert.True(!Tasarim.PackOwned(p, "dino") && !Bag.CanTry(p, "dino"), "tadımlık bir kez");
+            // haftalık özet
+            Bag.Count(p, "designs", 2, now); Bag.Count(p, "designs", 1, now);
+            Assert.True(Bag.Week(p, "designs", now) == 3 && Bag.Week(p, "designs", now.AddDays(7)) == 0, "hafta sayacı");
+            Bag.Count(p, "designs", 1, now.AddDays(7)); Assert.True(p.LastWeek["designs"] == 3, "geçen hafta saklanır");
+            // kayıt
+            var q = Profile.FromJson(p.ToJson());
+            Assert.True(q.PlayTotal == 160 && q.TownDecor.Contains("agac") && q.Badges.Contains("koleksiyon1") && q.Trials.Contains("dino") && q.TrialActive == null, "kayıt");
         }
 
         [Test("ADS-02")]

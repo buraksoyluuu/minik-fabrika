@@ -83,7 +83,7 @@ namespace MinikFabrika.Core
         };
         public static string PackOfPart(string key) { foreach (var pk in Packs) if (Array.IndexOf(pk.parts, key) >= 0) return pk.id; return null; }
         public static string PackOfBody(string body) { foreach (var pk in Packs) if (pk.body == body) return pk.id; return null; }
-        public static bool PackOwned(Profile p, string id) => id == null || p.Packs.Contains(id);
+        public static bool PackOwned(Profile p, string id) => id == null || p.Packs.Contains(id) || (p.TrialActive != null && p.TrialActive == id);   // tadımlık: tek tasarımlık
         /// <summary>Paket satın alındı (ya da "Hepsi" paketi).</summary>
         public static void GrantPack(Profile p, string id)
         {
@@ -165,7 +165,7 @@ namespace MinikFabrika.Core
         /// <summary>Dükkân günü bitince (2. günden sonra, tek günlerde) bekleyen sipariş yoksa yeni sipariş gelir. İstenen parça açık olmalı.</summary>
         public static bool MaybeNewOrder(Profile p, int day, string customer, Random r)
         {
-            if (Order(p) != null || day < 2 || day % 2 == 0) return false;
+            if (Order(p) != null || day < 2) return false;   // 1.6: 2. günden itibaren her gün bir sipariş (yapmak çocuğun seçimi)
             var parts = OrderParts.Where(k => PartOpen(p, k)).ToArray();
             if (parts.Length == 0) return false;
             p.DesignOrder = customer + "|" + Colors[r.Next(6)] + "|" + parts[r.Next(parts.Length)];

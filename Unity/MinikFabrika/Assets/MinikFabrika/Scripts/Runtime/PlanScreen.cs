@@ -1057,6 +1057,7 @@ namespace MinikFabrika.Game
             var result = App.Profile.Complete(_lv, _placed.Count, runs, App.Config);
             App.Save();
             Analytics.Track("level_complete", ("id", _lv.Id), ("stars", result.Stars), ("pieces", _placed.Count), ("attempts", runs));
+            Bag.Count(App.Profile, "puzzles", 1, DateTime.Now);
             yield return new WaitForSecondsRealtime(1.8f);
             if (!Closed) App.Nav.Show(new ResultScreen(_n, result, IsSurprise ? _lv : null));
         }

@@ -14,7 +14,7 @@ namespace MinikFabrika.Game
         public static Color Tint(string c) => c switch
         {
             "red" => Theme.Hex("FF5A4E"), "orange" => Theme.Hex("FF9838"), "yellow" => Theme.Hex("FFC531"), "green" => Theme.Hex("3DBE6A"),
-            "blue" => Theme.Hex("2F7BF6"), "purple" => Theme.Hex("9B5DE5"), _ => Color.white,
+            "blue" => Theme.Hex("2F7BF6"), "purple" => Theme.Hex("9B5DE5"), "gold" => Theme.Hex("D9A21B"), "silver" => Theme.Hex("AEB9C6"), _ => Color.white,
         };
         public static Sprite BodyArt(string body) => Art.Get("atolye/body_" + body);
         public static float PartSize(float size, DesignPart p) => size * 0.42f * p.S;
@@ -253,6 +253,28 @@ namespace MinikFabrika.Game
             Analytics.Track("pack_use", ("pack", id));
         }
 
+        /// <summary>"Bir büyüğüne göster": oyuncak tam ekranda, ışıltılar; dokununca kapanır.</summary>
+        private void ShowOff(Design d)
+        {
+            var ov = Ui.Rect(App.Nav.Overlay, "ShowOff"); ov.Stretch();
+            var bg = ov.gameObject.AddComponent<Image>(); bg.color = Theme.Hex("2B2350");
+            var big = DesignView.Build(ov, d, 300 * k, "Big", true); big.anchoredPosition = new Vector2(0, 60 * k);
+            Fx.PopIn(big, 0.45f); Fx.Breathe(big, 0.05f, 1.2f);
+            var nm = Ui.Label(ov, Loc.T("atl2.n." + d.Name), (int)(34 * k), Color.white, TextAnchor.MiddleCenter, true);
+            var nrt = (RectTransform)nm.transform; nrt.anchorMin = nrt.anchorMax = new Vector2(0.5f, 0.5f); nrt.sizeDelta = new Vector2(360 * k, 60 * k); nrt.anchoredPosition = new Vector2(0, -130 * k);
+            var by = Ui.Label(ov, Loc.T("atl2.show_by"), (int)(18 * k), Theme.Hex("FFD86B"), TextAnchor.MiddleCenter, true);
+            var brt = (RectTransform)by.transform; brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f); brt.sizeDelta = new Vector2(360 * k, 40 * k); brt.anchoredPosition = new Vector2(0, -175 * k);
+            for (int i = 0; i < 8; i++)
+            {
+                var sp = Ui.Image(ov, Art.Icon("sparkle"), 26 * k, 26 * k); sp.raycastTarget = false;
+                float a = i * Mathf.PI / 4; ((RectTransform)sp.transform).anchoredPosition = new Vector2(Mathf.Cos(a) * 170 * k, 60 * k + Mathf.Sin(a) * 170 * k);
+                Fx.Breathe(sp.transform, 0.3f, 0.6f + i * 0.07f);
+            }
+            Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40); Audio.Play("set_complete");
+            Speech.Say(Loc.T("atl2.show_say")); Analytics.Track("show_grownup");
+            ov.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Click(); UnityEngine.Object.Destroy(ov.gameObject); });
+        }
+
         /// <summary>Kilitli paket: çocuk canlı ön izlemeyi görür; satın alma yalnız ebeveyn kapısının arkasında.</summary>
         private void PreviewPack(string id)
         {
@@ -275,6 +297,19 @@ namespace MinikFabrika.Game
             Ui.Label(card, Loc.T("atl2.pack_say"), 36, Theme.InkSoft, TextAnchor.MiddleCenter, true);
             Speech.Say(Loc.T("atl2.pack_say"));
             Audio.Play("rare");
+            // tadımlık: her paket bir kez ücretsiz denenir, o tasarım çocukta kalır (merak; satın alma baskısı yok)
+            if (Bag.CanTry(P, id))
+            {
+                var tb = Ui.Button(card, Loc.T("atl2.trial"), () =>
+                {
+                    App.Nav.Close(card);
+                    if (!Bag.StartTrial(P, id)) return;
+                    App.Save(); Analytics.Track("pack_trial", ("pack", id));
+                    UsePack(id); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 24);
+                    var tm = Loc.T("atl2.trial_say"); App.Nav.Toast(tm, 3f); Speech.Say(tm);
+                }, Theme.Teal, Color.white, -1, 120, 44, Art.Icon("sparkle"));
+                tb.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(tb.transform, 0.04f, 1f);
+            }
             bool wished = P.Wishes.Contains("pack:" + id);
             Button wb = null;
             wb = Ui.Button(card, Loc.T(wished ? "wish.added" : "wish.add"), () =>
@@ -345,11 +380,15 @@ namespace MinikFabrika.Game
         private void RefreshColors()
         {
             Clear(_colorsRow);
-            foreach (var c in Tasarim.Colors)
+            // oyun odası puanıyla açılan özel boyalar (altın, gümüş) satırın sonuna eklenir
+            var paints = Tasarim.Colors.Concat(Bag.SpecialPaints.Select(x => x.color).Where(c => Bag.PaintOpen(P, c))).ToList();
+            float ds = paints.Count > 7 ? 34 : 40;
+            foreach (var c in paints)
             {
                 bool sel = _paint == c; string cc = c;
                 var dot = Ui.Box(_colorsRow, "Paint_" + c, DesignView.Tint(c), 0, 0, Art.Round); Ui.InkLine(dot, sel ? 5 : 3);
-                Ui.Size(dot.gameObject, sel ? 48 * k : 40 * k, sel ? 48 * k : 40 * k);
+                Ui.Size(dot.gameObject, (sel ? ds + 8 : ds) * k, (sel ? ds + 8 : ds) * k);
+                if (c == "gold" || c == "silver") { var sp = Ui.Image(dot.transform, Art.Icon("sparkle"), ds * 0.6f * k, ds * 0.6f * k); sp.raycastTarget = false; Fx.Shimmer(dot); }
                 if (sel) { var br = Ui.Image(dot.transform, Art.Icon("palette"), 24 * k, 24 * k); br.raycastTarget = false; Fx.Breathe(dot.transform, 0.06f, 0.8f); }
                 else if (c == OrderColorMissing()) { Fx.Breathe(dot.transform, 0.14f, 0.6f); Ui.InkLine(dot, 6); }   // siparişin istediği renk
                 dot.gameObject.AddComponent<Button>().onClick.AddListener(() =>
@@ -631,7 +670,9 @@ namespace MinikFabrika.Game
             var (coins, first, idea) = Tasarim.Save(P, _d, DateTime.Now);
             var ordCust = Tasarim.Order(P)?.cust;
             bool delivered = Tasarim.Deliver(P, _d);
-            if (delivered) { coins += Tasarim.OrderCoins; Analytics.Track("design_order_done", ("n", P.OrdersDone)); RefreshIdea(); }
+            if (delivered) { coins += Tasarim.OrderCoins; Analytics.Track("design_order_done", ("n", P.OrdersDone)); RefreshIdea(); Bag.Bought(P, ordCust); Bag.Count(P, "orders", 1, DateTime.Now); }
+            Bag.Count(P, "designs", 1, DateTime.Now);
+            if (P.TrialActive != null) { Analytics.Track("pack_trial_made", ("pack", P.TrialActive)); Bag.EndTrial(P); }
             App.Save(); _coins.text = Fmt.N(P.Coins);
             Audio.Play("toy_to_shelf"); Haptic.Success();
             string nm = Loc.T("atl2.n." + name);
@@ -659,6 +700,7 @@ namespace MinikFabrika.Game
                 Ui.Label(cr, "+" + coins + (idea ? "  " + Loc.T("atl2.idea_reward") : ""), (int)(18 * k), Theme.Yellow, TextAnchor.MiddleLeft, true);
                 Audio.Play("coins");
             }
+            // gurur ve paylaşma: yaptığını bir büyüğe göster (tam ekran, internet yok)
             // atölye → dükkân: ürettiğini dükkânda sat (müşteri gelir, satın alır), sonra günün siparişleri
             var sell = Ui.Button(col, Loc.F("atl2.sell", ("n", Sirada.SellCoins)), () =>
             {
@@ -677,12 +719,14 @@ namespace MinikFabrika.Game
                 Analytics.Track("vitrin_put", ("full", full ? 1 : 0));
                 App.Nav.Show(new VitrinScreen(full));
             }, Theme.Yellow, Theme.Ink, 330 * k, 48 * k, (int)(18 * k), Art.Icon("star"));
-            Ui.Button(col, Loc.T("atl2.new_short"), () =>
+            var pair = Ui.HStack(col, 8 * k, 0, TextAnchor.MiddleCenter);
+            Ui.Button(pair, Loc.T("atl2.show"), () => ShowOff(_d), Theme.Hex("FFE7F0"), Theme.Ink, 161 * k, 44 * k, (int)(15 * k), Art.Icon("star"));
+            Ui.Button(pair, Loc.T("atl2.new_short"), () =>
             {
                 UnityEngine.Object.Destroy(ov.gameObject); _busy = false;
                 // doğal mola: yeni tasarıma geçerken (sınırlı) geçiş reklamı
                 Ads.Interstitial("atelier_new", P.ShopDay, () => { Snap(); _orderWarned = false; _d = new Design { Body = _d.Body, Color = Tasarim.Colors[UnityEngine.Random.Range(0, 6)] }; RefreshAll(); });
-            }, Theme.Panel, Theme.Ink, 330 * k, 44 * k, (int)(15 * k), Art.Icon("palette"));
+            }, Theme.Panel, Theme.Ink, 161 * k, 44 * k, (int)(15 * k), Art.Icon("palette"));
             GameNav.Row(col, App, "atolye", 50 * k, () => { _busy = false; UnityEngine.Object.Destroy(ov.gameObject); });
         }
 

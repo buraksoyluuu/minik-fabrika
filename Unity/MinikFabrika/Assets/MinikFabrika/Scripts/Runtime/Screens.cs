@@ -1064,6 +1064,42 @@ namespace MinikFabrika.Game
             var wk = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wk.gameObject, -1, 150 * k);   // dikey yığında yükseklik sabit verilmezse üst üste biner
             Ui.Label(wk, Loc.T("parent.week_title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Label(wk, Loc.F("parent.week_body", ("d", p.WDays), ("o", p.WOrders), ("s", p.WShop), ("b", p.WBaskets)), (int)(15 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
+            // haftalık özet: çocuk bu hafta ne yaptı (veri cihazda kalır)
+            {
+                var now = DateTime.Now;
+                var wc = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wc.gameObject, -1, 300 * k);
+                Ui.Label(wc, Loc.T("report.title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+                var grid = Ui.HStack(wc, 8 * k, 0, TextAnchor.MiddleCenter); Ui.Size(grid.gameObject, -1, 84 * k);
+                void Stat(Sprite ic, int n, string key)
+                {
+                    var cell = Ui.VStack(grid, 2 * k, 0, TextAnchor.MiddleCenter); Ui.Size(cell.gameObject, 64 * k, 84 * k);
+                    Ui.Icon(cell, ic, 30 * k);
+                    Ui.Label(cell, n.ToString(), (int)(20 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
+                    var l = Ui.Label(cell, Loc.T(key), (int)(11 * k), Theme.InkSoft, TextAnchor.MiddleCenter); l.resizeTextForBestFit = true; l.resizeTextMinSize = (int)(8 * k); l.resizeTextMaxSize = (int)(11 * k);
+                }
+                Stat(Art.Icon("palette"), Bag.Week(p, "designs", now), "report.designs");
+                Stat(Art.Icon("order"), Bag.Week(p, "orders", now), "report.orders");
+                Stat(Art.Icon("star"), Bag.Week(p, "puzzles", now), "report.puzzles");
+                Stat(Art.Icon("coin"), Bag.Week(p, "sales", now), "report.sales");
+                Stat(Art.Icon("play"), Bag.Week(p, "sec", now) / 60, "report.minutes");
+                var colors = Bag.WeekColors(p, now);
+                var crow = Ui.HStack(wc, 6 * k, 0, TextAnchor.MiddleLeft); Ui.Size(crow.gameObject, -1, 30 * k);
+                Ui.Label(crow, Loc.T("report.colors"), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
+                foreach (var c in colors) { var d = Ui.Box(crow, "C", DesignView.Tint(c), 0, 0, Art.Round); Ui.InkLine(d, 2); Ui.Size(d.gameObject, 22 * k, 22 * k); }
+                if (colors.Length == 0) Ui.Label(crow, "–", (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
+                // son tasarımlar: çocuğun emeği görünür
+                var drow = Ui.HStack(wc, 8 * k, 0, TextAnchor.MiddleLeft); Ui.Size(drow.gameObject, -1, 64 * k);
+                foreach (var d in p.Designs.AsEnumerable().Reverse().Take(4)) { var h = Ui.Rect(drow, "D"); Ui.Size(h.gameObject, 60 * k, 60 * k); DesignView.Build(h, d, 58 * k, "V"); }
+                if (p.Designs.Count == 0) Ui.Label(drow, Loc.T("report.none"), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
+                // tek satır, sakin teklif (yalnız ebeveyn alanında)
+                if (!p.HasFull && Shop.Ready)
+                {
+                    var orow = Ui.HStack(wc, 8 * k, 0, TextAnchor.MiddleLeft); Ui.Size(orow.gameObject, -1, 40 * k);
+                    var ol = Ui.Label(orow, Loc.T("report.offer"), (int)(13 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(ol.gameObject, -1, -1, 1);
+                    Ui.Button(orow, Loc.T("report.offer_btn"), () => { Analytics.Track("report_offer"); Offer.Open(App); }, Theme.Yellow, Theme.Ink, 110 * k, 36 * k, (int)(13 * k));
+                }
+                Analytics.Track("report_view", ("designs", Bag.Week(p, "designs", now)), ("min", Bag.Week(p, "sec", now) / 60));
+            }
             // çocuğun dilek listesi: ebeveyn hediye eder (satın alma ebeveyn alanında)
             var wishes = p.Wishes.Where(w => w == "full" ? !p.HasFull : w.StartsWith("pack:") && !p.Packs.Contains(w.Substring(5))).ToList();
             if (wishes.Count > 0)

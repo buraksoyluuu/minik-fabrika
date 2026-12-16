@@ -358,7 +358,11 @@ namespace MinikFabrika.Game
         {
             if (_mode == null) return;
             int sec = Mathf.RoundToInt(now - _modeAt);
-            if (sec >= 1) Track("mode_time", ("mode", _mode), ("sec", Mathf.Min(sec, 3600)));
+            if (sec >= 1)
+            {
+                Track("mode_time", ("mode", _mode), ("sec", Mathf.Min(sec, 3600)));
+                if (App.I != null && App.I.Profile != null) Bag.Count(App.I.Profile, "sec", Mathf.Min(sec, 3600), System.DateTime.Now);   // ebeveyn özeti: bu hafta oyun süresi
+            }
             _modeAt = now;
         }
         /// <summary>Uygulama arka plana: açık modun süresi + oturum özeti yazılır.</summary>

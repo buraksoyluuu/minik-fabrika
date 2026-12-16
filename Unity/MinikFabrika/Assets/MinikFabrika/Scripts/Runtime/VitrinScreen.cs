@@ -53,6 +53,22 @@ namespace MinikFabrika.Game
             if (_fullNote) { var m = Loc.T("town.vitrin_full"); App.Nav.Toast(m, 3f); Speech.Say(m); }
             else if (P.SeenIntros.Add("town.vitrin_seen")) { App.Save(); Speech.Say(Loc.T("town.vitrin_tip")); }
             Analytics.Track("vitrin_open", ("favs", Kasaba.FavCount(P)), ("slots", Kasaba.FavSlots(P)), ("designs", P.Designs.Count));
+            // günde bir ziyaretçi: sergilenen her oyuncağa jeton bırakır (vitrine anlam + gurur)
+            if (Bag.VisitorCoins(P, DateTime.Now) > 0) Fx.To(root, 1.4f, Ease.Linear, _ => { }, () => { if (!Closed) Visitor(); }, 0, "visitor");
+        }
+
+        private void Visitor()
+        {
+            var cust = Dukkan.Customer(DateTime.Now.DayOfYear + 3, 2);
+            var v = Ui.Image(_root, Art.Get($"musteri/{cust}_mutlu"), 150 * k, 150 * k); v.preserveAspect = true; v.raycastTarget = false;
+            ((RectTransform)v.transform).Place(x0 + 20 * k, (Hd - 250) * k, 150 * k, 150 * k);
+            Fx.PopIn(v.transform, 0.4f); Fx.Breathe(v.transform, 0.05f, 0.9f);
+            int c = Bag.Visit(P, DateTime.Now); App.Save();
+            var m = Loc.F("vitrin.visitor", ("n", c));
+            Audio.Play("coins"); Haptic.Success(); Fx.Confetti(App.Nav.Overlay, new Vector2(-200, -300), 18);
+            App.Nav.Toast(m, 3.2f); Speech.Say(Loc.T("vitrin.visitor_say"));
+            Analytics.Track("vitrin_visitor", ("coins", c));
+            Fx.To(v.transform, 0.5f, Ease.Linear, t => { if (v != null) v.color = new Color(1, 1, 1, 1 - t); }, () => { if (v != null) UnityEngine.Object.Destroy(v.gameObject); }, 4.5f, "visitor_out");
         }
 
         public override bool OnBack() { App.Nav.Show(new HomeScreen()); return true; }
@@ -156,6 +172,14 @@ namespace MinikFabrika.Game
             Refresh();
             var slot = _content.Find("Slot" + (Kasaba.FavCount(P) - 1));
             if (slot != null) Fx.PopIn(slot, 0.35f);
+            // vitrin doldu: koleksiyoncu rozeti (bir kez, her vitrin seviyesi için)
+            var badge = Bag.CollectorBadge(P);
+            if (badge != null)
+            {
+                App.Save(); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 50); Audio.Play("set_complete");
+                var bm = Loc.T("vitrin.badge"); App.Nav.Toast(bm, 3.5f); Speech.Say(bm);
+                Analytics.Track("badge", ("id", badge));
+            }
         }
 
         private void Dance(RectTransform v, Design d)

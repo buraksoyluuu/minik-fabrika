@@ -93,6 +93,10 @@ namespace MinikFabrika.Game
                     case "full": p.Full = v == "1"; break;
                     case "shopday": p.ShopDay = int.Parse(v); p.ShopServed = 0; p.ShopPerfect = 0; break;
                     case "shopserved": p.ShopServed = int.Parse(v); p.ShopPerfect = int.Parse(v); break;
+                    case "playtotal": p.PlayTotal = int.Parse(v); break;
+                    case "towndecor": foreach (var d in v.Split(',')) p.TownDecor.Add(d); break;
+                    case "thanks": p.Thanks.Add(v); break;
+                    case "week": { Bag.Count(p, "designs", 6, DateTime.Now); Bag.Count(p, "orders", 2, DateTime.Now); Bag.Count(p, "puzzles", 9, DateTime.Now); Bag.Count(p, "sales", 4, DateTime.Now); Bag.Count(p, "sec", 2460, DateTime.Now); break; }
                     case "shoptoys": foreach (var t in v.Split(',')) p.ShopToys.Add(t); break;
                     case "shopdone": p.ShopDaysDate = DateTime.Now.ToString("yyyy-MM-dd"); p.ShopDaysToday = int.Parse(v); break;
                     case "hurry": ShopScreen.QaHurry = v == "1"; break;
@@ -147,6 +151,7 @@ namespace MinikFabrika.Game
                 case "break": app.Nav.Show(new BreakScreen()); break;
                 case "factory": app.Nav.Show(new FactoryScreen()); break;
                 case "shop": app.Nav.Show(new ShopScreen()); break;
+                case "decor": { var h = new HomeScreen(); app.Nav.Show(h); h.QaDecor(); break; }
                 case "dayend": { var ss = new ShopScreen(); app.Nav.Show(ss); ss.QaDayEnd(); break; }
                 case "home": app.Nav.Show(new HomeScreen()); break;
                 case "gohome": app.GoHome(); break;

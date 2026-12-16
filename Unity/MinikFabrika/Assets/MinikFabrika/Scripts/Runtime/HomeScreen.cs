@@ -143,6 +143,9 @@ namespace MinikFabrika.Game
             var stats = Ui.HStack(root, 12 * k, 0, TextAnchor.MiddleCenter);
             stats.Place(x0 + 20 * k, 566 * k, 350 * k, 48 * k);
             _coins = Ui.Pill(stats, Art.Icon("coin"), Fmt.N(p.Coins), 112 * k, 44 * k);
+            // kasabayı süsle: uzun vadeli hedef + jeton harcama yeri (çocuğun kendi kasabası)
+            var deco = Ui.IconButton(stats, Art.Get("kasaba/deco_agac"), Loc.T("decor.title"), () => { if (!_busy) DecorModal(); }, 48 * k, Theme.Panel);
+            if (Bag.Decor.Any(d => !Bag.DecorOwned(p, d.id) && Bag.DecorUnlocked(p, d.id) && p.Coins >= d.cost)) Fx.Breathe(deco.transform, 0.08f, 0.9f);
             // ana ekranda tek sayaç: jeton (koleksiyon ve rekor ebeveyn köşesinde / kendi ekranlarında)
             // görev + hediye ikinci satırda (tek satıra sığmıyor, sağdakiler ekran dışına taşıyordu)
             // kısa ekranda alttaki ayarlar satırına girer (üst üste binmesin)
@@ -156,6 +159,20 @@ namespace MinikFabrika.Game
                 bool free = Gift.FreeReady(p, DateTime.Now);
                 var gb = Ui.IconButton(extras, Art.Icon("gift"), Loc.T("gift.title"), () => GiftBox.Open(App), 56 * k, free ? Theme.Yellow : Theme.Panel);
                 if (free) { Fx.Breathe(gb.transform, 0.1f, 0.8f); Fx.Shimmer(gb.GetComponent<Image>()); }
+            }
+
+            DrawDecor(root, tall);
+            // kasaba tamamlandı: bir kez şenlik (yeterlilik + gurur)
+            if (Bag.FestivalDue(p))
+            {
+                p.Badges.Add("senlik"); p.Coins += 50; App.Save(); _coins.text = Fmt.N(p.Coins);
+                Fx.To(root, 0.8f, Ease.Linear, _ => { }, () =>
+                {
+                    if (Closed) return;
+                    Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 60); Audio.Play("set_complete");
+                    App.Nav.Toast(Loc.T("town.festival"), 4f); Speech.Say(Loc.T("town.festival"));
+                    Analytics.Track("town_festival");
+                }, 0, "festival");
             }
 
             // küçük: ayarlar, ebeveyn
@@ -236,6 +253,73 @@ namespace MinikFabrika.Game
         private static void Destroy(GameObject go) { if (go != null) UnityEngine.Object.Destroy(go); }
 
         /// <summary>Büyüt penceresi: şimdiki → sonraki bina, ne yapıldı (✓), jetonla inşa et.</summary>
+        private RectTransform _decorLayer;
+        /// <summary>Alınan kasaba süsleri: uzun ekranda alt şeritte, kısa ekranda jetonun iki yanında.</summary>
+        private void DrawDecor(RectTransform root, bool tall)
+        {
+            var p = App.Profile; float k = App.K;
+            if (_decorLayer != null) UnityEngine.Object.Destroy(_decorLayer.gameObject);
+            _decorLayer = Ui.Rect(root, "TownDecor"); _decorLayer.Stretch();
+            var owned = Bag.Decor.Where(d => Bag.DecorOwned(p, d.id)).Select(d => d.id).ToList();
+            float x0 = App.PadX, size = (tall ? 50 : 38) * k;
+            for (int i = 0; i < owned.Count; i++)
+            {
+                float x, y;
+                if (tall) { x = x0 + 20 * k + i * (350 * k / 6f) + (350 * k / 6f - size) / 2; y = 690 * k; }
+                else { if (i >= 4) break; x = x0 + (i < 2 ? 24 + i * 42 : 290 + (i - 2) * 42) * k; y = 570 * k; }
+                var im = Ui.Image(_decorLayer, Art.Get("kasaba/deco_" + owned[i]), size, size); im.preserveAspect = true;
+                ((RectTransform)im.transform).Place(x, y, size, size);
+                string id = owned[i];
+                im.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Play("pop"); Haptic.Tick(); Fx.Pop(im.transform, 1.25f); });
+            }
+        }
+
+        /// <summary>Süsleme penceresi: 6 süs, fiyat, kilit (kasaba büyüyünce açılır). Ceza yok, süre yok.</summary>
+#if MF_QA
+        public void QaDecor() => DecorModal();
+#endif
+        private void DecorModal()
+        {
+            var p = App.Profile;
+            var card = App.Nav.Modal(true);
+            Ui.Label(card, Loc.T("decor.title"), 52, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Speech.Say(Loc.T("decor.say"));
+            for (int r = 0; r < 2; r++)
+            {
+                var row = Ui.HStack(card, 20, 0, TextAnchor.MiddleCenter);
+                for (int c = 0; c < 3; c++)
+                {
+                    var d = Bag.Decor[r * 3 + c];
+                    bool own = Bag.DecorOwned(p, d.id), open = Bag.DecorUnlocked(p, d.id), afford = p.Coins >= d.cost;
+                    var cell = Ui.VStack(row, 6, 10, TextAnchor.UpperCenter); Ui.Size(cell.gameObject, 270, 330);
+                    var bg = cell.gameObject.AddComponent<Image>(); bg.sprite = Art.Round; bg.type = Image.Type.Sliced;
+                    bg.color = own ? Theme.A(Theme.Teal, 0.18f) : Theme.A(Color.white, 0.9f);
+                    var art = Ui.Icon(cell, Art.Get("kasaba/deco_" + d.id), 200, open ? (Color?)null : new Color(1, 1, 1, 0.35f));
+                    if (own) Ui.Label(cell, "✓", 48, Theme.Teal, TextAnchor.MiddleCenter, true);
+                    else if (!open) Ui.Icon(cell, Art.Icon("lock"), 56);
+                    else
+                    {
+                        string id = d.id; int cost = d.cost;
+                        var b = Ui.Button(cell, Fmt.N(cost), () =>
+                        {
+                            if (!Bag.BuyDecor(p, id))
+                            {
+                                // yeterli jeton yok: suçlamadan yol göster
+                                App.Nav.Toast(Loc.T("decor.more"), 2.6f); Speech.Say(Loc.T("decor.more")); return;
+                            }
+                            App.Save(); Audio.Play("coins"); Haptic.Success(); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 200), 30);
+                            Analytics.Track("decor_buy", ("item", id)); Bag.Count(p, "decor", 1, DateTime.Now);
+                            App.Nav.Close(card); _coins.text = Fmt.N(p.Coins); DrawDecor(Root, App.Height / App.K >= 770);
+                            Speech.Say(Loc.T("decor.done"));
+                        }, afford ? Theme.Yellow : Theme.Neutral, Theme.Ink, 220, 76, 34, Art.Icon("coin"));
+                        if (afford) Fx.Breathe(b.transform, 0.05f, 1f);
+                    }
+                }
+            }
+            Ui.Label(card, Loc.T("decor.hint"), 32, Theme.InkSoft, TextAnchor.MiddleCenter);
+            Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Panel, Theme.Ink, -1, 100, 40);
+        }
+
         private void BuildModal(string b)
         {
             var p = App.Profile; int lv = Kasaba.LevelOf(p, b); if (lv >= Kasaba.MaxLevel) return;
