@@ -504,7 +504,7 @@ u("atl2.trial_say", "Bu paketle bir oyuncak tasarlayabilirsin. Yaptığın oyunc
 u("atl2.show", "Büyüğüne göster", "Show a grown-up", "1.6.0")
 u("atl2.show_by", "Bunu sen yaptın!", "You made this!", "1.6.0")
 u("atl2.show_say", "Harika! Bunu sen yaptın. Hadi bir büyüğüne göster!", "Wonderful! You made this. Go and show a grown-up!", "1.6.0")
-u("report.title", "Bu hafta", "This week", "1.6.0")
+u("report.title", "Çocuğunuzun bu haftası", "Your child's week", "1.6.0")
 u("report.designs", "Tasarım", "Designs", "1.6.0")
 u("report.orders", "Sipariş", "Orders", "1.6.0")
 u("report.puzzles", "Bulmaca", "Puzzles", "1.6.0")

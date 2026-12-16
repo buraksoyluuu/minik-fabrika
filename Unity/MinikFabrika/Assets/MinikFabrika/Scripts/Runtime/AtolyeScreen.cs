@@ -259,7 +259,7 @@ namespace MinikFabrika.Game
             var ov = Ui.Rect(App.Nav.Overlay, "ShowOff"); ov.Stretch();
             var bg = ov.gameObject.AddComponent<Image>(); bg.color = Theme.Hex("2B2350");
             var big = DesignView.Build(ov, d, 300 * k, "Big", true); big.anchoredPosition = new Vector2(0, 60 * k);
-            Fx.PopIn(big, 0.45f); Fx.Breathe(big, 0.05f, 1.2f);
+            Fx.Breathe(big, 0.05f, 1.2f);
             var nm = Ui.Label(ov, Loc.T("atl2.n." + d.Name), (int)(34 * k), Color.white, TextAnchor.MiddleCenter, true);
             var nrt = (RectTransform)nm.transform; nrt.anchorMin = nrt.anchorMax = new Vector2(0.5f, 0.5f); nrt.sizeDelta = new Vector2(360 * k, 60 * k); nrt.anchoredPosition = new Vector2(0, -130 * k);
             var by = Ui.Label(ov, Loc.T("atl2.show_by"), (int)(18 * k), Theme.Hex("FFD86B"), TextAnchor.MiddleCenter, true);
