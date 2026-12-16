@@ -446,6 +446,8 @@ namespace MinikFabrika.Game
             _piece.sprite = Art.Part("ham", null); _piece.enabled = true; _pieceRt.localScale = Vector3.one;
             _pieceRt.anchoredPosition = _home; _pieceRt.localRotation = Quaternion.identity;
             Fx.PopIn(_pieceRt, 0.25f);
+            // yeni (boyasız) parça: karışım tarifindeki tikler sıfırlanır (test: önceki oyuncağın kırmızısı yeni tarifte tikli kalıyordu)
+            if (_order != null && _done != null && _recipe != null && _done.Count == _order.Count) DrawRecipe();
             if (sound) { Audio.Play("piece_return", 0.6f); Advise(false); }
         }
 
