@@ -118,6 +118,13 @@ def main():
     mode = sys.argv[2] if len(sys.argv) > 2 else "check"
     if mode == "cancel":
         return cancel(app_id(), ver)
+    if mode == "release":   # onaylanmış (PENDING_DEVELOPER_RELEASE) sürümü yayına al
+        aid = app_id()
+        v = find_or_create_version(aid, ver, False)
+        if not v: sys.exit("sürüm yok")
+        call("POST", "/v1/appStoreVersionReleaseRequests", {"data": {"type": "appStoreVersionReleaseRequests",
+             "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+        print("YAYINA ALINDI", ver); time.sleep(8); find_or_create_version(aid, ver, False); return
     go = mode == "submit"
     aid = app_id()
     iaps = existing(aid)
