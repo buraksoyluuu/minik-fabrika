@@ -95,6 +95,14 @@ namespace MinikFabrika.Core
             var t = sb.ToString().Trim();
             return t.Any(char.IsLetter) ? t : "";
         }
+        /// <summary>Sahip olunmayan paket gövdesi/parçası tasarımdan çıkarılır (tadımlık bitince). Değiştiyse true.</summary>
+        public static bool Sanitize(Profile p, Design d)
+        {
+            bool ch = false;
+            if (!PackOwned(p, PackOfBody(d.Body))) { d.Body = "top"; ch = true; }
+            if (d.Parts.RemoveAll(x => !PackOwned(p, PackOfPart(x.K))) > 0) ch = true;
+            return ch;
+        }
         public static bool PackOwned(Profile p, string id) => id == null || p.Packs.Contains(id) || (p.TrialActive != null && p.TrialActive == id);   // tadımlık: tek tasarımlık
         /// <summary>Paket satın alındı (ya da "Hepsi" paketi).</summary>
         public static void GrantPack(Profile p, string id)

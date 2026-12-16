@@ -721,6 +721,33 @@ namespace MinikFabrika.Core.Tests
             Assert.True(q.PlayTotal == 160 && q.TownDecor.Contains("agac") && q.Badges.Contains("koleksiyon1") && q.Trials.Contains("dino") && q.TrialActive == null, "kayıt");
         }
 
+        [Test("TOWN-02")]
+        public static void BinaOdulleri()
+        {
+            var p = new Profile { Coins = 1000 };
+            foreach (var b in Kasaba.Buildings) for (int l = 2; l <= Kasaba.MaxLevel; l++) { }
+            p.Town["atolye"] = 1;
+            Assert.True(!Kasaba.PartGateOpen(p, "gozluk"), "başta gözlük kapalı");
+            p.Town["atolye"] = 2; Assert.True(Kasaba.PartGateOpen(p, "gozluk") && !Kasaba.PartGateOpen(p, "kulak"), "atölye 2: gözlük");
+            p.Town["atolye"] = 3; Assert.True(Kasaba.PartGateOpen(p, "kulak"), "atölye 3: kulak");
+            p.Town["fabrika"] = 3; p.Town["dukkan"] = 2;
+            Assert.True(Kasaba.FactoryBonus(p) == 2 && Kasaba.ShopBonus(p) == 5, "fabrika ve dükkân ek jeton");
+            var q = new Profile { DesignsMade = 10, OrdersDone = 5 };
+            var got = Rozet.Sync(q); Assert.True(got.Count == 2 && Rozet.Sync(q).Count == 0, "rozetler bir kez verilir");
+        }
+
+        [Test("TRIAL-01")]
+        public static void TadimlikTekTasarim()
+        {
+            var p = new Profile(); var pk = Tasarim.Packs[0];
+            Assert.True(Bag.StartTrial(p, pk.id), "ilk deneme başlar");
+            var d = new Design { Body = pk.body }; d.Parts.Add(new DesignPart { K = pk.parts[0] }); d.Parts.Add(new DesignPart { K = "goz" });
+            Assert.True(!Tasarim.Sanitize(p, d), "deneme sürerken dokunulmaz");
+            Bag.EndTrial(p);
+            Assert.True(Tasarim.Sanitize(p, d) && d.Body == "top" && d.Parts.Count == 1, "deneme bitince paket gövdesi ve parçası çıkar");
+            Assert.True(!Bag.CanTry(p, pk.id) && !Tasarim.BodyOpen(p, pk.body), "ikinci deneme yok, gövde kilitli");
+        }
+
         [Test("NAME-01")]
         public static void KendiIsmi()
         {

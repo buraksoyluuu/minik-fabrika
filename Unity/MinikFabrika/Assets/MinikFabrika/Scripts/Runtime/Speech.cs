@@ -123,6 +123,9 @@ namespace MinikFabrika.Game
             if (_voice == null && App.I != null) { _voice = App.I.gameObject.AddComponent<AudioSource>(); _voice.playOnAwake = false; }
             if (_voice == null) return false;
             Stop();
+            // 5–6 yaş: cümleler biraz daha yavaş (test: hızlı geliyordu)
+            int ka = App.I != null ? App.I.Profile.KidAge : 0;
+            _voice.pitch = ka > 0 && ka < 7 ? 0.93f : 1f;
             _voice.clip = clip; _voice.Play();
             return true;
         }
@@ -138,6 +141,9 @@ namespace MinikFabrika.Game
         private static readonly HashSet<string> _once = new HashSet<string>();
         /// <summary>Bu oturumda bir kez: ekran her açıldığında aynı uzun cümle tekrar okunmasın (yazı ekranda kalır).</summary>
         public static void SayOnce(string text) { if (string.IsNullOrEmpty(text) || !_once.Add(text)) return; Say(text); }
+
+        /// <summary>Çocuk hoparlöre dokundu: aynı cümle hemen yeniden okunur.</summary>
+        public static void Replay(string text) { Last = null; Say(text); }
 
         public static void Say(string text)
         {

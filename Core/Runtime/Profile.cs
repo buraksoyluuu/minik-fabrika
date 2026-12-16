@@ -204,6 +204,7 @@ namespace MinikFabrika.Core
             r.Stars = Rules.Stars(piecesUsed, lv.Par, runs, Little);
             Daily.OnOrder(this, lv.Order.Select(o => o.Color), DateTime.Now);
             r.Coins = Rules.Coins(cfg, p.Stars, r.Stars);
+            if (r.Coins > 0) r.Coins += Kasaba.FactoryBonus(this);   // büyük fabrika: bölüm başına ek jeton
             Coins += r.Coins;
             p.Stars = Math.Max(p.Stars, r.Stars);
             p.BestPieces = Math.Min(p.BestPieces, piecesUsed);

@@ -150,7 +150,7 @@ namespace UnityEngine
     public sealed class AudioClip : Object { public float length; }
     public sealed class AudioSource : Behaviour
     {
-        public bool playOnAwake, loop; public float volume; public AudioClip clip; public bool isPlaying => false;
+        public bool playOnAwake, loop; public float volume, pitch; public AudioClip clip; public bool isPlaying => false;
         public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float v) { }
     }
     public enum RuntimePlatform { IPhonePlayer, Android, WindowsEditor, OSXEditor }
@@ -227,7 +227,7 @@ namespace UnityEngine
     public enum FontStyle { Normal, Bold, Italic, BoldAndItalic }
     public enum HorizontalWrapMode { Wrap, Overflow }
     public enum VerticalWrapMode { Truncate, Overflow }
-    public sealed class RectOffset { public RectOffset(int l, int r, int t, int b) { } }
+    public sealed class RectOffset { public RectOffset(int l, int r, int t, int b) { } public int left, right, top, bottom; }
     public enum RuntimeInitializeLoadType { AfterSceneLoad, BeforeSceneLoad }
     [AttributeUsage(AttributeTargets.Method)]
     public sealed class RuntimeInitializeOnLoadMethodAttribute : Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }

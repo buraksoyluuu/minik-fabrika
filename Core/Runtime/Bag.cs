@@ -90,4 +90,23 @@ namespace MinikFabrika.Core
             return p.Designs.Where(d => string.CompareOrdinal(d.Day ?? "", wk) >= 0 && d.Color != "none").Select(d => d.Color).Distinct().ToArray();
         }
     }
+    /// <summary>Rozetler: çocuğun kazandığı madalyalar (vitrindeki rozet rafında görünür).</summary>
+    public static class Rozet
+    {
+        public static readonly (string id, string art)[] All =
+        {
+            ("koleksiyon1", "kasaba/rozet_koleksiyon1"), ("tasarimci", "kasaba/rozet_tasarimci"), ("siparis", "kasaba/rozet_siparis"), ("kupa", "kasaba/rozet_kupa"),
+            ("koleksiyon2", "kasaba/rozet_koleksiyon2"), ("koleksiyon3", "kasaba/rozet_koleksiyon3"), ("senlik", "kasaba/rozet_senlik"),
+        };
+        public const int DesignsNeed = 10, OrdersNeed = 5, CupsNeed = 3;
+        /// <summary>Sayaçla kazanılan rozetleri ver; yeni kazanılanlar döner.</summary>
+        public static List<string> Sync(Profile p)
+        {
+            var got = new List<string>();
+            if (p.DesignsMade >= DesignsNeed && p.Badges.Add("tasarimci")) got.Add("tasarimci");
+            if (p.OrdersDone >= OrdersNeed && p.Badges.Add("siparis")) got.Add("siparis");
+            if (p.PlayCups >= CupsNeed && p.Badges.Add("kupa")) got.Add("kupa");
+            return got;
+        }
+    }
 }

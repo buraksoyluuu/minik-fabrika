@@ -75,6 +75,7 @@ namespace MinikFabrika.Game
         private Image _benchRing;
         private Design _d = new Design { Body = "top", Color = "yellow" };
         private readonly Stack<Design> _undo = new Stack<Design>();
+        private Image _ordColor, _ordPart;
         private string _paint, _tab = "face", _pack;   // _pack: paket parçaları gösteriliyor
         private readonly List<RectTransform> _partViews = new List<RectTransform>();
         private bool _busy;
@@ -107,8 +108,14 @@ namespace MinikFabrika.Game
             ((RectTransform)idea.transform).Place(x0 + 12 * k, 64 * k, 366 * k, 50 * k);
             var irow = Ui.HStack(idea.transform, 8 * k, 0, TextAnchor.MiddleLeft); irow.Stretch(14 * k, 4 * k, 14 * k, 4 * k);
             _ideaIcon = Ui.Icon(irow, Art.Vida("mutlu"), 40 * k);
+            // resimli sipariş (okumayan çocuk): istenen renk + istenen parça
+            _ordColor = Ui.Box(irow, "OrdColor", Color.white, 0, 0, Art.Round); Ui.InkLine(_ordColor, 3); Ui.Size(_ordColor.gameObject, 30 * k, 30 * k);
+            _ordPart = Ui.Icon(irow, Art.Icon("star"), 36 * k); _ordPart.name = "OrdPart";
             _ideaText = Ui.Label(irow, "", (int)(15 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(_ideaText.gameObject, -1, -1, 1);
-            idea.gameObject.AddComponent<Button>().onClick.AddListener(() => Speech.Say(Tasarim.Order(P) != null ? Loc.T("atl2.order_say") : _ideaText.text));
+            _ideaText.resizeTextForBestFit = true; _ideaText.resizeTextMinSize = (int)(10 * k); _ideaText.resizeTextMaxSize = (int)(15 * k); _ideaText.verticalOverflow = VerticalWrapMode.Truncate;
+            Action sayIdea = () => { Speech.Replay(Tasarim.Order(P) != null ? Loc.T("atl2.order_say") : _ideaText.text); if (Tasarim.Order(P) != null) { Fx.Pop(_ordColor.transform, 1.5f, 0.4f); Fx.Pop(_ordPart.transform, 1.5f, 0.4f, 0.25f); } };
+            Ui.Listen(irow, 28 * k, sayIdea);
+            idea.gameObject.AddComponent<Button>().onClick.AddListener(() => sayIdea());
 
             // tezgâh: tasarım burada; boş alana dokununca boya seçiliyse gövde boyanır
             float benchTop = 122, benchBottom = Hd - 312;
@@ -139,7 +146,15 @@ namespace MinikFabrika.Game
             Analytics.Track("atelier_open", ("designs", P.Designs.Count));
             bool firstVisit = !P.SeenIntros.Contains("atl2.welcome");
             if (firstVisit) { P.SeenIntros.Add("atl2.welcome"); App.Save(); }
-            Fx.To(_bench, 0.5f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(Loc.T(firstVisit ? "atl2.welcome" : Tasarim.Order(P) != null ? "atl2.order_say" : "atl2.tip_start")); }, 0, "hello");
+            Fx.To(_bench, 0.5f, Ease.Linear, _ => { }, () =>
+            {
+                if (Closed) return;
+                bool hasOrd = Tasarim.Order(P) != null;
+                Action ordSay = () => { if (Closed) return; Speech.Say(Loc.T("atl2.order_say")); Fx.Pop(_ordColor.transform, 1.6f, 0.5f); Fx.Pop(_ordPart.transform, 1.6f, 0.5f, 0.3f); };
+                if (firstVisit) { Speech.Say(Loc.T("atl2.welcome")); if (hasOrd) Fx.To(_bench, 6.5f, Ease.Linear, _ => { }, ordSay, 0, "ordsay"); }   // ilk giriş: önce karşılama, sonra sipariş
+                else if (hasOrd) ordSay();
+                else Speech.Say(Loc.T("atl2.tip_start"));
+            }, 0, "hello");
         }
         private static Design _draft;   // oturum içinde atölyeden çıkıp dönünce tasarım kaybolmasın
         public override void OnClose() { _draft = _d.Clone(); P.SeenIntros.Add("atl2.draft"); }
@@ -162,8 +177,10 @@ namespace MinikFabrika.Game
                 // dükkândan özel sipariş: müşterinin yüzü + istenen renk ve parça
                 if (_ideaIcon != null) _ideaIcon.sprite = Art.Get($"musteri/{ord.Value.cust}_mutlu");
                 _ideaText.text = Loc.F("atl2.order", ("color", Loc.T("color." + ord.Value.color)), ("part", Loc.T("atl2.p." + ord.Value.part)));
+                if (_ordColor != null) { _ordColor.gameObject.SetActive(true); _ordColor.color = DesignView.Tint(ord.Value.color); _ordPart.gameObject.SetActive(true); _ordPart.sprite = Art.Get(Tasarim.ArtOf(ord.Value.part)); }
                 return;
             }
+            if (_ordColor != null) { _ordColor.gameObject.SetActive(false); _ordPart.gameObject.SetActive(false); }
             if (_ideaIcon != null) _ideaIcon.sprite = Art.Vida("mutlu");
             var idea = Tasarim.Idea(P, DateTime.Now);
             bool done = P.SeenIntros.Contains("atl2.idea:" + DateTime.Now.ToString("yyyy-MM-dd"));
@@ -610,6 +627,8 @@ namespace MinikFabrika.Game
         private void Make()
         {
             if (_busy) return;
+            // tadımlık bitti ya da paket yok: sahip olunmayan paket gövdesi/parçasıyla üretim yapılmaz
+            if (Tasarim.Sanitize(P, _d)) { _pack = null; Audio.Play("ui_locked"); RefreshAll(); var lm = Loc.T("atl2.trial_over"); App.Nav.Toast(lm, 3f); Speech.Say(lm); return; }
             if (_d.Parts.Count == 0) { Audio.Play("ui_locked"); Speech.Say(Loc.T("atl2.need_part")); App.Nav.Toast(Loc.T("atl2.need_part")); Fx.Pop(_partsRow, 1.08f, 0.3f); return; }
             // sipariş uymuyorsa bir kez nazikçe hatırlat (çocuk yine de serbest)
             var ordm = Tasarim.Order(P);
@@ -766,9 +785,9 @@ namespace MinikFabrika.Game
             {
                 UnityEngine.Object.Destroy(ov.gameObject); _busy = false;
                 // doğal mola: yeni tasarıma geçerken (sınırlı) geçiş reklamı
-                Ads.Interstitial("atelier_new", P.ShopDay, () => { Snap(); _orderWarned = false; _d = new Design { Body = _d.Body, Color = Tasarim.Colors[UnityEngine.Random.Range(0, 6)] }; RefreshAll(); });
+                Ads.Interstitial("atelier_new", P.ShopDay, () => { Snap(); _orderWarned = false; _d = new Design { Body = Tasarim.BodyOpen(P, _d.Body) ? _d.Body : "top", Color = Tasarim.Colors[UnityEngine.Random.Range(0, 6)] }; if (Tasarim.PackOfBody(_d.Body) == null) _pack = null; RefreshAll(); });
             }, Theme.Panel, Theme.Ink, 161 * k, 44 * k, (int)(15 * k), Art.Icon("palette"));
-            GameNav.Row(col, App, "atolye", 50 * k, () => { _busy = false; UnityEngine.Object.Destroy(ov.gameObject); });
+            GameNav.Row(col, App, "atolye", 50 * k, () => { _busy = false; UnityEngine.Object.Destroy(ov.gameObject); if (Tasarim.Sanitize(P, _d)) { _pack = null; RefreshAll(); } });
         }
 
         // ---------------- Rafım ----------------

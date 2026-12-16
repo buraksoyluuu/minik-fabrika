@@ -429,6 +429,14 @@ namespace MinikFabrika.Game
         }
 
         /// <summary>Vida konuşma balonu.</summary>
+        /// <summary>"Tekrar dinle" hoparlörü: okuyamayan çocuk balondaki cümleyi yeniden dinler.</summary>
+        public static Image Listen(Transform row, float size, Action onTap = null)
+        {
+            var ic = Icon(row, Art.Icon("voice"), size); ic.raycastTarget = true; ic.name = "Listen";
+            ic.gameObject.AddComponent<Button>().onClick.AddListener(() => { Fx.Pop(ic.transform, 1.3f, 0.25f); if (onTap != null) onTap(); else Speech.Repeat(); });
+            return ic;
+        }
+
         public static Text Bubble(Transform parent, string text, float w)
         {
             var b = Box(parent, "Bubble", Theme.Panel, w, -1);

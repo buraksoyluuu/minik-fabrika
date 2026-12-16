@@ -335,6 +335,17 @@ namespace MinikFabrika.Game
             var need = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
             Ui.Icon(need, Art.Icon("check"), 52);
             Ui.Label(need, Loc.F("town.need." + b, ("n", Kasaba.Need(b, lv + 1))), 38, Theme.InkSoft, TextAnchor.MiddleLeft, true);
+            // büyütünce ne olacak: resimle önceden gösterilir (test: "büyütünce ne değişti, anlamadım")
+            {
+                string gatePart = b == "atolye" ? (lv + 1 == 2 ? "gozluk" : "kulak") : null;
+                bool partNew = gatePart != null && !Kasaba.PartGateOpen(p, gatePart);
+                bool themeNew = b == "oyun" && Catalog.PlayThemes.Any(t => !p.PlayThemes.Contains(t.id));
+                string rk = b == "atolye" ? (partNew ? "town.reward.atolye" : "town.reward.look") : b == "oyun" ? (themeNew ? "town.reward.oyun" : "town.reward.look") : "town.reward." + b;
+                var rw = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter);
+                Sprite rs = partNew ? Art.Get(Tasarim.ArtOf(gatePart)) : themeNew ? Art.Get("oda/tema_" + Catalog.PlayThemes.First(t => !p.PlayThemes.Contains(t.id)).id) : b == "vitrin" ? Art.Icon("star") : rk == "town.reward.look" ? Art.Icon("sparkle") : Art.Icon("coin");
+                var ri = Ui.Icon(rw, rs, 84, partNew ? (Color?)DesignView.Tint("yellow") : null); Fx.Breathe(ri.transform, 0.06f, 1f);
+                Ui.Label(rw, Loc.T(rk), 36, Theme.Teal, TextAnchor.MiddleLeft, true);
+            }
             if (st == Kasaba.State.NeedCoins)
             {
                 var m = Loc.F("town.need_coins", ("n", cost - p.Coins));
@@ -388,8 +399,32 @@ namespace MinikFabrika.Game
                 foreach (var h in crt.parent.GetComponentsInChildren<Image>()) if (h != null && h.name == "CoachHand") Destroy(h.gameObject);
                 foreach (var x in Kasaba.Buildings) BuildBadge(x);   // jeton azaldı: diğer rozetler güncellenir
                 _busy = false;
+                string gift = Kasaba.LastTheme;
                 if (newParts.Count > 0) Fx.To(card, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) NewParts(newParts); }, 2.2f, "newparts");
+                else if (b != "atolye") Fx.To(card, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) Reward(b, gift); }, 2.2f, "reward");
             }, 1.6f, "built");
+        }
+
+        /// <summary>Bina büyüdü: ne kazandığını göster ve "Git, bak!" ile o binaya götür.</summary>
+        private void Reward(string b, string theme)
+        {
+            if (b == "oyun" && theme == null) return;   // tüm temalar zaten vardı: yalnız görünüm büyüdü
+            var p = App.Profile;
+            var card = App.Nav.Modal(true);
+            var ic = Ui.Icon(card, b == "oyun" ? Art.Get("oda/tema_" + theme) : b == "vitrin" ? Art.Icon("star") : Art.Icon("coin"), 220); Fx.Pop(ic.transform, 1.2f, 0.4f);
+            var m = Loc.T("town.got." + b);
+            Ui.Label(card, m, 46, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Speech.Say(m); Audio.Play("new_item");
+            var go = Ui.Button(card, Loc.T("town.go_look"), () =>
+            {
+                App.Nav.Close(card);
+                if (b == "oyun") { p.PlayTheme = theme; App.Save(); App.Nav.Show(new PlayroomScreen()); }
+                else if (b == "vitrin") App.Nav.Show(new VitrinScreen());
+                else if (b == "fabrika") App.GoFactory();
+                else App.Nav.Show(new ShopScreen());
+            }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("play"));
+            go.GetComponentInChildren<Text>().color = Color.white;
+            Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 110, 40);
         }
 
         private void NewParts(System.Collections.Generic.List<string> parts)

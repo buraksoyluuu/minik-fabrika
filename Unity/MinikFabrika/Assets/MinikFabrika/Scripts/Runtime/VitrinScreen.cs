@@ -47,7 +47,8 @@ namespace MinikFabrika.Game
             Ui.Icon(trow, Art.Vida("mutlu"), 36 * k);
             var tt = Ui.Label(trow, Loc.T("town.vitrin_tip"), (int)(14 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(tt.gameObject, -1, -1, 1);
             tt.resizeTextForBestFit = true; tt.resizeTextMinSize = (int)(9 * k); tt.resizeTextMaxSize = (int)(13 * k); tt.verticalOverflow = VerticalWrapMode.Truncate;
-            tip.gameObject.AddComponent<Button>().onClick.AddListener(() => Speech.Say(Loc.T("town.vitrin_tip")));
+            Ui.Listen(trow, 26 * k, () => Speech.Replay(Loc.T("town.vitrin_tip")));
+            tip.gameObject.AddComponent<Button>().onClick.AddListener(() => Speech.Replay(Loc.T("town.vitrin_tip")));
 
             Refresh();
             if (_fullNote) { var m = Loc.T("town.vitrin_full"); App.Nav.Toast(m, 3f); Speech.Say(m); }
@@ -55,6 +56,38 @@ namespace MinikFabrika.Game
             Analytics.Track("vitrin_open", ("favs", Kasaba.FavCount(P)), ("slots", Kasaba.FavSlots(P)), ("designs", P.Designs.Count));
             // günde bir ziyaretçi: sergilenen her oyuncağa jeton bırakır (vitrine anlam + gurur)
             if (Bag.VisitorCoins(P, DateTime.Now) > 0) Fx.To(root, 1.4f, Ease.Linear, _ => { }, () => { if (!Closed) Visitor(); }, 0, "visitor");
+            else Fx.To(root, 1.0f, Ease.Linear, _ => { }, () => { if (!Closed) { int before = P.Badges.Count; BadgeCheck(App); if (P.Badges.Count != before) Refresh(); } }, 0, "badges");
+        }
+
+        /// <summary>Rozetlerim: bütün rozetler, kazanılmayanların altında nasıl kazanılacağı.</summary>
+        public static void BadgeModal(App app)
+        {
+            var p = app.Profile; var card = app.Nav.Modal(true);
+            Ui.Label(card, Loc.T("badge.title"), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
+            var grid = Ui.Rect(card, "Grid");
+            var gl = grid.gameObject.AddComponent<GridLayoutGroup>();
+            gl.cellSize = new Vector2(250, 250); gl.spacing = new Vector2(14, 14); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3; gl.childAlignment = TextAnchor.UpperCenter;
+            Ui.Size(grid.gameObject, 790, 3 * 250 + 28);
+            foreach (var bd in Rozet.All)
+            {
+                bool has = p.Badges.Contains(bd.id);
+                var cell = Ui.VStack(grid, 4, 0, TextAnchor.UpperCenter);
+                var ic = Ui.Icon(cell, Art.Get(bd.art), 150, has ? (Color?)null : new Color(0.25f, 0.25f, 0.35f, 0.3f));
+                if (has) Fx.Breathe(ic.transform, 0.04f, 1.4f);
+                var t = Ui.Label(cell, Loc.T((has ? "badge.n." : "badge.h.") + bd.id), 26, has ? Theme.Ink : Theme.InkSoft, TextAnchor.UpperCenter, has); Ui.Size(t.gameObject, 240, 84);
+                t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 26; t.verticalOverflow = VerticalWrapMode.Truncate;
+            }
+            Ui.Button(card, Loc.T("common.ok"), () => app.Nav.Close(card), Theme.Yellow, Theme.Ink, -1, 110, 44);
+            Analytics.Track("badges_view", ("n", p.Badges.Count));
+        }
+
+        /// <summary>Sayaçla kazanılan yeni rozet varsa kutla (vitrin ve kasaba açılışında).</summary>
+        public static void BadgeCheck(App app)
+        {
+            var got = Rozet.Sync(app.Profile); if (got.Count == 0) return;
+            app.Save(); foreach (var g in got) Analytics.Track("badge", ("id", g));
+            Audio.Play("set_complete"); Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 40);
+            var m = Loc.T("badge.new_say"); app.Nav.Toast(m, 3.5f); Speech.Say(m);
         }
 
         private void Visitor()
@@ -112,6 +145,17 @@ namespace MinikFabrika.Game
             float shelfY = Hd - 274;
             var lbl = Ui.Label(_content, Loc.T("town.my_toys"), (int)(17 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             ((RectTransform)lbl.transform).Place(x0 + 20 * k, shelfY * k, 350 * k, 28 * k);
+            // rozet rafı: kazanılanlar renkli, diğerleri gölge; dokununca hepsi ve nasıl kazanıldıkları
+            {
+                var strip = Ui.HStack(_content, 3 * k, 0, TextAnchor.MiddleRight); strip.name = "Badges";
+                strip.Place(x0 + 170 * k, (shelfY - 4) * k, 204 * k, 34 * k);
+                foreach (var bd in Rozet.All)
+                {
+                    var bi = Ui.Icon(strip, Art.Get(bd.art), 26 * k, P.Badges.Contains(bd.id) ? (Color?)null : new Color(0.25f, 0.25f, 0.35f, 0.28f)); bi.raycastTarget = false;
+                }
+                var hit = strip.gameObject.AddComponent<Image>(); hit.color = new Color(1, 1, 1, 0);
+                strip.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Click(); BadgeModal(App); });
+            }
             var rest = P.Designs.Where(d => !d.Fav).Take(12).ToList();
             if (P.Designs.Count == 0)
             {
@@ -178,6 +222,7 @@ namespace MinikFabrika.Game
             {
                 App.Save(); Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 50); Audio.Play("set_complete");
                 var bm = Loc.T("vitrin.badge"); App.Nav.Toast(bm, 3.5f); Speech.Say(bm);
+                Refresh();   // rozet rafında hemen görünür
                 Analytics.Track("badge", ("id", badge));
             }
         }

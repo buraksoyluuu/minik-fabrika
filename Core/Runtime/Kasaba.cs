@@ -65,20 +65,31 @@ namespace MinikFabrika.Core
         {
             newParts = new List<string>();
             if (StateOf(p, b) != State.Ready) return false;
-            int before = TownLevel(p), l = LevelOf(p, b);
+            int l = LevelOf(p, b);
+            var closed = PartGates.Where(g => !PartGateOpen(p, g.part)).Select(g => g.part).ToList();
             p.Coins -= Cost(l + 1);
             p.Town[b] = l + 1;
-            int after = TownLevel(p);
-            foreach (var g in PartGates) if (g.town > before && g.town <= after) newParts.Add(g.part);
+            foreach (var part in closed) if (PartGateOpen(p, part)) newParts.Add(part);
+            // oyun odası büyüdü: sahip olunmayan ilk tema hediye (her binanın kendi ödülü var)
+            LastTheme = null;
+            if (b == "oyun") foreach (var t in Catalog.PlayThemes) if (!p.PlayThemes.Contains(t.id)) { p.PlayThemes.Add(t.id); LastTheme = t.id; break; }
             return true;
         }
 
         /// <summary>Kasaba seviyesi bu parçayı açtı mı (kapısı olmayan parça için true).</summary>
         public static bool PartGateOpen(Profile p, string part)
         {
-            foreach (var g in PartGates) if (g.part == part) return TownLevel(p) >= g.town;
+            foreach (var g in PartGates) if (g.part == part) return TownLevel(p) >= g.town || (AtolyeGate(part) > 0 && LevelOf(p, "atolye") >= AtolyeGate(part));
             return true;
         }
+        /// <summary>1.6.1: atölyeyi büyütmek parçayı hemen getirir (gözlük 2. seviye, kulak 3. seviye); eski kasaba eşiği de geçerli kalır.</summary>
+        public static int AtolyeGate(string part) => part == "gozluk" ? 2 : part == "kulak" ? 3 : 0;
+        /// <summary>Oyun odası büyüyünce hediye edilen tema (son inşaatta; yoksa null).</summary>
+        public static string LastTheme;
+        /// <summary>Fabrika büyüdükçe her yeni bitirilen bölüm +1/+2 jeton.</summary>
+        public static int FactoryBonus(Profile p) => LevelOf(p, "fabrika") - 1;
+        /// <summary>Dükkân büyüdükçe gün sonu ödülü +5/+10 jeton.</summary>
+        public static int ShopBonus(Profile p) => (LevelOf(p, "dukkan") - 1) * 5;
         public static int PartGate(string part) { foreach (var g in PartGates) if (g.part == part) return g.town; return 0; }
 
         /// <summary>Vitrinde sergilenebilecek favori sayısı (seviye başına 3).</summary>

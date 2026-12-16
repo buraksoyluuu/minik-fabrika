@@ -243,6 +243,7 @@ namespace MinikFabrika.Game
             _guideText = Ui.Label(grow, "", (int)(17 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             _guideText.verticalOverflow = VerticalWrapMode.Truncate; _guideText.resizeTextForBestFit = true; _guideText.resizeTextMinSize = (int)(12 * k); _guideText.resizeTextMaxSize = (int)(17 * k);   // uzun çeviriler (de) balona sığsın
             Ui.Size(_guideText.gameObject, -1, -1, 1);
+            Ui.Listen(grow, 30 * k, () => Speech.Replay(_guideText.text));
             var gb = guide.gameObject.AddComponent<Button>(); gb.targetGraphic = guide;
             gb.onClick.AddListener(() => { Fx.Pop(_guideVida.transform); Speech.Repeat(); });
             y += 64 + 10;

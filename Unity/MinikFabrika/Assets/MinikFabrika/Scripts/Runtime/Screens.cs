@@ -540,6 +540,7 @@ namespace MinikFabrika.Game
             Ui.Size(Ui.Label(col, Loc.T("lock.title"), (int)(23 * k), Theme.Ink, TextAnchor.MiddleCenter, true).gameObject, -1, 64 * k);   // iki satıra sığar, gövdeyle çakışmaz
             Ui.Size(Ui.Label(col, Loc.T("lock.body2"), (int)(16 * k), Theme.InkSoft, TextAnchor.MiddleCenter).gameObject, -1, 72 * k);
             Speech.Say(Loc.T("lock.body2"));
+            { var lrow = Ui.HStack(col, 0, 0, TextAnchor.MiddleCenter); Ui.Size(lrow.gameObject, -1, 34 * k); Ui.Listen(lrow, 32 * k, () => Speech.Replay(Loc.T("lock.body2"))); }
             Analytics.Track("paywall_teaser", ("level", App.Profile.Levels.Count));
             Ui.Spacer(col);
             // dilek listesi: çocuk ister, ebeveyn panelinde görür (satış çocuktan değil ebeveynden geçer)
@@ -1055,21 +1056,31 @@ namespace MinikFabrika.Game
             float k = App.K;
             var p = App.Profile;
             Ui.Panel(root, "Bg", Theme.Panel);
-            var col = Ui.VStack(root, 12 * k, (int)(20 * k), TextAnchor.UpperCenter); col.Stretch(App.PadX, 16 * k, App.PadX, 0);
+            // kaydırılabilir içerik (test: ekran aşağı kaymıyordu; dil ve yaş satırları ekranın altında kalıp bulunamıyordu)
+            var view = Ui.Rect(root, "View"); view.Stretch(0, 16 * k, 0, 0);
+            var vimg = view.gameObject.AddComponent<Image>(); vimg.color = new Color(1, 1, 1, 0);   // boş alandan da sürüklenir
+            view.gameObject.AddComponent<RectMask2D>();
+            var col = Ui.VStack(view, 12 * k, (int)(20 * k), TextAnchor.UpperCenter);
+            col.anchorMin = new Vector2(0, 1); col.anchorMax = new Vector2(1, 1); col.pivot = new Vector2(0.5f, 1);
+            col.offsetMin = new Vector2(App.PadX, 0); col.offsetMax = new Vector2(-App.PadX, 0); col.anchoredPosition = new Vector2(0, 0);
+            col.GetComponent<VerticalLayoutGroup>().padding.bottom = (int)(60 * k);
+            var fit = col.gameObject.AddComponent<ContentSizeFitter>(); fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = col; sr.viewport = view; sr.horizontal = false; sr.vertical = true;
+            sr.movementType = ScrollRect.MovementType.Elastic; sr.inertia = true; sr.decelerationRate = 0.135f; sr.scrollSensitivity = 30;
             var head = Ui.HStack(col, 10 * k, 0, TextAnchor.MiddleLeft);
             Ui.IconButton(head, Art.Icon("back"), Loc.T("common.back_factory"), () => App.GoHome(), 48 * k, Theme.Neutral);
             Ui.Label(head, Loc.T("parent.title"), (int)(26 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
 
             // haftalık özet: ebeveyn ne öğrendiğini görür (cihazda sayaç; kişisel veri yok)
             Daily.Roll(p, DateTime.Now);
-            var wk = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wk.gameObject, -1, 150 * k);   // dikey yığında yükseklik sabit verilmezse üst üste biner
-            Ui.Label(wk, Loc.T("parent.week_title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
-            Ui.Label(wk, Loc.F("parent.week_body", ("d", p.WDays), ("o", p.WOrders), ("s", p.WShop), ("b", p.WBaskets)), (int)(15 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
             // haftalık özet: çocuk bu hafta ne yaptı (veri cihazda kalır)
             {
                 var now = DateTime.Now;
-                var wc = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wc.gameObject, -1, 300 * k);
+                bool anyBadge = p.Badges.Count > 0;
+                var wc = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wc.gameObject, -1, (380 + (anyBadge ? 34 : 0)) * k);   // tek kart: haftanın özeti (eski iki kart birleşti)
                 Ui.Label(wc, Loc.T("report.title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+                var wb = Ui.Label(wc, Loc.F("parent.week_body", ("d", p.WDays), ("o", p.WOrders), ("s", p.WShop), ("b", p.WBaskets)), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft); Ui.Size(wb.gameObject, -1, 76 * k);
+                wb.resizeTextForBestFit = true; wb.resizeTextMinSize = (int)(10 * k); wb.resizeTextMaxSize = (int)(13 * k); wb.verticalOverflow = VerticalWrapMode.Truncate;
                 var grid = Ui.HStack(wc, 8 * k, 0, TextAnchor.MiddleCenter); Ui.Size(grid.gameObject, -1, 84 * k);
                 void Stat(Sprite ic, int n, string key)
                 {
@@ -1092,6 +1103,12 @@ namespace MinikFabrika.Game
                 var drow = Ui.HStack(wc, 8 * k, 0, TextAnchor.MiddleLeft); Ui.Size(drow.gameObject, -1, 64 * k);
                 foreach (var d in p.Designs.AsEnumerable().Reverse().Take(4)) { var h = Ui.Rect(drow, "D"); Ui.Size(h.gameObject, 60 * k, 60 * k); DesignView.Build(h, d, 58 * k, "V"); }
                 if (p.Designs.Count == 0) Ui.Label(drow, Loc.T("report.none"), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
+                if (anyBadge)
+                {
+                    var brow = Ui.HStack(wc, 6 * k, 0, TextAnchor.MiddleLeft); Ui.Size(brow.gameObject, -1, 30 * k);
+                    Ui.Label(brow, Loc.T("badge.parent"), (int)(13 * k), Theme.InkSoft, TextAnchor.MiddleLeft);
+                    foreach (var bd in Rozet.All) if (p.Badges.Contains(bd.id)) Ui.Icon(brow, Art.Get(bd.art), 26 * k);
+                }
                 // tek satır, sakin teklif (yalnız ebeveyn alanında)
                 if (!p.HasFull && Shop.Ready)
                 {
@@ -1101,26 +1118,8 @@ namespace MinikFabrika.Game
                 }
                 Analytics.Track("report_view", ("designs", Bag.Week(p, "designs", now)), ("min", Bag.Week(p, "sec", now) / 60));
             }
-            // çocuğun dilek listesi: ebeveyn hediye eder (satın alma ebeveyn alanında)
-            var wishes = p.Wishes.Where(w => w == "full" ? !p.HasFull : w.StartsWith("pack:") && !p.Packs.Contains(w.Substring(5))).ToList();
-            if (wishes.Count > 0)
-            {
-                var wc = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wc.gameObject, -1, (46 + 58 * wishes.Count) * k);
-                Ui.Label(wc, Loc.T("wish.parent_title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
-                foreach (var w in wishes)
-                {
-                    var r = Ui.HStack(wc, 10 * k, 0, TextAnchor.MiddleLeft); Ui.Size(r.gameObject, -1, 50 * k);
-                    bool full = w == "full"; string pk = full ? null : w.Substring(5);
-                    if (full) Ui.Icon(r, Art.Icon("star"), 40 * k);
-                    else { var dv = DesignView.Build(Ui.Rect(r, "Ic"), Tasarim.PackPreview(pk), 40 * k, "V"); Ui.Size(dv.parent.gameObject, 40 * k, 40 * k); }
-                    var l = Ui.Label(r, Loc.T(full ? "parent.noads_title" : "atl2.pack." + pk), (int)(16 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(l.gameObject, -1, -1, 1);
-                    Ui.Button(r, Loc.T("wish.gift"), () => { Analytics.Track("wish_open", ("item", w)); if (full) Offer.Open(App); else PackOffer.Open(App, pk, () => App.Nav.Show(new ParentScreen())); },
-                        Theme.Teal, Color.white, 130 * k, 44 * k, (int)(15 * k), Art.Icon("gift")).GetComponentInChildren<Text>().color = Color.white;
-                }
-            }
-            if (Ads.Enabled) FullCard(col, k);   // reklam sağlayıcısı bağlanınca "reklamsız" satın alma görünür
-            Row(col, Loc.T("shop.factory_big"), "", () => App.GoFactory());
-            Row(col, Loc.T("parent.mode"), Loc.T(p.Mode == PlayMode.Apprentice ? "mode.apprentice" : p.Mode == PlayMode.Engineer ? "mode.engineer" : "mode.master"), () => App.Nav.Show(new AgeScreen(true)));
+            // yaş ve dil: en çok aranan iki ayar, özetin hemen altında (iki kardeş / büyüyen çocuk için yaş buradan değişir)
+            Row(col, Loc.T("parent.age"), (p.KidAge >= 13 ? Loc.T("age.13plus") : p.KidAge > 0 ? p.KidAge.ToString() : "–") + " · " + Loc.T(p.Mode == PlayMode.Apprentice ? "mode.apprentice" : p.Mode == PlayMode.Engineer ? "mode.engineer" : "mode.master"), () => App.Nav.Show(new AgeScreen(true)));
             Row(col, Loc.T("parent.language"), Loc.NativeName[Loc.Lang], () =>
             {
                 // Dil seçimi: her dil kendi adıyla (çeviri bilmeyen ebeveyn de bulur)
@@ -1140,6 +1139,25 @@ namespace MinikFabrika.Game
                     if (l == "ar" && !Loc.Rtl) { t.font = Resources.Load<Font>("fonts/MF-ArabicBlack"); t.text = Arabic.Visual(Arabic.Shape(Loc.NativeName[l])); }
                 }
             });
+            // çocuğun dilek listesi: ebeveyn hediye eder (satın alma ebeveyn alanında)
+            var wishes = p.Wishes.Where(w => w == "full" ? !p.HasFull : w.StartsWith("pack:") && !p.Packs.Contains(w.Substring(5))).ToList();
+            if (wishes.Count > 0)
+            {
+                var wc = Ui.Card(col, 6 * k, (int)(14 * k)); Ui.Size(wc.gameObject, -1, (46 + 58 * wishes.Count) * k);
+                Ui.Label(wc, Loc.T("wish.parent_title"), (int)(18 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+                foreach (var w in wishes)
+                {
+                    var r = Ui.HStack(wc, 10 * k, 0, TextAnchor.MiddleLeft); Ui.Size(r.gameObject, -1, 50 * k);
+                    bool full = w == "full"; string pk = full ? null : w.Substring(5);
+                    if (full) Ui.Icon(r, Art.Icon("star"), 40 * k);
+                    else { var dv = DesignView.Build(Ui.Rect(r, "Ic"), Tasarim.PackPreview(pk), 40 * k, "V"); Ui.Size(dv.parent.gameObject, 40 * k, 40 * k); }
+                    var l = Ui.Label(r, Loc.T(full ? "parent.noads_title" : "atl2.pack." + pk), (int)(16 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(l.gameObject, -1, -1, 1);
+                    Ui.Button(r, Loc.T("wish.gift"), () => { Analytics.Track("wish_open", ("item", w)); if (full) Offer.Open(App); else PackOffer.Open(App, pk, () => App.Nav.Show(new ParentScreen())); },
+                        Theme.Teal, Color.white, 130 * k, 44 * k, (int)(15 * k), Art.Icon("gift")).GetComponentInChildren<Text>().color = Color.white;
+                }
+            }
+            if (Ads.Enabled) FullCard(col, k);   // reklam sağlayıcısı bağlanınca "reklamsız" satın alma görünür
+            Row(col, Loc.T("shop.factory_big"), "", () => App.GoFactory());
             Row(col, Loc.T("pin.row"), Loc.T(string.IsNullOrEmpty(p.ParentPin) ? "pin.none" : "pin.change"), () => PinModal.Create(App, () => App.Nav.Show(new ParentScreen())));
             Row(col, Loc.T("parent.break"), p.Settings.BreakEnabled ? Loc.F("parent.break_val", ("n", p.Settings.BreakMinutes)) : Loc.T("parent.off"), () =>
             {
