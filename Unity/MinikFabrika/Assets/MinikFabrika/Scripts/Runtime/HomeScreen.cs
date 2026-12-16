@@ -320,6 +320,8 @@ namespace MinikFabrika.Game
             Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Panel, Theme.Ink, -1, 100, 40);
         }
 
+        public void QaGrow(string b) => BuildModal(b);
+        public void QaReward(string b) => Reward(b, b == "oyun" ? "orman" : null);
         private void BuildModal(string b)
         {
             var p = App.Profile; int lv = Kasaba.LevelOf(p, b); if (lv >= Kasaba.MaxLevel) return;

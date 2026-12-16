@@ -176,6 +176,8 @@ namespace MinikFabrika.Game
                     }, 5f, "qadump");
                     break;
                 case "atolye": app.Nav.Show(new AtolyeScreen()); break;
+                case "grow": { var h = new HomeScreen(); app.Nav.Show(h); h.QaGrow(Kasaba.Buildings[Mathf.Clamp(n, 0, 4)]); break; }
+                case "reward": { var h = new HomeScreen(); app.Nav.Show(h); h.QaReward(Kasaba.Buildings[Mathf.Clamp(n, 0, 4)]); break; }
                 case "nameask": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaMake(); break; }
                 case "showoff": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaShowOff(); break; }
                 case "roundcard": { var pr = new PlayroomScreen(); app.Nav.Show(pr); pr.QaRound(); break; }
