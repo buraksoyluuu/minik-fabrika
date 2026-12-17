@@ -56,7 +56,7 @@ def check():
                             + (f" ülke-kısıtı={r['countryTargeting']}" if r.get("countryTargeting") else "") for r in t.get("releases", []))
             print("KANAL", t["track"], "|", rel or "sürüm yok")
             ca = safe("ülkeler " + t["track"], lambda: call("GET", f"{API}/edits/{eid}/countryAvailability/{t['track']}"))
-            if ca:
+            if ca is not None:
                 cs = sorted(c["countryCode"] for c in ca.get("countries", []))
                 print("   ÜLKE", len(cs), "| dünyanın geri kalanı:", ca.get("restOfWorld"), "| üretimle eş:", ca.get("syncWithProduction"))
                 for i in range(0, len(cs), 40): print("     ", " ".join(cs[i:i + 40]))
@@ -65,7 +65,7 @@ def check():
     products(False)
 
 
-REGIONS_VERSION = "2025/03"
+REGIONS_VERSION = "2025/03"   # ürünün kendi regionsVersion değeri okunabiliyorsa o kullanılır
 
 
 def money(m):
@@ -82,7 +82,7 @@ def products(write):
         if not tok: break
     for p in out:
         pid = p["productId"]; langs = sorted(l["languageCode"] for l in p.get("listings", []))
-        print("ÜRÜN", pid, "| diller:", ",".join(langs), "| alanlar:", ",".join(sorted(p.keys())))
+        print("ÜRÜN", pid, "| diller:", ",".join(langs), "| bölge sürümü:", json.dumps(p.get("regionsVersion")))
         for po in p.get("purchaseOptions", []):
             cfg = po.get("regionalPricingAndAvailabilityConfigs", [])
             on = [c for c in cfg if c.get("availability") == "AVAILABLE"]
@@ -101,7 +101,8 @@ def products(write):
         if not added: continue
         body = {"packageName": PKG, "productId": pid, "listings": ls}
         def put():
-            call("PATCH", f"{API}/onetimeproducts/{pid}", params={"updateMask": "listings", "regionsVersion.version": REGIONS_VERSION}, json=body)
+            rv = (p.get("regionsVersion") or {}).get("version") or REGIONS_VERSION
+            call("PATCH", f"{API}/onetimeproducts/{pid}", params={"updateMask": "listings", "regionsVersion.version": rv}, json=body)
             print("   ürün adı eklendi:", pid, ",".join(added))
         safe("ürün yaz " + pid, put)
 
