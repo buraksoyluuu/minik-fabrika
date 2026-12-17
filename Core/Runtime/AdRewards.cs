@@ -52,6 +52,9 @@ namespace MinikFabrika.Core
             if (!CanTopUp(p, now)) return false;
             p.TopUpsToday++; p.AdsToday++; p.Coins += TopUpCoins; return true;
         }
+        /// <summary>Diğer isteğe bağlı ödüllü reklamlar (oyun odası +5) için günlük sınır.</summary>
+        public static bool CanOther(Profile p, DateTime now) { Roll(p, now); return Open(p) && p.AdsToday < DailyMax; }
+        public const int PlayAdCoins = 5;
         /// <summary>Gün sonu ×2 de günlük sınırdan sayılır.</summary>
         public static void CountOther(Profile p, DateTime now) { Roll(p, now); p.AdsToday++; }
 

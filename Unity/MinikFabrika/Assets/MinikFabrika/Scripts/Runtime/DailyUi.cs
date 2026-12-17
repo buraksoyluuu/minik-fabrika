@@ -113,13 +113,14 @@ namespace MinikFabrika.Game
         }
 
         /// <summary>Ana ekran düğmesi: görev durumu (sandık hazırsa parlar).</summary>
-        public static void Button(App app, RectTransform parent, float size)
+        public static Button Button(App app, RectTransform parent, float size)
         {
             var p = app.Profile;
             Daily.Roll(p, DateTime.Now);
             bool ready = Daily.CanClaim(p);
             var b = Ui.IconButton(parent, Art.Icon("order"), Loc.T("daily.title"), () => Tasks(app), size, ready ? Theme.Yellow : Theme.Panel);
             if (ready) { Fx.Breathe(b.transform, 0.1f, 0.8f); Fx.Shimmer(b.GetComponent<Image>()); }
+            return b;
         }
     }
 }

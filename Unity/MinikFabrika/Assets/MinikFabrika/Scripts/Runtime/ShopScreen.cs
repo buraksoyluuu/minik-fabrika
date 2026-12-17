@@ -211,7 +211,7 @@ namespace MinikFabrika.Game
                 Fx.To(_stage, 0.01f, Ease.Linear, _ => { }, () =>
                 {
                     if (Closed || _lvlSign == null) return;
-                    Fx.Pop(_lvlSign, 1.7f, 0.7f); Audio.Play("rare", 0.6f);
+                    Fx.Pops(_lvlSign, 2, 1.7f, 0.6f, 0, 0.9f); Audio.Play("rare", 0.6f);
                     Fx.Sparkles(App.Nav.Overlay, App.Nav.Overlay.InverseTransformPoint(_lvlSign.position), 14, Theme.Yellow, 120 * k);
                     _guideVida.sprite = Art.Vida("mutlu"); Guide("town.got.dukkan", false);
                 }, 0.7f, "grow");
@@ -722,7 +722,7 @@ namespace MinikFabrika.Game
             // 1.6.2: "başka bir şey istiyor" yerine neyin farklı olduğu söylenir (şekil / renk / tekerlek / sim) ve balondaki o oyuncak zıplar
             string miss = Missing(out int oi);
             _guideVida.sprite = Art.Vida("saskin"); Guide(miss != null ? "shop.miss_" + miss : "shop.wrong", true);
-            if (oi >= 0 && oi < _orderRow.childCount) { var oc = _orderRow.GetChild(oi); Fx.Pop(oc, 1.4f, 0.5f, 0.2f); Fx.Pop(oc, 1.25f, 0.4f, 1.1f); }
+            if (oi >= 0 && oi < _orderRow.childCount) Fx.Pops(_orderRow.GetChild(oi), 2, 1.4f, 0.45f, 0.2f, 0.9f);
             float holdMsg = miss != null ? 1.5f : 0f;   // cümle bitmeden rehber yazısı "kes"e dönmesin
             // oyuncak oyun odasına uçar: boşa gitmez
             var box = V(248, 35);
@@ -1213,6 +1213,7 @@ namespace MinikFabrika.Game
         public override void Build(RectTransform root)
         {
             k = App.K; x0 = App.PadX; Hd = App.Height / k;
+            App.Nav.ToastY = 1f - 166f / Hd;   // tavan çizgisinin hemen altı: yerdeki oyuncakları, Vida'yı ve sepeti örtmez
             var p = App.Profile;
             Audio.Track("music_oyun_loop");   // oyun odasının kendi müziği (fabrika/planlamadan ayrı)
             if (Carry.HasValue) { (_round, _goal, _inBasket, _points) = Carry.Value; Carry = null; }
@@ -1303,6 +1304,19 @@ namespace MinikFabrika.Game
             Ui.IconButton(head, Art.Icon("home"), Loc.T("shop.home"), Leave, 48 * k);
             var gap = Ui.Rect(head, "Gap"); Ui.Size(gap.gameObject, -1, -1, 1);
             _score = Ui.Pill(head, Art.Icon("star"), p.PlayTotal.ToString(), 104 * k, 44 * k);   // tek sayaç: hiç azalmayan toplam yıldız (her girişte sıfırlanmaz)
+            {
+                // sıradaki yıldız ödülü (parlak boya): sayacın altında ince çubuk, ucunda boyanın rengi (yıldız "ne işe yarıyor" hep görünür)
+                var pill = (RectTransform)_score.transform.parent.parent;
+                var nb = Ui.Box(pill, "Next", Theme.A(Theme.Ink, 0.2f), 0, 0, Art.Pill); nb.raycastTarget = false; _nextBar = (RectTransform)nb.transform;
+                _nextBar.anchorMin = new Vector2(0, 0); _nextBar.anchorMax = new Vector2(1, 0); _nextBar.pivot = new Vector2(0.5f, 1);
+                _nextBar.sizeDelta = new Vector2(-24 * k, 7 * k); _nextBar.anchoredPosition = new Vector2(-8 * k, -3 * k);
+                _nextFill = Ui.Box(_nextBar, "Fill", Theme.Yellow, 0, 0, Art.Pill); _nextFill.raycastTarget = false;
+                var nfr = (RectTransform)_nextFill.transform; nfr.anchorMin = Vector2.zero; nfr.anchorMax = new Vector2(0, 1); nfr.offsetMin = nfr.offsetMax = Vector2.zero;
+                _nextDot = Ui.Box(pill, "NextPaint", Color.white, 0, 0, Art.Round); Ui.InkLine(_nextDot, 2); _nextDot.raycastTarget = false;
+                var ndr = (RectTransform)_nextDot.transform; ndr.anchorMin = ndr.anchorMax = new Vector2(1, 0); ndr.pivot = new Vector2(0.5f, 0.5f);
+                ndr.sizeDelta = new Vector2(15 * k, 15 * k); ndr.anchoredPosition = new Vector2(-10 * k, -6.5f * k);
+                DrawNext();
+            }
             _best = Ui.Pill(head, Art.Icon("trophy"), p.PlayBest.ToString(), 92 * k, 44 * k);
             _best.transform.parent.parent.gameObject.SetActive(false);   // 1.6.1: rekor sayacı kalktı (yıldızla hep aynı sayıyı gösteriyordu, kafa karıştırıyordu)
             if (p.Little) _best.transform.parent.parent.gameObject.SetActive(false);   // 5–6 yaş: tek sayı (puan)
@@ -1507,6 +1521,20 @@ namespace MinikFabrika.Game
             Ui.Button(card, Loc.T("common.done"), () => App.Nav.Close(card), Theme.Panel, Theme.Ink);
         }
 
+        private RectTransform _nextBar; private Image _nextFill, _nextDot;
+        /// <summary>Sıradaki parlak boyaya ilerleme (hepsi açıldıysa çubuk gizlenir).</summary>
+        private void DrawNext()
+        {
+            if (_nextBar == null) return;
+            var (color, need, from) = Bag.NextPaint(App.Profile);
+            bool on = color != null;
+            _nextBar.gameObject.SetActive(on); _nextDot.gameObject.SetActive(on);
+            if (!on) return;
+            float f = Mathf.Clamp01((App.Profile.PlayTotal - from) / (float)Mathf.Max(1, need - from));
+            ((RectTransform)_nextFill.transform).anchorMax = new Vector2(Mathf.Max(0.04f, f), 1);
+            _nextDot.color = DesignView.Tint(color);
+        }
+
         private void DrawGoal()
         {
             _goalText.text = Loc.F("play.goal_n", ("a", _inBasket), ("b", _goal));
@@ -1541,7 +1569,7 @@ namespace MinikFabrika.Game
             var p = App.Profile;
             _points += n;
             var np = Bag.AddPlay(p, n); if (np != null) { _newPaint = np; Analytics.Track("paint_unlock", ("color", np)); }   // toplam yıldız birikince özel boya açılır
-            _score.text = p.PlayTotal.ToString(); Fx.Pop(_score.transform.parent, 1.15f, 0.2f);
+            _score.text = p.PlayTotal.ToString(); Fx.Pop(_score.transform.parent, 1.15f, 0.2f); DrawNext();
             if (_points > p.PlayBest) p.PlayBest = _points;
             int due = _points / 10;
             while (_coinsGiven < due && p.PlayCoins < CoinsPerDay)
@@ -1562,6 +1590,14 @@ namespace MinikFabrika.Game
         {
             var t = Ui.Label(parent, text, (int)(size * k), color, TextAnchor.MiddleCenter, true);
             var rt = (RectTransform)t.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.sizeDelta = new Vector2(240 * k, 64 * k);
+            if (parent == _fxLayer && _basket != null)
+            {
+                // sepet kenara gidince yazı ekrandan taşmasın; yukarıdaki hedef çubuğunun üstüne de çıkmasın (1.6.1: "Kombo ×2!" kesiliyordu)
+                float bx = _basket.anchoredPosition.x, half = 124 * k;
+                at.x += Mathf.Clamp(bx, x0 + half, x0 + 390 * k - half) - bx;
+                float maxY = -_basket.anchoredPosition.y - (TopLimit + 36) * k - 80 * k;
+                at.y = Mathf.Min(at.y, maxY);
+            }
             t.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3 * k, -3 * k);
             Fx.PopIn(rt, 0.25f);
             Fx.Move(rt, at, at + new Vector2(0, 80 * k), 0.9f, Ease.OutCubic, 0, () => { if (t != null) UnityEngine.Object.Destroy(t.gameObject); });
@@ -1621,7 +1657,7 @@ namespace MinikFabrika.Game
             {
                 Float(_fxLayer, Loc.F("play.combo", ("n", 2)), new Vector2(0, _basket.sizeDelta.y * 0.9f), 40, Theme.Teal);
                 if (_combo == 2) Audio.Play("rare", 0.5f);
-                if (_combo == 2) Speech.Say(Loc.T("play.combo_say"));
+                if (_combo == 2 && ShopSaid.Add("combo")) Speech.Say(Loc.T("play.combo_say"));   // oturumda bir kez (her zincirde tekrar boğuyordu)
             }
             Add(pts);
             _inBasket++;
@@ -1666,7 +1702,7 @@ namespace MinikFabrika.Game
             _pileItems.Add(rt);
         }
 
-        /// <summary>Sepette görünenden fazla oyuncak varsa "+N" rozeti.</summary>
+        /// <summary>Sepette görünenden fazla oyuncak varsa "×N" rozeti: sepetteki toplam (1.6.1'deki "+N" puan gibi okunuyordu).</summary>
         private void PileBadge()
         {
             if (_pile == null) return;
@@ -1675,12 +1711,12 @@ namespace MinikFabrika.Game
             if (_pileBadge == null)
             {
                 var bg = Ui.Box(_pile, "More", Theme.Yellow, 0, 0, Art.Round); Ui.InkLine(bg, 3); bg.raycastTarget = false;
-                var brt = (RectTransform)bg.transform; brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f); brt.sizeDelta = new Vector2(46 * k, 46 * k);
+                var brt = (RectTransform)bg.transform; brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f); brt.sizeDelta = new Vector2(50 * k, 40 * k);
                 brt.anchoredPosition = new Vector2(BasketW * 0.4f * k, _basket.sizeDelta.y * 0.45f);
                 _pileBadge = Ui.Label(bg.transform, "", (int)(18 * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)_pileBadge.transform).Stretch(); _pileBadge.raycastTarget = false;
             }
             _pileBadge.transform.parent.gameObject.SetActive(true); _pileBadge.transform.parent.SetAsLastSibling();
-            _pileBadge.text = "+" + extra; Fx.Pop(_pileBadge.transform.parent, 1.25f, 0.25f);
+            _pileBadge.text = "×" + _inBasket; Fx.Pop(_pileBadge.transform.parent, 1.25f, 0.25f);
         }
 
 
@@ -1703,6 +1739,7 @@ namespace MinikFabrika.Game
         private string _newPaint;
         /// <summary>Tema değişince tur durumu yeni ekrana taşınır.</summary>
         private static (int round, int goal, int inBasket, int points)? Carry;
+        private bool _cardOpen;
         private Text _pileBadge; private int _mode; private float _phase;   // _mode: 0 normal · 1 altın top · 2 çift yıldız · 3 zıplayan sepet
         public void QaRound() { _points = 37; RoundDone(); }
         /// <summary>QA: oyuncakları üst üste kule yap; 6 sn sonra kaçı uyudu (titreme testi) logcat'e.</summary>
@@ -1722,11 +1759,13 @@ namespace MinikFabrika.Game
             var p = App.Profile;
             Audio.Play("melody_done"); Haptic.Success();
             Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40);
+            _cardOpen = true;   // tur kartı kapanana kadar sepete giren sayılmaz (1.6.1: kart açıkken yeni tur ilerliyordu)
             int bonus = Mathf.Min(2, CoinsPerDay - p.PlayCoins);
             if (bonus > 0) { p.PlayCoins += bonus; p.Coins += bonus; }
             EmptyPile();
             p.PlayRounds++;
             bool cup = p.PlayRounds % Catalog.RoundsPerCup == 0;
+            if (cup) p.Coins += Bag.CupCoins;   // kupa hediyesi: görünür ödül (günlük oyun odası jeton sınırından ayrı)
             _cups = p.PlayCups;
             Analytics.Track("play_round", ("round", _round), ("cups", p.PlayCups), ("cup", cup ? 1 : 0));
             int n = _round;
@@ -1743,10 +1782,12 @@ namespace MinikFabrika.Game
             Ui.Label(card, Loc.F("play.round_title", ("n", n)), 58, Theme.Ink, TextAnchor.MiddleCenter, true);
             if (bonus > 0) { var cp = Ui.Pill(card, Art.Icon("coin"), "+" + bonus, 220, 90); Fx.PopIn(cp.transform, 0.3f); }
             int inCup = cup ? Catalog.RoundsPerCup : p.PlayRounds % Catalog.RoundsPerCup;   // kupa yolu: 5 tur = 1 kupa
+            // kupa yolu sepetlerle gösterilir (1.6.1'de yıldızdı; yıldız puanıyla karışıyordu): dolan her sepet bir tur
             var row = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter);
             for (int i = 0; i < Catalog.RoundsPerCup; i++)
             {
-                var st = Ui.Icon(row, Art.Icon(i == Catalog.RoundsPerCup - 1 ? "trophy" : "star"), 72);
+                bool last = i == Catalog.RoundsPerCup - 1;
+                var st = Ui.Icon(row, last ? Art.Icon("trophy") : Art.Get("dukkan/sepet"), last ? 84 : 66);
                 st.color = i < inCup ? Color.white : Theme.A(Color.white, 0.28f);
                 if (i == inCup - 1) Fx.PopIn(st.transform, 0.4f, 0.2f);
             }
@@ -1760,24 +1801,44 @@ namespace MinikFabrika.Game
                 Ui.Label(pr, Loc.T("paint.new." + _newPaint), 40, Theme.Teal, TextAnchor.MiddleLeft, true);
                 Audio.Play("set_complete");
             }
-            else if (cup) Ui.Label(card, Loc.F("play.cup_won", ("n", p.PlayCups)), 38, Theme.Teal, TextAnchor.MiddleCenter, true);
-            else if (stLeft > 0 && stLeft <= 40) Ui.Label(card, Loc.F("paint.left", ("n", stLeft)), 36, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            else if (cup)
+            {
+                // kupa bir kutlama: kupa + hediye jeton (1.6.1'de "sepet daha hızlı" diye ceza gibi duyuruluyordu)
+                Ui.Label(card, Loc.F("play.cup_won", ("n", p.PlayCups)), 38, Theme.Teal, TextAnchor.MiddleCenter, true);
+                var gp = Ui.Pill(card, Art.Icon("coin"), "+" + Bag.CupCoins, 240, 96); Fx.PopIn(gp.transform.parent.parent, 0.35f, 0.5f);
+                Fx.Confetti(App.Nav.Overlay, new Vector2(0, 360), 50, 1.2f);
+            }
             else Ui.Label(card, Loc.F("play.cup_left", ("n", Catalog.RoundsPerCup - inCup)), 36, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            // yıldız yolu: toplam yıldız → sıradaki parlak boya (çubuk + boyanın rengi + kalan)
+            var (ncol, nneed, nfrom) = Bag.NextPaint(p);
+            if (ncol != null)
+            {
+                var sr = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
+                Ui.Icon(sr, Art.Icon("star"), 50);
+                var bar = Ui.Box(sr, "Bar", Theme.A(Theme.Ink, 0.14f), 0, 0, Art.Pill); Ui.Size(bar.gameObject, 430, 26);
+                var fill = Ui.Box(bar.transform, "Fill", Theme.Yellow, 0, 0, Art.Pill);
+                var fr = (RectTransform)fill.transform; fr.anchorMin = Vector2.zero; fr.anchorMax = new Vector2(Mathf.Max(0.04f, Mathf.Clamp01((p.PlayTotal - nfrom) / (float)Mathf.Max(1, nneed - nfrom))), 1); fr.offsetMin = fr.offsetMax = Vector2.zero;
+                var nd = Ui.Box(sr, "Paint", DesignView.Tint(ncol), 0, 0, Art.Round); Ui.InkLine(nd, 4); Ui.Size(nd.gameObject, 60, 60); Fx.Shimmer(nd);
+                if (stLeft > 0) Ui.Label(card, Loc.F("paint.left", ("n", stLeft)), 30, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            }
             var (key, cost) = NextBuy(p);
             // ana düğme en üstte ve en büyük: Devam (reklam düğmesi en altta, küçük)
-            var cont = Ui.Button(card, Loc.T("play.continue"), () => { App.Nav.Close(card); if (n % 2 == 0) Ads.Interstitial("play_round", n, () => NextRoundNotice()); else NextRoundNotice(); }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
+            var cont = Ui.Button(card, Loc.T("play.continue"), () => { App.Nav.Close(card); if (n % 3 == 0) Ads.Interstitial("play_round", n, () => NextRoundNotice()); else NextRoundNotice(); }, Theme.Teal, Color.white, -1, 150, 54, Art.Icon("play"));
             cont.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(cont.transform, 0.04f, 1.1f);
             if (key != null && key.StartsWith("super."))
-                if (p.Coins >= cost) Ui.Button(card, Loc.T("super.title"), () => { App.Nav.Close(card); SuperShop(); }, Theme.Neutral, Theme.Ink, -1, 100, 38, Art.Icon("coin"));   // küçük, yalnız jeton yetiyorsa
+                if (p.Coins >= cost) Ui.Button(card, Loc.T("super.title"), () => { App.Nav.Close(card); _cardOpen = false; SuperShop(); }, Theme.Neutral, Theme.Ink, -1, 100, 38, Art.Icon("coin"));   // küçük, yalnız jeton yetiyorsa
             // döngüye dönüş: sıradaki iş (vitrin / atölye / dükkân) + tüm oyunlar
             GameNav.Row(card, App, "oyun", 130, () => App.Nav.Close(card));
-            // geçiş reklamı: yalnız 3 turda bir, 7+ yaş, Tam Fabrika'da hiç (kurallar Ads.Interstitial içinde)
-            if (bonus > 0 && Ads.RewardReady && p.PlayRounds >= 3)
-                Ui.Button(card, Loc.T("play.double"), () => Ads.Rewarded("play_round", ok =>
+            // isteğe bağlı ödüllü reklam: görünür ikincil düğme, +5 jeton (7 yaş altında yok; günlük sınır AdRewards'ta)
+            if (Ads.RewardReady && p.PlayRounds >= 3 && AdRewards.CanOther(p, DateTime.Now))
+            {
+                var rb = Ui.Button(card, Loc.F("shop.double", ("n", AdRewards.PlayAdCoins)), () => Ads.Rewarded("play_round", ok =>
                 {
-                    if (ok) { p.Coins += bonus; App.Save(); Audio.Play("coins"); App.Nav.Toast("+" + bonus + " " + Loc.T("play.coin")); }
+                    if (ok) { p.Coins += AdRewards.PlayAdCoins; AdRewards.CountOther(p, DateTime.Now); App.Save(); Audio.Play("coins"); App.Nav.Toast("+" + AdRewards.PlayAdCoins + " " + Loc.T("play.coin")); }
                     App.Nav.Close(card); NextRoundNotice();
-                }), new Color(0, 0, 0, 0), Theme.InkSoft, 620, 80, 32, Art.Icon("ad_reward"));
+                }), Theme.Panel, Theme.Ink, -1, 96, 36, Art.Icon("ad_reward"));
+                Ui.InkLine(rb.targetGraphic, 3);
+            }
             // her turda aynı cümle boğuyordu: yeni boya/kupa varsa onu, yoksa sırayla kısa övgüler
             string sayKey = _newPaint != null ? "paint.new." + _newPaint : cup ? "play.cup_say" : "play.praise" + (1 + (n - 1) % 4);
             _newPaint = null;
@@ -1787,6 +1848,7 @@ namespace MinikFabrika.Game
         /// <summary>Yeni tur başladı: ne değiştiğini söyle (sepet küçüldü / hareket ediyor) ve sepeti zıplat.</summary>
         private void NextRoundNotice()
         {
+            _cardOpen = false;
             if (Closed || _basket == null) return;
             // değişiklik yalnız ilk kez olduğunda söylenir (2. tur: sepet kayıyor · 3. tur: yukarı aşağı da gidiyor)
             if (_round == 2 || _round == 3)
@@ -1825,7 +1887,7 @@ namespace MinikFabrika.Game
                 float prev = _prevY.TryGetValue(b, out var py) ? py : p.y;
                 _prevY[b] = p.y;
                 if (b.Held || b.Vel.y >= 0) continue;
-                if (_t > 1.5f && b.Active && prev > mouthY && p.y <= mouthY && Mathf.Abs(p.x - bx) < half) Scored(b);   // yalnız çocuğun attığı oyuncak puan alır
+                if (!_cardOpen && _t > 1.5f && b.Active && prev > mouthY && p.y <= mouthY && Mathf.Abs(p.x - bx) < half) Scored(b);   // yalnız çocuğun attığı oyuncak puan alır
             }
         }
 

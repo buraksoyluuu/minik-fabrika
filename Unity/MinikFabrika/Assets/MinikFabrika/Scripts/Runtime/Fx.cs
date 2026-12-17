@@ -128,6 +128,21 @@ namespace MinikFabrika.Game
         }
 
         /// <summary>Belirip büyüyerek gelme (0 → 1, OutBack).</summary>
+        /// <summary>Art arda birkaç kez zıplat. (Pop aynı nesnede üst üste çağrılınca yalnız sonuncusu çalışır; tekrar için bunu kullan.)</summary>
+        public static void Pops(Transform t, int times, float peak = 1.18f, float dur = 0.32f, float delay = 0, float gap = 0.9f)
+        {
+            if (t == null || times <= 0) return;
+            gap = Mathf.Max(gap, dur);
+            float total = dur + gap * (times - 1);
+            To(t, total, Ease.Linear, k =>
+            {
+                float time = k * total; int n = Mathf.Min(times - 1, (int)(time / gap)); float local = (time - n * gap) / dur;
+                if (local >= 1f) { t.localScale = Vector3.one; return; }
+                float s = local < 0.4f ? 1 + (peak - 1) * Fx.Apply(Ease.OutQuad, local / 0.4f) : peak + (1 - peak) * Fx.Apply(Ease.OutBack, (local - 0.4f) / 0.6f);
+                t.localScale = new Vector3(s, s, 1);
+            }, () => t.localScale = Vector3.one, delay, "scale");
+        }
+
         public static void PopIn(Transform t, float dur = 0.35f, float delay = 0)
         {
             if (t == null) return;

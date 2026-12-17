@@ -23,6 +23,7 @@ namespace MinikFabrika.Game
         public override void Build(RectTransform root)
         {
             _root = root; k = App.K; x0 = App.PadX; Hd = App.Height / k;
+            App.Nav.ToastY = 1f - 86f / Hd;   // üstteki ipucu balonunun üstünde: kaideleri ve oyuncak rafını örtmez
             Audio.Track("music_oyun_loop");
             Ui.Panel(root, "Wall", Theme.Hex("F3ECFF"));
             var floor = Ui.Box(root, "Floor", Theme.Hex("E8D3B4")); ((RectTransform)floor.transform).Place(0, (Hd - 282) * k, App.Width, 282 * k); floor.raycastTarget = false;
@@ -44,11 +45,12 @@ namespace MinikFabrika.Game
             var tip = Ui.Box(root, "Tip", Theme.A(Color.white, 0.9f), 0, 0, Art.Pill); Ui.InkLine(tip, 3);
             ((RectTransform)tip.transform).Place(x0 + 12 * k, 58 * k, 366 * k, 56 * k);
             var trow = Ui.HStack(tip.transform, 8 * k, 0, TextAnchor.MiddleLeft); trow.Stretch(12 * k, 3 * k, 12 * k, 3 * k);
-            Ui.Icon(trow, Art.Vida("mutlu"), 36 * k);
+            _tipBox = tip; _tipIcon = Ui.Icon(trow, Art.Vida("mutlu"), 36 * k);
             var tt = Ui.Label(trow, Loc.T("town.vitrin_tip"), (int)(14 * k), Theme.Ink, TextAnchor.MiddleLeft, true); Ui.Size(tt.gameObject, -1, -1, 1);
             tt.resizeTextForBestFit = true; tt.resizeTextMinSize = (int)(9 * k); tt.resizeTextMaxSize = (int)(13 * k); tt.verticalOverflow = VerticalWrapMode.Truncate;
-            Ui.Listen(trow, 26 * k, () => Speech.Replay(Loc.T("town.vitrin_tip")));
-            tip.gameObject.AddComponent<Button>().onClick.AddListener(() => Speech.Replay(Loc.T("town.vitrin_tip")));
+            _tipText = tt; _tipSay = Loc.T("town.vitrin_tip");
+            Ui.Listen(trow, 26 * k, () => Speech.Replay(_tipSay));
+            tip.gameObject.AddComponent<Button>().onClick.AddListener(() => Speech.Replay(_tipSay));
 
             Refresh();
             if (_fullNote) { var m = Loc.T("town.vitrin_full"); App.Nav.Toast(m, 3f); Speech.Say(m); }
@@ -60,23 +62,61 @@ namespace MinikFabrika.Game
         }
 
         /// <summary>Rozetlerim: bütün rozetler, kazanılmayanların altında nasıl kazanılacağı.</summary>
-        public static void BadgeModal(App app)
+        public const int BadgesPerPage = 9;
+        public static void BadgeModal(App app, int startPage = -1)
         {
             var p = app.Profile; var card = app.Nav.Modal(true);
-            Ui.Label(card, Loc.T("badge.title"), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
+            var all = Rozet.All; int pages = (all.Length + BadgesPerPage - 1) / BadgesPerPage;
+            var head = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter);
+            Ui.Icon(head, Art.Get("kasaba/rozet_kupa"), 70);
+            Ui.Label(head, Loc.T("badge.title"), 52, Theme.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Label(head, p.Badges.Count(b => Rozet.Ids.Contains(b)) + "/" + all.Length, 44, Theme.Teal, TextAnchor.MiddleLeft, true);
             var grid = Ui.Rect(card, "Grid");
             var gl = grid.gameObject.AddComponent<GridLayoutGroup>();
-            gl.cellSize = new Vector2(250, 250); gl.spacing = new Vector2(14, 14); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3; gl.childAlignment = TextAnchor.UpperCenter;
-            Ui.Size(grid.gameObject, 790, 3 * 250 + 28);
-            foreach (var bd in Rozet.All)
+            gl.cellSize = new Vector2(256, 268); gl.spacing = new Vector2(10, 10); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3; gl.childAlignment = TextAnchor.UpperCenter;
+            Ui.Size(grid.gameObject, 790, 3 * 268 + 20);
+            var nav = Ui.HStack(card, 18, 0, TextAnchor.MiddleCenter);
+            // ilk açılışta: henüz kazanılmamış rozetin olduğu ilk sayfa (çocuk sıradaki hedefini görsün)
+            int page = startPage >= 0 ? Mathf.Clamp(startPage, 0, pages - 1) : 0;
+            if (startPage < 0) for (int i = 0; i < all.Length; i++) if (!p.Badges.Contains(all[i].id)) { page = i / BadgesPerPage; break; }
+            void Draw()
             {
-                bool has = p.Badges.Contains(bd.id);
-                var cell = Ui.VStack(grid, 4, 0, TextAnchor.UpperCenter);
-                var ic = Ui.Icon(cell, Art.Get(bd.art), 150, has ? (Color?)null : new Color(0.25f, 0.25f, 0.35f, 0.3f));
-                if (has) Fx.Breathe(ic.transform, 0.04f, 1.4f);
-                var t = Ui.Label(cell, Loc.T((has ? "badge.n." : "badge.h.") + bd.id), 26, has ? Theme.Ink : Theme.InkSoft, TextAnchor.UpperCenter, has); Ui.Size(t.gameObject, 240, 84);
-                t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 26; t.verticalOverflow = VerticalWrapMode.Truncate;
+                foreach (Transform c in grid) UnityEngine.Object.Destroy(c.gameObject);
+                foreach (Transform c in nav) UnityEngine.Object.Destroy(c.gameObject);
+                for (int i = page * BadgesPerPage; i < Mathf.Min(all.Length, (page + 1) * BadgesPerPage); i++)
+                {
+                    var bd = all[i]; bool has = p.Badges.Contains(bd.id);
+                    var cellBg = Ui.Box(grid, "Badge_" + bd.id, has ? Theme.A(Theme.Yellow, 0.28f) : Theme.A(Color.white, 0.7f), 0, 0, Art.Round);
+                    var cell = Ui.VStack(cellBg.transform, 2, 8, TextAnchor.UpperCenter); cell.Stretch();
+                    var ic = Ui.Icon(cell, Art.Get(bd.art), 138, has ? (Color?)null : new Color(0.25f, 0.25f, 0.35f, 0.3f));
+                    if (has) Fx.Breathe(ic.transform, 0.04f, 1.4f);
+                    var (have, need) = Rozet.Progress(p, bd.id);
+                    if (!has && need > 0)
+                    {
+                        // sayaçlı rozet: ne kadar kaldığı çubukla (okumayan çocuk da görür)
+                        var bar = Ui.Box(cell, "Bar", Theme.A(Theme.Ink, 0.14f), 0, 0, Art.Pill); Ui.Size(bar.gameObject, 170, 14);
+                        var fill = Ui.Box(bar.transform, "Fill", Theme.Teal, 0, 0, Art.Pill);
+                        var fr = (RectTransform)fill.transform; fr.anchorMin = Vector2.zero; fr.anchorMax = new Vector2(Mathf.Clamp(have / (float)need, 0.05f, 1f), 1); fr.offsetMin = fr.offsetMax = Vector2.zero;
+                    }
+                    var t = Ui.Label(cell, Loc.T((has ? "badge.n." : "badge.h.") + bd.id), 25, has ? Theme.Ink : Theme.InkSoft, TextAnchor.UpperCenter, has); Ui.Size(t.gameObject, 236, has ? 92 : 76);
+                    t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 25; t.verticalOverflow = VerticalWrapMode.Truncate;
+                    string id = bd.id;
+                    // dokununca Vida söyler: kazanılmışsa kutlar, kazanılmamışsa nasıl kazanılacağını
+                    cellBg.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+                    {
+                        Audio.Click(); Fx.Pop(ic.transform, 1.2f, 0.3f);
+                        Speech.Replay(Loc.T(app.Profile.Badges.Contains(id) ? "badge.got_say" : "badge.h." + id));
+                    });
+                }
+                if (pages > 1)
+                {
+                    var prev = Ui.IconButton(nav, Art.Icon("back"), Loc.T("common.back"), () => { page = (page + pages - 1) % pages; Draw(); }, 96, Theme.Panel);
+                    for (int d = 0; d < pages; d++) { var dot = Ui.Box(nav, "Dot", d == page ? Theme.Ink : Theme.A(Theme.Ink, 0.2f), 0, 0, Art.Round); Ui.Size(dot.gameObject, 22, 22); }
+                    var next = Ui.IconButton(nav, Art.Icon("back"), Loc.T("common.continue"), () => { page = (page + 1) % pages; Draw(); }, 96, Theme.Yellow);
+                    var nic = next.transform.GetChild(0) as RectTransform; if (nic != null) nic.localScale = new Vector3(Loc.Rtl ? 1 : -1, 1, 1);   // ileri oku
+                }
             }
+            Draw();
             Ui.Button(card, Loc.T("common.ok"), () => app.Nav.Close(card), Theme.Yellow, Theme.Ink, -1, 110, 44);
             Analytics.Track("badges_view", ("n", p.Badges.Count));
         }
@@ -90,18 +130,32 @@ namespace MinikFabrika.Game
             var m = Loc.T("badge.new_say"); app.Nav.Toast(m, 3.5f); Speech.Say(m);
         }
 
+        private Image _tipBox, _tipIcon; private Text _tipText; private string _tipSay;
         private void Visitor()
         {
             var cust = Dukkan.Customer(DateTime.Now.DayOfYear + 3, 2);
-            var v = Ui.Image(_root, Art.Get($"musteri/{cust}_mutlu"), 150 * k, 150 * k); v.preserveAspect = true; v.raycastTarget = false;
-            ((RectTransform)v.transform).Place(x0 + 20 * k, (Hd - 250) * k, 150 * k, 150 * k);
-            Fx.Breathe(v.transform, 0.05f, 0.9f);   // (PopIn + Breathe birlikte ölçeği 0'da bırakıyordu)
             int c = Bag.Visit(P, DateTime.Now); App.Save();
-            var m = Loc.F("vitrin.visitor", ("n", c));
-            Audio.Play("coins"); Haptic.Success(); Fx.Confetti(App.Nav.Overlay, new Vector2(-200, -300), 18);
-            App.Nav.Toast(m, 4.5f); Speech.Say(Loc.T("vitrin.visitor_say"));
+            // 1.6.2: ziyaretçi üstteki konuşma balonuna gelir (1.6.1'de "Oyuncaklarım" rafının üstünde duruyor, bildirim de oyuncakları örtüyordu)
+            var was = _tipIcon.sprite; string wasText = _tipText.text; var wasColor = _tipBox.color;
+            _tipIcon.sprite = Art.Get($"musteri/{cust}_mutlu"); _tipText.text = Loc.F("vitrin.visitor", ("n", c)); _tipSay = Loc.T("vitrin.visitor_say");
+            _tipBox.color = Theme.Hex("FFF0B8"); Fx.Pop(_tipBox.transform, 1.06f, 0.4f); Fx.Pop(_tipIcon.transform, 1.5f, 0.5f);
+            Audio.Play("coins"); Haptic.Success(); Speech.Say(Loc.T("vitrin.visitor_say"));
+            // jetonlar balondan yukarı uçar
+            for (int i = 0; i < Mathf.Min(6, Mathf.Max(3, c / 3)); i++)
+            {
+                var coin = Ui.Image(_root, Art.Icon("coin"), 30 * k, 30 * k, "Coin"); coin.raycastTarget = false;
+                var crt = (RectTransform)coin.transform; crt.Place(x0 + (60 + i * 46) * k, 70 * k, 30 * k, 30 * k);
+                var from = crt.anchoredPosition;
+                Fx.Move(crt, from, from + new Vector2(0, 46 * k), 0.7f, Ease.OutCubic, i * 0.09f);
+                Fx.Scale(crt, 1f, 0f, 0.25f, Ease.InQuad, 0.6f + i * 0.09f, () => { if (coin != null) UnityEngine.Object.Destroy(coin.gameObject); });
+            }
             Analytics.Track("vitrin_visitor", ("coins", c));
-            Fx.To(v.transform, 0.5f, Ease.Linear, t => { if (v != null) v.color = new Color(1, 1, 1, 1 - t); }, () => { if (v != null) UnityEngine.Object.Destroy(v.gameObject); }, 6f, "visitor_out");
+            Fx.To(_tipBox, 0.01f, Ease.Linear, _ => { }, () =>
+            {
+                if (Closed || _tipText == null) return;
+                _tipIcon.sprite = was; _tipText.text = wasText; _tipBox.color = wasColor; _tipSay = Loc.T("town.vitrin_tip");
+                int before = P.Badges.Count; BadgeCheck(App); if (P.Badges.Count != before) Refresh();
+            }, 7f, "visitor_out");
         }
 
         public override bool OnBack() { App.Nav.Show(new HomeScreen()); return true; }
@@ -147,13 +201,14 @@ namespace MinikFabrika.Game
             ((RectTransform)lbl.transform).Place(x0 + 20 * k, shelfY * k, 350 * k, 28 * k);
             // rozet rafı: kazanılanlar renkli, diğerleri gölge; dokununca hepsi ve nasıl kazanıldıkları
             {
-                var strip = Ui.HStack(_content, 3 * k, 0, TextAnchor.MiddleRight); strip.name = "Badges";
-                strip.Place(x0 + 158 * k, (shelfY - 10) * k, 218 * k, 46 * k);   // geniş dokunma alanı
-                foreach (var bd in Rozet.All)
-                {
-                    var bi = Ui.Icon(strip, Art.Get(bd.art), 28 * k, P.Badges.Contains(bd.id) ? (Color?)null : new Color(0.25f, 0.25f, 0.35f, 0.28f)); bi.raycastTarget = false;
-                }
-                var hit = strip.gameObject.AddComponent<Image>(); hit.color = new Color(1, 1, 1, 0);
+                int haveB = P.Badges.Count(b => Rozet.Ids.Contains(b));
+                var strip = Ui.Box(_content, "Badges", Theme.Yellow, 0, 0, Art.Pill); Ui.InkLine(strip, 3); Ui.Depth(strip, Theme.Yellow, 4);
+                ((RectTransform)strip.transform).Place(x0 + 246 * k, (shelfY - 8) * k, 124 * k, 40 * k);
+                var srow = Ui.HStack(strip.transform, 6 * k, 0, TextAnchor.MiddleCenter); srow.Stretch(8 * k, 0, 8 * k, 0);
+                // son kazanılan rozetin resmi (yoksa ilk rozet); yanında kaç rozet kazanıldığı
+                string showId = Rozet.Ids.LastOrDefault(id => P.Badges.Contains(id)) ?? Rozet.Ids[0];
+                Ui.Icon(srow, Art.Get("kasaba/rozet_" + showId), 30 * k).raycastTarget = false;
+                Ui.Label(srow, haveB + "/" + Rozet.Ids.Length, (int)(17 * k), Theme.Ink, TextAnchor.MiddleLeft, true).raycastTarget = false;
                 strip.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Click(); BadgeModal(App); });
             }
             var rest = P.Designs.Where(d => !d.Fav).Take(12).ToList();
