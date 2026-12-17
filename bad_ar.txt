@@ -1,0 +1,1 @@
+ar HALA KOTU (eklenmedi): newel.cta atl2.sp.yumurta atl2.sp.kask atl2.sp.alev atl2.sp.uydu atl2.sp.boynuz atl2.sp.asa atl2.sp.yuzgec atl2.sp.periskop town.built.fabrika atl2.st.face atl2.sb.top atl2.sb.blok atl2.sb.vagon atl2.sp.agiz atl2.sp.kulak atl2.sp.sapka_sihir atl2.sp.teker atl2.making
