@@ -57,43 +57,53 @@ def check():
             print("KANAL", t["track"], "|", rel or "sürüm yok")
             ca = safe("ülkeler " + t["track"], lambda: call("GET", f"{API}/edits/{eid}/countryAvailability/{t['track']}"))
             if ca:
-                cs = [c["countryCode"] for c in ca.get("countries", [])]
-                print("   ÜLKE", len(cs), "| dünyanın geri kalanı:", ca.get("restOfWorld"), "| üretimle eş:", ca.get("syncWithProduction"), "|", " ".join(sorted(cs))[:1100])
+                cs = sorted(c["countryCode"] for c in ca.get("countries", []))
+                print("   ÜLKE", len(cs), "| dünyanın geri kalanı:", ca.get("restOfWorld"), "| üretimle eş:", ca.get("syncWithProduction"))
+                for i in range(0, len(cs), 40): print("     ", " ".join(cs[i:i + 40]))
     finally:
         safe("taslak sil", lambda: call("DELETE", f"{API}/edits/{eid}"))
     products(False)
 
 
+REGIONS_VERSION = "2025/03"
+
+
+def money(m):
+    return f"{int(m.get('units') or 0) + (m.get('nanos') or 0) / 1e9:g} {m.get('currencyCode')}" if m else "-"
+
+
 def products(write):
-    """Uygulama içi ürünler: adlar ve fiyatlar. write=True ise eksik dil adlarını ekler (fiyat değişmez)."""
-    def legacy():
-        out, tok = [], None
-        while True:
-            r = call("GET", API + "/inappproducts", params={"token": tok} if tok else None)
-            out += r.get("inappproduct", [])
-            tok = (r.get("tokenPagination") or {}).get("nextPageToken")
-            if not tok: return out
-    prods = safe("ürünler (eski API)", legacy)
-    if prods is None:
-        r = safe("ürünler (yeni API)", lambda: call("GET", API + "/oneTimeProducts"))
-        print("YENİ API:", json.dumps(r, ensure_ascii=False)[:3000] if r else None)
-        return
-    lang_of = {code: lang for code, lang in PLAY_LOCALES}
-    for p in prods:
-        sku = p["sku"]; pr = p.get("prices") or {}
-        show = {k: pr[k] for k in ("TR", "US", "DE", "ES", "SA", "GB", "MX") if k in pr}
-        print("ÜRÜN", sku, p.get("status"), "| varsayılan dil:", p.get("defaultLanguage"), "| diller:", ",".join(sorted((p.get("listings") or {}).keys())),
-              "| varsayılan fiyat:", p.get("defaultPrice"), "| ülke fiyatı:", len(pr),
-              "|", "; ".join(f"{k}={int(v['priceMicros']) / 1e6:g} {v['currency']}" for k, v in show.items()))
-        if not write or sku not in IAP: continue
-        ls = dict(p.get("listings") or {}); added = []
+    """Uygulama içi ürünler (tek seferlik ürünler API'si): adlar, ülkeler ve fiyatlar. write=True ise eksik dil adlarını ekler (fiyat ve ülkelere dokunmaz)."""
+    out, tok = [], None
+    while True:
+        r = call("GET", API + "/oneTimeProducts", params={"pageToken": tok} if tok else None)
+        out += r.get("oneTimeProducts", [])
+        tok = r.get("nextPageToken")
+        if not tok: break
+    for p in out:
+        pid = p["productId"]; langs = sorted(l["languageCode"] for l in p.get("listings", []))
+        print("ÜRÜN", pid, "| diller:", ",".join(langs), "| alanlar:", ",".join(sorted(p.keys())))
+        for po in p.get("purchaseOptions", []):
+            cfg = po.get("regionalPricingAndAvailabilityConfigs", [])
+            on = [c for c in cfg if c.get("availability") == "AVAILABLE"]
+            by = {c["regionCode"]: c for c in cfg}
+            print("   seçenek", po.get("purchaseOptionId"), po.get("state"), "| ülke:", len(on), "/", len(cfg),
+                  "| yeni ülkeler:", json.dumps(po.get("newRegionsConfig"), ensure_ascii=False),
+                  "|", "; ".join(f"{k}={money(by[k].get('price'))}" for k in ("TR", "US", "DE", "ES", "SA", "GB", "MX") if k in by))
+            off = sorted(c["regionCode"] for c in cfg if c.get("availability") != "AVAILABLE")
+            if off: print("   KAPALI ülkeler:", " ".join(off))
+        if not write or pid not in IAP: continue
+        ls = list(p.get("listings", [])); added = []
         for code, lang in PLAY_LOCALES:
-            if code in ls: continue
-            n, d = IAP[sku][lang]
-            ls[code] = {"title": n, "description": d}; added.append(code)
+            if code in langs: continue
+            n, d = IAP[pid][lang]
+            ls.append({"languageCode": code, "title": n, "description": d}); added.append(code)
         if not added: continue
-        body = dict(p, listings=ls)
-        safe("ürün yaz " + sku, lambda: (call("PUT", f"{API}/inappproducts/{sku}", params={"autoConvertMissingPrices": "true"}, json=body), print("   ürün adı eklendi:", sku, ",".join(added))))
+        body = {"packageName": PKG, "productId": pid, "listings": ls}
+        def put():
+            call("PATCH", f"{API}/onetimeproducts/{pid}", params={"updateMask": "listings", "regionsVersion.version": REGIONS_VERSION}, json=body)
+            print("   ürün adı eklendi:", pid, ",".join(added))
+        safe("ürün yaz " + pid, put)
 
 
 def listings():
