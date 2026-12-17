@@ -67,6 +67,10 @@ namespace MinikFabrika.Game
         private int TogetherAfter => App.Profile.Little ? 4 : Older ? 6 : 5;
         private bool Older => App.Profile.KidAge >= 9;
         private Transform _hintBtn;
+        // 1.6.2 usta hedefi: 7+ yaş çocuk rehberi kapatıp ("Kendim yapacağım") ilk denemede 3 yıldızla bitirirse "Usta işi"
+        private bool _solo, _hintUsed; private Button _soloBtn;
+        private bool AutoGuide => !_ws && (_n <= 3 || Mode == PlayMode.Apprentice);
+        private bool MasterEligible => !_ws && !IsSurprise && App.Profile.KidAge >= 7;
         private float _idle; private bool _pathOk, _idleHelped;
 
         /// <summary>Hiçbir şey yapmadan beklerse (5–8 yaş 10 sn, 9–13 yaş 20 sn) Vida eksik kareyi elle gösterir — bir kez.</summary>
@@ -215,6 +219,13 @@ namespace MinikFabrika.Game
                 var birt = (RectTransform)bimg.transform; birt.anchorMin = birt.anchorMax = new Vector2(0.5f, 0.5f); birt.anchoredPosition = new Vector2(0, 4 * k);
                 _piecesText = Ui.Label(prow, "", (int)(17 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
                 _piecesText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            }
+
+            if (MasterEligible)
+            {
+                bool done = App.Profile.Mastered(_lv.Id);
+                _soloBtn = Ui.IconButton(orow, Art.Get("dukkan/sapka_tac"), Loc.T("plan.master"), ToggleSolo, 42 * k, done ? Theme.Yellow : Theme.Panel);
+                if (!done && AutoGuide) Fx.Breathe(_soloBtn.transform, 0.06f, 1.3f);   // rehberli bölümde: "kendim yapabilirim" seçeneği
             }
 
             // Alt blok yüksekliği (tasarım pt): rehber 64 + tepsi 92 + başlat 72 + boşluklar
@@ -376,7 +387,7 @@ namespace MinikFabrika.Game
             if (!ok) _readySaid = false;
             bool stuck = !_ws && ((Prog.FailedRunsSinceWin >= 3 && !Older) || _together);
             if (_hintBtn != null && !ok && Prog.FailedRunsSinceWin >= 2) Fx.Breathe(_hintBtn, 0.08f, 0.9f);   // büyük çocuğa: ipucu orada
-            if (!_ws && !ok && (_n <= 3 || Mode == PlayMode.Apprentice || stuck)) pointer = Rules.HintCell(_lv, AllPlaced);   // takılan çocuğa 3 denemeden sonra yol göster
+            if (!_ws && !ok && (stuck || (!_solo && (_n <= 3 || Mode == PlayMode.Apprentice)))) pointer = Rules.HintCell(_lv, AllPlaced);   // takılan çocuğa 3 denemeden sonra yol göster; "kendim yapacağım" rehberi kapatır
             if (_mission != null && !ok && (Guided || _userActed)) pointer = Rules.HintCell(_lv, AllPlaced);
             // Rehber varken kırmızı "burada düşer" halkası gösterilmez: çocuk dokunacağı yeri tek işaretle görsün
             // (Bölüm 1'de bant yanlış yöne bakarken boş kareye kırmızı halka çıkıyor, çocuk oraya dokunuyordu)
@@ -1126,6 +1137,7 @@ namespace MinikFabrika.Game
             Guide("result.title", true);
             var runs = Math.Max(1, Prog.FailedRunsSinceWin + 1);
             var result = App.Profile.Complete(_lv, _placed.Count, runs, App.Config);
+            if (MasterEligible && App.Profile.ClaimMaster(_lv.Id, result, runs, _hintUsed || (AutoGuide && !_solo))) Analytics.Track("master_done", ("id", _lv.Id));
             App.Save();
             Analytics.Track("level_complete", ("id", _lv.Id), ("stars", result.Stars), ("pieces", _placed.Count), ("attempts", runs));
             Bag.Count(App.Profile, "puzzles", 1, DateTime.Now);
@@ -1305,10 +1317,24 @@ namespace MinikFabrika.Game
 
         private void CloseSheet() { if (_sheet != null) UnityEngine.Object.Destroy(_sheet.gameObject); _sheet = null; }
 
+        /// <summary>Taç düğmesi: rehberli bölümde rehberi kapatır/açar; rehbersiz bölümde hedefi söyler.</summary>
+        private void ToggleSolo()
+        {
+            if (Running) return;
+            if (App.Profile.Mastered(_lv.Id)) { Fx.Pop(_soloBtn.transform, 1.2f, 0.3f); Guide("result.master_say", true); return; }
+            if (AutoGuide) _solo = !_solo;
+            Analytics.Track("master_toggle", ("id", _lv.Id), ("solo", _solo ? 1 : 0));
+            var img = _soloBtn.GetComponent<Image>(); if (img != null) img.color = _solo || !AutoGuide ? Theme.Yellow : Theme.Panel;
+            Fx.Kill(_soloBtn.transform, "breathe"); _soloBtn.transform.localScale = Vector3.one;
+            RefreshAll();
+            if (_solo || !AutoGuide) { _guideVida.sprite = Art.Vida("mutlu"); Guide("plan.master", true); }
+        }
+
         private void ShowHint()
         {
             var cell = Rules.HintCell(_lv, AllPlaced);
             if (!cell.HasValue) return;
+            _hintUsed = true;
             Analytics.Track("hint_shown", ("id", _lv.Id), ("auto", Mode == PlayMode.Apprentice ? 1 : 0));
             var want = _lv.Solution.Concat(_lv.StartSolution).FirstOrDefault(s => s.P == cell.Value);
             // ipucu sıradaki doğru parçayı yerine koyar (yalnız göstermek yetmiyordu: çocuk yine tıkanıyordu)

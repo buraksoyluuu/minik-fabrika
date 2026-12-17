@@ -64,7 +64,7 @@ namespace MinikFabrika.Game
             Store = new SaveStore(Application.persistentDataPath);
             var (p, src, recovered) = Store.Load();
             Profile = p; if (Profile != null) AdRewards.Seen(Profile, System.DateTime.Now);
-            if (Profile != null && Profile.Migrate162()) Store.Save(Profile);
+            if (Profile != null && Profile.Migrate162(System.DateTime.Now)) Store.Save(Profile);
             // 2. gün dönüşü (GA hedef olayı): ilk açılıştan sonraki bir takvim gününde ilk açılış, bir kez
             if (Profile != null && Profile.FirstSeen != "" && string.CompareOrdinal(System.DateTime.Now.ToString("yyyy-MM-dd"), Profile.FirstSeen) > 0 && Profile.SeenIntros.Add("ret_d2"))
             {

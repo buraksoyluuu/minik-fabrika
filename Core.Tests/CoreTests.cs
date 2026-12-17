@@ -773,10 +773,19 @@ namespace MinikFabrika.Core.Tests
             Assert.True(!Bag.PaintOpen(new Profile(), "gold"), "ücretsizde yıldızla açılır");
             // göç ve kayıt
             var m = new Profile { PlayBest = 77, PlayTotal = 12 }; m.Designs.Add(new Design { Sold = true }); m.Designs.Add(new Design());
-            Assert.True(m.Migrate162() && m.PlayTotal == 77 && m.SoldTotal == 1 && !m.Migrate162(), "eski rekor yıldıza taşınır; bir kez");
+            var mNow = new DateTime(2026, 12, 17, 9, 0, 0);
+            m.WeekStat = Gift.WeekKey(mNow); m.WShop = 38; m.WBaskets = 22; m.WOrders = 1; m.WDays = 2;
+            Assert.True(m.Migrate162(mNow) && m.PlayTotal == 77 && m.SoldTotal == 1 && !m.Migrate162(mNow), "eski rekor yıldıza taşınır; bir kez");
+            Assert.True(Bag.Week(m, "shop", mNow) == 38 && Bag.Week(m, "baskets", mNow) == 22 && Bag.Week(m, "puzzles", mNow) == 1 && Bag.Week(m, "days", mNow) == 2, "ebeveyn özeti: haftanın eski sayaçları tek sayaca taşınır");
+            Daily.OnShopToy(m, "red", mNow); Daily.OnBasket(m, mNow);
+            Assert.True(Bag.Week(m, "shop", mNow) == 39 && Bag.Week(m, "baskets", mNow) == 23 && Bag.Week(m, "days", mNow) == 3, "yeni olaylar tek sayaca yazılır (yeni gün: +1 gün)");
             m.Festivals = 3; m.Town["dukkan"] = 5;
             var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(m.ToJson())) as Dictionary<string, object>);
-            Assert.True(back.Festivals == 3 && back.SoldTotal == 1 && back.Town["dukkan"] == 5 && !back.Migrate162(), "kayıt geri okunur");
+            Assert.True(back.Festivals == 3 && back.SoldTotal == 1 && back.Town["dukkan"] == 5 && !back.Migrate162(mNow), "kayıt geri okunur");
+            // usta işi: 7+ yaş, yardımsız, ilk denemede, 3 yıldız; bölüm başına bir kez
+            var u = new Profile { KidAge = 8 }; var lr = new LevelResult { Stars = 3 };
+            Assert.True(!u.ClaimMaster("k1_001", lr, 1, true) && !u.ClaimMaster("k1_001", lr, 2, false) && !new Profile { KidAge = 6 }.ClaimMaster("k1_001", lr, 1, false), "yardımla / ikinci denemede / 7 yaş altında yok");
+            Assert.True(u.ClaimMaster("k1_001", lr, 1, false) && lr.MasterCoins == Profile.MasterCoins && u.Coins == Profile.MasterCoins && u.Mastered("k1_001") && !u.ClaimMaster("k1_001", new LevelResult { Stars = 3 }, 1, false), "usta işi bir kez ödüllenir");
             Assert.True(Sirada.Sell(m, 1) && m.SoldTotal == 2, "satış sayacı");
             // Vida'nın öneri havuzu: ilk öneri Next ile aynı, tekrar yok
             var o = new Profile { ShopDay = 4, Coins = 100 };

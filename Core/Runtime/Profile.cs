@@ -32,6 +32,8 @@ namespace MinikFabrika.Core
         public int SetHave, SetTotal;
         /// <summary>Fabrikadan dükkânın kolisine gönderilen oyuncaklar (ilk bitirişte).</summary>
         public List<string> CrateToys = new List<string>();
+        /// <summary>Büyük fabrikanın (kasaba) bu bölüme kattığı jeton; "usta işi" (7+ yaş, rehbersiz + ilk denemede + 3 yıldız) ödülü.</summary>
+        public int TownBonus, MasterCoins;
     }
 
     /// <summary>Cihazda kalan tüm oyuncu verisi (Spec 1 §9). Kurallar burada; Unity yalnız gösterir.</summary>
@@ -127,11 +129,18 @@ namespace MinikFabrika.Core
         /// 1.6.2 göçü (bir kez): eski oyun odası rekoru yıldız toplamına taşınır (rekor sayacı kalkmıştı),
         /// satılan tasarım sayacı raftakilerden başlatılır.
         /// </summary>
-        public bool Migrate162()
+        public bool Migrate162(DateTime now)
         {
             if (!SeenIntros.Add("mig162")) return false;
             if (PlayTotal < PlayBest) PlayTotal = PlayBest;
             SoldTotal = Math.Max(SoldTotal, Designs.Count(d => d.Sold));
+            // ebeveyn özeti tek sayaca geçti: bu haftanın eski sayaçları (dükkân oyuncağı, sepet, gün, bulmaca) yeni sayaca taşınır
+            if (WeekStat == Gift.WeekKey(now))
+            {
+                Bag.Count(this, "shop", 0, now);   // hafta anahtarını güncelle
+                void Seed(string key, int v) { if (v > (Week.TryGetValue(key, out var have) ? have : 0)) Week[key] = v; }
+                Seed("shop", WShop); Seed("baskets", WBaskets); Seed("puzzles", WOrders); Seed("days", Math.Max(1, WDays));
+            }
             return true;
         }
 
@@ -203,6 +212,18 @@ namespace MinikFabrika.Core
             return true;
         }
 
+        public const int MasterCoins = 2;
+        /// <summary>
+        /// Usta işi (1.6.2, isteğe bağlı zor hedef): 7 yaş ve üstü, rehber/ipucu olmadan, ilk denemede ve 3 yıldızla bitirirse
+        /// bölüm başına bir kez +2 jeton. Erken bölümler büyük çocuğa kolay geliyordu; ceza yok, yalnız ek övgü.
+        /// </summary>
+        public bool ClaimMaster(string levelId, LevelResult r, int runs, bool helped)
+        {
+            if (KidAge < 7 || helped || runs != 1 || r.Stars < 3 || !SeenIntros.Add("master:" + levelId)) return false;
+            r.MasterCoins = MasterCoins; Coins += MasterCoins; return true;
+        }
+        public bool Mastered(string levelId) => SeenIntros.Contains("master:" + levelId);
+
         public void RecordRun(string id, bool success)
         {
             var p = P(id);
@@ -218,7 +239,7 @@ namespace MinikFabrika.Core
             r.Stars = Rules.Stars(piecesUsed, lv.Par, runs, Little);
             Daily.OnOrder(this, lv.Order.Select(o => o.Color), DateTime.Now);
             r.Coins = Rules.Coins(cfg, p.Stars, r.Stars);
-            if (r.Coins > 0) r.Coins += Kasaba.FactoryBonus(this);   // büyük fabrika: bölüm başına ek jeton
+            if (r.Coins > 0) { r.TownBonus = Kasaba.FactoryBonus(this); r.Coins += r.TownBonus; }   // büyük fabrika: bölüm başına ek jeton
             Coins += r.Coins;
             p.Stars = Math.Max(p.Stars, r.Stars);
             p.BestPieces = Math.Min(p.BestPieces, piecesUsed);

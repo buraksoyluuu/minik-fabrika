@@ -24,6 +24,7 @@ namespace MinikFabrika.Core
             if (p.DayKey != today)
             {
                 p.DayKey = today; p.DOrders = 0; p.DBaskets = 0; p.DWish = false; p.DClaimed = false; p.GoldToday = 0;
+                Bag.Count(p, "days", 1, now);   // ebeveyn özeti: bu hafta oynanan gün (tek sayaç kaynağı: Bag.Week)
                 p.Wish = Dukkan.Primary[(now.DayOfYear + now.Year) % Dukkan.Primary.Length];
             }
             var wk = Gift.WeekKey(now);
@@ -56,10 +57,10 @@ namespace MinikFabrika.Core
         }
         public static void OnShopToy(Profile p, string color, DateTime now)
         {
-            Roll(p, now); p.WShop++;
+            Roll(p, now); p.WShop++; Bag.Count(p, "shop", 1, now);
             if (color == p.Wish) p.DWish = true;
         }
-        public static void OnBasket(Profile p, DateTime now) { Roll(p, now); p.DBaskets++; p.WBaskets++; }
+        public static void OnBasket(Profile p, DateTime now) { Roll(p, now); p.DBaskets++; p.WBaskets++; Bag.Count(p, "baskets", 1, now); }
 
         // ---- Vida takvimi ----
         public static bool CalendarReady(Profile p, DateTime now) => p.CalLast != Key(now);
