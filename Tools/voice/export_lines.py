@@ -33,6 +33,11 @@ SAY = {
     ("ar", "atl2.sc.pink"): "هذا لون وردي جميل!", ("ar", "atl2.sc.turquoise"): "هذا لون فيروزي جميل!", ("ar", "atl2.sc.silver"): "هذا لون فضي لامع!",
     ("ar", "atl2.sc.red"): "هذا لون أحمر جميل!", ("ar", "atl2.sc.yellow"): "هذا لون أصفر جميل!", ("ar", "atl2.sc.purple"): "هذا لون بنفسجي جميل!",
     ("ar", "atl2.sc.none"): "هذا لون أبيض جميل!", ("ar", "badge.h.tasarimci"): "صمّم عشر ألعاب في الورشة",
+    # Almanca: aynı kısa cümleler
+    ("de", "atl2.sc.pink"): "Rosa Farbe, wie schön!", ("de", "atl2.sc.turquoise"): "Türkise Farbe, wie schön!", ("de", "atl2.sc.red"): "Rote Farbe, wie schön!",
+    ("de", "atl2.sc.yellow"): "Gelbe Farbe, wie schön!", ("de", "atl2.sc.none"): "Weiße Farbe, wie schön!",
+    ("de", "badge.h.tasarimci"): "Entwirf zehn Spielzeuge in der Werkstatt.", ("de", "badge.h.tasarimci30"): "Entwirf dreißig Spielzeuge in der Werkstatt.",
+    ("de", "badge.h.bulmaca5"): "Schaffe fünf Level in der Fabrik.",
 }
 def spoken(key, text, lang):
     if (lang, key) in SAY: return SAY[(lang, key)]

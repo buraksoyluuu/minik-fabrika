@@ -23,7 +23,7 @@ jobs:
           cb/bin/pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           cb/bin/pip install -q chatterbox-tts==0.1.7
           python -m venv asr && asr/bin/pip install -q --upgrade pip
-          asr/bin/pip install -q faster-whisper==1.2.1 librosa praat-parselmouth soundfile numpy
+          asr/bin/pip install -q faster-whisper==1.2.1 librosa praat-parselmouth soundfile numpy num2words
           cb/bin/pip freeze | grep -i "^torch\|^chatterbox\|^transformers\|^numpy" || true
       - name: Üret ve doğrula
         env: { SEEDS: "${{ inputs.seeds }}" }
