@@ -116,6 +116,21 @@ def world(aid, ver):
         print("UYGULAMA ana dil:", at.get("primaryLocale"), "| ad:", at.get("name"), "| çocuk:", at.get("isOrEverWasMadeForKids"), "| içerik hakları:", at.get("contentRightsDeclaration"))
     safe("uygulama", app)
 
+    def age():
+        for inf in call("GET", f"/v1/apps/{aid}/appInfos")["data"]:
+            st = inf["attributes"].get("appStoreState") or inf["attributes"].get("state")
+            print("YAS BILGISI", st, "| derece:", inf["attributes"].get("appStoreAgeRating"), "| çocuk bandı:", inf["attributes"].get("kidsAgeBand"),
+                  "| BR:", inf["attributes"].get("brazilAgeRating"), inf["attributes"].get("brazilAgeRatingV2"))
+            d = call("GET", f"/v1/appInfos/{inf['id']}/ageRatingDeclaration")["data"]
+            print("   beyan:", "; ".join(f"{k}={v}" for k, v in sorted(d["attributes"].items())))
+    safe("yaş beyanı", age)
+
+    def cats():
+        for inf in call("GET", f"/v1/apps/{aid}/appInfos", params={"include": "primaryCategory,secondaryCategory,primarySubcategoryOne,primarySubcategoryTwo"}).get("data", []):
+            rel = inf.get("relationships", {})
+            print("KATEGORI", "; ".join(f"{k}={((rel.get(k) or {}).get('data') or {}).get('id')}" for k in ("primaryCategory", "primarySubcategoryOne", "primarySubcategoryTwo", "secondaryCategory")))
+    safe("kategori", cats)
+
     def infos():
         for inf in call("GET", f"/v1/apps/{aid}/appInfos")["data"]:
             st = inf["attributes"].get("appStoreState") or inf["attributes"].get("state")
