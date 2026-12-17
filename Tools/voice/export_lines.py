@@ -23,6 +23,12 @@ SAY = {
     ("tr", "atl2.sc.pink"): "Pembe boya, çok güzel!",
     ("en", "atl2.sc.turquoise"): "Turquoise paint, so pretty!",
     ("en", "badge.h.tasarimci30"): "Design thirty toys in the workshop.",
+    ("es", "badge.h.tasarimci30"): "Diseña treinta juguetes en el taller.",
+    # eski boşluklar (bu satırlar sessiz kalıyordu)
+    ("tr", "atl2.sp.kask"): "Bak, astronot kaskı!", ("tr", "atl2.st.hat"): "Şapkalar burada.", ("tr", "atl2.sb.blok"): "Bu bir blok gövde.",
+    ("tr", "atl2.sb.vagon"): "Bu bir vagon gövdesi.", ("tr", "atl2.sp.goz"): "Bak, gözler geldi!",
+    ("en", "daily.title"): "Here are today's tasks.", ("en", "atl2.sp.boynuz"): "Look, a magic horn!", ("en", "atl2.st.hat"): "Here are the hats.",
+    ("en", "atl2.sp.anten"): "Look, an antenna!",
 }
 def spoken(key, text, lang):
     if (lang, key) in SAY: return SAY[(lang, key)]
