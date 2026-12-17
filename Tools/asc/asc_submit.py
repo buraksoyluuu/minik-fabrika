@@ -119,6 +119,17 @@ def main():
     mode = sys.argv[2] if len(sys.argv) > 2 else "check"
     if mode == "cancel":
         return cancel(app_id(), ver)
+    if mode == "avail":   # hangi ülkelerde satışta (yalnız okur)
+        aid = app_id(); on, off, nxt = [], [], f"/v2/appAvailabilities/{aid}/territoryAvailabilities?limit=200&include=territory"
+        try:
+            while nxt:
+                r = call("GET", nxt)
+                for t in r.get("data", []):
+                    tid = (t.get("relationships", {}).get("territory", {}).get("data") or {}).get("id") or t["id"]
+                    (on if t["attributes"].get("available") else off).append(tid)
+                nxt = (r.get("links", {}).get("next") or "").replace("https://api.appstoreconnect.apple.com", "") or None
+        except SystemExit as e: print("avail hata:", e)
+        print("ULKE acik", len(on), "kapali", len(off)); print("ACIK:", " ".join(sorted(on))[:1500]); print("KAPALI:", " ".join(sorted(off))[:600]); return
     if mode == "release":   # onaylanmış (PENDING_DEVELOPER_RELEASE) sürümü yayına al
         aid = app_id()
         v = find_or_create_version(aid, ver, False)
