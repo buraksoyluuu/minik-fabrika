@@ -114,6 +114,92 @@ def cancel(aid, ver):
         print("ürün", pid, x["attributes"].get("state"))
 
 
+def pages(path, params=None):
+    """Sayfalı listeyi sonuna kadar oku."""
+    out, inc, nxt, first = [], [], path, True
+    while nxt:
+        r = call("GET", nxt, params=params if first else None); first = False
+        out += r.get("data", []); inc += r.get("included", [])
+        nxt = (r.get("links", {}).get("next") or "").replace("https://api.appstoreconnect.apple.com", "") or None
+    return out, inc
+
+
+def world(aid, ver):
+    """Dünya geneli yayın durumu: hiçbir şey değiştirmez."""
+    def safe(title, fn):
+        try: fn()
+        except BaseException as e: print("[" + title + "] okunamadı:", str(e)[:300])
+
+    def avail():
+        a = call("GET", f"/v2/appAvailabilities/{aid}")["data"]["attributes"]
+        print("YENI ULKELERDE OTOMATIK:", a.get("availableInNewTerritories"))
+        ts, _ = pages(f"/v2/appAvailabilities/{aid}/territoryAvailabilities", {"limit": 200, "include": "territory"})
+        on, off, why = [], [], {}
+        for t in ts:
+            tid = (t.get("relationships", {}).get("territory", {}).get("data") or {}).get("id") or t["id"]
+            at = t["attributes"]
+            (on if at.get("available") else off).append(tid)
+            for cs in at.get("contentStatuses") or []:
+                if cs != "AVAILABLE": why.setdefault(cs, []).append(tid)
+        print("ULKE acik", len(on), "kapali", len(off), "| KAPALI:", " ".join(sorted(off)))
+        for k2, v2 in sorted(why.items()): print("  DURUM", k2, len(v2), " ".join(sorted(v2))[:900])
+    safe("ülkeler", avail)
+
+    def infos():
+        for inf in call("GET", f"/v1/apps/{aid}/appInfos")["data"]:
+            st = inf["attributes"].get("appStoreState") or inf["attributes"].get("state")
+            ls = call("GET", f"/v1/appInfos/{inf['id']}/appInfoLocalizations", params={"limit": 50})["data"]
+            print("UYGULAMA BILGISI", st, "|", "; ".join(f"{l['attributes']['locale']}: {l['attributes'].get('name')} / {l['attributes'].get('subtitle')}" for l in ls))
+    safe("uygulama bilgisi", infos)
+
+    def versions():
+        vs = call("GET", f"/v1/apps/{aid}/appStoreVersions", params={"limit": 5})["data"]
+        for v in vs[:3]:
+            ls = call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations", params={"limit": 50})["data"]
+            print("SURUM", v["attributes"]["versionString"], v["attributes"].get("appStoreState"), "| diller:",
+                  "; ".join(f"{l['attributes']['locale']} (açıklama {len(l['attributes'].get('description') or '')} krk, anahtar {len(l['attributes'].get('keywords') or '')})" for l in ls))
+    safe("sürüm dilleri", versions)
+
+    def iap():
+        for pid, x in existing(aid).items():
+            line = [pid, x["attributes"].get("state")]
+            try:
+                av = call("GET", f"/v2/inAppPurchases/{x['id']}/inAppPurchaseAvailability", params={"include": "availableTerritories", "limit[availableTerritories]": 200})
+                line += ["yeni ülkeler:", av["data"]["attributes"].get("availableInNewTerritories"), "ülke:", len(av.get("included", []))]
+            except BaseException as e: line += ["ülke bilgisi yok", str(e)[:80]]
+            try:
+                ps = call("GET", f"/v2/inAppPurchases/{x['id']}/iapPriceSchedule", params={"include": "baseTerritory,manualPrices", "limit[manualPrices]": 50})
+                bt = ((ps["data"].get("relationships", {}).get("baseTerritory", {}) or {}).get("data") or {}).get("id")
+                line += ["taban ülke:", bt, "elle fiyat:", len([i for i in ps.get("included", []) if i["type"] == "inAppPurchasePrices"])]
+            except BaseException as e: line += ["fiyat bilgisi yok", str(e)[:80]]
+            try:
+                ls = call("GET", f"/v2/inAppPurchases/{x['id']}/inAppPurchaseLocalizations", params={"limit": 50})["data"]
+                line += ["diller:", ",".join(l["attributes"]["locale"] for l in ls)]
+            except BaseException as e: line += ["dil bilgisi yok"]
+            print("URUN", *line)
+    safe("ürünler", iap)
+
+    def prices():
+        full = existing(aid).get("minikfabrika.full")
+        if not full: return
+        for terr in ("TUR", "USA", "DEU", "ESP", "SAU", "GBR"):
+            r = call("GET", f"/v2/inAppPurchases/{full['id']}/pricePoints", params={"filter[territory]": terr, "limit": 1})
+            pass
+        ps = call("GET", f"/v2/inAppPurchases/{full['id']}/iapPriceSchedule/manualPrices", params={"include": "inAppPurchasePricePoint,territory", "limit": 50})
+        pp = {i["id"]: i["attributes"] for i in ps.get("included", []) if i["type"] == "inAppPurchasePricePoints"}
+        for d in ps.get("data", []):
+            rel = d.get("relationships", {})
+            pid = ((rel.get("inAppPurchasePricePoint", {}) or {}).get("data") or {}).get("id"); tid = ((rel.get("territory", {}) or {}).get("data") or {}).get("id")
+            print("TAM FABRIKA elle fiyat", tid, pp.get(pid, {}).get("customerPrice"), "başlangıç", d["attributes"].get("startDate"))
+        au = call("GET", f"/v2/inAppPurchases/{full['id']}/iapPriceSchedule/automaticPrices", params={"include": "inAppPurchasePricePoint,territory", "filter[territory]": "TUR,USA,DEU,ESP,SAU,GBR", "limit": 50})
+        pp = {i["id"]: i["attributes"] for i in au.get("included", []) if i["type"] == "inAppPurchasePricePoints"}
+        for d in au.get("data", []):
+            rel = d.get("relationships", {})
+            pid = ((rel.get("inAppPurchasePricePoint", {}) or {}).get("data") or {}).get("id"); tid = ((rel.get("territory", {}) or {}).get("data") or {}).get("id")
+            print("TAM FABRIKA otomatik fiyat", tid, pp.get(pid, {}).get("customerPrice"))
+    safe("fiyatlar", prices)
+
+
 def main():
     ver = sys.argv[1]
     mode = sys.argv[2] if len(sys.argv) > 2 else "check"
@@ -130,6 +216,8 @@ def main():
                 nxt = (r.get("links", {}).get("next") or "").replace("https://api.appstoreconnect.apple.com", "") or None
         except SystemExit as e: print("avail hata:", e)
         print("ULKE acik", len(on), "kapali", len(off)); print("ACIK:", " ".join(sorted(on))[:1500]); print("KAPALI:", " ".join(sorted(off))[:600]); return
+    if mode == "world":   # dünya geneli durum (yalnız okur): ülkeler ve engel nedenleri, mağaza sayfası dilleri, ürünlerin ülkeleri, fiyat tabanı
+        return world(app_id(), ver)
     if mode == "release":   # onaylanmış (PENDING_DEVELOPER_RELEASE) sürümü yayına al
         aid = app_id()
         v = find_or_create_version(aid, ver, False)
