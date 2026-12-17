@@ -26,7 +26,8 @@ FULL_EN = ("Full Factory", "All floors and no ads. One-time purchase.")
 def text_for(locale):
     """Dil kodu → (yenilikler, tanıtım, açıklama, anahtar kelimeler); listede olmayan dil İngilizceye düşer."""
     from listing import T
-    t = T.get(locale.split("-")[0].lower(), T["en"])
+    from listing import ASC_LOCALES
+    t = T.get(dict(ASC_LOCALES).get(locale, ""), None) or T.get(locale.split("-")[0].lower(), T["en"])
     return t["whatsnew"], t["promo"], t["desc"], t["keywords"]
 
 

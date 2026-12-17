@@ -241,8 +241,23 @@ FÜR FAMILIEN
 """),
 }
 
+def _respell(t, pairs):
+    """İngilizce metnin yazım varyantı (İngiltere/Avustralya/Kanada): aynı metin, yerel yazım."""
+    out = dict(t)
+    for k in ("subtitle", "keywords", "short", "promo", "whatsnew", "desc"):
+        for x, y in pairs:
+            out[k] = out[k].replace(x, y).replace(x.capitalize(), y.capitalize())
+    return out
+
+
+# Çoğu ülkenin App Store'u, kendi dili yoksa "English (U.K.)" sayfasını gösterir; o da yoksa uygulamanın ana dilini
+# (bizde ana dil 1.6.2 yayınlanana kadar Türkçe). Bu yüzden İngilizce üç yazım varyantıyla da yüklenir.
+T["en-gb"] = _respell(T["en"], [("colors", "colours"), ("color", "colour"), ("favorite", "favourite"), ("personalized", "personalised")])
+T["en-ca"] = _respell(T["en"], [("colors", "colours"), ("color", "colour"), ("favorite", "favourite")])
+
 # App Store dil kodu → metin dili. İlk sıradaki ana dil (dünya geneli: çevirisi olmayan ülkeler İngilizce görür).
-ASC_LOCALES = [("en-US", "en"), ("tr", "tr"), ("es-ES", "es"), ("es-MX", "es"), ("de-DE", "de"), ("ar-SA", "ar")]
+ASC_LOCALES = [("en-US", "en"), ("en-GB", "en-gb"), ("en-AU", "en-gb"), ("en-CA", "en-ca"), ("tr", "tr"),
+               ("es-ES", "es"), ("es-MX", "es"), ("de-DE", "de"), ("ar-SA", "ar")]
 # Google Play dil kodu → metin dili
 PLAY_LOCALES = [("en-US", "en"), ("tr-TR", "tr"), ("es-ES", "es"), ("es-419", "es"), ("es-US", "es"), ("de-DE", "de"), ("ar", "ar")]
 
@@ -291,6 +306,10 @@ IAP = {
         "ar": ("كل الحزم + بلا إعلانات", "كل حزم السمات وبلا إعلانات."),
     },
 }
+
+
+for _per in IAP.values():   # ürün adlarında İngilizce varyantlar aynı
+    _per["en-gb"] = _per["en-ca"] = _per["en"]
 
 
 def check():
