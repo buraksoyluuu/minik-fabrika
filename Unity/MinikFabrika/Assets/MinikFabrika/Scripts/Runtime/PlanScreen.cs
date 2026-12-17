@@ -1136,7 +1136,7 @@ namespace MinikFabrika.Game
             _guideVida.sprite = Art.Vida("mutlu");
             Guide("result.title", true);
             var runs = Math.Max(1, Prog.FailedRunsSinceWin + 1);
-            var result = App.Profile.Complete(_lv, _placed.Count, runs, App.Config);
+            var result = App.Profile.Complete(_lv, Math.Max(0, _placed.Count - _lv.StartSolution.Count), runs, App.Config);   // hazır gelen (çevrilecek) parçalar sayılmaz: par yalnız çocuğun koyduğu parçalar
             if (MasterEligible && App.Profile.ClaimMaster(_lv.Id, result, runs, _hintUsed || (AutoGuide && !_solo))) Analytics.Track("master_done", ("id", _lv.Id));
             App.Save();
             Analytics.Track("level_complete", ("id", _lv.Id), ("stars", result.Stars), ("pieces", _placed.Count), ("attempts", runs));

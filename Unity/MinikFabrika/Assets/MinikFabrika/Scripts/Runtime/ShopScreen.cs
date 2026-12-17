@@ -1663,7 +1663,7 @@ namespace MinikFabrika.Game
             Float(_fxLayer, "+" + pts, new Vector2(0, -_basket.sizeDelta.y * 0.75f), 48, Theme.YellowDark);   // tek stil: tüm puanlar aynı boy/renk
             if (_combo >= 2)
             {
-                Float(_fxLayer, Loc.F("play.combo", ("n", 2)), new Vector2(0, _basket.sizeDelta.y * 0.9f), 40, Theme.Teal);
+                Float(_fxLayer, Loc.F("play.combo", ("n", 2)), new Vector2(0, b.Golden ? -_basket.sizeDelta.y * 1.35f : _basket.sizeDelta.y * 0.9f), 40, Theme.Teal);   // altın topta üstte bildirim var: kombo yazısı sepetin altına
                 if (_combo == 2) Audio.Play("rare", 0.5f);
                 if (_combo == 2 && ShopSaid.Add("combo")) Speech.Say(Loc.T("play.combo_say"));   // oturumda bir kez (her zincirde tekrar boğuyordu)
             }
