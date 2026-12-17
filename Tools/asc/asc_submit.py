@@ -294,7 +294,14 @@ def main():
     aid = app_id()
     iaps = existing(aid)
     for pid, x in iaps.items():
-        print("ürün", pid, x["attributes"].get("state"))
+        line = ["ürün", pid, x["attributes"].get("state")]
+        try:
+            ls = call("GET", f"/v2/inAppPurchases/{x['id']}/inAppPurchaseLocalizations", params={"limit": 50})["data"]
+            st = {}
+            for l in ls: st.setdefault(l["attributes"].get("state"), []).append(l["attributes"]["locale"])
+            line += [f"{k}: {','.join(v)}" for k, v in st.items()]
+        except BaseException as e: line.append("dil durumu okunamadı")
+        print(*line)
     build = find_build(aid, ver)
     print("geçerli derleme:", build["attributes"]["version"] if build else None)
     v = find_or_create_version(aid, ver, go)
@@ -323,19 +330,6 @@ def main():
         call("PATCH", f"/v1/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["id"],
              "attributes": {"notes": NOTES}}})
         print("inceleme notu güncellendi")
-
-    # Tam Fabrika adı (düzenlenebilirse)
-    full = iaps.get("minikfabrika.full")
-    if full:
-        try:
-            ls = call("GET", f"/v2/inAppPurchases/{full['id']}/inAppPurchaseLocalizations")["data"]
-            for l in ls:
-                n, d = FULL_TR if l["attributes"]["locale"].startswith("tr") else FULL_EN
-                call("PATCH", f"/v1/inAppPurchaseLocalizations/{l['id']}", {"data": {"type": "inAppPurchaseLocalizations",
-                     "id": l["id"], "attributes": {"name": n, "description": d}}})
-            print("Tam Fabrika adı güncellendi")
-        except Exception as e:
-            print("Tam Fabrika adı değişmedi:", e)
 
     # hazır ürünleri incelemeye ekle (sürümle birlikte incelenir)
     for pid, x in iaps.items():
