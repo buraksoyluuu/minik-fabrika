@@ -963,7 +963,10 @@ namespace MinikFabrika.Game
             {
                 var hr = (RectTransform)_hint.transform; hr.anchoredPosition = rt.anchoredPosition;
                 float s = Mathf.Max(rt.sizeDelta.x, 90 * k) * 1.7f; hr.sizeDelta = new Vector2(s, s);
-                hr.SetSiblingIndex(rt.GetSiblingIndex());   // ışık istasyonun arkasında parlar
+                // ışık istasyonun ARKASINDA parlar. Işık sırada istasyondan önceyse hedef sıra bir eksiktir; yoksa ışık öne geçip
+                // kovanın rengini soldururdu (1.6.1 "ipucu ışığı kovanın rengini bozuyor" hatasının asıl nedeni).
+                int hi = hr.GetSiblingIndex(), ri = rt.GetSiblingIndex();
+                hr.SetSiblingIndex(hi < ri ? ri - 1 : ri);
                 // renkli kovada ışık BEYAZ: sarı ışık mavi kovayı yeşil, kırmızıyı turuncu gösteriyordu (çocuk yanlış renge gidiyordu)
                 HintTint(st.StartsWith("paint:"));
                 if (_hintHop != rt) { if (_hintHop != null) { Fx.Kill(_hintHop, "hop"); _hintHop.localScale = Vector3.one; } _hintHop = rt; }

@@ -365,6 +365,8 @@ namespace MinikFabrika.Game
         }
 
         public void QaGrow(string b) => BuildModal(b);
+        public void QaBuild(string b) => DoBuild(b);
+        public void QaFestGo() => Festival();
         public void QaReward(string b) { if (b == "oyun") { Kasaba.LastTheme = "orman"; Kasaba.LastToy = null; Kasaba.LastCoins = 0; } Reward(b, Kasaba.LevelOf(App.Profile, b)); }
         public void QaFestival() => FestivalModal();
 
@@ -553,10 +555,22 @@ namespace MinikFabrika.Game
                 {
                     if (Closed) return;
                     var at = new Vector2(UnityEngine.Random.Range(-150f, 150f) * k, UnityEngine.Random.Range(40f, 330f) * k);
-                    Fx.Sparkles(App.Nav.Overlay, at, 16, cols[ii % cols.Length], 150 * k);
-                    Fx.Confetti(App.Nav.Overlay, at, 14, 0.9f);
+                    Fx.Sparkles(App.Nav.Overlay, at, 22, cols[ii % cols.Length], 200 * k);
+                    Fx.Confetti(App.Nav.Overlay, at, 22, 1f);
                     Audio.Play(ii % 3 == 0 ? "star_3" : ii % 3 == 1 ? "star_2" : "pop", 0.7f);
                 }, 0.25f + ii * 0.42f, "fw" + ii);
+            }
+            // balonlar alttan yükselir (Vida "havai fişekler ve balonlar olacak" diyor; 1.6.2 ilk hâlinde balon yoktu)
+            float halfH = App.Nav.Overlay.rect.height / 2f;
+            for (int i = 0; i < 10; i++)
+            {
+                var bl = Ui.Image(App.Nav.Overlay, Art.Get("kasaba/deco_balon"), 78 * k, 78 * k, "Balloon");
+                var brt = (RectTransform)bl.transform; brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f);
+                float bx = UnityEngine.Random.Range(-165f, 165f) * k, sway = UnityEngine.Random.Range(12f, 26f) * k, ph = UnityEngine.Random.Range(0f, 6.28f);
+                float y0 = -(halfH + 70 * k), y1 = halfH + 90 * k;
+                brt.anchoredPosition = new Vector2(bx, y0);
+                Fx.To(bl, UnityEngine.Random.Range(3.0f, 4.2f), Ease.Linear, t => { if (brt != null) brt.anchoredPosition = new Vector2(bx + Mathf.Sin(ph + t * 6f) * sway, Mathf.Lerp(y0, y1, t)); },
+                    () => { if (bl != null) UnityEngine.Object.Destroy(bl.gameObject); }, 0.15f + i * 0.33f, "rise");
             }
             // binalar sırayla zıplar, meydandaki süsler dans eder
             int bi = 0;
