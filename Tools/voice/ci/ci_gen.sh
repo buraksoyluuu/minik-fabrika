@@ -15,9 +15,10 @@ P
 )
 echo "== $L satırlar ($(echo $MISS | wc -w)): $MISS"
 [ -z "$MISS" ] && { echo "üretilecek satır yok"; exit 0; }
-cb/bin/python Tools/voice/ci/gen.py "$L" 7 $MISS
+SEEDS=(${SEEDS:-7 11 12 13 14})
+cb/bin/python Tools/voice/ci/gen.py "$L" "${SEEDS[0]}" $MISS
 BAD="$MISS"
-for s in 11 12 13 14; do
+for s in "${SEEDS[@]:1}"; do
   BAD=$(asr/bin/python Tools/voice/ci/check_keys.py "$L" $BAD | grep "^KOTU" | cut -d' ' -f2-)
   echo "$L tur $s kötü: $BAD"
   [ -z "$BAD" ] && break

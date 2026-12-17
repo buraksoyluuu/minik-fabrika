@@ -7,6 +7,7 @@ on:
       lang: { description: 'Dil (tr, en, es, de, ar)', required: true }
       force: { description: 'Zorla yeniden üretilecek anahtarlar (boşlukla)', required: false, default: '' }
       only: { description: 'Yalnız bu anahtarlar (boşlukla; boşsa eksikler + zorunlular)', required: false, default: '' }
+      seeds: { description: 'Tohumlar (ilki ilk üretim, kalanı kötü çıkanlar için)', required: false, default: '7 11 12 13 14' }
 permissions: { contents: write }
 jobs:
   gen:
@@ -25,6 +26,7 @@ jobs:
           asr/bin/pip install -q faster-whisper==1.2.1 librosa praat-parselmouth soundfile numpy
           cb/bin/pip freeze | grep -i "^torch\|^chatterbox\|^transformers\|^numpy" || true
       - name: Üret ve doğrula
+        env: { SEEDS: "${{ inputs.seeds }}" }
         run: bash Tools/voice/ci/ci_gen.sh "${{ inputs.lang }}" "${{ inputs.force }}" "${{ inputs.only }}"
       - name: Sonucu voice-drop dalına yaz
         if: always()
@@ -36,4 +38,4 @@ jobs:
           ls /tmp/drop/voice/$L | wc -l
           cd /tmp/drop && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -q -m "voice $L · run ${{ github.run_number }}" || true
-          git push -f -q https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} HEAD:voice-drop-$L
+          git push -f -q https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} HEAD:voice-drop-$L-${{ github.run_number }}
