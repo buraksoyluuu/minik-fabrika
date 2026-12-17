@@ -126,6 +126,15 @@ namespace MinikFabrika.Game
                     case "giftweek": p.GiftWeek = v; break;
                     case "kidage": p.KidAge = int.Parse(v); break;
                     case "ownname": NameInput.QaName = v; break;
+                    // 1.6.2
+                    case "badge": foreach (var bid in v.Split(',')) p.Badges.Add(bid); break;
+                    case "sold": p.SoldTotal = int.Parse(v); break;
+                    case "cups": p.PlayRounds = int.Parse(v) * Catalog.RoundsPerCup - 1; break;   // bir tur sonra yeni kupa
+                    case "trial": Bag.StartTrial(p, v); break;
+                    case "wish": p.Wishes.Add(v); break;
+                    case "master": p.SeenIntros.Add("master:" + app.Level(int.Parse(v)).Id); break;
+                    case "weekall": { foreach (var wk in new[] { "days", "shop", "baskets", "puzzles", "designs", "orders", "sales" }) Bag.Count(p, wk, 3, DateTime.Now); Bag.Count(p, "sec", 1500, DateTime.Now); break; }
+                    case "shopgrow": ShopScreen.ShowGrow = true; break;
                     case "adgap": AdRewards.InterGapSec = int.Parse(v); AdRewards.InterFirstSec = int.Parse(v); break;
                     case "minver": app.ApplyRemote("{\"min_supported_version\":\"" + v + "\"}"); break;
                     case "recver": app.ApplyRemote("{\"recommended_version\":\"" + v + "\"}"); break;
@@ -179,6 +188,22 @@ namespace MinikFabrika.Game
                 case "grow": { var h = new HomeScreen(); app.Nav.Show(h); h.QaGrow(Kasaba.Buildings[Mathf.Clamp(n, 0, 4)]); break; }
                 case "reward": { var h = new HomeScreen(); app.Nav.Show(h); h.QaReward(Kasaba.Buildings[Mathf.Clamp(n, 0, 4)]); break; }
                 case "nameask": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaMake(); break; }
+                // 1.6.2
+                case "fest": { var h = new HomeScreen(); app.Nav.Show(h); h.QaFestival(); break; }
+                case "badges": { app.Nav.Show(new VitrinScreen()); VitrinScreen.BadgeModal(app, n); break; }
+                case "wishask": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaWishAsk(Tasarim.Packs[Mathf.Clamp(n, 0, Tasarim.Packs.Length - 1)].id); break; }
+                case "privacy": { app.Nav.Show(new ParentScreen()); ParentScreen.PrivacyModal(app); break; }
+                case "offerfull": { app.Nav.Show(new ParentScreen()); Offer.Open(app); break; }
+                case "curtain": Ads.QaCurtain(); break;
+                case "resultx":
+                {
+                    // usta işi + büyük fabrika satırı
+                    var lv = app.Level(n); app.Profile.KidAge = 8; app.Profile.Town["fabrika"] = 3;
+                    var r = app.Profile.Complete(lv, lv.Par, 1, app.Config);
+                    app.Profile.ClaimMaster(lv.Id, r, 1, false);
+                    app.Nav.Show(new ResultScreen(n, r));
+                    break;
+                }
                 case "showoff": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaShowOff(); break; }
                 case "roundcard": { var pr = new PlayroomScreen(); app.Nav.Show(pr); pr.QaRound(); break; }
                 case "tower": { var pr = new PlayroomScreen(); app.Nav.Show(pr); pr.QaTower(); break; }

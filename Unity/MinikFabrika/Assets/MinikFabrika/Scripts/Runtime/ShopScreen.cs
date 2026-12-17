@@ -2123,6 +2123,15 @@ namespace MinikFabrika.Game
         }
         private static int _shownCount;
 
+#if MF_QA
+        /// <summary>QA: reklam perdesi 2 sn görünür, sonra reklam bitmiş gibi kalkar.</summary>
+        public static void QaCurtain()
+        {
+            var curtain = Curtain(); if (curtain == null) return;
+            var cg = curtain.GetComponent<CanvasGroup>();
+            Fx.To(curtain, 0.25f, Ease.Linear, t => { if (cg != null) cg.alpha = 1 - t; }, () => { if (curtain != null) UnityEngine.Object.Destroy(curtain); }, 2.0f, "curtain");
+        }
+#endif
         /// <summary>Reklam süresince ekranı örten düz perde (Vida ile): reklam kapanınca çocuk eski ekranı değil perdeyi görür.</summary>
         private static GameObject Curtain()
         {

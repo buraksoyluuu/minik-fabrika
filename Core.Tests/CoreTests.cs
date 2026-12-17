@@ -793,6 +793,34 @@ namespace MinikFabrika.Core.Tests
             Assert.True(opts[0] == Sirada.Next(o, new DateTime(2026, 12, 17)) && opts.Distinct().Count() == opts.Count && opts.Count >= 4, "öneri havuzu");
         }
 
+        [Test("LOC-03")]
+        public static void KoddakiMetinAnahtarlariCevrili()
+        {
+            // 1.6.1'de isim penceresinde çevirisi olmayan "common.cancel" ekrana ham anahtar olarak çıktı.
+            // Kodda Loc.T / Loc.F / Guide çağrılarındaki tam (birleştirilmemiş) anahtarların hepsi metin dosyasında olmalı.
+            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null && !Directory.Exists(System.IO.Path.Combine(dir.FullName, "Unity", "MinikFabrika", "Assets", "MinikFabrika", "Scripts"))) dir = dir.Parent;
+            if (dir == null) return;   // kaynak ağacı yoksa atlanır
+            var keys = (Dictionary<string, object>)MiniJson.Parse(File.ReadAllText(D.Path("loc/tr.json")));
+            var lit = new System.Text.RegularExpressions.Regex("(?<![+] )(?<![+])\"([a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)+)\"(?!\\s*[+])");
+            var missing = new SortedSet<string>();
+            foreach (var f in Directory.GetFiles(System.IO.Path.Combine(dir.FullName, "Unity", "MinikFabrika", "Assets", "MinikFabrika"), "*.cs", SearchOption.AllDirectories))
+                foreach (var line in File.ReadAllLines(f))
+                {
+                    if (!(line.Contains("Loc.T(") || line.Contains("Loc.F(") || line.Contains("Guide(") || line.Contains("Refuse("))) continue;
+                    foreach (System.Text.RegularExpressions.Match m in lit.Matches(line))
+                    {
+                        var k = m.Groups[1].Value;
+                        if (k.EndsWith(".json") || k.EndsWith(".png") || k.EndsWith(".ogg") || k.StartsWith("com.")) continue;
+                        // metin değil, "bir kez söylendi" işareti olarak kullanılan anahtarlar
+                        var before = line.Substring(0, m.Index);
+                        if (before.EndsWith("Contains(") || before.EndsWith(".Add(") || before.EndsWith("Track(")) continue;
+                        if (!keys.ContainsKey(k)) missing.Add(k + " (" + System.IO.Path.GetFileName(f) + ")");
+                    }
+                }
+            Assert.True(missing.Count == 0, "çevirisi olmayan metin anahtarı: " + string.Join(", ", missing));
+        }
+
         [Test("ORDER-02")]
         public static void PaketParcaliSiparis()
         {
