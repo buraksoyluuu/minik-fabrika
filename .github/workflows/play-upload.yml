@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: { pattern: "mf-android-aab-*", run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: build/Android, merge-multiple: true }
       - name: Play'e yükle
         env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }

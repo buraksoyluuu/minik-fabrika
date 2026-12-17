@@ -17,8 +17,8 @@ jobs:
       run:
         working-directory: Backend/site
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: '20' }
       - name: Anahtar var mı
         run: if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN secret'i eksik"; exit 1; fi
