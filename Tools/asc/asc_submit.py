@@ -278,9 +278,83 @@ def worldfix(aid, ver):
     print("WORLDFIX BİTTİ")
 
 
+# Türkiye fiyatları (piyasa araştırması, 17 Ara 2026): ABD fiyatının ~yarısı (TR medyanı −%49), Google Play ile aynı.
+# Apple'ın 3 Aralık 2026 zammından sonra otomatik eşdeğerler ₺199,99 / ₺119,99 / ₺499,99'a çıkmıştı.
+TR_PRICES = {"minikfabrika.full": ["99.99"], "minikfabrika.allpacks": ["209.99", "199.99"], "minikfabrika.pack.": ["49.99"]}
+
+
+def tr_targets(pid):
+    for k, v in TR_PRICES.items():
+        if pid == k or (k.endswith(".") and pid.startswith(k)): return v
+    return None
+
+
+def price_points(iap_id, terr):
+    ps, _ = pages(f"/v2/inAppPurchases/{iap_id}/pricePoints", {"filter[territory]": terr, "limit": 200})
+    return {p["attributes"]["customerPrice"]: p["id"] for p in ps}
+
+
+def manual_prices(iap_id):
+    """Geçerli (bitiş tarihi olmayan) elle fiyatlar: {ülke: (fiyat noktası kimliği, müşteri fiyatı)}."""
+    out, url, prm = {}, f"/v1/inAppPurchasePriceSchedules/{iap_id}/manualPrices", {"include": "inAppPurchasePricePoint,territory", "limit": 200}
+    while url:
+        r = call("GET", url, params=prm); prm = None
+        pp = {i["id"]: i["attributes"] for i in r.get("included", []) if i["type"] == "inAppPurchasePricePoints"}
+        for d in r.get("data", []):
+            if d["attributes"].get("endDate"): continue
+            rel = d.get("relationships", {})
+            ppid = ((rel.get("inAppPurchasePricePoint", {}) or {}).get("data") or {}).get("id"); tid = ((rel.get("territory", {}) or {}).get("data") or {}).get("id")
+            if tid and ppid: out[tid] = (ppid, pp.get(ppid, {}).get("customerPrice"))
+        url = (r.get("links", {}).get("next") or "").replace("https://api.appstoreconnect.apple.com", "") or None
+    return out
+
+
+def tr_prices(aid, write):
+    """Türkiye fiyatlarını oku (prices) ya da TR_PRICES'a eşitle (trprice). Taban ülke ve diğer elle fiyatlar korunur."""
+    shown = False
+    for pid, x in sorted(existing(aid).items()):
+        iid = x["id"]
+        ps = call("GET", f"/v2/inAppPurchases/{iid}/iapPriceSchedule", params={"include": "baseTerritory"})
+        base = ((ps["data"].get("relationships", {}).get("baseTerritory", {}) or {}).get("data") or {}).get("id")
+        man = manual_prices(iid)
+        auto = {}
+        try:
+            r = call("GET", f"/v1/inAppPurchasePriceSchedules/{iid}/automaticPrices", params={"include": "inAppPurchasePricePoint,territory", "limit": 50, "filter[territory]": "TUR"})
+            pp = {i["id"]: i["attributes"] for i in r.get("included", []) if i["type"] == "inAppPurchasePricePoints"}
+            for d in r.get("data", []):
+                if d["attributes"].get("endDate"): continue
+                ppid = ((d.get("relationships", {}).get("inAppPurchasePricePoint", {}) or {}).get("data") or {}).get("id")
+                auto["TUR"] = pp.get(ppid, {}).get("customerPrice")
+        except BaseException as e: auto["TUR"] = "okunamadı " + str(e)[:60]
+        tur = price_points(iid, "TUR")
+        if not shown:
+            shown = True
+            near = sorted((float(k), k) for k in tur if 29 <= float(k) <= 320)
+            print("TR FIYAT NOKTALARI (29–320):", " ".join(k for _, k in near))
+        want = next((t for t in (tr_targets(pid) or []) if t in tur or t + "0" in tur), None)
+        cur = man.get("TUR", (None, None))[1] or auto.get("TUR")
+        print("FIYAT", pid, "| taban:", base, "| elle:", ", ".join(f"{t}={v[1]}" for t, v in sorted(man.items())), "| TR şimdi:", cur, "| TR hedef:", want)
+        if not write or not want: continue
+        if cur and float(cur) == float(want): print("   zaten eşit"); continue
+        if base not in man: print("   DUR: taban ülke fiyatı elle listede yok, dokunulmadı"); continue
+        new = dict((t, v[0]) for t, v in man.items()); new["TUR"] = tur.get(want) or tur.get(want + "0")
+        ids = {t: "${p%d}" % i for i, t in enumerate(sorted(new))}
+        call("POST", "/v1/inAppPurchasePriceSchedules", {
+            "data": {"type": "inAppPurchasePriceSchedules",
+                     "relationships": {"inAppPurchase": {"data": {"type": "inAppPurchases", "id": iid}},
+                                       "baseTerritory": {"data": {"type": "territories", "id": base}},
+                                       "manualPrices": {"data": [{"type": "inAppPurchasePrices", "id": ids[t]} for t in sorted(new)]}}},
+            "included": [{"type": "inAppPurchasePrices", "id": ids[t], "attributes": {"startDate": None},
+                          "relationships": {"inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": new[t]}}}} for t in sorted(new)]})
+        after = manual_prices(iid)
+        print("   YAZILDI → elle:", ", ".join(f"{t}={v[1]}" for t, v in sorted(after.items())))
+
+
 def main():
     ver = sys.argv[1]
     mode = sys.argv[2] if len(sys.argv) > 2 else "check"
+    if mode in ("prices", "trprice"):   # Türkiye fiyatları: prices yalnız okur, trprice TR_PRICES'a eşitler
+        return tr_prices(app_id(), mode == "trprice")
     if mode == "cancel":
         return cancel(app_id(), ver)
     if mode == "avail":   # hangi ülkelerde satışta (yalnız okur)

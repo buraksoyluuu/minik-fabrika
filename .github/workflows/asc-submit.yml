@@ -7,7 +7,7 @@ on:
         description: Sürüm (ör. 1.5.2)
         required: true
       mode:
-        description: check | submit | cancel | release | world | worldfix
+        description: check | submit | cancel | release | world | worldfix | prices | trprice
         default: check
 jobs:
   submit:
