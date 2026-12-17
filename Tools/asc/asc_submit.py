@@ -180,7 +180,9 @@ def world(aid, ver):
 def worldfix(aid, ver):
     """Dünya geneli mağaza sayfası: sürümü hazırlar, 5 dilin sayfasını yazar, ana dili İngilizce yapar, ürün adlarını çevirir.
     İncelemeye GÖNDERMEZ (onu submit yapar). Yeniden çalıştırılabilir."""
-    from listing import T, ASC_LOCALES, IAP
+    from listing import T, ASC_LOCALES, IAP, check
+    bad = check()
+    if bad: sys.exit("metin sınırı aşıldı: " + "; ".join(bad))
     v = find_or_create_version(aid, ver, True)
     vid = v["id"]
     print("düzenlenen sürüm", ver, vid)
