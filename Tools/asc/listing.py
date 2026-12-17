@@ -12,7 +12,7 @@ T = {
     "tr": dict(
         name="Minik Fabrika: Oyuncak Dükkânı",
         subtitle="Renk, şekil ve mantık oyunu",
-        keywords="oyuncak,fabrika,atölye,tasarım,boyama,renkler,şekiller,bulmaca,çocuk,eğitici,okul öncesi,kasaba",
+        keywords="çocuk,boyama,bulmaca,eğitici,atölye,tasarım,okul öncesi,kasaba,robot,zeka,anaokulu,dükkan,5 yaş,6 yaş",
         short="Oyuncak kes, boya, karıştır! 5–10 yaş için renkli ve öğretici oyuncak dükkânı.",
         promo="Üret, boya, sat, kasabanı büyüt ve süsle! Kendi oyuncaklarını tasarla, müşterilerin siparişlerini yetiştir.",
         privacy=SITE + "/gizlilik/",
