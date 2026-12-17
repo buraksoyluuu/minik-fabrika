@@ -769,6 +769,7 @@ namespace MinikFabrika.Core.Tests
             Assert.True(Bag.NextPaint(s).color == "pink" && Bag.NextPaint(s).need == 800 && Bag.NextPaint(s).from == 400 && Bag.AddPlay(s, 10) == "pink", "800 yıldız: pembe");
             s.PlayTotal = 3000; Assert.True(Bag.NextPaint(s).color == null && Bag.PaintOpen(s, "night"), "3000: hepsi açık");
             var full = new Profile { Full = true };
+            Assert.True(Bag.NextPaint(full).color == "pink" && Bag.NextPaint(full).from == 0 && Bag.NextPaintNeed(full) == 800, "Tam Fabrika: sıradaki hedef pembe (0'dan)");
             Assert.True(Bag.PaintOpen(full, "gold") && Bag.PaintOpen(full, "silver") && !Bag.PaintOpen(full, "pink") && Bag.AddPlay(full, 200) == null, "Tam Fabrika: altın ve gümüş hemen açık, yeniden kutlanmaz");
             Assert.True(!Bag.PaintOpen(new Profile(), "gold"), "ücretsizde yıldızla açılır");
             // göç ve kayıt

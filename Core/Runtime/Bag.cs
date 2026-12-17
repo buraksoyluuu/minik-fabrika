@@ -24,12 +24,16 @@ namespace MinikFabrika.Core
             foreach (var s in SpecialPaints) if (before < s.need && p.PlayTotal >= s.need && !(p.HasFull && FullPaint(s.color))) return s.color;
             return null;
         }
-        public static int NextPaintNeed(Profile p) => SpecialPaints.Where(s => p.PlayTotal < s.need).Select(s => s.need).DefaultIfEmpty(0).First();
-        /// <summary>Sıradaki yıldız ödülü: (boya, gereken, önceki basamak); hepsi açıldıysa boya null.</summary>
+        public static int NextPaintNeed(Profile p) => NextPaint(p).need;
+        /// <summary>Sıradaki yıldız ödülü: (boya, gereken, önceki basamak); hepsi açıldıysa boya null. Tam Fabrika ile zaten açık olan boyalar atlanır.</summary>
         public static (string color, int need, int from) NextPaint(Profile p)
         {
             int from = 0;
-            foreach (var s in SpecialPaints) { if (p.PlayTotal < s.need) return (s.color, s.need, from); from = s.need; }
+            foreach (var s in SpecialPaints)
+            {
+                if (!PaintOpen(p, s.color)) return (s.color, s.need, from);
+                if (p.PlayTotal >= s.need) from = s.need;
+            }
             return (null, 0, from);
         }
         /// <summary>Kupa hediyesi (her yeni kupada; günlük oyun odası jeton sınırından ayrı).</summary>

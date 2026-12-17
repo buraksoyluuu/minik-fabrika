@@ -48,7 +48,7 @@ namespace MinikFabrika.EditorTools
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, AndroidPackage);
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, BundleId);
             var version = Environment.GetEnvironmentVariable("MF_VERSION");
-            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "1.6.1" : version;
+            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "1.6.2" : version;
             int build = int.TryParse(Environment.GetEnvironmentVariable("MF_BUILD"), out var b) ? b : 1;
             PlayerSettings.Android.bundleVersionCode = build;
             PlayerSettings.iOS.buildNumber = build.ToString();
@@ -261,6 +261,10 @@ namespace MinikFabrika.EditorTools
             plist.root.SetBoolean("GOOGLE_ANALYTICS_ADID_COLLECTION_ENABLED", false);
             plist.root.SetBoolean("GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED", false);
             plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS", false);
+            // Oyunun dilleri: App Store sayfasında 5 dil görünür, iOS "Tercih edilen dil" ayarı ve sistem pencereleri (izin, paylaş) bu dillerde açılır.
+            plist.root.SetString("CFBundleDevelopmentRegion", "en");
+            var langs = plist.root.CreateArray("CFBundleLocalizations");
+            foreach (var l in new[] { "en", "tr", "es", "de", "ar" }) langs.AddString(l);
             plist.WriteToFile(plistPath);
         }
 #endif
