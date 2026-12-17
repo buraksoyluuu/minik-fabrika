@@ -40,3 +40,8 @@ Tools/audio/wav/
 
 # Firebase Unity SDK (CI'da Tools/firebase/fetch_sdk.sh indirir)
 Unity/MinikFabrika/Packages/com.google.firebase.*/
+
+# mağaza görselleri: ham emülatör görüntüleri ve Play telefon görselleri yeniden üretilebilir (Tools/store/compose.py)
+docs/store/raw/
+docs/store/play/*/phone/
+_vo/
