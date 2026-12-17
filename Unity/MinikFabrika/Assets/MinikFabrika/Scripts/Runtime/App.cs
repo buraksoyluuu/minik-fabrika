@@ -64,6 +64,7 @@ namespace MinikFabrika.Game
             Store = new SaveStore(Application.persistentDataPath);
             var (p, src, recovered) = Store.Load();
             Profile = p; if (Profile != null) AdRewards.Seen(Profile, System.DateTime.Now);
+            if (Profile != null && Profile.Migrate162()) Store.Save(Profile);
             // 2. gün dönüşü (GA hedef olayı): ilk açılıştan sonraki bir takvim gününde ilk açılış, bir kez
             if (Profile != null && Profile.FirstSeen != "" && string.CompareOrdinal(System.DateTime.Now.ToString("yyyy-MM-dd"), Profile.FirstSeen) > 0 && Profile.SeenIntros.Add("ret_d2"))
             {
@@ -134,7 +135,8 @@ namespace MinikFabrika.Game
         public void ApplyRemote(string json)
         {
             Config.Apply(json);
-            Analytics.Track("remote_config", ("min", Config.MinSupportedVersion), ("rec", Config.RecommendedVersion));
+            Ads.RaiseConfig();   // canlı reklam anahtarı değiştiyse sağlayıcı doğru birimle yeniden yükler
+            Analytics.Track("remote_config", ("min", Config.MinSupportedVersion), ("rec", Config.RecommendedVersion), ("ads", Config.AdsLiveFor(Application.version) ? 1 : 0));
             if (GameConfig.CompareVersions(Application.version, Config.MinSupportedVersion) < 0) { _hardUpdate = true; Nav.CloseAllModals(); Nav.Show(new UpdateRequiredScreen()); return; }
             if (GameConfig.CompareVersions(Application.version, Config.RecommendedVersion) < 0 && !_softShown) _softPending = true;
         }

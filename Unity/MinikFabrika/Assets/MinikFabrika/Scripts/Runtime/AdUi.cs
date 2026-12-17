@@ -9,6 +9,8 @@ namespace MinikFabrika.Game
     public static class AdUi
     {
         public static bool Free(Profile p) => Ads.Enabled && (p.NoAds || p.HasFull);
+        /// <summary>7 yaş altı: ödüllü reklam gösterilmez (1.6.2). Haftanın oyuncağı bedava gelir; jeton karşılığı reklam düğmeleri görünmez.</summary>
+        public static bool Young(Profile p) => !AdRewards.RewardedAllowed(p);
         public static bool Available(Profile p) => Ads.RewardReady || Free(p);
 
         /// <summary>"Reklam izle, +15 jeton" (koşullar uygunsa). onDone: jeton verildikten sonra.</summary>
@@ -39,7 +41,7 @@ namespace MinikFabrika.Game
         public static void Weekly(App app, Action onClaim)
         {
             var p = app.Profile; var now = DateTime.Now;
-            bool free = Free(p);
+            bool free = Free(p) || (Ads.Enabled && Young(p));
             var card = app.Nav.Modal(true);
             Ui.Label(card, Loc.T("ad.week_title"), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
             var stage = Ui.Rect(card, "Stage"); Ui.Size(stage.gameObject, 400, 400);

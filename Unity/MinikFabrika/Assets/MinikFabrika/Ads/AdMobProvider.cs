@@ -49,15 +49,28 @@ namespace MinikFabrika.AdsImpl
 #if MF_QA
                 return false;
 #else
-                return Cfg("live") == "true";
+                // ads.json "live" ya da uzaktan anahtar (yalnız mağazadaki sürüme kadar): yeni sürüm gerekmeden açılır/kapanır
+                return Cfg("live") == "true" || (App.I != null && App.I.Config != null && App.I.Config.AdsLiveFor(Application.version));
 #endif
             }
         }
         private static string InterId => Live ? Cfg(Plat + "interstitial") ?? TestInter : TestInter;
         private static string RewardId => Live ? Cfg(Plat + "rewarded") ?? TestReward : TestReward;
 
+        private bool _liveAtLoad;
+        /// <summary>Uzaktan anahtar değişti: test birimiyle yüklenmiş reklam atılır, doğru birimle yeniden yüklenir.</summary>
+        private void OnConfig()
+        {
+            if (!_inited || Live == _liveAtLoad) return;
+            _liveAtLoad = Live;
+            if (_inter != null) { _inter.Destroy(); _inter = null; }
+            if (_reward != null) { _reward.Destroy(); _reward = null; }
+            LoadInter(); LoadReward(); Ads.RaiseChanged();
+        }
+
         private void Init()
         {
+            Ads.ConfigChanged += OnConfig;
 #pragma warning disable 618
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
 #pragma warning restore 618
@@ -67,7 +80,7 @@ namespace MinikFabrika.AdsImpl
                 TagForUnderAgeOfConsent = TagForUnderAgeOfConsent.True,
                 MaxAdContentRating = MaxAdContentRating.G,
             });
-            MobileAds.Initialize(_ => { _inited = true; LoadInter(); LoadReward(); });
+            MobileAds.Initialize(_ => { _inited = true; _liveAtLoad = Live; LoadInter(); LoadReward(); });
         }
 
         private static AdRequest Request()

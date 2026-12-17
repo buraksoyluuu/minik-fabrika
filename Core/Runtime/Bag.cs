@@ -12,22 +12,43 @@ namespace MinikFabrika.Core
     public static class Bag
     {
         // ---- özel boyalar: oyun odası puanları birikince açılır (yeterlilik: "ben büyüdüm")
-        public static readonly (string color, int need)[] SpecialPaints = { ("gold", 150), ("silver", 400) };
-        public static bool PaintOpen(Profile p, string c) => SpecialPaints.All(s => s.color != c) || p.PlayTotal >= SpecialPaints.First(s => s.color == c).need;
+        // 1.6.2: basamaklar uzadı (800 / 1500 / 3000): yıldızın hep bir sonraki hedefi var
+        public static readonly (string color, int need)[] SpecialPaints = { ("gold", 150), ("silver", 400), ("pink", 800), ("turquoise", 1500), ("night", 3000) };
+        /// <summary>Tam Fabrika'nın kozmetik ayrıcalığı: altın ve gümüş boya hemen açık (jeton ×2 yerine; oyunu kolaylaştırmaz).</summary>
+        public static bool FullPaint(string c) => c == "gold" || c == "silver";
+        public static bool PaintOpen(Profile p, string c) => SpecialPaints.All(s => s.color != c) || (p.HasFull && FullPaint(c)) || p.PlayTotal >= SpecialPaints.First(s => s.color == c).need;
         /// <summary>Oyun odası turu puanı eklenir; yeni açılan boya varsa adı döner.</summary>
         public static string AddPlay(Profile p, int points)
         {
             int before = p.PlayTotal; p.PlayTotal += Math.Max(0, points);
-            foreach (var s in SpecialPaints) if (before < s.need && p.PlayTotal >= s.need) return s.color;
+            foreach (var s in SpecialPaints) if (before < s.need && p.PlayTotal >= s.need && !(p.HasFull && FullPaint(s.color))) return s.color;
             return null;
         }
         public static int NextPaintNeed(Profile p) => SpecialPaints.Where(s => p.PlayTotal < s.need).Select(s => s.need).DefaultIfEmpty(0).First();
+        /// <summary>Sıradaki yıldız ödülü: (boya, gereken, önceki basamak); hepsi açıldıysa boya null.</summary>
+        public static (string color, int need, int from) NextPaint(Profile p)
+        {
+            int from = 0;
+            foreach (var s in SpecialPaints) { if (p.PlayTotal < s.need) return (s.color, s.need, from); from = s.need; }
+            return (null, 0, from);
+        }
+        /// <summary>Kupa hediyesi (her yeni kupada; günlük oyun odası jeton sınırından ayrı).</summary>
+        public const int CupCoins = 10;
 
         // ---- kasaba süsleri: uzun vadeli hedef + jeton harcama yeri
         public static readonly (string id, int cost, int needTown)[] Decor =
         {
             ("agac", 40, 0), ("cicek", 40, 0), ("balon", 70, 2), ("fener", 70, 3), ("bank", 90, 4), ("cesme", 140, 6),
+            // 1.6.2: jetonun hep bir hedefi olsun (kasaba 20 seviyeye kadar büyüyor)
+            ("ucurtma", 60, 5), ("salincak", 110, 7), ("dondurma", 130, 9), ("degirmen", 160, 11), ("heykel", 200, 13), ("donence", 260, 15),
         };
+        // ---- şenlik: tekrarlanabilir, tükenmeyen jeton harcama yeri (havai fişek + balonlar; hiçbir şeyi kolaylaştırmaz)
+        public const int FestivalCost = 60;
+        public static bool ThrowFestival(Profile p)
+        {
+            if (p.Coins < FestivalCost) return false;
+            p.Coins -= FestivalCost; p.Festivals++; return true;
+        }
         public static bool DecorOwned(Profile p, string id) => p.TownDecor.Contains(id);
         public static bool DecorUnlocked(Profile p, string id) => Kasaba.TownLevel(p) >= Decor.First(d => d.id == id).needTown;
         public static bool BuyDecor(Profile p, string id)
@@ -42,8 +63,10 @@ namespace MinikFabrika.Core
 
         // ---- vitrin: günde bir ziyaretçi, sergilenen her oyuncak için jeton; raflar dolunca rozet
         public const int VisitCoinsPerToy = 3;
+        /// <summary>Vitrin 4. ve 5. seviyede ziyaretçi oyuncak başına 4 / 5 jeton bırakır.</summary>
+        public static int VisitCoins(Profile p) => VisitCoinsPerToy + Math.Max(0, Kasaba.LevelOf(p, "vitrin") - 3);
         public static int VisitorCoins(Profile p, DateTime now) =>
-            p.VitrinVisitDay == now.ToString("yyyy-MM-dd") ? 0 : Kasaba.FavCount(p) * VisitCoinsPerToy;
+            p.VitrinVisitDay == now.ToString("yyyy-MM-dd") ? 0 : Kasaba.FavCount(p) * VisitCoins(p);
         public static int Visit(Profile p, DateTime now)
         {
             int c = VisitorCoins(p, now); if (c <= 0) return 0;
@@ -53,7 +76,7 @@ namespace MinikFabrika.Core
         public static string CollectorBadge(Profile p)
         {
             if (Kasaba.FavCount(p) < Kasaba.FavSlots(p)) return null;
-            var id = "koleksiyon" + Kasaba.LevelOf(p, "vitrin");
+            var id = "koleksiyon" + Math.Min(3, Kasaba.LevelOf(p, "vitrin"));
             return p.Badges.Add(id) ? id : null;
         }
 
@@ -93,19 +116,54 @@ namespace MinikFabrika.Core
     /// <summary>Rozetler: çocuğun kazandığı madalyalar (vitrindeki rozet rafında görünür).</summary>
     public static class Rozet
     {
-        public static readonly (string id, string art)[] All =
+        /// <summary>Rozet albümü (1.6.2: 7 → 24). Sıra albümdeki sıradır: dükkân, fabrika, atölye, oyun odası, kasaba.</summary>
+        public static readonly string[] Ids =
         {
-            ("koleksiyon1", "kasaba/rozet_koleksiyon1"), ("tasarimci", "kasaba/rozet_tasarimci"), ("siparis", "kasaba/rozet_siparis"), ("kupa", "kasaba/rozet_kupa"),
-            ("koleksiyon2", "kasaba/rozet_koleksiyon2"), ("koleksiyon3", "kasaba/rozet_koleksiyon3"), ("senlik", "kasaba/rozet_senlik"),
+            "gun5", "gun15", "gun30", "karisim", "oyuncak12",
+            "bulmaca5", "bulmaca15", "yildiz3",
+            "tasarimci", "tasarimci30", "siparis", "siparis15", "satici",
+            "kupa", "kupa10", "yildiz500", "yildiz2000",
+            "koleksiyon1", "koleksiyon2", "koleksiyon3", "insaat5", "insaat12", "sus6", "senlik",
         };
+        public static readonly (string id, string art)[] All = Ids.Select(id => (id, "kasaba/rozet_" + id)).ToArray();
         public const int DesignsNeed = 10, OrdersNeed = 5, CupsNeed = 3;
+        /// <summary>Sayaçla kazanılan rozetin (şu anki, gereken) değeri; olayla verilen rozetler (koleksiyon, şenlik) için (0, 0).</summary>
+        public static (int have, int need) Progress(Profile p, string id)
+        {
+            switch (id)
+            {
+                case "gun5": return (p.ShopDay - 1, 5);
+                case "gun15": return (p.ShopDay - 1, 15);
+                case "gun30": return (p.ShopDay - 1, 30);
+                case "karisim": return (p.ShopMixed, 10);
+                case "oyuncak12": return (p.ShopToys.Count, 12);
+                case "bulmaca5": return (p.Levels.Values.Count(l => l.Stars > 0), 5);
+                case "bulmaca15": return (p.Levels.Values.Count(l => l.Stars > 0), 15);
+                case "yildiz3": return (p.Levels.Values.Count(l => l.Stars >= 3), 10);
+                case "tasarimci": return (p.DesignsMade, DesignsNeed);
+                case "tasarimci30": return (p.DesignsMade, 30);
+                case "siparis": return (p.OrdersDone, OrdersNeed);
+                case "siparis15": return (p.OrdersDone, 15);
+                case "satici": return (p.SoldTotal, 10);
+                case "kupa": return (p.PlayCups, CupsNeed);
+                case "kupa10": return (p.PlayCups, 10);
+                case "yildiz500": return (p.PlayTotal, 500);
+                case "yildiz2000": return (p.PlayTotal, 2000);
+                case "insaat5": return (Kasaba.TownLevel(p), 5);
+                case "insaat12": return (Kasaba.TownLevel(p), 12);
+                case "sus6": return (p.TownDecor.Count, 6);
+            }
+            return (0, 0);
+        }
         /// <summary>Sayaçla kazanılan rozetleri ver; yeni kazanılanlar döner.</summary>
         public static List<string> Sync(Profile p)
         {
             var got = new List<string>();
-            if (p.DesignsMade >= DesignsNeed && p.Badges.Add("tasarimci")) got.Add("tasarimci");
-            if (p.OrdersDone >= OrdersNeed && p.Badges.Add("siparis")) got.Add("siparis");
-            if (p.PlayCups >= CupsNeed && p.Badges.Add("kupa")) got.Add("kupa");
+            foreach (var id in Ids)
+            {
+                var (have, need) = Progress(p, id);
+                if (need > 0 && have >= need && p.Badges.Add(id)) got.Add(id);
+            }
             return got;
         }
     }

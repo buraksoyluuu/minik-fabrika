@@ -641,8 +641,10 @@ namespace MinikFabrika.Core.Tests
             p.PlayRounds = 3; p.Coins = 40;
             Assert.True(Kasaba.Build(p, "oyun", out np) && np.SequenceEqual(new[] { "gozluk" }) && Tasarim.PartOpen(p, "gozluk"), "kasaba 2: gözlük açılır");
             Assert.True(Kasaba.StateOf(p, "vitrin") == Kasaba.State.NeedCoins, "vitrin diğer binalar büyüyünce hazır");
-            // en fazla 3. seviye
-            p.Town["fabrika"] = 3; Assert.True(Kasaba.StateOf(p, "fabrika") == Kasaba.State.Max, "3 son seviye");
+            // en fazla 5. seviye (1.6.2: 3'ten 5'e)
+            p.Town["fabrika"] = 3; Assert.True(Kasaba.StateOf(p, "fabrika") != Kasaba.State.Max, "3 artık son seviye değil");
+            p.Town["fabrika"] = 5; Assert.True(Kasaba.StateOf(p, "fabrika") == Kasaba.State.Max, "5 son seviye");
+            p.Town["fabrika"] = 1;
             // vitrin favorileri: seviye x 3
             for (int i = 0; i < 5; i++) p.Designs.Add(new Design { Name = i });
             Assert.True(Kasaba.FavSlots(p) == 3, "vitrin 1: 3 yer");
@@ -736,6 +738,79 @@ namespace MinikFabrika.Core.Tests
             var got = Rozet.Sync(q); Assert.True(got.Count == 2 && Rozet.Sync(q).Count == 0, "rozetler bir kez verilir");
         }
 
+        [Test("TOWN-03")]
+        public static void Kasaba_BesSeviye_Odul_Senlik_Rozet()
+        {
+            // 4. ve 5. seviye: bedel ve iş eşiği artar; her binanın ödülü sürer
+            Assert.True(Kasaba.Cost(4) == 160 && Kasaba.Cost(5) == 250 && Kasaba.Need("fabrika", 5) == 24 && Kasaba.Need("dukkan", 4) == 20, "bedel ve eşik");
+            var p = new Profile { Coins = 2000, PlayRounds = 100 };
+            p.Town["dukkan"] = 5; p.Town["fabrika"] = 4;
+            Assert.True(Kasaba.ShopBonus(p) == 20 && Kasaba.FactoryBonus(p) == 3, "dükkân +20, fabrika +3");
+            p.Town["atolye"] = 4; Assert.True(Kasaba.PartGateOpen(p, "kuyruk") && Tasarim.MaxPartsFor(p) == Tasarim.MaxParts, "atölye 4: kuyruk");
+            p.Town["atolye"] = 5; Assert.True(Tasarim.MaxPartsFor(p) == Tasarim.MaxParts + 3, "atölye 5: 3 parça daha");
+            p.Town["vitrin"] = 5; Assert.True(Kasaba.FavSlots(p) == 9 && Bag.VisitCoins(p) == 5, "vitrin 5: 9 yer, ziyaretçi 5 jeton");
+            // oyun odası: 2-4 tema, 5 süper oyuncak, kalmadıysa jeton
+            for (int l = 2; l <= 4; l++) { Assert.True(Kasaba.Build(p, "oyun", out _) && Kasaba.LastTheme != null, "tema hediye " + l); }
+            Assert.True(p.PlayThemes.Count == 4 && Kasaba.OyunGift(p, 5).kind == "toy", "temalar bitti, sırada süper oyuncak");
+            Assert.True(Kasaba.Build(p, "oyun", out _) && Kasaba.LastToy == "roket" && p.PlaySuper.Contains("roket"), "5. seviye: süper oyuncak");
+            var q = new Profile { Coins = 500, PlayRounds = 100 }; foreach (var t in Catalog.PlayThemes) q.PlayThemes.Add(t.id); foreach (var t in Catalog.SuperToys) q.PlaySuper.Add(t.id);
+            int before = q.Coins; Assert.True(Kasaba.Build(q, "oyun", out _) && Kasaba.LastCoins == Kasaba.GiftCoins && q.Coins == before - 40 + Kasaba.GiftCoins, "hediye kalmadıysa jeton");
+            // şenlik: tekrarlanabilir harcama
+            var f = new Profile { Coins = 130 };
+            Assert.True(Bag.ThrowFestival(f) && Bag.ThrowFestival(f) && !Bag.ThrowFestival(f) && f.Festivals == 2 && f.Coins == 10, "şenlik 60 jeton, tekrarlanır");
+            // süsler ve rozet albümü
+            Assert.True(Bag.Decor.Length == 12 && Rozet.Ids.Length == 24 && Rozet.Ids.Distinct().Count() == 24 && Rozet.All.All(b => b.art == "kasaba/rozet_" + b.id), "12 süs, 24 rozet");
+            var r = new Profile { ShopDay = 16, ShopMixed = 10, DesignsMade = 30, OrdersDone = 15, SoldTotal = 10, PlayRounds = 50, PlayTotal = 500 };
+            var got = Rozet.Sync(r);
+            foreach (var id in new[] { "gun5", "gun15", "karisim", "tasarimci", "tasarimci30", "siparis", "siparis15", "satici", "kupa", "kupa10", "yildiz500" }) Assert.True(got.Contains(id), "rozet " + id);
+            Assert.True(!got.Contains("gun30") && !got.Contains("yildiz2000") && !got.Contains("koleksiyon1") && Rozet.Sync(r).Count == 0, "kazanılmayan verilmez; bir kez verilir");
+            // yıldız basamakları ve Tam Fabrika'nın kozmetik ayrıcalığı
+            var s = new Profile { PlayTotal = 790 };
+            Assert.True(Bag.NextPaint(s).color == "pink" && Bag.NextPaint(s).need == 800 && Bag.NextPaint(s).from == 400 && Bag.AddPlay(s, 10) == "pink", "800 yıldız: pembe");
+            s.PlayTotal = 3000; Assert.True(Bag.NextPaint(s).color == null && Bag.PaintOpen(s, "night"), "3000: hepsi açık");
+            var full = new Profile { Full = true };
+            Assert.True(Bag.PaintOpen(full, "gold") && Bag.PaintOpen(full, "silver") && !Bag.PaintOpen(full, "pink") && Bag.AddPlay(full, 200) == null, "Tam Fabrika: altın ve gümüş hemen açık, yeniden kutlanmaz");
+            Assert.True(!Bag.PaintOpen(new Profile(), "gold"), "ücretsizde yıldızla açılır");
+            // göç ve kayıt
+            var m = new Profile { PlayBest = 77, PlayTotal = 12 }; m.Designs.Add(new Design { Sold = true }); m.Designs.Add(new Design());
+            Assert.True(m.Migrate162() && m.PlayTotal == 77 && m.SoldTotal == 1 && !m.Migrate162(), "eski rekor yıldıza taşınır; bir kez");
+            m.Festivals = 3; m.Town["dukkan"] = 5;
+            var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(m.ToJson())) as Dictionary<string, object>);
+            Assert.True(back.Festivals == 3 && back.SoldTotal == 1 && back.Town["dukkan"] == 5 && !back.Migrate162(), "kayıt geri okunur");
+            Assert.True(Sirada.Sell(m, 1) && m.SoldTotal == 2, "satış sayacı");
+            // Vida'nın öneri havuzu: ilk öneri Next ile aynı, tekrar yok
+            var o = new Profile { ShopDay = 4, Coins = 100 };
+            var opts = Sirada.Options(o, new DateTime(2026, 12, 17));
+            Assert.True(opts[0] == Sirada.Next(o, new DateTime(2026, 12, 17)) && opts.Distinct().Count() == opts.Count && opts.Count >= 4, "öneri havuzu");
+        }
+
+        [Test("ORDER-02")]
+        public static void PaketParcaliSiparis()
+        {
+            var p = new Profile { OrdersDone = 2 }; var r = new Random(3);
+            Assert.True(Tasarim.MaybeNewOrder(p, 3, "ayi", r) && Tasarim.OrderPack(p) == "dino" && Tasarim.OrderPossible(p), "3. sipariş: denenmemiş ilk paketten parça");
+            var o = Tasarim.Order(p).Value;
+            Assert.True(!Tasarim.PartOpen(p, o.part), "deneme başlamadan parça kapalı");
+            Assert.True(Bag.StartTrial(p, "dino") && Tasarim.PartOpen(p, o.part), "deneme: parça açılır");
+            var d = new Design { Color = o.color }; d.Parts.Add(new DesignPart { K = o.part });
+            Assert.True(Tasarim.Deliver(p, d) && p.OrdersDone == 3 && Tasarim.Order(p) == null, "teslim edilir");
+            Bag.EndTrial(p);
+            // deneme başka oyuncağa harcandıysa sipariş düşer
+            var q = new Profile { OrdersDone = 2 };
+            Assert.True(Tasarim.MaybeNewOrder(q, 3, "ayi", new Random(3)), "paket siparişi");
+            Bag.StartTrial(q, "dino"); Bag.EndTrial(q);
+            Assert.True(!Tasarim.OrderPossible(q) && Tasarim.DropImpossibleOrder(q) && Tasarim.Order(q) == null, "yapılamayan sipariş düşer");
+            Assert.True(Tasarim.MaybeNewOrder(q, 4, "ayi", new Random(3)) && Tasarim.OrderPack(q) == "uzay", "sıradaki paket");
+            // yapılmayan paket siparişi 3 gün sonra normal siparişe döner; aynı paket bir daha istenmez
+            Assert.True(!Tasarim.MaybeNewOrder(q, 6, "ayi", new Random(3)) && Tasarim.OrderPack(q) == "uzay", "2 gün: hâlâ bekliyor");
+            Assert.True(Tasarim.MaybeNewOrder(q, 7, "ayi", new Random(3)) && Tasarim.OrderPack(q) == "masal", "3 gün geçti: sıradaki paket (uzay bir daha istenmez)");
+            var back = Profile.FromJson(MiniJson.Parse(MiniJson.Serialize(q.ToJson())) as Dictionary<string, object>);
+            Assert.True(Tasarim.Order(back) != null && Tasarim.OrderDay(back) == 7, "sipariş günü kayıttan okunur");
+            // tüm paketler denendiyse ya da alındıysa normal sipariş
+            var z = new Profile { OrdersDone = 2 }; foreach (var pk in Tasarim.Packs) z.Trials.Add(pk.id);
+            Assert.True(Tasarim.MaybeNewOrder(z, 3, "ayi", new Random(3)) && Tasarim.OrderPack(z) == null, "paket kalmadıysa normal sipariş");
+        }
+
         [Test("TRIAL-01")]
         public static void TadimlikTekTasarim()
         {
@@ -766,9 +841,17 @@ namespace MinikFabrika.Core.Tests
             Assert.True(AdRewards.InterAllowed(p, day1, 301), "5 dakikadan sonra izinli");
             p.ShopDay = 3;
             Assert.True(!AdRewards.InterAllowed(p, day1, 100) && AdRewards.InterAllowed(p, day1, 121), "iki reklam arası 2 dakika");
-            p.KidAge = 5; for (int i = 0; i < 5; i++) AdRewards.CountInter(p, day1);
-            Assert.True(!AdRewards.InterAllowed(p, day1, 9999), "7 yaş altı günde en çok 5");
-            p.KidAge = 8; Assert.True(AdRewards.InterAllowed(p, day1, 9999), "büyük çocuk: 10'a kadar");
+            p.KidAge = 5; for (int i = 0; i < 3; i++) AdRewards.CountInter(p, day1);
+            Assert.True(!AdRewards.InterAllowed(p, day1, 9999), "7 yaş altı günde en çok 3");
+            p.KidAge = 8; Assert.True(AdRewards.InterAllowed(p, day1, 9999), "büyük çocuk: 5'e kadar");
+            AdRewards.CountInter(p, day1); AdRewards.CountInter(p, day1);
+            Assert.True(!AdRewards.InterAllowed(p, day1, 9999), "büyük çocuk: günde en çok 5");
+            Assert.True(AdRewards.InterPlace("day_end") && AdRewards.InterPlace("level_next") && !AdRewards.InterPlace("after_sale") && !AdRewards.InterPlace("atelier_new"), "yalnız doğal molalar");
+            Assert.True(!AdRewards.RewardedAllowed(new Profile { KidAge = 6 }) && AdRewards.RewardedAllowed(new Profile { KidAge = 7 }) && AdRewards.RewardedAllowed(new Profile()), "7 yaş altına ödüllü reklam yok");
+            var cfg = GameConfig.Default;
+            Assert.True(!cfg.AdsLiveFor("1.6.2"), "anahtar yokken test reklamı");
+            cfg.Apply("{\"ads_live_upto\":\"1.6.2\"}");
+            Assert.True(cfg.AdsLiveFor("1.6.2") && cfg.AdsLiveFor("1.6.1") && !cfg.AdsLiveFor("1.6.3"), "canlı reklam yalnız mağazadaki sürüme kadar");
             Assert.True(AdRewards.InterAllowed(p, day1.AddDays(1), 9999) && p.InterToday == 0, "ertesi gün sayaç sıfırlanır");
         }
 

@@ -60,6 +60,13 @@ namespace MinikFabrika.Game
             foreach (var t in _i._list) if (t.Owner == owner) t.Owner = null;
             foreach (var t in _i._add) if (t.Owner == owner) t.Owner = null;
         }
+        /// <summary>Yalnız bu sahip+anahtardaki tween'i durdurur (diğer hareketler sürer).</summary>
+        public static void Kill(UnityEngine.Object owner, string key)
+        {
+            if (_i == null) return;
+            foreach (var t in _i._list) if (t.Owner == owner && t.Key == key) t.Owner = null;
+            foreach (var t in _i._add) if (t.Owner == owner && t.Key == key) t.Owner = null;
+        }
 
         private void Update()
         {

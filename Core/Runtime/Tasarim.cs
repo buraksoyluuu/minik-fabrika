@@ -55,6 +55,8 @@ namespace MinikFabrika.Core
     public static class Tasarim
     {
         public const int MaxParts = 12, MaxSaved = 30, FirstOfDayCoins = 10, IdeaCoins = 20, NameCount = 16;
+        /// <summary>Bu oyuncu için parça sınırı (atölye 5. seviyede +3).</summary>
+        public static int MaxPartsFor(Profile p) => MaxParts + (Kasaba.LevelOf(p, "atolye") >= 5 ? Kasaba.ExtraParts : 0);
         public static readonly string[] Bodies = { "top", "blok", "govde", "vagon" };
         public static readonly string[] Colors = { "red", "orange", "yellow", "green", "blue", "purple", "none" };
         /// <summary>Parçalar: anahtar, sanat yolu, boyanabilir mi, açma bedeli (0 = baştan açık).</summary>
@@ -179,17 +181,44 @@ namespace MinikFabrika.Core
         public static (string cust, string color, string part)? Order(Profile p)
         {
             var a = (p.DesignOrder ?? "").Split('|');
-            if (a.Length != 3 || a[0] == "") return null;
+            if ((a.Length != 3 && a.Length != 4) || a[0] == "") return null;   // 4. alan: paket siparişinin geldiği dükkân günü
             return (a[0], a[1], a[2]);
         }
         /// <summary>Dükkân günü bitince (2. günden sonra, tek günlerde) bekleyen sipariş yoksa yeni sipariş gelir. İstenen parça açık olmalı.</summary>
         public static bool MaybeNewOrder(Profile p, int day, string customer, Random r)
         {
+            DropImpossibleOrder(p);
+            // paket siparişi 3 gün yapılmadıysa (çocuk denemek istemiyor) yerini normal siparişe bırakır
+            if (OrderPack(p) != null && !PackOwned(p, OrderPack(p)) && p.TrialActive == null && day - OrderDay(p) >= PackOrderDays) p.DesignOrder = "";
             if (Order(p) != null || day < 2) return false;   // 1.6: 2. günden itibaren her gün bir sipariş (yapmak çocuğun seçimi)
+            // 1.6.2: ara sıra (4 siparişte bir) müşteri tema paketinden parça ister; paket bir kez ücretsiz denenir (baskı yok, en çok paket sayısı kadar)
+            if (p.OrdersDone % PackOrderEvery == PackOrderEvery - 2)
+                foreach (var pk in Packs)
+                    if (Bag.CanTry(p, pk.id) && !p.SeenIntros.Contains("packorder:" + pk.id))
+                    {
+                        p.SeenIntros.Add("packorder:" + pk.id);   // her paket için en çok bir kez istenir
+                        p.DesignOrder = customer + "|" + Colors[r.Next(6)] + "|" + pk.parts[r.Next(pk.parts.Length)] + "|" + day; return true;
+                    }
             var parts = OrderParts.Where(k => PartOpen(p, k)).ToArray();
             if (parts.Length == 0) return false;
             p.DesignOrder = customer + "|" + Colors[r.Next(6)] + "|" + parts[r.Next(parts.Length)];
             return true;
+        }
+        public const int PackOrderEvery = 4, PackOrderDays = 3;
+        public static int OrderDay(Profile p) { var a = (p.DesignOrder ?? "").Split('|'); return a.Length == 4 && int.TryParse(a[3], out var d) ? d : 0; }
+        /// <summary>Siparişin istediği parça bir tema paketindense o paket (yoksa null).</summary>
+        public static string OrderPack(Profile p) { var o = Order(p); return o == null ? null : PackOfPart(o.Value.part); }
+        /// <summary>Paket parçalı sipariş hâlâ yapılabilir mi: paket alınmış, deneme sürüyor ya da deneme hakkı duruyor.</summary>
+        public static bool OrderPossible(Profile p)
+        {
+            var pk = OrderPack(p);
+            return pk == null || PackOwned(p, pk) || Bag.CanTry(p, pk);
+        }
+        /// <summary>Deneme hakkı başka oyuncağa harcandıysa paket siparişi düşer (çocuk yapılamayan siparişte takılmaz).</summary>
+        public static bool DropImpossibleOrder(Profile p)
+        {
+            if (Order(p) == null || OrderPossible(p)) return false;
+            p.DesignOrder = ""; return true;
         }
         public static bool OrderMatches(Design d, (string cust, string color, string part) o) =>
             d.Color == o.color && d.Parts.Any(x => x.K == o.part);

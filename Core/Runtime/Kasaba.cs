@@ -5,16 +5,16 @@ using System.Linq;
 namespace MinikFabrika.Core
 {
     /// <summary>
-    /// Minik Kasaba: ana ekrandaki her bina (Dükkân, Fabrika, Atölye, Oyun Odası, Vitrin) 1–3 seviye.
+    /// Minik Kasaba: ana ekrandaki her bina (Dükkân, Fabrika, Atölye, Oyun Odası, Vitrin) 1–5 seviye (1.6.2: 3'ten 5'e).
     /// Bir seviye, o binada yapılan işle "hazır" olur; çocuk jetonla inşa eder (gerçek para yok).
-    /// Kasaba seviyesi = binaların kazandığı seviyelerin toplamı (0–10); atölyeye yeni parçalar açar.
+    /// Kasaba seviyesi = binaların kazandığı seviyelerin toplamı (0–20); atölyeye yeni parçalar açar.
     /// </summary>
     public static class Kasaba
     {
-        public const int MaxLevel = 3;
+        public const int MaxLevel = 5;
         public static readonly string[] Buildings = { "dukkan", "fabrika", "atolye", "oyun", "vitrin" };
-        /// <summary>Seviye 2 ve 3 için jeton bedeli.</summary>
-        public static int Cost(int toLevel) => toLevel == 2 ? 40 : toLevel == 3 ? 90 : 0;
+        /// <summary>Seviye 2–5 için jeton bedeli.</summary>
+        public static int Cost(int toLevel) => toLevel == 2 ? 40 : toLevel == 3 ? 90 : toLevel == 4 ? 160 : toLevel == 5 ? 250 : 0;
         /// <summary>Kasaba seviyesinin açtığı atölye parçaları.</summary>
         public static readonly (string part, int town)[] PartGates = { ("gozluk", 2), ("kulak", 4), ("kuyruk", 6) };
 
@@ -38,14 +38,14 @@ namespace MinikFabrika.Core
         /// <summary>Bir sonraki seviye için gereken ilerleme.</summary>
         public static int Need(string b, int toLevel)
         {
-            bool two = toLevel == 2;
+            int i = Math.Max(0, Math.Min(3, toLevel - 2));   // 2., 3., 4., 5. seviye
             switch (b)
             {
-                case "dukkan": return two ? 3 : 10;
-                case "fabrika": return two ? 6 : 16;
-                case "atolye": return two ? 3 : 8;
-                case "oyun": return two ? 3 : 10;
-                case "vitrin": return two ? 2 : 5;
+                case "dukkan": return new[] { 3, 10, 20, 32 }[i];
+                case "fabrika": return new[] { 6, 16, 20, 24 }[i];   // ücretsiz 24 bölümle tamamlanabilir
+                case "atolye": return new[] { 3, 8, 16, 28 }[i];
+                case "oyun": return new[] { 3, 10, 20, 32 }[i];
+                case "vitrin": return new[] { 2, 5, 9, 13 }[i];
             }
             return int.MaxValue;
         }
@@ -70,9 +70,15 @@ namespace MinikFabrika.Core
             p.Coins -= Cost(l + 1);
             p.Town[b] = l + 1;
             foreach (var part in closed) if (PartGateOpen(p, part)) newParts.Add(part);
-            // oyun odası büyüdü: sahip olunmayan ilk tema hediye (her binanın kendi ödülü var)
-            LastTheme = null;
-            if (b == "oyun") foreach (var t in Catalog.PlayThemes) if (!p.PlayThemes.Contains(t.id)) { p.PlayThemes.Add(t.id); LastTheme = t.id; break; }
+            // oyun odası büyüdü: tema / süper oyuncak / jeton hediye (her binanın kendi ödülü var)
+            LastTheme = null; LastToy = null; LastCoins = 0;
+            if (b == "oyun")
+            {
+                var (kind, id) = OyunGift(p, l + 1);
+                if (kind == "theme") { p.PlayThemes.Add(id); LastTheme = id; }
+                else if (kind == "toy") { p.PlaySuper.Add(id); LastToy = id; }
+                else { p.Coins += GiftCoins; LastCoins = GiftCoins; }
+            }
             return true;
         }
 
@@ -83,17 +89,31 @@ namespace MinikFabrika.Core
             return true;
         }
         /// <summary>1.6.1: atölyeyi büyütmek parçayı hemen getirir (gözlük 2. seviye, kulak 3. seviye); eski kasaba eşiği de geçerli kalır.</summary>
-        public static int AtolyeGate(string part) => part == "gozluk" ? 2 : part == "kulak" ? 3 : 0;
-        /// <summary>Oyun odası büyüyünce hediye edilen tema (son inşaatta; yoksa null).</summary>
-        public static string LastTheme;
-        /// <summary>Fabrika büyüdükçe her yeni bitirilen bölüm +1/+2 jeton.</summary>
+        public static int AtolyeGate(string part) => part == "gozluk" ? 2 : part == "kulak" ? 3 : part == "kuyruk" ? 4 : 0;
+        /// <summary>Atölye o seviyeye büyüyünce gelen parça (yoksa null).</summary>
+        public static string AtolyePart(int level) => level == 2 ? "gozluk" : level == 3 ? "kulak" : level == 4 ? "kuyruk" : null;
+        /// <summary>Atölye 5. seviye: oyuncağa takılabilen parça sayısı artar.</summary>
+        public const int ExtraParts = 3;
+        /// <summary>Oyun odası büyüyünce hediye edilen tema / süper oyuncak / jeton (son inşaatta; yoksa null/0).</summary>
+        public static string LastTheme, LastToy; public static int LastCoins;
+        public const int GiftCoins = 30;
+        /// <summary>Oyun odası o seviyeye büyüyünce verilecek hediye: 2–4. seviye önce tema, 5. seviye önce süper oyuncak; kalmadıysa jeton.</summary>
+        public static (string kind, string id) OyunGift(Profile p, int toLevel)
+        {
+            string theme = null, toy = null;
+            foreach (var t in Catalog.PlayThemes) if (!p.PlayThemes.Contains(t.id)) { theme = t.id; break; }
+            foreach (var t in Catalog.SuperToys) if (!p.PlaySuper.Contains(t.id)) { toy = t.id; break; }
+            if (toLevel >= 5) return toy != null ? ("toy", toy) : theme != null ? ("theme", theme) : ("coins", null);
+            return theme != null ? ("theme", theme) : toy != null ? ("toy", toy) : ("coins", null);
+        }
+        /// <summary>Fabrika büyüdükçe her yeni bitirilen bölüm +1…+4 jeton.</summary>
         public static int FactoryBonus(Profile p) => LevelOf(p, "fabrika") - 1;
-        /// <summary>Dükkân büyüdükçe gün sonu ödülü +5/+10 jeton.</summary>
+        /// <summary>Dükkân büyüdükçe gün sonu ödülü +5…+20 jeton.</summary>
         public static int ShopBonus(Profile p) => (LevelOf(p, "dukkan") - 1) * 5;
         public static int PartGate(string part) { foreach (var g in PartGates) if (g.part == part) return g.town; return 0; }
 
-        /// <summary>Vitrinde sergilenebilecek favori sayısı (seviye başına 3).</summary>
-        public static int FavSlots(Profile p) => LevelOf(p, "vitrin") * 3;
+        /// <summary>Vitrinde sergilenebilecek favori sayısı (ilk üç seviyede seviye başına 3; 4–5. seviye ziyaretçi jetonunu artırır).</summary>
+        public static int FavSlots(Profile p) => Math.Min(3, LevelOf(p, "vitrin")) * 3;
         public static int FavCount(Profile p) => p.Designs.Count(d => d.Fav);
 
         /// <summary>Favori aç/kapat; vitrin doluysa false.</summary>

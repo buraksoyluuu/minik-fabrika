@@ -21,6 +21,13 @@ namespace MinikFabrika.Core
         public bool Rewarded13Plus = true;
         public int RewardedDaily = 5;
         public string MinSupportedVersion = "0.0.0", RecommendedVersion = "0.0.0";
+        /// <summary>
+        /// Canlı reklam anahtarı (Remote Config: ads_live_upto, platforma özel ads_live_upto_android / ads_live_upto_ios).
+        /// Boş = her yerde test reklamı. "1.6.2" = sürümü 1.6.2 ve altı olan kurulumlar gerçek reklam görür; daha yeni
+        /// (henüz testteki) sürümler test reklamında kalır: test edenler kendi gerçek reklamına dokunmaz.
+        /// </summary>
+        public string AdsLiveUpTo = "";
+        public bool AdsLiveFor(string appVersion) => !string.IsNullOrEmpty(AdsLiveUpTo) && CompareVersions(appVersion, AdsLiveUpTo) <= 0;
 
         public static GameConfig Default => new GameConfig();
 
@@ -54,6 +61,7 @@ namespace MinikFabrika.Core
             ReportHideThreshold = I("report_hide_threshold", ReportHideThreshold);
             RewardedDaily = I("rewarded_daily", RewardedDaily);
             if (d.TryGetValue("rewarded_13plus", out var r) && r is bool b) Rewarded13Plus = b;
+            if (d.TryGetValue("ads_live_upto", out var al)) AdsLiveUpTo = al as string ?? "";
             if (d.TryGetValue("min_supported_version", out var mv) && mv is string ms) MinSupportedVersion = ms;
             if (d.TryGetValue("recommended_version", out var rv) && rv is string rs) RecommendedVersion = rs;
         }

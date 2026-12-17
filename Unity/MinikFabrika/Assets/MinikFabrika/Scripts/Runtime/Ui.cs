@@ -430,6 +430,19 @@ namespace MinikFabrika.Game
 
         /// <summary>Vida konuşma balonu.</summary>
         /// <summary>"Tekrar dinle" hoparlörü: okuyamayan çocuk balondaki cümleyi yeniden dinler.</summary>
+        /// <summary>Düğmenin altına küçük beyaz haplı etiket: zemin ne olursa olsun okunur (1.6.1'de tentenin çizgilerinde kayboluyordu).</summary>
+        public static Text Caption(Transform button, string text, float w, float h, int font, float dy = 0)
+        {
+            var bg = Box(button, "Cap", Theme.A(Color.white, 0.95f), 0, 0, Art.Pill); bg.raycastTarget = false;
+            var rt = (RectTransform)bg.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0); rt.pivot = new Vector2(0.5f, 1);
+            rt.sizeDelta = new Vector2(w, h); rt.anchoredPosition = new Vector2(0, dy);
+            var t = Label(bg.transform, text, font, Theme.Ink, TextAnchor.MiddleCenter, true); t.raycastTarget = false;
+            ((RectTransform)t.transform).Stretch(h * 0.3f, 0, h * 0.3f, 0);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = Mathf.Max(8, (int)(font * 0.6f)); t.resizeTextMaxSize = font;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate;
+            return t;
+        }
+
         public static Image Listen(Transform row, float size, Action onTap = null)
         {
             var ic = Icon(row, Art.Icon("voice"), size); ic.raycastTarget = true; ic.name = "Listen";

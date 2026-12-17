@@ -64,6 +64,7 @@ namespace MinikFabrika.Game
                 Fx.To(og, 0.2f, Ease.Linear, k => { if (og != null) og.alpha = 1 - k; }, () => { if (old != null) UnityEngine.Object.Destroy(old); }, 0, "leave");
             }
             Ui.Clear(_overlay);
+            ToastY = 0.2f;
             var root = Ui.Rect(_screenLayer, s.GetType().Name).Stretch();
             s.Root = root;
             Current = s;
@@ -159,13 +160,20 @@ namespace MinikFabrika.Game
             }
         }
 
+        /// <summary>Bildirim şeridinin ekrandaki yüksekliği (0 = alt, 1 = üst). Her ekran, oyun alanını örtmeyen
+        /// kendi güvenli bölgesini verir; ekran değişince varsayılana (0,2) döner.</summary>
+        public float ToastY = 0.2f;
+
         public void Toast(string text, float seconds = 2.2f)
         {
             Ui.Clear(_toastLayer); // üst üste binmesin
             var box = Ui.Box(_toastLayer, "Toast", Theme.A(Theme.Ink, 0.94f));
             var rt = (RectTransform)box.transform;
-            rt.anchorMin = new Vector2(0.08f, 0.2f);   // alttaki oyun çubuğunun üstünde kalır
-            rt.anchorMax = new Vector2(0.92f, 0.2f);
+            // ToastY ekranın (güvenli alanın) kesridir; şerit tuvalin tamamında durduğu için çentik/ana çubuk payı eklenir
+            float ty = ToastY;
+            if (_screenLayer.parent is RectTransform safe) ty = Mathf.Lerp(safe.anchorMin.y, safe.anchorMax.y, ToastY);
+            rt.anchorMin = new Vector2(0.08f, ty);   // ekranın güvenli bölgesi (kova, parça, oyuncak örtülmez)
+            rt.anchorMax = new Vector2(0.92f, ty);
             rt.sizeDelta = new Vector2(0, 130);
             box.raycastTarget = false;
             var t = Ui.Label(box.transform, text, 44, Color.white, TextAnchor.MiddleCenter);

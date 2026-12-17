@@ -25,9 +25,15 @@ namespace MinikFabrika.Core
 
         // ---- geçiş reklamı: yalnız doğal molalarda (gün sonu, bölüm sonu, tur sonu, üretim sonrası) ----
         // 1.6.1: sıklık uzaktan ayarlanır (Remote Config: ad_gap_sec, ad_first_sec, ad_max_day, ad_max_day_young)
-        public static int InterGapSec = 120, InterFirstSec = 300, InterMax = 10, InterMaxYoung = 5;
+        // 1.6.2: günlük üst sınır yarıya indi (8–10 yaş 5, 7 yaş altı 3) ve geçiş reklamı yalnız doğal molalarda (gün/bölüm/tur sonu)
+        public static int InterGapSec = 120, InterFirstSec = 300, InterMax = 5, InterMaxYoung = 3;
+        /// <summary>Geçiş reklamı gösterilebilen yerler; diğerleri (satış sonrası, üretim sonrası) kalktı.</summary>
+        public static readonly string[] InterPlaces = { "day_end", "level_done", "level_next", "play_round" };
+        public static bool InterPlace(string placement) => Array.IndexOf(InterPlaces, placement) >= 0;
+        /// <summary>İsteğe bağlı ödüllü reklam 7 yaşından küçüklere hiç gösterilmez (ödülü reklamsız alırlar ya da düğme görünmez).</summary>
+        public static bool RewardedAllowed(Profile p) => !(p.KidAge > 0 && p.KidAge < 7);
         /// <summary>Geçiş reklamı gösterilebilir mi: yalnız doğal molalarda çağrılır; yeni oyuncuda ilk 5 dakika yok,
-        /// iki reklam arası en az 2 dakika, günde en çok 10 (7 yaş altı 5). secSinceLast: son reklamdan ya da oturum başından beri.</summary>
+        /// iki reklam arası en az 2 dakika, günde en çok 5 (7 yaş altı 3). secSinceLast: son reklamdan ya da oturum başından beri.</summary>
         public static bool InterAllowed(Profile p, DateTime now, long secSinceLast)
         {
             Roll(p, now);

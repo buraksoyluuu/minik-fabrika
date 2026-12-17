@@ -56,6 +56,7 @@ namespace MinikFabrika.Game
             App.HomeIsFactory = false;
             Dukkan.Tier = Dukkan.TierFor(P.KidAge);
             k = App.K; x0 = App.PadX; Hd = App.Height / k;
+            App.Nav.ToastY = 1f - 125f / Hd;
             _day = Math.Max(1, P.ShopDay); _index = Mathf.Clamp(P.ShopServed, 0, Dukkan.CustomersPerDay);
             Audio.Track("music_fabrika_loop");
             Ui.Panel(root, "Wall", Theme.Hex("FFF1D6"));
@@ -83,7 +84,7 @@ namespace MinikFabrika.Game
             DrawShelf(false);
 
             // ---- jetonla alınan süsler ----
-            if (P.ShopOwned.Contains("sus_saksi")) { var d1 = Ui.Image(_stage, Art.Decor("zemin_saksi"), 0, 0, "Saksi"); At((RectTransform)d1.transform, V(30, benchTop - 44), 58 * k, 58 * k); d1.raycastTarget = false; }   // sol köşe: düğmelerin arkasında kalmaz
+            if (P.ShopOwned.Contains("sus_saksi")) { var d1 = Ui.Image(_stage, Art.Decor("zemin_saksi"), 0, 0, "Saksi"); At((RectTransform)d1.transform, V(34, 0.2946f * Hd - 27), 62 * k, 62 * k); d1.raycastTarget = false; }   // duvardaki ikinci rafın üstünde, müşterinin solunda kalmaz
             if (P.ShopOwned.Contains("sus_flama")) { var d2 = Ui.Image(_stage, Art.Decor("tavan_flama"), 0, 0, "Flama"); At((RectTransform)d2.transform, V(300, 116), 104 * k, 104 * k); }
 
             // ---- müşteri + sipariş balonu ----
@@ -126,23 +127,20 @@ namespace MinikFabrika.Game
             if (P.CrateCount > 0) right.Add("crate");   // fabrika kolisi: fabrikada yapılan oyuncaklar
             if (Dukkan.Cars(_day)) right.Add("wheel");
             if (Dukkan.Glitter(_day)) right.Add("glitter");
-            right.Add("reset");
-            // sağ sütun, sipariş balonu + tarif kutusunun ALTINDA ve kovaların ÜSTÜNDE kalır (test: sandık tarifi örtüyordu)
+            // sağ sütun, sipariş balonu + tarif kutusunun ALTINDA ve kovaların ÜSTÜNDE kalır (test: sandık tarifi örtüyordu).
+            // 1.6.2: "yeni parça" düğmesi sütundan çıktı (parçanın sağ altında): kalan istasyonlar soldaki kalıplar kadar büyük.
             int nb = Dukkan.Buckets(_day).Length;
-            float colTop = _custY + 113, colBot = yPaint - (nb > 3 ? 49 : 56) - 4, gap = 6;
-            float rs = Mathf.Min(78, (colBot - colTop - gap * (right.Count - 1)) / right.Count);
-            bool fit = rs >= 46;
-            if (!fit) rs = 78;   // çok kısa ekran: eski yerleşim
-            float cy = fit ? colTop + Mathf.Max(0, (colBot - colTop - right.Count * rs - gap * (right.Count - 1)) / 2f) + rs / 2f : yB - (right.Count - 1) / 2f * 86;
+            float colTop = _custY + 113, colBot = yPaint - (nb > 3 ? 49 : 56) - 4, gap = 8;
+            float rs = right.Count == 0 ? 76 : Mathf.Min(76, (colBot - colTop - gap * (right.Count - 1)) / right.Count);
+            float cy = colTop + Mathf.Max(0, (colBot - colTop - right.Count * rs - gap * (right.Count - 1)) / 2f) + rs / 2f;
             for (int i = 0; i < right.Count; i++)
             {
-                float y = cy + i * (fit ? rs + gap : 86);
-                float rsz = right[i] == "reset" ? Mathf.Min(62, rs) : rs;
-                if (right[i] == "crate") { Station("crate", 332, y, rsz, Art.Get("dukkan/sandik"), Theme.Hex("FFE9C7"), TakeCrate, null); CrateBadge(); }
-                else if (right[i] == "wheel") Station("wheel", 332, y, rsz, Art.Part("teker", null), Theme.Hex("E8EDF6"), Wheel, null);
-                else if (right[i] == "glitter") Station("glitter", 332, y, rsz, Art.Get("dukkan/sim"), Theme.Hex("F1E6FF"), Glitter, null);
-                else Station("reset", 332, y, rsz, Art.Icon("undo"), Theme.A(Color.white, 0.75f), () => { if (!_busy) NewPiece(true); }, null);
+                float y = cy + i * (rs + gap);
+                if (right[i] == "crate") { Station("crate", 332, y, rs, Art.Get("dukkan/sandik"), Theme.Hex("FFE9C7"), TakeCrate, null); CrateBadge(); }
+                else if (right[i] == "wheel") Station("wheel", 332, y, rs, Art.Part("teker", null), Theme.Hex("E8EDF6"), Wheel, null);
+                else Station("glitter", 332, y, rs, Art.Get("dukkan/sim"), Theme.Hex("F1E6FF"), Glitter, null);
             }
+            Station("reset", 262, yB + 92, 50, Art.Icon("undo"), Theme.A(Color.white, 0.8f), () => { if (!_busy) NewPiece(true); }, null);
             // ---- kovalar ----
             var buckets = Dukkan.Buckets(_day);
             for (int i = 0; i < buckets.Length; i++)
@@ -165,7 +163,7 @@ namespace MinikFabrika.Game
             drag.End = s => { _dragging = false; Fx.Scale(_pieceRt, 1.15f, 1f, 0.12f, Ease.OutQuad); Drop(); };
 
             _hint = Ui.Image(_stage, Art.Glow, 0, 0, "Hint"); At((RectTransform)_hint.transform, _home, 150 * k, 150 * k);
-            _hint.gameObject.SetActive(false); Fx.Pulse(_hint, Theme.A(Theme.Yellow, 1f), Theme.A(Theme.Yellow, 0.5f), 0.7f);
+            _hint.gameObject.SetActive(false); HintTint(false);
             Fx.Breathe(_hint.transform, 0.12f, 0.7f);
             _coachHand = Coach.HandAt(_stage, 84 * k); _coachHand.gameObject.SetActive(false);   // ilk günler: parlayan yerin altında dokunan el
 
@@ -179,19 +177,21 @@ namespace MinikFabrika.Game
             Ui.IconButton(hud, Art.Icon("home"), Loc.T("shop.home"), () => { if (!_busy || _dayOver) App.Nav.Show(new HomeScreen()); }, 46 * k);
             var keyB = Ui.IconButton(hud, Art.Icon("key"), Loc.T("factory.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), 46 * k);
             // küçük yazılar: çocuk ikonların ne işe yaradığını görsün (okuyamayan için dokununca seslendirilir)
-            void Cap(Component b, string key)
-            {
-                var t = Ui.Label(b.transform, Loc.T(key), (int)(10 * k), Theme.Ink, TextAnchor.UpperCenter, true);
-                var rt = (RectTransform)t.transform; rt.anchorMin = new Vector2(0.5f, 0); rt.anchorMax = new Vector2(0.5f, 0); rt.pivot = new Vector2(0.5f, 1);
-                rt.sizeDelta = new Vector2(64 * k, 14 * k); rt.anchoredPosition = new Vector2(0, -1 * k); t.raycastTarget = false;
-                t.resizeTextForBestFit = true; t.resizeTextMinSize = (int)(7 * k); t.resizeTextMaxSize = (int)(10 * k);
-            }
+            void Cap(Component b, string key) => Ui.Caption(b.transform, Loc.T(key), 51 * k, 15 * k, (int)(11 * k), -4 * k);
             Cap(_upBtn, "shop.cap.up"); Cap(hud.GetChild(hud.childCount - 3), "shop.cap.play"); Cap(hud.GetChild(hud.childCount - 2), "shop.cap.home"); Cap(keyB, "shop.cap.parent");
             var row2 = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
             row2.Place(x0 + 12 * k, 74 * k, 260 * k, 28 * k);
             var dl = Ui.Label(row2, Loc.F("shop.day", ("n", _day)), (int)(16 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
             _dots = Ui.HStack(row2, 4 * k, 0, TextAnchor.MiddleLeft);
             DrawDots();
+            // dükkânın kasabadaki seviyesi: bina resmi + yıldızlar (büyütünce burada görünür; gün sonunda ek jeton getirir)
+            {
+                int slv = Kasaba.LevelOf(P, "dukkan");
+                var gapx = Ui.Rect(row2, "Gap"); Ui.Size(gapx.gameObject, 6 * k, 1);
+                _lvlSign = Ui.HStack(row2, 1 * k, 0, TextAnchor.MiddleLeft);
+                var bi = Ui.Icon(_lvlSign, Art.Get("kasaba/dukkan_" + slv), 28 * k); bi.raycastTarget = false;
+                for (int i = 0; i < Kasaba.MaxLevel; i++) Ui.Icon(_lvlSign, Art.Icon(i < slv ? "star" : "star_empty"), 10 * k).raycastTarget = false;
+            }
             UpgradeNudge();
 
             // ---- Vida rehber çubuğu ----
@@ -204,6 +204,18 @@ namespace MinikFabrika.Game
             _guideBox = gb.gameObject; _guideBox.SetActive(_day <= 1);
             var gbtn = gb.gameObject.AddComponent<Button>(); gbtn.transition = Selectable.Transition.None; gbtn.onClick.AddListener(() => Speech.Repeat());
 
+            // kasabada "Git, bak!" ile gelindi: büyüyen dükkânın tabelası parlar, Vida ne kazandırdığını gösterir
+            if (ShowGrow)
+            {
+                ShowGrow = false;
+                Fx.To(_stage, 0.01f, Ease.Linear, _ => { }, () =>
+                {
+                    if (Closed || _lvlSign == null) return;
+                    Fx.Pop(_lvlSign, 1.7f, 0.7f); Audio.Play("rare", 0.6f);
+                    Fx.Sparkles(App.Nav.Overlay, App.Nav.Overlay.InverseTransformPoint(_lvlSign.position), 14, Theme.Yellow, 120 * k);
+                    _guideVida.sprite = Art.Vida("mutlu"); Guide("town.got.dukkan", false);
+                }, 0.7f, "grow");
+            }
             if (_index >= Dukkan.CustomersPerDay) { DayEnd(); return; }
             // sezon kapısı / günlük sınır: yeni güne başlamadan (gün ortasında kesilmez)
             if (_index == 0 && Gate()) return;
@@ -215,6 +227,9 @@ namespace MinikFabrika.Game
 
         /// <summary>Atölyeden "Dükkânda sat" ile gelinince satılacak tasarım (-1 = yok).</summary>
         public static int SellIndex = -1;
+        /// <summary>Kasabada dükkân büyütüldükten sonra "Git, bak!" ile gelindi: seviye tabelası parlar.</summary>
+        public static bool ShowGrow;
+        private RectTransform _lvlSign;
 
         private void SellModal(int index, Action then)
         {
@@ -240,7 +255,7 @@ namespace MinikFabrika.Game
                 Analytics.Track("design_sold", ("n", soldN));
                 if (soldN == 1) Analytics.Track("first_sale");   // GA hedef olayı
                 Bag.Bought(p, cust); Bag.Count(p, "sales", 1, DateTime.Now);
-                Fx.To(_stage, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) Ads.Interstitial("after_sale", _day, () => { if (!Closed) then(); }); }, 2.6f, "aftersell");
+                Fx.To(_stage, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) then(); }, 2.6f, "aftersell");   // 1.6.2: satış sonrası reklam yok (yalnız gün/bölüm/tur sonu)
             }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("coin"));
             sb.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(sb.transform, 0.04f, 1.1f);
         }
@@ -274,7 +289,7 @@ namespace MinikFabrika.Game
             _hat.enabled = hat != null; if (hat != null) _hat.sprite = Art.Get("dukkan/" + hat);
             _hurry = Dukkan.Hurry(_day, _index) || QaHurry; _hurryTotal = _hurryLeft = _hurry ? Mathf.Max(13f, Dukkan.HurrySeconds(_day, _index)) : 0;
             _hurryBar.SetActive(false);
-            _bubble.gameObject.SetActive(false);
+            _bubble.gameObject.SetActive(false); _recipe.gameObject.SetActive(false);
             _busy = true;
             NewPiece(false);
             Audio.Play("ui_open", 0.6f);
@@ -447,7 +462,8 @@ namespace MinikFabrika.Game
             _pieceRt.anchoredPosition = _home; _pieceRt.localRotation = Quaternion.identity;
             Fx.PopIn(_pieceRt, 0.25f);
             // yeni (boyasız) parça: karışım tarifindeki tikler sıfırlanır (test: önceki oyuncağın kırmızısı yeni tarifte tikli kalıyordu)
-            if (_order != null && _done != null && _recipe != null && _done.Count == _order.Count) DrawRecipe();
+            // balon henüz görünmüyorsa (müşteri yürüyor) tarif de çizilmez (1.6.1: tarif kutusu müşteriden önce beliriyordu)
+            if (_order != null && _done != null && _recipe != null && _done.Count == _order.Count && _bubble != null && _bubble.gameObject.activeSelf) DrawRecipe();
             if (sound) { Audio.Play("piece_return", 0.6f); Advise(false); }
         }
 
@@ -463,8 +479,8 @@ namespace MinikFabrika.Game
             if (_crateCount == null)
             {
                 var b = Ui.Box(rt, "Count", Theme.Red, 0, 0, Art.Round); Ui.InkLine(b, 3);
-                var brt = (RectTransform)b.transform; brt.anchorMin = brt.anchorMax = new Vector2(1, 1); brt.sizeDelta = new Vector2(34 * k, 34 * k); brt.anchoredPosition = new Vector2(-4 * k, -4 * k);
-                _crateCount = Ui.Label(b.transform, "", (int)(16 * k), Color.white, TextAnchor.MiddleCenter, true);
+                var brt = (RectTransform)b.transform; brt.anchorMin = brt.anchorMax = new Vector2(1, 1); brt.sizeDelta = new Vector2(28 * k, 28 * k); brt.anchoredPosition = new Vector2(-15 * k, -15 * k);
+                _crateCount = Ui.Label(b.transform, "", (int)(15 * k), Color.white, TextAnchor.MiddleCenter, true);
                 ((RectTransform)_crateCount.transform).Stretch();
             }
             _crateCount.text = P.CrateCount.ToString();
@@ -673,6 +689,29 @@ namespace MinikFabrika.Game
             });
         }
 
+        /// <summary>
+        /// Yanlış teslimde neyin farklı olduğu: shape | wheel | color | shine | noshine (bulunamazsa null).
+        /// En çok benzeyen açık siparişle karşılaştırılır; oi = o siparişin balondaki sırası.
+        /// </summary>
+        private string Missing(out int oi)
+        {
+            oi = -1; int bestScore = -1;
+            for (int i = 0; i < _order.Count; i++)
+            {
+                if (_done[i]) continue;
+                var (s, c) = Atolye.Split(Dukkan.Base(_order[i])); bool sh = Dukkan.Shiny(_order[i]);
+                int score = (s == _shape ? 4 : s == "araba" && _shape == "govde" ? 3 : 0) + (c == _color ? 2 : 0) + (sh == _shiny ? 1 : 0);
+                if (score > bestScore) { bestScore = score; oi = i; }
+            }
+            if (oi < 0) return null;
+            var (ws, wc) = Atolye.Split(Dukkan.Base(_order[oi])); bool wsh = Dukkan.Shiny(_order[oi]);
+            if (ws != _shape) return ws == "araba" && _shape == "govde" ? "wheel" : "shape";
+            if (wc != _color) return "color";
+            if (wsh && !_shiny) return "shine";
+            if (!wsh && _shiny) return "noshine";
+            return null;
+        }
+
         private void Wrong(Vector2 hand)
         {
             _wrong = true; _wrongStreak++;
@@ -680,7 +719,11 @@ namespace MinikFabrika.Game
             AddCoins(Dukkan.CoinsWrong, hand);
             _customer.sprite = Art.Get($"musteri/{_animal}_saskin");
             Audio.Play("fail_soft", 0.6f); Fx.Shake(_bubble, 12 * k, 0.4f); Fx.Pop(_bubble, 1.15f, 0.4f);
-            _guideVida.sprite = Art.Vida("saskin"); Guide("shop.wrong", true);
+            // 1.6.2: "başka bir şey istiyor" yerine neyin farklı olduğu söylenir (şekil / renk / tekerlek / sim) ve balondaki o oyuncak zıplar
+            string miss = Missing(out int oi);
+            _guideVida.sprite = Art.Vida("saskin"); Guide(miss != null ? "shop.miss_" + miss : "shop.wrong", true);
+            if (oi >= 0 && oi < _orderRow.childCount) { var oc = _orderRow.GetChild(oi); Fx.Pop(oc, 1.4f, 0.5f, 0.2f); Fx.Pop(oc, 1.25f, 0.4f, 1.1f); }
+            float holdMsg = miss != null ? 1.5f : 0f;   // cümle bitmeden rehber yazısı "kes"e dönmesin
             // oyuncak oyun odasına uçar: boşa gitmez
             var box = V(248, 35);
             Fx.Move(_pieceRt, hand, box, 0.5f, Ease.InOutQuad, 0.45f, () =>
@@ -688,11 +731,12 @@ namespace MinikFabrika.Game
                 if (Closed) return;
                 Audio.Play("toy_to_shelf", 0.6f);
                 NewPiece(false); _customer.sprite = Art.Get($"musteri/{_animal}_idle"); _busy = false;
-                if (_guided) { Guide("shop.help", true); Fx.Pop(_bubble, 1.18f, 0.4f); Fx.To(_stage, 2.2f, Ease.Linear, _ => { }, () => { if (!Closed && !_busy) Advise(true, true); }, 0, "help"); }
-                Advise(true);
+                if (_guided && holdMsg <= 0) { Guide("shop.help", true); Fx.Pop(_bubble, 1.18f, 0.4f); Fx.To(_stage, 2.2f, Ease.Linear, _ => { }, () => { if (!Closed && !_busy) Advise(true, true); }, 0, "help"); }
+                if (holdMsg > 0) Fx.To(_stage, holdMsg, Ease.Linear, _ => { }, () => { if (!Closed && !_busy && !_dragging) Advise(true, _guided); }, 0, "missAdvise");
+                else Advise(true);
             });
             Fx.Scale(_pieceRt, 1f, 0.3f, 0.5f, Ease.InQuad, 0.45f, () => { if (!Closed) _pieceRt.localScale = Vector3.one; });
-            Analytics.Track("shop_wrong", ("day", _day), ("want", string.Join("+", _order)), ("got", Key));
+            Analytics.Track("shop_wrong", ("day", _day), ("want", string.Join("+", _order)), ("got", Key), ("miss", miss ?? ""));
         }
 
         /// <summary>Oyuncak canlanır: top zıplar, araba sürüp gider, blok takla atar.</summary>
@@ -915,8 +959,29 @@ namespace MinikFabrika.Game
                 var hr = (RectTransform)_hint.transform; hr.anchoredPosition = rt.anchoredPosition;
                 float s = Mathf.Max(rt.sizeDelta.x, 90 * k) * 1.7f; hr.sizeDelta = new Vector2(s, s);
                 hr.SetSiblingIndex(rt.GetSiblingIndex());   // ışık istasyonun arkasında parlar
+                // renkli kovada ışık BEYAZ: sarı ışık mavi kovayı yeşil, kırmızıyı turuncu gösteriyordu (çocuk yanlış renge gidiyordu)
+                HintTint(st.StartsWith("paint:"));
+                if (_hintHop != rt) { if (_hintHop != null) { Fx.Kill(_hintHop, "hop"); _hintHop.localScale = Vector3.one; } _hintHop = rt; }
+                if (st.StartsWith("paint:")) HopLoop(rt);
             }
+            else if (_hintHop != null) { Fx.Kill(_hintHop, "hop"); _hintHop.localScale = Vector3.one; _hintHop = null; }
             _idle = 0;
+        }
+
+        private RectTransform _hintHop; private bool _hintWhite, _hintSet;
+        private void HintTint(bool white)
+        {
+            if (_hintSet && _hintWhite == white) return;
+            _hintSet = true; _hintWhite = white; Fx.Kill(_hint, "pulse");
+            var c = white ? Color.white : Theme.Yellow;
+            Fx.Pulse(_hint, Theme.A(c, 1f), Theme.A(c, white ? 0.55f : 0.5f), 0.7f);
+        }
+        /// <summary>İşaret edilen kova yerinde hafifçe zıplar: renk bozulmadan "buraya" der.</summary>
+        private void HopLoop(RectTransform rt)
+        {
+            if (rt == null || _hintHop != rt || Closed) return;
+            Fx.Kill(rt, "hop");
+            Fx.To(rt, 0.9f, Ease.Linear, t => { if (rt != null) { float s = 1 + 0.07f * Mathf.Max(0, Mathf.Sin(t * Mathf.PI * 2)); rt.localScale = new Vector3(s, s, 1); } }, () => HopLoop(rt), 0, "hop");
         }
 
         public override void Tick()
@@ -1013,9 +1078,24 @@ namespace MinikFabrika.Game
                 var st = Ui.Icon(srow, Art.Icon(i < stars ? "star" : "star_empty"), 190);
                 if (i < stars) { Fx.PopIn(st.transform, 0.4f, 0.25f + i * 0.25f); int n = i + 1; Fx.To(st, 0.01f, Ease.Linear, _ => { }, () => Audio.Play("star_" + n, 0.8f), 0.25f + i * 0.25f, "snd"); }
             }
+            // yıldız neye bağlı (1.6.2): ilk denemede mutlu edilen müşteri sayısı; 3 yıldız değilse nasıl alınacağı
+            Ui.Label(card, Loc.F("shop.star_rule", ("a", Mathf.Min(perfect, Dukkan.CustomersPerDay)), ("b", Dukkan.CustomersPerDay)), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            bool tipSay = false;
+            if (stars < 3)
+            {
+                Ui.Label(card, Loc.T("shop.star_tip"), 30, Theme.Teal, TextAnchor.MiddleCenter, true);
+                tipSay = Said.Add("shop.star_tip");   // oturumda bir kez sesli (her gün sonunda tekrarlanmaz)
+            }
             var crow = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter);
             Ui.Icon(crow, Art.Icon("coin"), 70);
             var ct = Ui.Label(crow, Loc.T("shop.day_bonus") + "  +" + bonus, 46, Theme.Ink, TextAnchor.MiddleLeft, true);
+            if (Kasaba.ShopBonus(P) > 0)
+            {
+                // kasabada büyütülen dükkânın katkısı görünür olsun
+                var trow0 = Ui.HStack(card, 10, 0, TextAnchor.MiddleCenter);
+                Ui.Icon(trow0, Art.Get("kasaba/dukkan_" + Kasaba.LevelOf(P, "dukkan")), 64);
+                Ui.Label(trow0, Loc.F("shop.day_town", ("n", Kasaba.ShopBonus(P))), 34, Theme.Teal, TextAnchor.MiddleLeft, true);
+            }
             // sezon yolu: 10 günlük şerit; final gününde kupa
             SeasonRow(card, day, seasonDone);
             // atölye tasarımının hayranı: kendi oyuncağı dükkânda da ilgi görür (+5)
@@ -1043,6 +1123,7 @@ namespace MinikFabrika.Game
                 Ui.Label(fr, Loc.F("atl2.fan", ("name", DesignView.NameOf(fd))), 36, Theme.Teal, TextAnchor.MiddleLeft, true);
             }
             if (seasonDone) { Audio.Play("rare"); Speech.Say(Loc.F("season.done", ("n", Season.Of(day)))); }
+            else if (tipSay && !newOrder) Fx.To(card, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) Speech.Say(Loc.T("shop.star_tip")); }, 2.4f, "startip");
             if (tomorrow != null && !seasonDone && !newOrder)   // sipariş günü kart kısa kalsın
             {
                 Ui.Label(card, Loc.T("shop.tomorrow"), 40, Theme.InkSoft, TextAnchor.MiddleCenter);
@@ -1080,7 +1161,7 @@ namespace MinikFabrika.Game
             if (bonus > 0 && day >= 3 && (Ads.RewardReady || (Ads.Enabled && Ads.Off)))
             {
                 Button dbl = null;
-                dbl = Ui.Button(card, Loc.F("shop.double", ("n", bonus)), () =>
+                dbl = Ui.Button(card, Loc.F(Ads.Off ? "shop.double_free" : "shop.double", ("n", bonus)), () =>
                 {
                     dbl.interactable = false;
                     void Give()
@@ -1093,12 +1174,13 @@ namespace MinikFabrika.Game
                     }
                     if (Ads.Off) Give();
                     else Ads.Rewarded("day_double", ok => { if (ok) Give(); else if (dbl != null) dbl.interactable = true; });
-                }, new Color(0, 0, 0, 0), Theme.InkSoft, 620, 80, 32, Art.Icon(Ads.Off ? "coin" : "ad_reward"));
+                }, Theme.Panel, Theme.Ink, -1, 96, 36, Art.Icon(Ads.Off ? "coin" : "ad_reward"));
+                Ui.InkLine(dbl.targetGraphic, 3);
             }
             if (Ads.Enabled && !Ads.Off && day + 1 >= Ads.FirstDayWithAds)
             {
-                // ebeveyne küçük bağlantı: reklamsız oyna → ebeveyn kapısı → ebeveyn köşesi (satın alma yalnız orada)
-                var na = Ui.Button(card, Loc.T("shop.noads_link"), () => ParentGateModal.Open(App, () => { App.Nav.Close(card); Audio.Duck(false); App.Nav.Show(new ParentScreen()); }),
+                // ebeveyne küçük bağlantı: reklamsız oyna → ebeveyn kapısı → doğrudan Tam Fabrika teklifi (1.6.1'de ebeveyn köşesinin tepesine düşüyordu)
+                var na = Ui.Button(card, Loc.T("shop.noads_link"), () => { Analytics.Track("noads_link", ("from", "day_end")); ParentGateModal.Open(App, () => Offer.Open(App)); },
                     new Color(0, 0, 0, 0), Theme.InkSoft, -1, 60, 30, Art.Icon("key"));
             }
             Fx.Count(_coins, fromCoins, P.Coins, 0.8f, Fmt.N, 0.9f);
@@ -1951,30 +2033,50 @@ namespace MinikFabrika.Game
         public static bool Off => !Enabled || App.I == null || App.I.Profile.NoAds || App.I.Profile.HasFull;
         public static event Action Changed;
         public static void RaiseChanged() => Changed?.Invoke();
+        /// <summary>Uzaktan ayar geldi (canlı/test reklam anahtarı değişmiş olabilir).</summary>
+        public static event Action ConfigChanged;
+        public static void RaiseConfig() => ConfigChanged?.Invoke();
         private static long _lastShown = App.Now;   // oturum başından itibaren sayılır (ilk reklam en erken 2 dk sonra)
         public const int MinGapSec = 150, FirstDayWithAds = 3, EveryDays = 3;
 
         public static void Interstitial(string placement, int day, Action done)
         {
-            // Sıklık (1.6.1, Remote Config ile ayarlanır): yalnız doğal molalarda (bölüm/gün/tur sonu, satış ve üretim sonrası);
-            // yeni oyuncuda ilk 5 dk yok, arada en az 2 dk, günde en çok 10 (7 yaş altı 5); Tam Fabrika / reklamsızda hiç.
+            // Sıklık (1.6.2, Remote Config ile ayarlanır): yalnız doğal molalarda (gün / bölüm / tur sonu; satış ve üretim sonrası kalktı);
+            // yeni oyuncuda ilk 5 dk yok, arada en az 2 dk, günde en çok 5 (7 yaş altı 3); Tam Fabrika / reklamsızda hiç.
             var kid = App.I.Profile;
-            bool show = !Off && Provider.Ready && AdRewards.InterAllowed(kid, DateTime.Now, App.Now - _lastShown);
+            bool show = !Off && AdRewards.InterPlace(placement) && Provider.Ready && AdRewards.InterAllowed(kid, DateTime.Now, App.Now - _lastShown);
             if (!show) { done(); return; }
             _lastShown = App.Now; AdRewards.CountInter(kid, DateTime.Now); App.I.Save();
             Analytics.Track("ad_show", ("placement", placement), ("day", day));
             Pause();
+            var curtain = Curtain();
             Provider.Show(() =>
             {
                 Resume(); done();
+                // perde, yeni ekran çizildikten sonra kalkar (1.6.1: reklam kapanınca eski ekran bir an görünüyordu)
+                if (curtain != null) { var cg = curtain.GetComponent<CanvasGroup>(); Fx.To(curtain, 0.25f, Ease.Linear, t => { if (cg != null) cg.alpha = 1 - t; }, () => { if (curtain != null) UnityEngine.Object.Destroy(curtain); }, 0.2f, "curtain"); }
                 // her 3 reklamda bir sakin hatırlatma: satın alma çocuğa gösterilmez, büyüğüne sorması söylenir
                 if (++_shownCount % 3 == 0) App.I.Nav.Toast(Loc.T("ad.noads_hint"), 3.5f);
             });
         }
         private static int _shownCount;
 
+        /// <summary>Reklam süresince ekranı örten düz perde (Vida ile): reklam kapanınca çocuk eski ekranı değil perdeyi görür.</summary>
+        private static GameObject Curtain()
+        {
+            var app = App.I; if (app == null || app.CanvasRoot == null) return null;
+            var panel = Ui.Panel(app.CanvasRoot, "AdCurtain", Theme.Hex("FFF1D6"));
+            panel.transform.SetAsLastSibling();
+            var go = panel.gameObject; go.AddComponent<CanvasGroup>();
+            var v = Ui.Image(panel.transform, Art.Vida("mutlu"), 150 * app.K, 150 * app.K, "Vida"); v.raycastTarget = false;
+            var vr = (RectTransform)v.transform; vr.anchorMin = vr.anchorMax = new Vector2(0.5f, 0.5f); vr.pivot = new Vector2(0.5f, 0.5f); vr.anchoredPosition = Vector2.zero;
+            // güvenlik: reklam hiç dönmezse perde ekranda kalmasın
+            Fx.To(go, 0.3f, Ease.Linear, _ => { }, () => { if (go != null) UnityEngine.Object.Destroy(go); }, 60f, "curtainTimeout");
+            return go;
+        }
+
         /// <summary>Ödüllü reklam hazır mı (reklamsız alanlarda ödül zaten bedava verilir, düğme gerekmez).</summary>
-        public static bool RewardReady => !Off && Provider.RewardReady;
+        public static bool RewardReady => !Off && Provider.RewardReady && AdRewards.RewardedAllowed(App.I.Profile);   // 7 yaş altına ödüllü reklam yok
 
         public static void Rewarded(string placement, Action<bool> done)
         {
