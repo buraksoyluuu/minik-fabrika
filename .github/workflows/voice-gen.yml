@@ -1,0 +1,39 @@
+# Vida'nın yeni cümlelerini bir dil için üretir (Chatterbox Multilingual, varsayılan ses), Whisper ile doğrular,
+# sonucu voice-drop-<dil> dalına yazar (ana dala elle alınır). Yerel üretim 2 çekirdekte saatler sürdüğü için.
+name: Ses üretimi
+on:
+  workflow_dispatch:
+    inputs:
+      lang: { description: 'Dil (tr, en, es, de, ar)', required: true }
+      force: { description: 'Zorla yeniden üretilecek anahtarlar (boşlukla)', required: false, default: '' }
+      only: { description: 'Yalnız bu anahtarlar (boşlukla; boşsa eksikler + zorunlular)', required: false, default: '' }
+permissions: { contents: write }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Ortamlar
+        run: |
+          python -m venv cb && cb/bin/pip install -q --upgrade pip
+          cb/bin/pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          cb/bin/pip install -q chatterbox-tts==0.1.7
+          python -m venv asr && asr/bin/pip install -q --upgrade pip
+          asr/bin/pip install -q faster-whisper==1.2.1 librosa praat-parselmouth soundfile numpy
+          cb/bin/pip freeze | grep -i "^torch\|^chatterbox\|^transformers\|^numpy" || true
+      - name: Üret ve doğrula
+        run: bash Tools/voice/ci/ci_gen.sh "${{ inputs.lang }}" "${{ inputs.force }}" "${{ inputs.only }}"
+      - name: Sonucu voice-drop dalına yaz
+        if: always()
+        run: |
+          L="${{ inputs.lang }}"
+          mkdir -p /tmp/drop/voice/$L
+          git status --porcelain Unity/MinikFabrika/Assets/MinikFabrika/Resources/voice/$L | awk '{print $2}' | while read f; do cp "$f" /tmp/drop/voice/$L/; done
+          cp _vo/bad_$L.txt /tmp/drop/ 2>/dev/null || true
+          ls /tmp/drop/voice/$L | wc -l
+          cd /tmp/drop && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -q -m "voice $L · run ${{ github.run_number }}" || true
+          git push -f -q https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} HEAD:voice-drop-$L
