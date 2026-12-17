@@ -29,6 +29,10 @@ SAY = {
     ("tr", "atl2.sb.vagon"): "Bu bir vagon gövdesi.", ("tr", "atl2.sp.goz"): "Bak, gözler geldi!",
     ("en", "daily.title"): "Here are today's tasks.", ("en", "atl2.sp.boynuz"): "Look, a magic horn!", ("en", "atl2.st.hat"): "Here are the hats.",
     ("en", "atl2.sp.anten"): "Look, an antenna!",
+    # Arapça: iki kelimelik boya cümleleri 5 tohumda da bozuk çıktı
+    ("ar", "atl2.sc.pink"): "هذا لون وردي جميل!", ("ar", "atl2.sc.turquoise"): "هذا لون فيروزي جميل!", ("ar", "atl2.sc.silver"): "هذا لون فضي لامع!",
+    ("ar", "atl2.sc.red"): "هذا لون أحمر جميل!", ("ar", "atl2.sc.yellow"): "هذا لون أصفر جميل!", ("ar", "atl2.sc.purple"): "هذا لون بنفسجي جميل!",
+    ("ar", "atl2.sc.none"): "هذا لون أبيض جميل!", ("ar", "badge.h.tasarimci"): "صمّم عشر ألعاب في الورشة",
 }
 def spoken(key, text, lang):
     if (lang, key) in SAY: return SAY[(lang, key)]
