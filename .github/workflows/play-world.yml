@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: check | listings | products
+        description: check | listings | listings-dry | products
         default: check
 permissions: { contents: read }
 jobs:

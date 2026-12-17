@@ -107,7 +107,7 @@ def products(write):
         safe("ürün yaz " + pid, put)
 
 
-def listings():
+def listings(dry=False):
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "store", "play")
     eid = new_edit()
     try:
@@ -135,6 +135,8 @@ def listings():
             print("VARSAYILAN DİL", d.get("defaultLanguage"), "→ en-US")
         v = call("POST", f"{API}/edits/{eid}:validate")
         print("doğrulama tamam")
+        if dry:
+            call("DELETE", f"{API}/edits/{eid}"); print("DENEME: kaydedilmedi (taslak silindi)"); return
         try:
             call("POST", f"{API}/edits/{eid}:commit")
         except RuntimeError as e:
@@ -151,5 +153,6 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
     if mode == "check": check()
     elif mode == "listings": listings()
+    elif mode == "listings-dry": listings(True)
     elif mode == "products": products(True)
     else: sys.exit("mod: check | listings | products")
