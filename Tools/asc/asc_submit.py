@@ -8,61 +8,26 @@ Kullanım (CI): python asc_submit.py <sürüm> [check|submit]
 import sys, time
 from asc_iap import call, app_id, existing
 
-TEXTS = {
-    # dil öneki: (yenilikler, tanıtım metni)
-    "tr": ("Yeni!\n• Oyuncağına kendi ismini yaz.\n• Rozet rafı: kazandığın rozetler vitrinde.\n"
-           "• Binaları büyütünce yeni parça, tema ve ek jeton kazanırsın.\n"
-           "• Oyun odasında her tur bir yenilik: altın top, çift yıldız, zıplayan sepet.\n"
-           "• Okumayanlar için resimli sipariş ve tekrar dinle düğmesi.\n"
-           "• Bulmacada ters çizilen yol kendiliğinden düzelir, ipucu parçayı yerine koyar.\n"
-           "• Ebeveyn köşesinde yaş ve dil ayarı; birçok hata düzeltmesi.",
-           "Üret, boya, sat, kasabanı büyüt ve süsle! Kendi oyuncaklarını tasarla, müşterilerin siparişlerini yetiştir."),
-    "en": ("New!\n• Type your own name for your toy.\n• Badge shelf: see the badges you won in the showcase.\n"
-           "• Growing a building now gives a new part, a room theme or extra coins.\n"
-           "• Something new every playroom round: golden ball, double stars, hopping basket.\n"
-           "• Picture orders and a listen-again button for children who cannot read yet.\n"
-           "• Puzzles: a path drawn backwards fixes itself and hints place the piece.\n"
-           "• Age and language settings in the parents' corner; many fixes.",
-           "Make, paint, sell, grow and decorate your town! Design your own toys and fill your customers' orders."),
-}
-NOTES = ("Kids app (ages 5-10). All purchases and outbound links are behind a parental gate: "
-         "Workshop (Atölye) > Packs > pick a pack > 'Show a grown-up', or Home > key icon (parents' corner). "
-         "Ads are non-personalized, child-directed, and only between activities. No account or login needed.")
-DESC_TR = """Minik Fabrika'da çocuğunuz kendi oyuncak kasabasını kurar!
-
-OYUNCAK DÜKKÂNI
-Sevimli müşteriler gelir, balonda ne istediklerini gösterir. Çocuk kalıpla keser, boyar, oyuncağı teslim eder ve jeton kazanır. Her gün yeni müşteriler, gün sonunda yıldızlar.
-
-ATÖLYE
-Gövdeni seç, rengini boya; göz, şapka, teker, kanat ekle ve kendi oyuncağını tasarla. Müşteriler özel sipariş verir: istenen renk ve parça parlar, çocuk doğru oyuncağı yapınca sipariş teslim edilir.
-
-DÜKKÂNDA SAT, KASABANI BÜYÜT VE SÜSLE
-Tasarladığın oyuncağın kopyasını dükkânda sat, jeton kazan. Jetonlarla dükkânını, fabrikanı, atölyeni, oyun odanı ve vitrinini büyüt; her büyütme yeni parçalar açar. Ağaç, çiçek, balon, fener, bank ve çeşmeyle kasabanı süsle; kasaban tamamlanınca şenlik! Oyuncak alan müşteriler geri gelip teşekkür eder.
-
-FABRİKA BULMACALARI
-Bantları yerleştir, oyuncakları kolilere ulaştır. Adım adım zorlaşan, sıra ve yön mantığı geliştiren bulmacalar.
-
-VİTRİN VE OYUN ODASI
-En sevdiğin oyuncakları vitrine koy, dokununca dans etsinler; her gün bir ziyaretçi gelir. Oyun odasında oyuncaklarınla sepet oyunu oyna, turlar biriktikçe atölyede altın ve gümüş boya açılsın.
-
-KOLAY GEZİNME
-Vida sıradaki adımı söyler; alttaki resimli çubukla oyunlar arasında tek dokunuşla geçilir. Tüm yönergeler seslidir; okuma bilmeyen çocuklar da oynayabilir.
-
-AİLELER İÇİN
-• 5–10 yaş için tasarlandı.
-• Satın almalar ve dış bağlantılar ebeveyn kapısının arkasındadır.
-• Ebeveyn köşesinde haftalık özet: tasarımlar, siparişler, bulmacalar, oyun süresi (veriler cihazda kalır).
-• Reklamlar kişiselleştirilmez, yalnız etkinlik aralarında gösterilir; ilk gün reklam yoktur.
-• Tam Fabrika tek seferlik satın alımla tüm katları açar ve reklamları kaldırır.
-• Dinozor, Uzay, Masal ve Deniz tema paketleri isteğe bağlıdır; her biri bir kez ücretsiz denenebilir.
-• Türkçe, İngilizce, İspanyolca, Almanca ve Arapça.
-"""
+NOTES = ("Kids app (ages 5-10). No account or login is needed. "
+         "PARENTAL GATE: all purchases and outbound links are behind a parental gate: Home > key icon (grown-up corner), "
+         "or Workshop (Atolye) > Packs > pick a pack > 'Show a grown-up'. "
+         "ADS: Google AdMob, used only in a child-directed configuration: every request is tagged child-directed and "
+         "under the age of consent, max ad content rating G, non-personalized (contextual) ads only. The app does not use "
+         "ATT/IDFA and Firebase Analytics runs with ad-ID collection and ad personalization disabled. Ads are shown only "
+         "between activities (end of a shop day, after a puzzle, every third playroom round), never during play, never on "
+         "the first day, and at most 5 per day (3 for children under 7). Rewarded ads are optional and disabled for "
+         "children under 7. The one-time 'Full Factory' purchase removes all ads. "
+         "NEW IN THIS VERSION: store page localized in English, Spanish, German and Arabic (primary language is now English); "
+         "town buildings up to level 5, badge album, new paints, bug fixes.")
 FULL_TR = ("Tam Fabrika", "Tüm katlar ve reklamsız oyun. Tek seferlik.")
 FULL_EN = ("Full Factory", "All floors and no ads. One-time purchase.")
 
 
 def text_for(locale):
-    return TEXTS.get(locale.split("-")[0].lower(), TEXTS["en"])
+    """Dil kodu → (yenilikler, tanıtım, açıklama, anahtar kelimeler); listede olmayan dil İngilizceye düşer."""
+    from listing import T
+    t = T.get(locale.split("-")[0].lower(), T["en"])
+    return t["whatsnew"], t["promo"], t["desc"], t["keywords"]
 
 
 def find_build(aid, ver):
@@ -145,6 +110,11 @@ def world(aid, ver):
         for k2, v2 in sorted(why.items()): print("  DURUM", k2, len(v2), " ".join(sorted(v2))[:900])
     safe("ülkeler", avail)
 
+    def app():
+        at = call("GET", f"/v1/apps/{aid}")["data"]["attributes"]
+        print("UYGULAMA ana dil:", at.get("primaryLocale"), "| ad:", at.get("name"), "| çocuk:", at.get("isOrEverWasMadeForKids"), "| içerik hakları:", at.get("contentRightsDeclaration"))
+    safe("uygulama", app)
+
     def infos():
         for inf in call("GET", f"/v1/apps/{aid}/appInfos")["data"]:
             st = inf["attributes"].get("appStoreState") or inf["attributes"].get("state")
@@ -158,19 +128,28 @@ def world(aid, ver):
             ls = call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations", params={"limit": 50})["data"]
             print("SURUM", v["attributes"]["versionString"], v["attributes"].get("appStoreState"), "| diller:",
                   "; ".join(f"{l['attributes']['locale']} (açıklama {len(l['attributes'].get('description') or '')} krk, anahtar {len(l['attributes'].get('keywords') or '')})" for l in ls))
+            if v is vs[0]:
+                for l in ls:
+                    la = l["attributes"]
+                    print("  ", la["locale"], "| anahtar:", la.get("keywords"), "| destek:", la.get("supportUrl"), "| pazarlama:", la.get("marketingUrl"))
+                    try:
+                        sets = call("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets", params={"include": "appScreenshots", "limit": 20})
+                        print("   görseller:", "; ".join(f"{x['attributes']['screenshotDisplayType']}×{len((x.get('relationships', {}).get('appScreenshots', {}).get('data')) or [])}" for x in sets["data"]) or "yok")
+                    except BaseException as e: print("   görseller okunamadı", str(e)[:120])
     safe("sürüm dilleri", versions)
 
     def iap():
         for pid, x in existing(aid).items():
             line = [pid, x["attributes"].get("state")]
             try:
-                av = call("GET", f"/v2/inAppPurchases/{x['id']}/inAppPurchaseAvailability", params={"include": "availableTerritories", "limit[availableTerritories]": 200})
-                line += ["yeni ülkeler:", av["data"]["attributes"].get("availableInNewTerritories"), "ülke:", len(av.get("included", []))]
+                av = call("GET", f"/v2/inAppPurchases/{x['id']}/inAppPurchaseAvailability")
+                ts, _ = pages(f"/v1/inAppPurchaseAvailabilities/{av['data']['id']}/availableTerritories", {"limit": 200})
+                line += ["yeni ülkeler:", av["data"]["attributes"].get("availableInNewTerritories"), "ülke:", len(ts)]
             except BaseException as e: line += ["ülke bilgisi yok", str(e)[:80]]
             try:
-                ps = call("GET", f"/v2/inAppPurchases/{x['id']}/iapPriceSchedule", params={"include": "baseTerritory,manualPrices", "limit[manualPrices]": 50})
+                ps = call("GET", f"/v2/inAppPurchases/{x['id']}/iapPriceSchedule", params={"include": "baseTerritory"})
                 bt = ((ps["data"].get("relationships", {}).get("baseTerritory", {}) or {}).get("data") or {}).get("id")
-                line += ["taban ülke:", bt, "elle fiyat:", len([i for i in ps.get("included", []) if i["type"] == "inAppPurchasePrices"])]
+                line += ["taban ülke:", bt]
             except BaseException as e: line += ["fiyat bilgisi yok", str(e)[:80]]
             try:
                 ls = call("GET", f"/v2/inAppPurchases/{x['id']}/inAppPurchaseLocalizations", params={"limit": 50})["data"]
@@ -180,24 +159,99 @@ def world(aid, ver):
     safe("ürünler", iap)
 
     def prices():
-        full = existing(aid).get("minikfabrika.full")
-        if not full: return
-        for terr in ("TUR", "USA", "DEU", "ESP", "SAU", "GBR"):
-            r = call("GET", f"/v2/inAppPurchases/{full['id']}/pricePoints", params={"filter[territory]": terr, "limit": 1})
-            pass
-        ps = call("GET", f"/v2/inAppPurchases/{full['id']}/iapPriceSchedule/manualPrices", params={"include": "inAppPurchasePricePoint,territory", "limit": 50})
-        pp = {i["id"]: i["attributes"] for i in ps.get("included", []) if i["type"] == "inAppPurchasePricePoints"}
-        for d in ps.get("data", []):
-            rel = d.get("relationships", {})
-            pid = ((rel.get("inAppPurchasePricePoint", {}) or {}).get("data") or {}).get("id"); tid = ((rel.get("territory", {}) or {}).get("data") or {}).get("id")
-            print("TAM FABRIKA elle fiyat", tid, pp.get(pid, {}).get("customerPrice"), "başlangıç", d["attributes"].get("startDate"))
-        au = call("GET", f"/v2/inAppPurchases/{full['id']}/iapPriceSchedule/automaticPrices", params={"include": "inAppPurchasePricePoint,territory", "filter[territory]": "TUR,USA,DEU,ESP,SAU,GBR", "limit": 50})
-        pp = {i["id"]: i["attributes"] for i in au.get("included", []) if i["type"] == "inAppPurchasePricePoints"}
-        for d in au.get("data", []):
-            rel = d.get("relationships", {})
-            pid = ((rel.get("inAppPurchasePricePoint", {}) or {}).get("data") or {}).get("id"); tid = ((rel.get("territory", {}) or {}).get("data") or {}).get("id")
-            print("TAM FABRIKA otomatik fiyat", tid, pp.get(pid, {}).get("customerPrice"))
+        for pid, x in existing(aid).items():
+            out = [pid]
+            for kind in ("manualPrices", "automaticPrices"):
+                try:
+                    prm = {"include": "inAppPurchasePricePoint,territory", "limit": 50}
+                    if kind == "automaticPrices": prm["filter[territory]"] = "TUR,DEU,ESP,SAU,GBR,MEX"
+                    ps = call("GET", f"/v1/inAppPurchasePriceSchedules/{x['id']}/{kind}", params=prm)
+                    pp = {i["id"]: i["attributes"] for i in ps.get("included", []) if i["type"] == "inAppPurchasePricePoints"}
+                    for d in ps.get("data", []):
+                        rel = d.get("relationships", {})
+                        ppid = ((rel.get("inAppPurchasePricePoint", {}) or {}).get("data") or {}).get("id"); tid = ((rel.get("territory", {}) or {}).get("data") or {}).get("id")
+                        if d["attributes"].get("endDate"): continue
+                        out.append(f"{tid}={pp.get(ppid, {}).get('customerPrice')}{'*' if kind == 'manualPrices' else ''}")
+                except BaseException as e: out.append(kind + " okunamadı " + str(e)[:60])
+            print("FIYAT", *out, "(* elle)")
     safe("fiyatlar", prices)
+
+
+def worldfix(aid, ver):
+    """Dünya geneli mağaza sayfası: sürümü hazırlar, 5 dilin sayfasını yazar, ana dili İngilizce yapar, ürün adlarını çevirir.
+    İncelemeye GÖNDERMEZ (onu submit yapar). Yeniden çalıştırılabilir."""
+    from listing import T, ASC_LOCALES, IAP
+    v = find_or_create_version(aid, ver, True)
+    vid = v["id"]
+    print("düzenlenen sürüm", ver, vid)
+
+    # sürüm sayfaları (açıklama, anahtar kelime, tanıtım, yenilikler)
+    locs = {l["attributes"]["locale"]: l for l in call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations", params={"limit": 50})["data"]}
+    base = (locs.get("tr") or next(iter(locs.values())))["attributes"]
+    urls = {k: base.get(k) for k in ("supportUrl", "marketingUrl") if base.get(k)}
+    for code, lang in ASC_LOCALES:
+        t = T[lang]
+        attrs = dict({"description": t["desc"], "keywords": t["keywords"], "promotionalText": t["promo"], "whatsNew": t["whatsnew"]}, **urls)
+        if code in locs:
+            call("PATCH", f"/v1/appStoreVersionLocalizations/{locs[code]['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": locs[code]["id"], "attributes": attrs}})
+            print("sürüm sayfası güncellendi", code)
+        else:
+            call("POST", "/v1/appStoreVersionLocalizations", {"data": {"type": "appStoreVersionLocalizations", "attributes": dict(attrs, locale=code),
+                 "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+            print("sürüm sayfası EKLENDİ", code)
+
+    # uygulama bilgisi (ad, alt başlık, gizlilik adresi)
+    infos = call("GET", f"/v1/apps/{aid}/appInfos")["data"]
+    live = ("READY_FOR_SALE", "READY_FOR_DISTRIBUTION", "ACCEPTED")
+    edit = [i for i in infos if (i["attributes"].get("state") or i["attributes"].get("appStoreState")) not in live] or infos
+    inf = edit[0]
+    print("uygulama bilgisi", inf["id"], inf["attributes"].get("state") or inf["attributes"].get("appStoreState"))
+    def info_locs():
+        return {l["attributes"]["locale"]: l for l in call("GET", f"/v1/appInfos/{inf['id']}/appInfoLocalizations", params={"limit": 50})["data"]}
+    il = info_locs()
+    for code, lang in ASC_LOCALES:
+        t = T[lang]
+        attrs = {"name": t["name"], "subtitle": t["subtitle"], "privacyPolicyUrl": t["privacy"]}
+        try:
+            if code not in il:
+                call("POST", "/v1/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": dict(attrs, locale=code),
+                     "relationships": {"appInfo": {"data": {"type": "appInfos", "id": inf["id"]}}}}})
+                print("uygulama bilgisi EKLENDİ", code)
+            else:
+                call("PATCH", f"/v1/appInfoLocalizations/{il[code]['id']}", {"data": {"type": "appInfoLocalizations", "id": il[code]["id"], "attributes": attrs}})
+                print("uygulama bilgisi güncellendi", code)
+        except BaseException as e:
+            print("uygulama bilgisi YAZILAMADI", code, str(e)[:200])
+
+    # ana dil: İngilizce (çevirisi olmayan ülkelerde sayfa İngilizce görünsün)
+    try:
+        cur = call("GET", f"/v1/apps/{aid}")["data"]["attributes"].get("primaryLocale")
+        if cur != "en-US":
+            call("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {"primaryLocale": "en-US"}}})
+            print("ANA DİL", cur, "→ en-US")
+        else:
+            print("ana dil zaten en-US")
+    except BaseException as e:
+        print("ANA DİL DEĞİŞMEDİ:", str(e)[:300])
+
+    # uygulama içi ürünlerin adları (eksik dilleri ekle; onaylı adlara dokunma)
+    for pid, x in existing(aid).items():
+        per = IAP.get(pid)
+        if not per: continue
+        try:
+            have = {l["attributes"]["locale"] for l in call("GET", f"/v2/inAppPurchases/{x['id']}/inAppPurchaseLocalizations", params={"limit": 50})["data"]}
+        except BaseException as e:
+            print("ürün dilleri okunamadı", pid); continue
+        for code, lang in ASC_LOCALES:
+            if code in have or (code == "tr" and any(h.startswith("tr") for h in have)): continue
+            n, d = per[lang]
+            try:
+                call("POST", "/v1/inAppPurchaseLocalizations", {"data": {"type": "inAppPurchaseLocalizations", "attributes": {"locale": code, "name": n, "description": d},
+                     "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": x["id"]}}}}})
+                print("ürün adı EKLENDİ", pid, code)
+            except BaseException as e:
+                print("ürün adı eklenemedi", pid, code, str(e)[:160])
+    print("WORLDFIX BİTTİ")
 
 
 def main():
@@ -218,6 +272,8 @@ def main():
         print("ULKE acik", len(on), "kapali", len(off)); print("ACIK:", " ".join(sorted(on))[:1500]); print("KAPALI:", " ".join(sorted(off))[:600]); return
     if mode == "world":   # dünya geneli durum (yalnız okur): ülkeler ve engel nedenleri, mağaza sayfası dilleri, ürünlerin ülkeleri, fiyat tabanı
         return world(app_id(), ver)
+    if mode == "worldfix":   # dünya geneli mağaza sayfasını yazar (5 dil, ana dil İngilizce); incelemeye göndermez
+        return worldfix(app_id(), ver)
     if mode == "release":   # onaylanmış (PENDING_DEVELOPER_RELEASE) sürümü yayına al
         aid = app_id()
         v = find_or_create_version(aid, ver, False)
@@ -244,10 +300,9 @@ def main():
     # yenilikler + tanıtım metni (tüm diller)
     locs = call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations", params={"limit": 50})["data"]
     for l in locs:
-        wn, promo = text_for(l["attributes"]["locale"])
+        wn, promo, desc, kw = text_for(l["attributes"]["locale"])
         call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations",
-             "id": l["id"], "attributes": dict({"whatsNew": wn, "promotionalText": promo},
-                                               **({"description": DESC_TR} if l["attributes"]["locale"].startswith("tr") else {}))}})
+             "id": l["id"], "attributes": {"whatsNew": wn, "promotionalText": promo, "description": desc, "keywords": kw}}})
         print("metin", l["attributes"]["locale"])
 
     # inceleme notu
