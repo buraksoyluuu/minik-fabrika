@@ -103,9 +103,13 @@ namespace MinikFabrika.Game
             var f = box.gameObject.AddComponent<InputField>();
             f.textComponent = txt; f.placeholder = ph; f.characterLimit = 12; f.lineType = InputField.LineType.SingleLine;
             f.targetGraphic = box;
-            var row = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
-            Ui.Button(row, Loc.T("common.cancel"), () => { Audio.Click(); app.Nav.Close(card); }, Theme.Neutral, Theme.Ink, 220, 96, 40);
-            Ui.Button(row, Loc.T("common.ok"), () => { Audio.Click(); var v = f.text; app.Nav.Close(card); done(v); }, Theme.Yellow, Theme.Ink, 260, 96, 44);
+            f.shouldHideMobileInput = true;   // klavyenin üstündeki sistem yazı çubuğu gizlenir: isim doğrudan bu kutuda görünür (iOS'ta çift kutu oluyordu)
+            // 1.6.2: düğmeler büyüdü ve "Vazgeç" artık çevrili (1.6.1'de ekranda "common.cancel" yazıyordu)
+            var row = Ui.HStack(card, 20, 0, TextAnchor.MiddleCenter);
+            Ui.Button(row, Loc.T("common.cancel"), () => { Audio.Click(); app.Nav.Close(card); }, Theme.Neutral, Theme.Ink, 300, 124, 42);
+            Ui.Button(row, Loc.T("common.ok"), () => { Audio.Click(); var v = f.text; app.Nav.Close(card); done(v); }, Theme.Yellow, Theme.Ink, 340, 124, 48, Art.Icon("check"));
+            // klavye açılınca pencere ekranın üst yarısında dursun (düğmeler klavyenin altında kalmasın)
+            card.anchoredPosition += new Vector2(0, app.Height * 0.17f);
             f.ActivateInputField();
         }
     }

@@ -860,7 +860,9 @@ namespace MinikFabrika.Core.Tests
             var cfg = GameConfig.Default;
             Assert.True(!cfg.AdsLiveFor("1.6.2"), "anahtar yokken test reklamı");
             cfg.Apply("{\"ads_live_upto\":\"1.6.2\"}");
-            Assert.True(cfg.AdsLiveFor("1.6.2") && cfg.AdsLiveFor("1.6.1") && !cfg.AdsLiveFor("1.6.3"), "canlı reklam yalnız mağazadaki sürüme kadar");
+            Assert.True(cfg.AdsLiveFor("1.6.2") && cfg.AdsLiveFor("1.6.1") && !cfg.AdsLiveFor("1.6.3") && !cfg.AdsForcedOff, "canlı reklam yalnız mağazadaki sürüme kadar");
+            cfg.Apply("{\"ads_live_upto\":\"off\"}");
+            Assert.True(cfg.AdsForcedOff && !cfg.AdsLiveFor("1.0.0"), "uzaktan kapatma anahtarı");
             Assert.True(AdRewards.InterAllowed(p, day1.AddDays(1), 9999) && p.InterToday == 0, "ertesi gün sayaç sıfırlanır");
         }
 

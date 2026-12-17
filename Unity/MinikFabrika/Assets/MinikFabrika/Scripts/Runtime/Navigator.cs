@@ -64,7 +64,7 @@ namespace MinikFabrika.Game
                 Fx.To(og, 0.2f, Ease.Linear, k => { if (og != null) og.alpha = 1 - k; }, () => { if (old != null) UnityEngine.Object.Destroy(old); }, 0, "leave");
             }
             Ui.Clear(_overlay);
-            ToastY = 0.2f;
+            ToastY = 0.2f; _app.SetBackdropTop(null);
             var root = Ui.Rect(_screenLayer, s.GetType().Name).Stretch();
             s.Root = root;
             Current = s;

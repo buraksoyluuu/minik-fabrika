@@ -32,21 +32,22 @@ namespace MinikFabrika.Game
             Audio.Track("music_fabrika_loop");
             Ui.Panel(root, "Bg", Theme.Hex("E9C99A"));
             // Fabrika sahnesi (arkada) ve kapalı kepenk
-            var scene = Ui.Image(root, Art.Get("scenes/kat1_bg"), w, 844 * k, "Scene");
-            ((RectTransform)scene.transform).Place(x0, 0, w, 844 * k);
+            var scene = Ui.Image(root, Art.Get("scenes/kat1_bg"), App.Width, Mathf.Max(844 * k, App.Height), "Scene"); scene.preserveAspect = false;
+            ((RectTransform)scene.transform).Place(0, 0, App.Width, Mathf.Max(844 * k, App.Height));   // 1.6.2: sahne ekranı doldurur (yanlarda şerit kalmaz)
             var shutter = Ui.Rect(root, "Shutter");
-            shutter.Place(x0, 0, w, 560 * k);
+            float sw = App.Width;   // kepenk de ekranın tamamını kapatır
+            shutter.Place(0, 0, sw, 560 * k);
             var sh = shutter.gameObject.AddComponent<Image>(); sh.color = Theme.Hex("5A6690");
             for (int i = 0; i < 13; i++)
             {
                 var slat = Ui.Box(shutter, "Slat", Theme.Hex("4A557D"));
-                ((RectTransform)slat.transform).Place(0, (14 + i * 42) * k, w, 8 * k);
+                ((RectTransform)slat.transform).Place(0, (14 + i * 42) * k, sw, 8 * k);
                 slat.raycastTarget = false;
             }
             var handle = Ui.Box(shutter, "Handle", Theme.Yellow);
-            ((RectTransform)handle.transform).Place(w / 2 - 40 * k, 530 * k, 80 * k, 16 * k);
+            ((RectTransform)handle.transform).Place(sw / 2 - 40 * k, 530 * k, 80 * k, 16 * k);
             var title = Ui.Label(shutter, Loc.T("app.name"), (int)(46 * k), Color.white, TextAnchor.MiddleCenter, true);
-            ((RectTransform)title.transform).Place(0, 200 * k, w, 70 * k);
+            ((RectTransform)title.transform).Place(0, 200 * k, sw, 70 * k);
             title.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -4 * k);
 
             // Bant: büyük, ortada, dokunma halkasıyla
@@ -171,7 +172,19 @@ namespace MinikFabrika.Game
         // Sahne eşlemesi: tasarım noktası (telefon 390×844 ya da tablet 820×1180) → ekran
         private float _sk, _sx, _sy, _decorW;
 
-        private Vector2 Pt(float x, float y) => new Vector2(_sx + x * _sk, _sy + y * _sk);
+        private Vector2 Pt(float x, float y) => new Vector2(_sx + x * (_skx > 0 ? _skx : _sk), _sy + y * (_sky > 0 ? _sky : _sk));
+        /// <summary>Telefonda sahnenin yatay/dikey ölçeği: kenar boşluğu kalmasın diye sahne ekranı doldurur (0 = _sk ile aynı).</summary>
+        private float _skx, _sky;
+        /// <summary>Kat sahnesinin üst (gök) ve alt (zemin) rengi: çentik ve ana çubuk bölgesi sahneyle aynı renkte olsun.</summary>
+        private static (Color sky, Color floor) SceneEdge(string scene)
+        {
+            switch (scene)
+            {
+                case "kat2": return (Theme.Hex("BBFFD4"), Theme.Hex("ED99BD"));
+                case "kat3": return (Theme.Hex("BFE6FF"), Theme.Hex("A6D4E9"));
+                default: return (Theme.Hex("BFE6FF"), Theme.Hex("E9C99A"));
+            }
+        }
 
         public override void Build(RectTransform root)
         {
@@ -184,7 +197,8 @@ namespace MinikFabrika.Game
             bool tab = App.Width - 390 * k > 120 * k;   // tablet: sahne tüm ekranı kaplar, düğmeler kenarlara yayılır
             float x0 = tab ? 0 : App.PadX, w = tab ? App.Width : 390 * k;
             Audio.Track("music_fabrika_loop");
-            Ui.Panel(root, "Floor", Theme.Hex("E9C99A"));
+            var (skyCol, floorCol) = SceneEdge(scene);
+            Ui.Panel(root, "Floor", floorCol);
             List<Slot> slots;
             if (tab)
             {
@@ -197,8 +211,16 @@ namespace MinikFabrika.Game
             else
             {
                 _sk = k; _sx = x0; _sy = 0;
-                var bg = Ui.Image(root, Art.Get($"scenes/{scene}_bg"), w, 844 * k, "Scene"); ((RectTransform)bg.transform).Place(x0, 0, w, 844 * k);
-                var line = Ui.Image(root, Art.Get("scenes/kat1_line"), w, 844 * k, "Line"); ((RectTransform)line.transform).Place(x0, 0, w, 844 * k);
+                // 1.6.2: sahne ekranın tamamını doldurur. Çentikli telefonda (güvenli alan dar) sahnenin iki yanında ve altında
+                // zemin rengi şeritler kalıyordu; sahne yatayda ekrana yayılır (≤ %13), yuvalar aynı dönüşümle yerleşir.
+                float sh = Mathf.Max(844 * k, App.Height);
+                _sx = 0; _sy = 0; _skx = App.Width / 390f; _sky = sh / 844f;
+                var bg = Ui.Image(root, Art.Get($"scenes/{scene}_bg"), App.Width, sh, "Scene"); bg.preserveAspect = false; ((RectTransform)bg.transform).Place(0, 0, App.Width, sh);
+                var line = Ui.Image(root, Art.Get("scenes/kat1_line"), App.Width, sh, "Line"); line.preserveAspect = false; ((RectTransform)line.transform).Place(0, 0, App.Width, sh);
+                // sahnenin alt kenarındaki koyu çizgi zemin rengiyle kapanır; çentik bölgesi gök, ana çubuk bölgesi zemin rengi olur
+                var edge = Ui.Rect(root, "FloorEdge"); edge.Place(0, sh - 4 * k, App.Width, 4 * k);
+                var edgeImg = edge.gameObject.AddComponent<Image>(); edgeImg.color = floorCol; edgeImg.raycastTarget = false;
+                App.SetBackdropTop(skyCol);
                 slots = LoadSlots("kat1_slots", out _); _decorW = 192 * 0.4f * k;
             }
             foreach (var sl in slots)
@@ -325,6 +347,9 @@ namespace MinikFabrika.Game
             // Süsleme modu: yuvalar parlar (öğenin göründüğü yerin ortasında); dolu yuvaya dokununca değiştirilir
             if (_decorMode)
             {
+                // 1.6.2: soldaki düğmeler, kat adı ve sipariş panosu süsleme yuvalarının üstünde duruyordu; süslerken gizlenir
+                ws.gameObject.SetActive(false); shelf.gameObject.SetActive(false); lift.gameObject.SetActive(false); gate.gameObject.SetActive(false);
+                titleBox.gameObject.SetActive(false); board.gameObject.SetActive(false); plank.gameObject.SetActive(false);
                 bool handShown = false;
                 foreach (var sl in slots)
                 {
@@ -345,8 +370,11 @@ namespace MinikFabrika.Game
                     bool can = p.Coins >= first.Cost;
                     var tag = Ui.Box(spot, "Price", can ? Theme.Yellow : Theme.Neutral, 0, 0, Art.Pill); Ui.InkLine(tag, 2);
                     var trt = (RectTransform)tag.transform; trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0f); trt.pivot = new Vector2(0.5f, 1f);
-                    trt.sizeDelta = new Vector2(52 * k, 20 * k); trt.anchoredPosition = new Vector2(0, 2 * k);
-                    var tl = Ui.Label(tag.transform, can ? "✓" : first.Cost.ToString(), (int)((can ? 16 : 13) * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();   // jetonun yetiyor: ✓
+                    trt.sizeDelta = new Vector2(56 * k, 22 * k); trt.anchoredPosition = new Vector2(0, 2 * k);
+                    // etikette her zaman fiyat yazar (1.6.1'de jeton yetince "✓" çıkıyor, "alınmış" gibi okunuyordu); yetiyorsa etiket sarı
+                    var trow = Ui.HStack(tag.transform, 2 * k, 0, TextAnchor.MiddleCenter); trow.Stretch(4 * k, 0, 4 * k, 0);
+                    Ui.Icon(trow, Art.Icon("coin"), 14 * k).raycastTarget = false;
+                    var tl = Ui.Label(trow, first.Cost.ToString(), (int)(13 * k), Theme.Ink, TextAnchor.MiddleCenter, true);
                     // ilk süsleme: alabileceği ilk yeri el gösterir ("soluk resimli yerlere dokun" — nerede?)
                     if (can && !handShown && p.DecorFilledOn(floor) == 0) { handShown = true; Coach.Hand(spot, 56 * k); }
                     tag.raycastTarget = false; tl.raycastTarget = false;

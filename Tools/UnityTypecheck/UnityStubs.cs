@@ -375,6 +375,7 @@ namespace UnityEngine.UI
     {
         public enum LineType { SingleLine, MultiLineSubmit, MultiLineNewline }
         public Text textComponent; public Graphic placeholder; public Graphic targetGraphic; public int characterLimit; public LineType lineType; public string text = "";
+        public bool shouldHideMobileInput;
         public void ActivateInputField() { }
     }
 }

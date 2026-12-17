@@ -49,8 +49,16 @@ namespace MinikFabrika.AdsImpl
 #if MF_QA
                 return false;
 #else
-                // ads.json "live" ya da uzaktan anahtar (yalnız mağazadaki sürüme kadar): yeni sürüm gerekmeden açılır/kapanır
-                return Cfg("live") == "true" || (App.I != null && App.I.Config != null && App.I.Config.AdsLiveFor(Application.version));
+                // 1.6.2: iOS'ta gerçek reklam açık (ads.json "live_ios"); Android üretime çıkana kadar test biriminde kalır
+                // ("live_android" ya da uzaktan anahtar ads_live_upto_android). Uzaktan "off" her platformda test reklamına döndürür.
+                var cfg = App.I != null ? App.I.Config : null;
+                if (cfg != null && cfg.AdsForcedOff) return false;
+#if UNITY_IOS
+                bool built = Cfg("live_ios") == "true";
+#else
+                bool built = Cfg("live_android") == "true";
+#endif
+                return built || Cfg("live") == "true" || (cfg != null && cfg.AdsLiveFor(Application.version));
 #endif
             }
         }

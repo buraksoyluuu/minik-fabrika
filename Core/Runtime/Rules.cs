@@ -27,7 +27,9 @@ namespace MinikFabrika.Core
         /// (henüz testteki) sürümler test reklamında kalır: test edenler kendi gerçek reklamına dokunmaz.
         /// </summary>
         public string AdsLiveUpTo = "";
-        public bool AdsLiveFor(string appVersion) => !string.IsNullOrEmpty(AdsLiveUpTo) && CompareVersions(appVersion, AdsLiveUpTo) <= 0;
+        /// <summary>Uzaktan kapatma: ads_live_upto = "off" → derlemede canlı olsa bile test reklamı (acil durum anahtarı).</summary>
+        public bool AdsForcedOff => AdsLiveUpTo == "off";
+        public bool AdsLiveFor(string appVersion) => !string.IsNullOrEmpty(AdsLiveUpTo) && !AdsForcedOff && CompareVersions(appVersion, AdsLiveUpTo) <= 0;
 
         public static GameConfig Default => new GameConfig();
 

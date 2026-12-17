@@ -39,6 +39,24 @@ namespace MinikFabrika.Game
 
         /// <summary>Durum çubuğu/çentik bölgesi o anki ekranın zemin rengini alır.</summary>
         public void SetBackdrop(Color c) { if (_backdrop != null) _backdrop.color = c; }
+        /// <summary>
+        /// Çentik bölgesine (ekranın üst yarısına) ayrı renk: sahnesi gökyüzüyle başlayıp zeminle biten ekranlarda (fabrika)
+        /// üstte gök, altta zemin rengi görünür. null = tek renk (her ekran değişiminde sıfırlanır).
+        /// </summary>
+        public void SetBackdropTop(Color? c)
+        {
+            if (_backdrop == null) return;
+            if (_backdropTop == null)
+            {
+                if (c == null) return;
+                _backdropTop = Ui.Panel(_backdrop.transform, "BackdropTop", c.Value).GetComponent<Image>();
+                var rt = (RectTransform)_backdropTop.transform; rt.anchorMin = new Vector2(0, 0.5f); rt.anchorMax = new Vector2(1, 1); rt.offsetMin = rt.offsetMax = Vector2.zero;
+                _backdropTop.raycastTarget = false;
+            }
+            _backdropTop.gameObject.SetActive(c != null);
+            if (c != null) _backdropTop.color = c.Value;
+        }
+        private Image _backdropTop;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
