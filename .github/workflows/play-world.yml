@@ -1,0 +1,20 @@
+# Google Play: dünya geneli durum (check) ve mağaza sayfası dilleri/görselleri (listings), ürün adları (products).
+# Gerekli secret: GOOGLE_PLAY_JSON. Ülke seçimi API'de yok; Play Console'dan yapılır (check yalnız okur).
+name: Play dünya geneli
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check | listings | products
+        default: check
+permissions: { contents: read }
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install google-auth requests
+      - run: cd Tools/play && python play_world.py "${{ inputs.mode }}"
+        env:
+          GOOGLE_PLAY_JSON: ${{ secrets.GOOGLE_PLAY_JSON }}
