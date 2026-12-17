@@ -17,7 +17,7 @@ NOTES = ("Kids app (ages 5-10). No account or login is needed. "
          "between activities (end of a shop day, after a puzzle, every third playroom round), never during play, never on "
          "the first day, and at most 5 per day (3 for children under 7). Rewarded ads are optional and disabled for "
          "children under 7. The one-time 'Full Factory' purchase removes all ads. "
-         "NEW IN THIS VERSION: store page localized in English, Spanish, German and Arabic (primary language is now English); "
+         "NEW IN THIS VERSION: store page and in-app purchase names localized in English, Spanish, German and Arabic; "
          "town buildings up to level 5, badge album, new paints, bug fixes.")
 FULL_TR = ("Tam Fabrika", "Tüm katlar ve reklamsız oyun. Tek seferlik.")
 FULL_EN = ("Full Factory", "All floors and no ads. One-time purchase.")
@@ -331,9 +331,16 @@ def main():
              "attributes": {"notes": NOTES}}})
         print("inceleme notu güncellendi")
 
-    # hazır ürünleri incelemeye ekle (sürümle birlikte incelenir)
+    # hazır ürünleri incelemeye ekle (sürümle birlikte incelenir). Onaylı ürünün yeni dil adları da taslak olarak bekler:
+    # onlar için de gönderim denenir (Apple kabul etmezse yazılır, sürüm gönderimi sürer).
+    def draft_langs(x):
+        try:
+            ls = call("GET", f"/v2/inAppPurchases/{x['id']}/inAppPurchaseLocalizations", params={"limit": 50})["data"]
+            return any(l["attributes"].get("state") == "PREPARE_FOR_SUBMISSION" for l in ls)
+        except BaseException:
+            return False
     for pid, x in iaps.items():
-        if x["attributes"].get("state") == "READY_TO_SUBMIT":
+        if x["attributes"].get("state") == "READY_TO_SUBMIT" or draft_langs(x):
             try:
                 call("POST", "/v1/inAppPurchaseSubmissions", {"data": {"type": "inAppPurchaseSubmissions",
                      "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": x["id"]}}}}})
