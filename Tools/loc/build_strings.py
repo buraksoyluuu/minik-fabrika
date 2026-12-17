@@ -102,7 +102,7 @@ for k, tr, en in (
     ("ters_girdi", "Bu bant ters bakıyor. Dokunup çevir.", "This belt faces the wrong way. Tap to turn it."),
     ("tanimadi", "Bu makine bu parçayı tanımıyor. Sırayı değiştir.", "This machine doesn't know this piece. Change the order."),
     ("carpisti", "İki parça çarpıştı! Yollarını ayır.", "Two pieces bumped! Give them separate paths."),
-    ("yanlis_siparis", "Yanlış oyuncak! Parça doğru renk makinesinden geçmeli.", "Wrong toy! The part must pass the right colour machine."),
+    ("yanlis_siparis", "Yanlış oyuncak! Parça doğru renk makinesinden geçmeli.", "Wrong toy! The part must pass the right color machine."),
     ("dongu", "Parça dönüp duruyor. Bir çıkış yolu aç.", "The piece is going in circles. Make a way out."),
     ("takildi", "Hat durdu. Bir parça eşini bekliyor olabilir.", "The line stopped. A piece may be waiting for its partner.")):
     s(f"fail.{k}", "Vida hata mesajı (sesli de okunur)", tr, en, 60)
@@ -413,7 +413,7 @@ u("shop.noads_link", "Reklamsız oyna", "Play without ads", "v0.6")
 u("atl.pick_glow", "Önce aşağıda parlayan parçayı seç!", "First pick the glowing piece below!", "v0.9.2")
 u("play.round_title", "{n}. tur tamam!", "Round {n} done!", "v0.9.2")
 u("play.cup_left", "Kupaya {n} tur kaldı", "{n} more rounds to the cup", "v0.9.2")
-u("play.cup_won", "Yeni kupa! Artık {n} kupan var.", "New cup! You now have {n} cups.", "v0.9.2")
+u("play.cup_won", "Yeni kupa! Artık {n} kupan var.", "New cup! That makes {n}!", "v0.9.2")
 u("play.next_goal", "{item} için {n} jeton daha topla", "Collect {n} more coins for the {item}", "v0.9.2")
 u("play.can_buy", "{item} almaya jetonun yetiyor!", "You have enough coins for the {item}!", "v0.9.2")
 u("play.double", "Jetonları ×2 yap", "Double the coins", "v0.9.2")
@@ -470,7 +470,7 @@ u("daily.go", "Haydi!", "Let's go!", "v0.9.6")
 u("play.gold", "Altın top! +5 jeton", "Golden ball! +5 coins", "v0.9.6")
 u("play.gold_hint", "Altın top düştü! Sepete at!", "A golden ball! Toss it in the basket!", "v0.9.6")
 u("parent.week_title", "Bu hafta", "This week", "v0.9.6")
-u("parent.week_body", "{d} gün geldi · {o} bulmaca çözdü · {s} dükkân oyuncağı · {b} sepet\nÖğrendikleri: sıralama, planlama, renkler ve renk karıştırma.", "Came {d} days · solved {o} puzzles · {s} shop toys · {b} baskets\nSkills: sequencing, planning, colors and colour mixing.", "v0.9.6")
+u("parent.week_body", "{d} gün geldi · {o} bulmaca çözdü · {s} dükkân oyuncağı · {b} sepet\nÖğrendikleri: sıralama, planlama, renkler ve renk karıştırma.", "Came {d} days · solved {o} puzzles · {s} shop toys · {b} baskets\nSkills: sequencing, planning, colors and color mixing.", "v0.9.6")
 u("daily.wish_red", "Vida'nın dileği: kırmızı bir oyuncak yap!", "Vida's wish: make a red toy!", "v0.9.6")
 u("daily.wish_blue", "Vida'nın dileği: mavi bir oyuncak yap!", "Vida's wish: make a blue toy!", "v0.9.6")
 u("daily.wish_yellow", "Vida'nın dileği: sarı bir oyuncak yap!", "Vida's wish: make a yellow toy!", "v0.9.6")
@@ -653,7 +653,7 @@ u("report.orders", "Sipariş", "Orders", "1.6.0")
 u("report.puzzles", "Bulmaca", "Puzzles", "1.6.0")
 u("report.sales", "Satış", "Sales", "1.6.0")
 u("report.minutes", "Dakika", "Minutes", "1.6.0")
-u("report.colors", "Kullandığı renkler:", "Colours used:", "1.6.0")
+u("report.colors", "Kullandığı renkler:", "Colors used:", "1.6.0")
 u("report.none", "Henüz tasarım yok", "No designs yet", "1.6.0")
 u("report.offer", "Tam Fabrika: 20 bölüm daha ve reklamsız oyun", "Full Factory: 20 more levels and no ads", "1.6.0")
 u("report.offer_btn", "İncele", "See", "1.6.0")
@@ -686,7 +686,7 @@ u("next.build", "Bir binayı büyütebilirsin! Çekice dokun.", "You can grow a 
 u("next.order", "Bir müşteri özel oyuncak istiyor! Atölyeye gidelim.", "A customer wants a special toy! Let's go to the workshop.", "1.5.0")
 u("next.sell", "Yaptığın oyuncağı dükkânda satalım!", "Let's sell the toy you made in the shop!", "1.5.0")
 u("next.shop", "Dükkânda müşteriler bekliyor!", "Customers are waiting at the shop!", "1.5.0")
-u("next.vitrin", "Vitrinde boş yer var, en sevdiğini koy!", "There's room in the showcase, add your favourite!", "1.5.0")
+u("next.vitrin", "Vitrinde boş yer var, en sevdiğini koy!", "There's room in the showcase, add your favorite!", "1.5.0")
 u("next.atelier", "Atölyede yeni bir oyuncak tasarlayalım!", "Let's design a new toy in the workshop!", "1.5.0")
 u("next.factory", "Fabrikada yeni bir bölüm seni bekliyor!", "A new level is waiting in the factory!", "1.5.0")
 u("next.playroom", "Oyun odasında oyuncaklarınla oyna!", "Play with your toys in the playroom!", "1.5.0")

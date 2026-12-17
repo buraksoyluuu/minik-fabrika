@@ -158,7 +158,7 @@ namespace MinikFabrika.Game
             var simRt = (RectTransform)_sim.transform; simRt.anchorMin = simRt.anchorMax = new Vector2(1, 1); simRt.anchoredPosition = new Vector2(-14 * k, -14 * k);
             _sim.gameObject.SetActive(false); Fx.Breathe(_sim.transform, 0.12f, 0.7f);
             var drag = _piece.gameObject.AddComponent<TrayDrag>();
-            drag.Begin = s => { if (_busy) return false; _dragging = true; _idle = 0; Audio.Play("piece_pick", 0.6f); _pieceRt.SetAsLastSibling(); Fx.Scale(_pieceRt, 1f, 1.15f, 0.12f, Ease.OutQuad); return true; };
+            drag.Begin = s => { if (_busy) return false; _dragging = true; _idle = 0; Fx.Kill(_pieceRt, "move"); Fx.Kill(_pieceRt, "shake"); Audio.Play("piece_pick", 0.6f); _pieceRt.SetAsLastSibling(); Fx.Scale(_pieceRt, 1f, 1.15f, 0.12f, Ease.OutQuad); return true; };
             drag.Move = s => { if (Local(s, out var l)) _pieceRt.anchoredPosition = l; };
             drag.End = s => { _dragging = false; Fx.Scale(_pieceRt, 1.15f, 1f, 0.12f, Ease.OutQuad); Drop(); };
 
@@ -180,8 +180,9 @@ namespace MinikFabrika.Game
             void Cap(Component b, string key) => Ui.Caption(b.transform, Loc.T(key), 51 * k, 15 * k, (int)(11 * k), -4 * k);
             Cap(_upBtn, "shop.cap.up"); Cap(hud.GetChild(hud.childCount - 3), "shop.cap.play"); Cap(hud.GetChild(hud.childCount - 2), "shop.cap.home"); Cap(keyB, "shop.cap.parent");
             var row2 = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
-            row2.Place(x0 + 12 * k, 74 * k, 260 * k, 28 * k);
+            row2.Place(x0 + 12 * k, 74 * k, 330 * k, 28 * k);   // 1.6.2: seviye tabelası eklenince 260 dar kaldı, "Gün 5" iki satıra bölünüyordu
             var dl = Ui.Label(row2, Loc.F("shop.day", ("n", _day)), (int)(16 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+            dl.horizontalOverflow = HorizontalWrapMode.Overflow;
             _dots = Ui.HStack(row2, 4 * k, 0, TextAnchor.MiddleLeft);
             DrawDots();
             // dükkânın kasabadaki seviyesi: bina resmi + yıldızlar (büyütünce burada görünür; gün sonunda ek jeton getirir)
@@ -564,8 +565,12 @@ namespace MinikFabrika.Game
 
         private void Refuse(string sayKey)
         {
-            Audio.Play("ui_locked", 0.7f); Fx.Shake(_pieceRt, 14 * k, 0.3f);
-            if (!_dragging) Fx.Move(_pieceRt, _pieceRt.anchoredPosition, _home, 0.2f, Ease.OutBack);
+            Audio.Play("ui_locked", 0.7f);
+            // önce yerinde sallanır, sonra tezgâha döner. (İkisi aynı anda başlarsa sallanma bitince parçayı bırakıldığı yere geri
+            // koyuyordu: ham parça müşterinin yüzünde kalıyordu.)
+            var at = _pieceRt.anchoredPosition;
+            Fx.Shake(_pieceRt, 14 * k, 0.24f);
+            if (!_dragging) Fx.Move(_pieceRt, at, _home, 0.2f, Ease.OutBack, 0.26f);
             Guide(sayKey, true); _guideVida.sprite = Art.Vida("saskin");
             // sıra hatası yardım sayılır: biraz sonra doğru istasyonu el + ışıkla göster; aynı müşteride 2. kez olursa birlikte yapalım
             if (++_refuses >= 2) _guided = true;
@@ -2124,12 +2129,12 @@ namespace MinikFabrika.Game
         private static int _shownCount;
 
 #if MF_QA
-        /// <summary>QA: reklam perdesi 2 sn görünür, sonra reklam bitmiş gibi kalkar.</summary>
+        /// <summary>QA: reklam perdesi 20 sn görünür (ekran görüntüsü alınabilsin), sonra reklam bitmiş gibi kalkar.</summary>
         public static void QaCurtain()
         {
             var curtain = Curtain(); if (curtain == null) return;
             var cg = curtain.GetComponent<CanvasGroup>();
-            Fx.To(curtain, 0.25f, Ease.Linear, t => { if (cg != null) cg.alpha = 1 - t; }, () => { if (curtain != null) UnityEngine.Object.Destroy(curtain); }, 2.0f, "curtain");
+            Fx.To(curtain, 0.25f, Ease.Linear, t => { if (cg != null) cg.alpha = 1 - t; }, () => { if (curtain != null) UnityEngine.Object.Destroy(curtain); }, 20f, "curtain");
         }
 #endif
         /// <summary>Reklam süresince ekranı örten düz perde (Vida ile): reklam kapanınca çocuk eski ekranı değil perdeyi görür.</summary>

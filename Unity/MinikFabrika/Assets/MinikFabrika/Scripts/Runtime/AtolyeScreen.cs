@@ -238,6 +238,8 @@ Action ordSay = () =>
 
 #if MF_QA
         public void QaPacks() => OpenPacks();
+        /// <summary>QA / mağaza görseli: tohumla üretilmiş hazır bir tasarım tezgâhta durur.</summary>
+        public void QaDesign(int seed) { _d = Tasarim.Surprise(P, new System.Random(seed)); RefreshAll(); }
         public void QaMake() { if (_d.Parts.Count == 0) _d.Parts.Add(new DesignPart { K = "goz", Y = 0.1f }); _orderWarned = true; Redraw(); Make(); }
         public void QaShowOff() => ShowOff(new Design { Body = "top", Color = "blue", Custom = NameInput.QaName ?? "" });
         public void QaPreview(string id) => PreviewPack(id);

@@ -151,7 +151,7 @@ namespace MinikFabrika.Game
             var topBar = Ui.HStack(root, 8 * k, 0, TextAnchor.MiddleLeft);
             topBar.Place(x0 + 12 * k, 12 * k, 390 * k - 24 * k, 46 * k);
             _coins = Ui.Pill(topBar, Art.Icon("coin"), Fmt.N(p.Coins), 104 * k, 40 * k);
-            Ui.Spacer(topBar);
+            Ui.HSpacer(topBar);   // ayarlar ve büyükler düğmesi sağ köşede (çocuğun oyun düğmelerinden uzak)
             Ui.IconButton(topBar, Art.Icon("gear"), Loc.T("factory.settings"), () => App.Nav.Show(new SettingsScreen()), 44 * k);
             Ui.IconButton(topBar, Art.Icon("key"), Loc.T("factory.parent"), () => ParentGateModal.Open(App, () => App.Nav.Show(new ParentScreen())), 44 * k);
 

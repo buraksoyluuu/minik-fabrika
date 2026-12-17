@@ -423,6 +423,13 @@ namespace MinikFabrika.Game
             Size(rt.gameObject, -1, h, -1, h < 0 ? flex : -1);
         }
 
+        /// <summary>Yatay sırada esnek boşluk: sonraki öğeleri sıranın öbür ucuna iter. (Spacer yalnız dikeyde esner.)</summary>
+        public static void HSpacer(Transform parent)
+        {
+            var rt = Rect(parent, "HSpacer");
+            Size(rt.gameObject, -1, -1, 1, -1);
+        }
+
         public static void Clear(Transform t)
         {
             for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(t.GetChild(i).gameObject);

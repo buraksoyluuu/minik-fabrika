@@ -70,6 +70,7 @@ namespace MinikFabrika.Game
             Current = s;
             Analytics.EnterMode(Analytics.ModeOf(s));
             s.Build(root);
+            if (Current != s) return;   // Build içinde başka ekrana geçildi (ör. paydos bitmiş → ana ekran): eski ekranın zemin rengi yeni ekrana bulaşmasın
             // Çentik/durum çubuğu bölgesi ekranın zeminiyle aynı renk olsun
             for (int i = 0; i < root.childCount; i++)
             {

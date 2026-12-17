@@ -85,6 +85,10 @@ jobs:
               qa) adb shell am force-stop "$PKG"; sleep 2; adb shell "am start -n $PKG/$ACT --es qa '$2'" >/dev/null 2>&1; sleep 12 ;;
               hold) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($2*$W), int($3*$H))") 1500; sleep 2 ;;
               drag) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") 600; sleep 2 ;;
+              dragshot) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") 600; sleep "${7:-1}"; adb exec-out screencap -p > "out/$6.png" ;;
+              tapshot) adb shell input tap $(python3 -c "print(int($2*$W), int($3*$H))"); sleep "${5:-1}"; adb exec-out screencap -p > "out/$4.png" ;;
+              text) adb shell input text "$2"; sleep 1 ;;
+              qafast) adb shell am force-stop "$PKG"; sleep 2; adb shell "am start -n $PKG/$ACT --es qa '$2'" >/dev/null 2>&1; sleep "${3:-7}" ;;
               back) adb shell input keyevent 4; sleep 2 ;;
               size) adb shell wm size "$2"; adb shell wm density "${3:-480}"; W=${2%x*}; H=${2#*x}; sleep 3 ;;
               path)

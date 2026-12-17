@@ -135,6 +135,7 @@ namespace MinikFabrika.Game
                     case "master": p.SeenIntros.Add("master:" + app.Level(int.Parse(v)).Id); break;
                     case "weekall": { foreach (var wk in new[] { "days", "shop", "baskets", "puzzles", "designs", "orders", "sales" }) Bag.Count(p, wk, 3, DateTime.Now); Bag.Count(p, "sec", 1500, DateTime.Now); break; }
                     case "shopgrow": ShopScreen.ShowGrow = true; break;
+                    case "toast": _toast = true; break;   // ekran açıldıktan sonra örnek bildirim şeridi (yerini denetlemek için)
                     case "adgap": AdRewards.InterGapSec = int.Parse(v); AdRewards.InterFirstSec = int.Parse(v); break;
                     case "minver": app.ApplyRemote("{\"min_supported_version\":\"" + v + "\"}"); break;
                     case "recver": app.ApplyRemote("{\"recommended_version\":\"" + v + "\"}"); break;
@@ -147,7 +148,19 @@ namespace MinikFabrika.Game
             return screen;
         }
 
+        private static bool _toast;
+
         public static void Show(App app, string screen)
+        {
+            ShowScreen(app, screen);
+            if (_toast)
+            {
+                _toast = false;
+                Fx.To(app.Nav.ScreenLayer, 0.01f, Ease.Linear, _ => { }, () => app.Nav.Toast("Örnek bildirim şeridi: düğmeleri ve oyuncağı kapatmamalı", 25f), 1.5f, "qatoast");
+            }
+        }
+
+        private static void ShowScreen(App app, string screen)
         {
             var parts = screen.Split(':');
             int n = parts.Length > 1 ? int.Parse(parts[1]) : 1;
@@ -194,7 +207,8 @@ namespace MinikFabrika.Game
                 case "wishask": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaWishAsk(Tasarim.Packs[Mathf.Clamp(n, 0, Tasarim.Packs.Length - 1)].id); break; }
                 case "privacy": { app.Nav.Show(new ParentScreen()); ParentScreen.PrivacyModal(app); break; }
                 case "offerfull": { app.Nav.Show(new ParentScreen()); Offer.Open(app); break; }
-                case "curtain": Ads.QaCurtain(); break;
+                case "curtain": app.Nav.Show(new HomeScreen()); Ads.QaCurtain(); break;
+                case "atolyetoy": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaDesign(n); break; }
                 case "resultx":
                 {
                     // usta işi + büyük fabrika satırı

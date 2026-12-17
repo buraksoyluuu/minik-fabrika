@@ -426,7 +426,7 @@
  "atl.pick_glow": "Wähle zuerst unten das leuchtende Teil!",
  "play.round_title": "Runde {n} geschafft!",
  "play.cup_left": "Noch {n} Runden bis zum Pokal",
- "play.cup_won": "Neuer Pokal! Du hast jetzt {n} Pokale.",
+ "play.cup_won": "Neuer Pokal! Das macht {n}!",
  "play.next_goal": "Sammle {n} Münzen mehr für: {item}",
  "play.can_buy": "Deine Münzen reichen für: {item}!",
  "play.double": "Münzen verdoppeln",
