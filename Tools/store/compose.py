@@ -18,9 +18,10 @@ SCREENS = {
     "2_atolye":  (("#C9F1E7", "#7FDCC8"), dict(tr="Oyuncağını kendin tasarla", en="Design your very own toys", es="Diseña tus propios juguetes", de="Entwirf dein eigenes Spielzeug", ar="صمّم ألعابك بنفسك")),
     "3_dukkan":  (("#FFD9CF", "#FF9E8A"), dict(tr="Kes, boya, müşteriye teslim et", en="Cut, paint and serve customers", es="Corta, pinta y atiende clientes", de="Schneiden, malen, Kunden bedienen", ar="قُصّ ولوّن وسلّم للزبائن")),
     "4_bulmaca": (("#D6E6FF", "#9CC2FF"), dict(tr="Fabrika bulmacalarını çöz", en="Solve factory puzzles", es="Resuelve puzles de fábrica", de="Löse knifflige Fabrik-Rätsel", ar="حُلّ ألغاز المصنع")),
-    "5_rozet":   (("#EADCFF", "#C3A6FF"), dict(tr="24 rozeti topla", en="Collect 24 badges", es="Consigue las 24 medallas", de="Sammle alle 24 Abzeichen", ar="اجمع 24 وسامًا")),
-    "6_oyun":    (("#FFE9B8", "#FFC978"), dict(tr="Oyun odasında sepete at", en="Shoot hoops with your toys", es="Encesta en la sala de juegos", de="Triff den Korb im Spielzimmer", ar="العب بألعابك في غرفة الألعاب")),
-    "7_ebeveyn": (("#C9F1E7", "#8FD9CB"), dict(tr="Ebeveyne haftalık özet", en="Weekly summary for parents", es="Resumen semanal para padres", de="Wochenübersicht für Eltern", ar="ملخص أسبوعي للوالدين")),
+    "5_vitrin":  (("#EADCFF", "#C3A6FF"), dict(tr="En sevdiklerini vitrine koy", en="Show off your favorites", es="Luce tus favoritos en la vitrina", de="Zeig deine Lieblinge in der Vitrine", ar="اعرض ألعابك المفضلة")),
+    "6_rozet":   (("#FFE9B8", "#FFC978"), dict(tr="24 rozeti topla", en="Collect 24 badges", es="Consigue las 24 medallas", de="Sammle alle 24 Abzeichen", ar="اجمع 24 وسامًا")),
+    "7_oyun":    (("#D6F0FF", "#9AD4F5"), dict(tr="Oyun odasında sepete at", en="Shoot hoops with your toys", es="Encesta en la sala de juegos", de="Triff den Korb im Spielzimmer", ar="العب بألعابك في غرفة الألعاب")),
+    "8_ebeveyn": (("#C9F1E7", "#8FD9CB"), dict(tr="Ebeveyne haftalık özet", en="Weekly summary for parents", es="Resumen semanal para padres", de="Wochenübersicht für Eltern", ar="ملخص أسبوعي للوالدين")),
 }
 INK = "#3A2A1E"
 
