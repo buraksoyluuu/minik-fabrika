@@ -135,6 +135,12 @@ def world(aid, ver):
                     try:
                         sets = call("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets", params={"include": "appScreenshots", "limit": 20})
                         print("   görseller:", "; ".join(f"{x['attributes']['screenshotDisplayType']}×{len((x.get('relationships', {}).get('appScreenshots', {}).get('data')) or [])}" for x in sets["data"]) or "yok")
+                        st = {}
+                        for i in sets.get("included", []):
+                            if i["type"] == "appScreenshots":
+                                k2 = ((i["attributes"].get("assetDeliveryState") or {}).get("state") or "?") + " " + str((i["attributes"].get("imageAsset") or {}).get("width")) + "x" + str((i["attributes"].get("imageAsset") or {}).get("height"))
+                                st[k2] = st.get(k2, 0) + 1
+                        print("   durumlar:", st)
                     except BaseException as e: print("   görseller okunamadı", str(e)[:120])
     safe("sürüm dilleri", versions)
 
