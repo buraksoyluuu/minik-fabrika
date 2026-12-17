@@ -41,6 +41,14 @@ SAY = {
     ("de", "atl2.sc.turquoise"): "Die Farbe Türkis, wie schön!",
     ("de", "newel.joiner.1"): "Sie nimmt zwei Teile und baut daraus ein Spielzeug.", ("de", "atl2.sp.kulak"): "Schau mal, süße Ohren!",
     ("de", "atl2.sp.sapka_kep"): "Schau mal, eine Mütze!",
+    # Arapça eski boşluklar (8 tohumda da bozuk çıkan kısa satırlar)
+    ("ar", "newel.cta"): "هيا بنا، لنجرب!", ("ar", "atl2.sp.yumurta"): "انظر، بيضة ديناصور!", ("ar", "atl2.sp.kask"): "انظر، خوذة رائد فضاء!",
+    ("ar", "atl2.sp.alev"): "انظر، لهب الصاروخ!", ("ar", "atl2.sp.uydu"): "انظر، طبق قمر صناعي!", ("ar", "atl2.sp.boynuz"): "انظر، قرن سحري!",
+    ("ar", "atl2.sp.asa"): "انظر، عصا سحرية!", ("ar", "atl2.sp.yuzgec"): "انظر، هذه زعنفة!", ("ar", "atl2.sp.periskop"): "انظر، هذا منظار!",
+    ("ar", "town.built.fabrika"): "رائع، لقد كبر مصنعك!", ("ar", "atl2.st.face"): "هذه أجزاء الوجه.", ("ar", "atl2.sb.top"): "هذا جسم على شكل كرة.",
+    ("ar", "atl2.sb.blok"): "هذا جسم على شكل مكعب.", ("ar", "atl2.sb.vagon"): "هذا جسم على شكل عربة.", ("ar", "atl2.sp.agiz"): "انظر، فم مبتسم!",
+    ("ar", "atl2.sp.kulak"): "انظر، آذان لطيفة!", ("ar", "atl2.sp.sapka_sihir"): "انظر، قبعة سحرية!", ("ar", "atl2.sp.teker"): "انظر، هذه عجلة!",
+    ("ar", "atl2.making"): "انتظر قليلًا، الآلة تعمل!",
 }
 def spoken(key, text, lang):
     if (lang, key) in SAY: return SAY[(lang, key)]
