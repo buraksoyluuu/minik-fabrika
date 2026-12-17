@@ -18,7 +18,14 @@ AR_SAY = {
     "badge.h.koleksiyon1": "املأ ثلاثة أماكن في الواجهة", "badge.h.koleksiyon2": "كبّر الواجهة واملأ ستة أماكن", "badge.h.koleksiyon3": "كبّر الواجهة واملأ تسعة أماكن",
     "badge.h.tasarimci": "صمّم عشر ألعاب", "badge.h.kupa": "اربح ثلاث كؤوس في غرفة اللعب", "badge.h.siparis": "أنجز خمسة طلبات خاصة",
 }
+# Kısa cümlede ses modeli uyduruk ek ses üretiyorsa (8 tohumda da): yalnız SÖYLENEN cümle biraz uzatılır; ekrandaki yazı aynı kalır.
+SAY = {
+    ("tr", "atl2.sc.pink"): "Pembe boya, çok güzel!",
+    ("en", "atl2.sc.turquoise"): "Turquoise paint, so pretty!",
+    ("en", "badge.h.tasarimci30"): "Design thirty toys in the workshop.",
+}
 def spoken(key, text, lang):
+    if (lang, key) in SAY: return SAY[(lang, key)]
     if not key.startswith(SPELL): return text
     if lang == "ar": return AR_SAY.get(key, text)
     if num2words is None: return text
