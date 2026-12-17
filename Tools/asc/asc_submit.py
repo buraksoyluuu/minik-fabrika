@@ -10,18 +10,19 @@ from asc_iap import call, app_id, existing
 
 TEXTS = {
     # dil öneki: (yenilikler, tanıtım metni)
-    "tr": ("Yeni!\n• Kasabanı süsle: ağaç, çiçek, balon, fener, bank ve çeşme. Kasaban tamamlanınca şenlik!\n"
-           "• Vitrinine her gün bir ziyaretçi gelir; vitrin dolunca Koleksiyoncu rozeti.\n"
-           "• Oyun odasında turlar biriktikçe atölyede altın ve gümüş boya açılır.\n"
-           "• Her gün yeni bir özel sipariş; oyuncak alan müşteriler geri gelip teşekkür eder.\n"
-           "• Yaptığın oyuncağı tam ekranda bir büyüğüne göster.\n"
-           "• Tema paketlerini bir kez ücretsiz dene.\n• Ebeveyn köşesinde haftalık özet.",
+    "tr": ("Yeni!\n• Oyuncağına kendi ismini yaz.\n• Rozet rafı: kazandığın rozetler vitrinde.\n"
+           "• Binaları büyütünce yeni parça, tema ve ek jeton kazanırsın.\n"
+           "• Oyun odasında her tur bir yenilik: altın top, çift yıldız, zıplayan sepet.\n"
+           "• Okumayanlar için resimli sipariş ve tekrar dinle düğmesi.\n"
+           "• Bulmacada ters çizilen yol kendiliğinden düzelir, ipucu parçayı yerine koyar.\n"
+           "• Ebeveyn köşesinde yaş ve dil ayarı; birçok hata düzeltmesi.",
            "Üret, boya, sat, kasabanı büyüt ve süsle! Kendi oyuncaklarını tasarla, müşterilerin siparişlerini yetiştir."),
-    "en": ("New!\n• Decorate your town: tree, flowers, balloons, lamp, bench and fountain. Finish your town for a festival!\n"
-           "• A visitor comes to your showcase every day; fill it for the Collector badge.\n"
-           "• Playroom rounds unlock gold and silver paint in the workshop.\n"
-           "• A special order every day; customers come back to say thank you.\n"
-           "• Show your toy full screen to a grown-up.\n• Try each theme pack once for free.\n• Weekly summary in the parents' corner.",
+    "en": ("New!\n• Type your own name for your toy.\n• Badge shelf: see the badges you won in the showcase.\n"
+           "• Growing a building now gives a new part, a room theme or extra coins.\n"
+           "• Something new every playroom round: golden ball, double stars, hopping basket.\n"
+           "• Picture orders and a listen-again button for children who cannot read yet.\n"
+           "• Puzzles: a path drawn backwards fixes itself and hints place the piece.\n"
+           "• Age and language settings in the parents' corner; many fixes.",
            "Make, paint, sell, grow and decorate your town! Design your own toys and fill your customers' orders."),
 }
 NOTES = ("Kids app (ages 5-10). All purchases and outbound links are behind a parental gate: "
