@@ -38,6 +38,9 @@ SAY = {
     ("de", "atl2.sc.yellow"): "Gelbe Farbe, wie schön!", ("de", "atl2.sc.none"): "Weiße Farbe, wie schön!",
     ("de", "badge.h.tasarimci"): "Entwirf zehn Spielzeuge in der Werkstatt.", ("de", "badge.h.tasarimci30"): "Entwirf dreißig Spielzeuge in der Werkstatt.",
     ("de", "badge.h.bulmaca5"): "Schaffe fünf Level in der Fabrik.",
+    ("de", "atl2.sc.turquoise"): "Die Farbe Türkis, wie schön!",
+    ("de", "newel.joiner.1"): "Sie nimmt zwei Teile und baut daraus ein Spielzeug.", ("de", "atl2.sp.kulak"): "Schau mal, süße Ohren!",
+    ("de", "atl2.sp.sapka_kep"): "Schau mal, eine Mütze!",
 }
 def spoken(key, text, lang):
     if (lang, key) in SAY: return SAY[(lang, key)]
