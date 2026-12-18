@@ -30,6 +30,9 @@ SAY = {
     ("en", "daily.title"): "Here are today's tasks.", ("en", "atl2.sp.boynuz"): "Look, a magic horn!", ("en", "atl2.st.hat"): "Here are the hats.",
     ("en", "atl2.sp.anten"): "Look, an antenna!",
     # Arapça: iki kelimelik boya cümleleri 5 tohumda da bozuk çıktı
+    ("ar", "atl2.sp.yumurta"): "انظر هنا، هذه بيضة ديناصور كبيرة!", ("ar", "atl2.sp.uydu"): "انظر هنا، هذا طبق قمر صناعي كبير!",
+    ("ar", "atl2.sp.asa"): "انظر هنا، هذه عصا سحرية لامعة!", ("ar", "atl2.sp.periskop"): "انظر هنا، هذا منظار للغواصة!",
+    ("ar", "atl2.sp.agiz"): "انظر هنا، هذا فم مبتسم جميل!",
     ("ar", "atl2.sc.pink"): "هذا لون وردي جميل!", ("ar", "atl2.sc.turquoise"): "هذا لون فيروزي جميل!", ("ar", "atl2.sc.silver"): "هذا لون فضي لامع!",
     ("ar", "atl2.sc.red"): "هذا لون أحمر جميل!", ("ar", "atl2.sc.yellow"): "هذا لون أصفر جميل!", ("ar", "atl2.sc.purple"): "هذا لون بنفسجي جميل!",
     ("ar", "atl2.sc.none"): "هذا لون أبيض جميل!", ("ar", "badge.h.tasarimci"): "صمّم عشر ألعاب في الورشة",
