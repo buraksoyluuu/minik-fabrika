@@ -1,7 +1,7 @@
 # Gemini TTS örnek üretici: 3 ses x 5 satır (TR), wav + ogg -> out/
 import os, sys, json, base64, wave, subprocess, urllib.request, time
 KEY = os.environ["GEMINI_API_KEY"]
-MODELS = [m for m in os.environ.get("MODELS", "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts").split(",") if m]
+MODELS = [m for m in os.environ.get("MODELS", "gemini-3.8-flash-tts,gemini-2.5-flash-preview-tts").split(",") if m]
 STYLE = ("Sen 'Vida' adında, bir oyuncak fabrikasında çalışan sevimli, neşeli bir çizgi film karakterisin. "
          "5-8 yaş çocuklarına konuşuyorsun: sıcak, enerjik, gülümseyerek, net ve biraz yavaş konuş; "
          "kelimeleri çok açık telaffuz et. Şunu söyle: ")
