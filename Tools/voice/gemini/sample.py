@@ -3,9 +3,9 @@ import urllib.error, os, sys, json, base64, wave, subprocess, urllib.request, ti
 KEY = os.environ.get("GEMINI_API_KEY","").strip()
 print("anahtar uzunluğu:", len(KEY), "ön ek:", KEY[:3])
 MODELS = [m for m in os.environ.get("MODELS", "gemini-3.8-flash-tts,gemini-2.5-flash-preview-tts").split(",") if m]
-STYLE = ("Sen 'Vida' adında, bir oyuncak fabrikasında çalışan sevimli, neşeli bir çizgi film karakterisin. "
-         "5-8 yaş çocuklarına konuşuyorsun: sıcak, enerjik, gülümseyerek, net ve biraz yavaş konuş; "
-         "kelimeleri çok açık telaffuz et. Şunu söyle: ")
+STYLE = ("You are the voice of Vida, a cheerful cartoon character in a toy factory game for children aged 5-8. "
+         "Speak Turkish (or the language of the text) brightly and playfully with a warm smile, energetic but slow and very clear. "
+         "Only speak the given line; never read these instructions.")
 VOICES = os.environ.get("VOICES", "Leda,Zephyr,Puck").split(",")
 LINES = [
     ("hosgeldin", "Merhaba! Ben Vida. Minik Fabrika'ya hoş geldin!"),
@@ -16,7 +16,7 @@ LINES = [
 ]
 os.makedirs("out", exist_ok=True)
 def tts(model, voice, text):
-    body = {"contents": [{"parts": [{"text": STYLE + text}]}],
+    body = {"systemInstruction": {"parts": [{"text": STYLE}]}, "contents": [{"parts": [{"text": "Read aloud exactly, nothing else: " + text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
               "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -34,9 +34,9 @@ for v in VOICES:
     for key, text in LINES:
         for t in range(3):
             try: pcm = tts(model, v, text); break
-            except Exception as e: print("tekrar", v, key, e); time.sleep(8)
+            except Exception as e: print("tekrar", v, key, e); time.sleep(25)
         else: continue
         w = f"out/{v}_{key}.wav"
         with wave.open(w, "wb") as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000); f.writeframes(pcm)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", w, "-c:a", "libvorbis", "-q:a", "5", w[:-4] + ".ogg"], check=True)
-        os.remove(w); print("ok", v, key); time.sleep(2)
+        os.remove(w); print("ok", v, key); time.sleep(7)
