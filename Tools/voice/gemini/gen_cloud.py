@@ -1,6 +1,7 @@
 """Google Cloud TTS (Chirp 3 HD, Leda) ile satır üretir: gen_cloud.py DİL anahtar... → $VO/raw/DİL/anahtar.wav (24 kHz mono)."""
 import os, sys, csv, json, base64, time, urllib.request, urllib.error, concurrent.futures as cf
 KEY = os.environ["TTS_API_KEY"].strip()
+print("anahtar ön eki:", KEY[:4], "uzunluk:", len(KEY), flush=True)
 VOICE = os.environ.get("VIDA_VOICE", "Leda")
 LOC = {"tr": "tr-TR", "en": "en-US", "es": "es-ES", "de": "de-DE", "ar": "ar-XA"}
 REPO, VO = os.environ["REPO"], os.environ["VO"]
@@ -18,7 +19,7 @@ def one(k):
         try:
             open(f"{VO}/raw/{lang}/{k}.wav", "wb").write(tts(text[k])); return f"  ok {k}"
         except urllib.error.HTTPError as e:
-            m = e.read().decode()[:300].replace("\n", " "); print("  hata", k, e.code, m, flush=True)
+            m = e.read().decode()[:900].replace("\n", " "); print("  hata", k, e.code, m, flush=True)
             if e.code not in (429, 500, 503): return f"  ÜRETİLEMEDİ {k}"
             time.sleep(5 * (a + 1))
         except Exception as e: print("  hata", k, e, flush=True); time.sleep(5)
