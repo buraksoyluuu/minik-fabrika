@@ -1,0 +1,42 @@
+name: Ses (Gemini Leda)
+on:
+  workflow_dispatch:
+    inputs:
+      langs: { description: 'Diller (boşlukla)', required: false, default: 'tr en es de ar' }
+      only: { description: 'Yalnız bu anahtarlar (boşsa hepsi)', required: false, default: '' }
+permissions: { contents: write }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: { lang: [tr, en, es, de, ar] }
+    steps:
+      - name: Dil seçili mi
+        id: sel
+        run: echo "${{ inputs.langs }}" | tr ' ' '\n' | grep -qx "${{ matrix.lang }}" && echo "on=1" >> $GITHUB_OUTPUT || echo "on=0" >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v5
+        if: steps.sel.outputs.on == '1'
+      - uses: actions/setup-python@v5
+        if: steps.sel.outputs.on == '1'
+        with: { python-version: '3.12' }
+      - name: Ortam
+        if: steps.sel.outputs.on == '1'
+        run: python -m venv asr && asr/bin/pip install -q faster-whisper==1.2.1 librosa soundfile numpy num2words
+      - name: Üret ve doğrula
+        if: steps.sel.outputs.on == '1'
+        env: { GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}' }
+        run: bash Tools/voice/gemini/ci_all.sh "${{ matrix.lang }}" "${{ inputs.only }}"
+      - name: voice-drop dalına yaz
+        if: always() && steps.sel.outputs.on == '1'
+        run: |
+          L="${{ matrix.lang }}"
+          mkdir -p /tmp/drop/voice/$L
+          git status --porcelain Unity/MinikFabrika/Assets/MinikFabrika/Resources/voice/$L | awk '{print $2}' | while read f; do [ -f "$f" ] && cp "$f" /tmp/drop/voice/$L/; done
+          cp _vo/bad_$L.txt /tmp/drop/ 2>/dev/null || true
+          ls /tmp/drop/voice/$L | wc -l
+          cd /tmp/drop && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -q -m "gemini $L · run ${{ github.run_number }}" || true
+          git push -f -q https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} HEAD:voice-gem-$L-${{ github.run_number }}
