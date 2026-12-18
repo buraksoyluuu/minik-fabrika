@@ -3,7 +3,9 @@ import urllib.error, os, sys, json, base64, wave, subprocess, urllib.request, ti
 KEY = os.environ.get("GEMINI_API_KEY","").strip()
 print("anahtar uzunluğu:", len(KEY), "ön ek:", KEY[:3])
 MODELS = [m for m in os.environ.get("MODELS", "gemini-3.8-flash-tts,gemini-2.5-flash-preview-tts").split(",") if m]
-STYLE = "Say in a bright, playful cartoon-character voice for young children, warm and smiling, slow and very clear:"
+STYLE = ("## Audio profile:\nVida, a cheerful cartoon character who works in a toy factory.\n\n"
+         "## Director's notes:\nStyle: bright, playful, warm and smiling, talking to children aged 5-8.\n"
+         "Pace: slow and very clear, every word pronounced precisely.\n\n")
 VOICES = os.environ.get("VOICES", "Leda,Zephyr,Puck").split(",")
 LINES = [
     ("hosgeldin", "Merhaba! Ben Vida. Minik Fabrika'ya hoş geldin!"),
@@ -14,7 +16,7 @@ LINES = [
 ]
 os.makedirs("out", exist_ok=True)
 def tts(model, voice, text):
-    body = {"contents": [{"parts": [{"text": STYLE + "\n\n" + text}]}],
+    body = {"contents": [{"parts": [{"text": STYLE + "## Transcript:\n" + text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
               "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
