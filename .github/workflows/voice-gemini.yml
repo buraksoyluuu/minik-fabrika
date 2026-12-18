@@ -4,6 +4,7 @@ on:
     inputs:
       langs: { description: 'Diller (boşlukla)', required: false, default: 'tr en es de ar' }
       only: { description: 'Yalnız bu anahtarlar (boşsa hepsi)', required: false, default: '' }
+      nocheck: { description: 'Whisper denetimini atla (1)', required: false, default: '' }
 permissions: { contents: write }
 jobs:
   gen:
@@ -27,7 +28,7 @@ jobs:
         run: python -m venv asr && asr/bin/pip install -q faster-whisper==1.2.1 librosa soundfile numpy num2words
       - name: Üret ve doğrula
         if: steps.sel.outputs.on == '1'
-        env: { TTS_API_KEY: '${{ secrets.TTS_API_KEY }}' }
+        env: { TTS_API_KEY: '${{ secrets.TTS_API_KEY }}', NOCHECK: '${{ inputs.nocheck }}' }
         run: bash Tools/voice/gemini/ci_all.sh "${{ matrix.lang }}" "${{ inputs.only }}"
       - name: voice-drop dalına yaz
         if: always() && steps.sel.outputs.on == '1'

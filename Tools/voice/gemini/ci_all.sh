@@ -8,6 +8,7 @@ echo "== $L: $(echo $ALL | wc -w) satır"
 python3 Tools/voice/gemini/gen_cloud.py "$L" $ALL
 BAD="$ALL"
 for t in 1 2 3 4; do
+  [ -n "${NOCHECK:-}" ] && { BAD=""; break; }
   BAD=$(asr/bin/python Tools/voice/ci/check_keys.py "$L" $BAD | grep "^KOTU" | cut -d' ' -f2-)
   echo "$L tur $t kötü ($(echo $BAD | wc -w)): $BAD"
   [ -z "$BAD" ] && break
