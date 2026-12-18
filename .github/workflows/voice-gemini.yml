@@ -8,10 +8,10 @@ permissions: { contents: write }
 jobs:
   gen:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 5
       matrix: { lang: [tr, en, es, de, ar] }
     steps:
       - name: Dil seçili mi
@@ -27,7 +27,7 @@ jobs:
         run: python -m venv asr && asr/bin/pip install -q faster-whisper==1.2.1 librosa soundfile numpy num2words
       - name: Üret ve doğrula
         if: steps.sel.outputs.on == '1'
-        env: { GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}' }
+        env: { TTS_API_KEY: '${{ secrets.TTS_API_KEY }}' }
         run: bash Tools/voice/gemini/ci_all.sh "${{ matrix.lang }}" "${{ inputs.only }}"
       - name: voice-drop dalına yaz
         if: always() && steps.sel.outputs.on == '1'
