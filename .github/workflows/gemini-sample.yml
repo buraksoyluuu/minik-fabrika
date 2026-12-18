@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       voices: { description: 'Sesler (virgülle)', required: false, default: 'Leda,Zephyr,Puck' }
+permissions:
+  contents: write
 jobs:
   sample:
     runs-on: ubuntu-latest
@@ -13,3 +15,7 @@ jobs:
         env: { GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}', VOICES: '${{ inputs.voices }}' }
       - uses: actions/upload-artifact@v4
         with: { name: gemini-ornek, path: out/ }
+      - name: dala it
+        run: |
+          cd out && git init -q -b ornek && git add -A && git -c user.name=ci -c user.email=ci@x commit -qm ornek
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ornek:gemini-ornek
