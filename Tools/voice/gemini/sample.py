@@ -16,7 +16,7 @@ LINES = [
 ]
 os.makedirs("out", exist_ok=True)
 def tts(model, voice, text):
-    body = {"contents": [{"parts": [{"text": STYLE + "## Transcript:\n" + text}]}],
+    body = {"contents": [{"parts": [{"text": "## Transcript:\n" + text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
               "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
