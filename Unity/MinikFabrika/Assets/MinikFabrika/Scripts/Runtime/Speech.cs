@@ -123,9 +123,8 @@ namespace MinikFabrika.Game
             if (_voice == null && App.I != null) { _voice = App.I.gameObject.AddComponent<AudioSource>(); _voice.playOnAwake = false; }
             if (_voice == null) return false;
             Stop();
-            // 5–6 yaş: cümleler biraz daha yavaş (test: hızlı geliyordu)
-            int ka = App.I != null ? App.I.Profile.KidAge : 0;
-            _voice.pitch = ka > 0 && ka < 7 ? 0.93f : 1f;
+            // Kayıt hızı üretimde ayarlı; pitch değiştirmek sesi kalınlaştırır ve yazı/ses eşleşmesini bozar → her yaşta 1
+            _voice.pitch = 1f;
             _voice.clip = clip; _voice.Play();
             return true;
         }
