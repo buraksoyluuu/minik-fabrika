@@ -4,6 +4,7 @@ on:
     inputs:
       langs: { description: 'Diller (boşlukla)', required: false, default: 'tr en es de ar' }
       only: { description: 'Yalnız bu anahtarlar (boşsa hepsi)', required: false, default: '' }
+      voice: { description: 'Ses (Chirp 3 HD adı)', required: false, default: 'Leda' }
       nocheck: { description: 'Whisper denetimini atla (1)', required: false, default: '' }
 permissions: { contents: write }
 jobs:
@@ -28,7 +29,7 @@ jobs:
         run: python -m venv asr && asr/bin/pip install -q faster-whisper==1.2.1 librosa soundfile numpy num2words
       - name: Üret ve doğrula
         if: steps.sel.outputs.on == '1'
-        env: { TTS_API_KEY: '${{ secrets.TTS_API_KEY }}', NOCHECK: '${{ inputs.nocheck }}' }
+        env: { TTS_API_KEY: '${{ secrets.TTS_API_KEY }}', NOCHECK: '${{ inputs.nocheck }}', VIDA_VOICE: '${{ inputs.voice }}' }
         run: bash Tools/voice/gemini/ci_all.sh "${{ matrix.lang }}" "${{ inputs.only }}"
       - name: voice-drop dalına yaz
         if: always() && steps.sel.outputs.on == '1'
@@ -40,4 +41,4 @@ jobs:
           ls /tmp/drop/voice/$L | wc -l
           cd /tmp/drop && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -q -m "gemini $L · run ${{ github.run_number }}" || true
-          git push -f -q https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} HEAD:voice-gem-$L-${{ github.run_number }}
+          git push -f -q https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} HEAD:voice-gem-$L-${{ github.run_number }}-${{ inputs.voice }}
