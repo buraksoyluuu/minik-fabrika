@@ -8,11 +8,9 @@ STYLE = ("## Audio profile:\nVida, a cheerful cartoon character who works in a t
          "Pace: slow and very clear, every word pronounced precisely.\n\n")
 VOICES = os.environ.get("VOICES", "Leda,Zephyr,Puck").split(",")
 LINES = [
-    ("hosgeldin", "Merhaba! Ben Vida. Minik Fabrika'ya hoş geldin!"),
-    ("siparis", "Yaşasın! Müşterimiz siparişini çok beğendi!"),
-    ("boya", "Şimdi bu oyuncağı hangi renge boyayalım?"),
-    ("yumurta", "Bak, bir dinozor yumurtası!"),
-    ("vitrin", "Vitrinine yeni bir oyuncak geldi, hadi bakalım!"),
+    ("onb_vida_door", "Ben Vida! Kapı kilitli. Bandı çevirip açar mısın?"),
+    ("shop_star_tip", "3 yıldız için her müşteriye ilk denemede doğru oyuncağı ver."),
+    ("atl2_sp_yumurta", "Bir dinozor yumurtası!"),
 ]
 os.makedirs("out", exist_ok=True)
 def tts(model, voice, text):
@@ -39,4 +37,4 @@ for v in VOICES:
         w = f"out/{v}_{key}.wav"
         with wave.open(w, "wb") as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000); f.writeframes(pcm)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", w, "-c:a", "libvorbis", "-q:a", "5", w[:-4] + ".ogg"], check=True)
-        os.remove(w); print("ok", v, key); time.sleep(7)
+        os.remove(w); print("ok", v, key); time.sleep(8)
