@@ -39,6 +39,9 @@ namespace MinikFabrika.Game
             });
         }
 
+        /// <summary>QA: kilitsiz doğrudan pencere (emülatörde kütüphanenin pakette olduğunu doğrulamak için).</summary>
+        public static void QaLaunch() => Launch();
+
         private static void Launch()
         {
 #if UNITY_IOS && !UNITY_EDITOR
@@ -49,11 +52,13 @@ namespace MinikFabrika.Game
                 using var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
                 var act = up.GetStatic<AndroidJavaObject>("currentActivity");
                 var mgr = new AndroidJavaClass("com.google.android.play.core.review.ReviewManagerFactory").CallStatic<AndroidJavaObject>("create", act);
+                Debug.Log("[Review] manager ok");
                 var task = mgr.Call<AndroidJavaObject>("requestReviewFlow");
                 task.Call<AndroidJavaObject>("addOnCompleteListener", new Done(t =>
                 {
                     try
                     {
+                        Debug.Log("[Review] flow " + t.Call<bool>("isSuccessful"));
                         if (t.Call<bool>("isSuccessful")) mgr.Call<AndroidJavaObject>("launchReviewFlow", act, t.Call<AndroidJavaObject>("getResult"));
                         else Market();
                     }
