@@ -1074,5 +1074,10 @@
  "color.orange.govde": "orange",
  "color.orange.araba": "oranges",
  "color.purple.govde": "lila",
- "color.purple.araba": "lila"
+ "color.purple.araba": "lila",
+ "rate.title": "Für Eltern",
+ "rate.body": "Wenn euch Minik Fabrika gefällt, helfen uns ein paar Sterne im Store sehr.",
+ "rate.yes": "Ich bin erwachsen",
+ "rate.later": "Später",
+ "parent.rate": "App bewerten"
 }

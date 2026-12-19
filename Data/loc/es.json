@@ -1069,5 +1069,10 @@
  "color.yellow.govde": "amarilla",
  "color.orange.top": "naranja",
  "color.purple.top": "morada",
- "color.purple.govde": "morada"
+ "color.purple.govde": "morada",
+ "rate.title": "Para mayores",
+ "rate.body": "Si os gusta Minik Fabrika, unas estrellas en la tienda nos ayudan mucho.",
+ "rate.yes": "Soy un adulto",
+ "rate.later": "Luego",
+ "parent.rate": "Valorar la app"
 }
