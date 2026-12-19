@@ -1062,5 +1062,10 @@
  "play.theme.orman": "Forest",
  "play.theme.deniz": "Sea",
  "play.theme.uzay": "Space",
- "play.theme_own": "Yours"
+ "play.theme_own": "Yours",
+ "rate.title": "For grown-ups",
+ "rate.body": "If you enjoy Minik Fabrika, a few stars in the store help us a lot.",
+ "rate.yes": "I'm a grown-up",
+ "rate.later": "Later",
+ "parent.rate": "Rate the app"
 }

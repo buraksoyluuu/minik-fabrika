@@ -379,3 +379,8 @@ namespace UnityEngine.UI
         public void ActivateInputField() { }
     }
 }
+
+namespace UnityEngine.iOS
+{
+    public static class Device { public static bool RequestStoreReview() => true; }
+}

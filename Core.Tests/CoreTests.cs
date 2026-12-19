@@ -999,3 +999,36 @@ namespace MinikFabrika.Core.Tests
         }
     }
 }
+
+namespace MinikFabrika.Core.Tests
+{
+    public static class RateAskTests
+    {
+        private static Profile P(int orders, string first) { var p = new Profile(); p.OrdersDone = orders; p.FirstSeen = first; return p; }
+
+        [Test("RATE-01")]
+        public static void YeniOyuncuyaSorulmaz()
+        {
+            var now = new DateTime(2026, 12, 20);
+            Assert.False(RateAsk.Should(P(50, "2026-12-19"), now), "1 gün");
+            Assert.False(RateAsk.Should(P(3, "2026-12-01"), now), "az başarı");
+            Assert.False(RateAsk.Should(P(50, ""), now), "ilk gün bilinmiyor");
+            Assert.True(RateAsk.Should(P(12, "2026-12-18"), now), "2 gün + 12 başarı");
+        }
+
+        [Test("RATE-02")]
+        public static void EnFazlaIkiKez_OtuzGunAra_PuanlayanaBirDahaYok()
+        {
+            var now = new DateTime(2026, 12, 20); var p = P(20, "2026-12-01");
+            RateAsk.Asked(p, now);
+            Assert.False(RateAsk.Should(p, now.AddDays(29)), "30 gün dolmadı");
+            Assert.True(RateAsk.Should(p, now.AddDays(30)), "30 gün doldu");
+            RateAsk.Asked(p, now.AddDays(30));
+            Assert.False(RateAsk.Should(p, now.AddDays(90)), "2 kez soruldu");
+            var q = P(20, "2026-12-01"); RateAsk.Done(q);
+            Assert.False(RateAsk.Should(q, now), "puanladı");
+            var r = Profile.FromJson(q.ToJson()); Assert.True(r.RateDone, "kayıt");
+            RateAsk.Asked(p, now); var s = Profile.FromJson(p.ToJson()); Assert.Equal(3, s.RateAsks, "sayaç kayıt");
+        }
+    }
+}

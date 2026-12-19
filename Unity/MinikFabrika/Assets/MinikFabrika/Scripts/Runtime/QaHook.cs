@@ -70,6 +70,7 @@ namespace MinikFabrika.Game
                         p.P(lv.Id).Draft = cells;
                         break;
                     }
+                    case "rateready": p.OrdersDone = 20; p.FirstSeen = DateTime.Now.AddDays(-5).ToString("yyyy-MM-dd"); p.RateAsks = 0; p.RateLast = ""; p.RateDone = false; break;
                     case "caldone": p.CalLast = DateTime.Now.ToString("yyyy-MM-dd"); break;
                     case "wsjunk": PlanScreen.QaJunk = int.Parse(v); break;
                     case "fails": { var ab = v.Split(':'); p.P(app.Level(int.Parse(ab[0])).Id).FailedRunsSinceWin = int.Parse(ab[1]); break; }

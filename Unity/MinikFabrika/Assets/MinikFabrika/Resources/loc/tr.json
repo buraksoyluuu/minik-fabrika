@@ -1062,5 +1062,10 @@
  "play.theme.orman": "Orman",
  "play.theme.deniz": "Deniz",
  "play.theme.uzay": "Uzay",
- "play.theme_own": "Senin"
+ "play.theme_own": "Senin",
+ "rate.title": "Ebeveynler için",
+ "rate.body": "Minik Fabrika'yı beğendiyseniz mağazada birkaç yıldız bize çok yardım eder.",
+ "rate.yes": "Ben ebeveynim",
+ "rate.later": "Sonra",
+ "parent.rate": "Bizi değerlendirin"
 }

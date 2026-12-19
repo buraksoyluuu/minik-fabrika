@@ -64,6 +64,7 @@ namespace MinikFabrika.Game
 
             // Minik Kasaba: oyun merkezleri bina; her bina çocuğun işiyle büyür (Kasaba.cs). Resimli büyük kartlar.
             Analytics.RefreshProps(p);
+            StoreReview.MaybeAsk(App, this);   // ebeveyne puan sorusu (kural: RateAsk; kilit arkasında)
             _cards.Clear();
             // 1) Oyuncak Dükkânı (ana oyun, en büyük) — önünde çocuğun tasarımları yürür
             var shop = Card(root, x0 + 16 * k, 236 * k, 358 * k, 150 * k, Theme.Teal, () => App.Nav.Show(new ShopScreen()));

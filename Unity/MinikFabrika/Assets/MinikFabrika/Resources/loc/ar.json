@@ -1074,5 +1074,10 @@
  "color.orange.top": "برتقالية",
  "color.orange.araba": "برتقالية",
  "color.purple.top": "بنفسجية",
- "color.purple.araba": "بنفسجية"
+ "color.purple.araba": "بنفسجية",
+ "rate.title": "للكبار",
+ "rate.body": "إذا أعجبتكم Minik Fabrika، فإن بضع نجوم في المتجر تساعدنا كثيرًا.",
+ "rate.yes": "أنا شخص بالغ",
+ "rate.later": "لاحقًا",
+ "parent.rate": "قيّموا التطبيق"
 }

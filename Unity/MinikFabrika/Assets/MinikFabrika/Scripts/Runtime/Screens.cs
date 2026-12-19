@@ -1193,6 +1193,7 @@ namespace MinikFabrika.Game
                     if (l == "ar" && !Loc.Rtl) { t.font = Resources.Load<Font>("fonts/MF-ArabicBlack"); t.text = Arabic.Visual(Arabic.Shape(Loc.NativeName[l])); }
                 }
             });
+            Row(col, Loc.T("parent.rate"), "▶", () => StoreReview.Open(App, "parent"));
             // çocuğun dilek listesi: ebeveyn hediye eder (satın alma ebeveyn alanında)
             var wishes = p.Wishes.Where(w => w == "full" ? !p.HasFull : w.StartsWith("pack:") && !p.Packs.Contains(w.Substring(5))).ToList();
             if (wishes.Count > 0)
