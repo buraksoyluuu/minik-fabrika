@@ -120,6 +120,7 @@ namespace UnityEngine
     public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = default; return true; } }
     public static class Mathf
     {
+        public static bool Approximately(float a, float b) => Math.Abs(a - b) < 1e-5f;
         public const float Deg2Rad = 0.0174533f; public static float MoveTowards(float a, float b, float d) => b;
         public static float PerlinNoise(float x, float y) => 0; public static float Exp(float x) => 0; public static int CeilToInt(float f) => 0;
         public static float Clamp01(float v) => v; public static int FloorToInt(float f) => 0; public static float Floor(float f) => 0; public static float Ceil(float f) => 0; public static float Min(float a, float b) => a; public static int Min(int a, int b) => a;
@@ -295,6 +296,7 @@ namespace UnityEngine.UI
     {
         public int currentVertCount => 0; public void Clear() { } public void AddVert(UIVertex v) { } public void AddTriangle(int a, int b, int c) { }
     }
+    public sealed class Mask : Behaviour { public bool showMaskGraphic; }
     public sealed class Image : MaskableGraphic
     {
         public enum Type { Simple, Sliced, Tiled, Filled }

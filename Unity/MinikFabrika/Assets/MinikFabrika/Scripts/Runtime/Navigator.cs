@@ -49,7 +49,7 @@ namespace MinikFabrika.Game
 
         public void Show(UiScreen s)
         {
-            CloseAllModals();
+            CloseAllModals(); _queue.Clear();
             if (Current != null)
             {
                 Speech.Stop();   // ekran değişince önceki ekranın konuşması susar (sesler üst üste binmesin)
@@ -83,8 +83,24 @@ namespace MinikFabrika.Game
             Fx.To(root, 0.28f, Ease.OutCubic, k => { if (root != null) { root.offsetMin = new Vector2(0, -36 * (1 - k)); root.offsetMax = new Vector2(0, -36 * (1 - k)); } }, null, 0, "enter");
         }
 
+        // 1.6.5: kendiliğinden açılan pencereler sıraya girer (oyun kaydı: rozet → takvim → puan zinciri üst üste biniyordu).
+        // Ekranda pencere varken bekler; son pencere kapanınca 0,6 sn sonra sıradaki açılır. Ekran değişince sıra boşalır.
+        private readonly List<(UiScreen owner, Action run)> _queue = new List<(UiScreen, Action)>();
+        private float _queueWait;
+        public void Queue(Action run) { if (run != null) _queue.Add((Current, run)); }
+        private void TickQueue()
+        {
+            if (_queue.Count == 0) return;
+            if (HasModal) { _queueWait = 0.6f; return; }
+            if ((_queueWait -= Time.unscaledDeltaTime) > 0) return;
+            var (owner, run) = _queue[0]; _queue.RemoveAt(0);
+            if (owner == Current && owner != null && !owner.Closed) run();
+            _queueWait = 0.6f;
+        }
+
         internal void Tick()
         {
+            TickQueue();
             Current?.Tick();
             if (Input.GetKeyDown(KeyCode.Escape))
             {
@@ -113,6 +129,7 @@ namespace MinikFabrika.Game
             card.GetComponent<Image>().color = Theme.Cream;
             var fit = card.gameObject.AddComponent<ContentSizeFitter>();
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            card.gameObject.AddComponent<FitScreen>();   // 1.6.5: uzun kart (gün sonu) ekrana sığmazsa orantılı küçülür
             // Açılış: karartma belirir, kart esneyerek büyür.
             var dg = dim.gameObject.AddComponent<CanvasGroup>();
             Fx.Fade(dg, 0, 1, 0.18f);
@@ -183,6 +200,22 @@ namespace MinikFabrika.Game
             Fx.Fade(g, 0, 1, 0.18f);
             Fx.Move(rt, new Vector2(0, -60), Vector2.zero, 0.3f, Ease.OutBack);
             Fx.To(g, 0.25f, Ease.OutQuad, k => g.alpha = 1 - k, () => { if (box != null) UnityEngine.Object.Destroy(box.gameObject); }, seconds, "out");
+        }
+    }
+
+    /// <summary>Kart ekrandan uzunsa ölçeği küçültür (açılış animasyonunun ölçeğiyle çarpılır).</summary>
+    public sealed class FitScreen : MonoBehaviour
+    {
+        private float _base = 1f, _written = -1f;
+        private void LateUpdate()
+        {
+            var rt = (RectTransform)transform; var parent = rt.parent as RectTransform;
+            if (parent == null || rt.rect.height <= 1) return;
+            // bu karede ölçeği başkası (açılış/pop animasyonu) yazdıysa o temel ölçektir; yoksa önceki temel sürer
+            if (!Mathf.Approximately(rt.localScale.x, _written)) _base = rt.localScale.x;
+            float fit = Mathf.Min(1f, parent.rect.height * 0.96f / rt.rect.height);
+            _written = _base * fit;
+            rt.localScale = new Vector3(_written, _written, 1);
         }
     }
 

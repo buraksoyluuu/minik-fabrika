@@ -11,7 +11,7 @@ namespace UnityEngine.Purchasing
     public sealed class ConfigurationBuilder { public static ConfigurationBuilder Instance(IPurchasingModule m) => null; public ConfigurationBuilder AddProduct(string id, ProductType t) => this; }
     public sealed class ProductDefinition { public string id; }
     public sealed class ProductMetadata { public string localizedPriceString; public decimal localizedPrice; public string isoCurrencyCode; }
-    public sealed class Product { public ProductDefinition definition; public ProductMetadata metadata; public bool hasReceipt; }
+    public sealed class Product { public ProductDefinition definition; public ProductMetadata metadata; public bool hasReceipt; public string transactionID; }
     public sealed class ProductCollection { public Product WithID(string id) => null; public Product[] all => new Product[0]; }
     public interface IStoreController { ProductCollection products { get; } void InitiatePurchase(string id); }
     public interface IStoreExtension { }

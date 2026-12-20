@@ -212,5 +212,7 @@ namespace MinikFabrika.Core
 
         public static int Stars(int perfect) => perfect >= CustomersPerDay ? 3 : perfect >= 3 ? 2 : 1;
         public static int DayBonus(int perfect) => CoinsDay + Stars(perfect) * 5;
+        /// <summary>1.6.5: dükkân süsleri (şapka/saksı/flama) gün sonunda her biri +2 jeton: süs alınca dükkân daha çok kazanır.</summary>
+        public static int DecorBonus(Profile p) => Upgrades.Count(u => p.ShopOwned.Contains(u.id)) * 2;
     }
 }

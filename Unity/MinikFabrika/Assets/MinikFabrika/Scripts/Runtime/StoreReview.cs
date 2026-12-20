@@ -15,7 +15,7 @@ namespace MinikFabrika.Game
         public static void MaybeAsk(App app, UiScreen screen)
         {
             if (!RateAsk.Should(app.Profile, DateTime.Now)) return;
-            Fx.To(screen.Root, 1.6f, Ease.Linear, _ => { }, () =>
+            Fx.To(screen.Root, 1.6f, Ease.Linear, _ => { }, () => { if (!screen.Closed) app.Nav.Queue(() =>
             {
                 if (screen.Closed || app.Nav.HasModal || !RateAsk.Should(app.Profile, DateTime.Now)) return;
                 RateAsk.Asked(app.Profile, DateTime.Now); app.Save();
@@ -25,7 +25,7 @@ namespace MinikFabrika.Game
                 Ui.Label(card, Loc.T("rate.body"), 38, Theme.InkSoft, TextAnchor.MiddleCenter);
                 Ui.Button(card, Loc.T("rate.yes"), () => { app.Nav.Close(card); Open(app, "card"); }, Theme.Yellow, Theme.Ink, -1, 130, 44);
                 Ui.Button(card, Loc.T("rate.later"), () => { app.Nav.Close(card); Analytics.Track("rate_later"); }, Theme.Neutral, Theme.Ink, -1, 110, 40);
-            }, 0, "rateask");
+            }); }, 0, "rateask");
         }
 
         /// <summary>Ebeveyn kilidi → puan penceresi. from: "card" | "parent".</summary>

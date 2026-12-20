@@ -878,7 +878,9 @@ namespace MinikFabrika.Core.Tests
             Assert.True(!AdRewards.InterAllowed(p, day1, 200), "yeni oyuncu: ilk 5 dakika reklam yok");
             Assert.True(AdRewards.InterAllowed(p, day1, 301), "5 dakikadan sonra izinli");
             p.ShopDay = 3;
-            Assert.True(!AdRewards.InterAllowed(p, day1, 100) && AdRewards.InterAllowed(p, day1, 121), "iki reklam arası 2 dakika");
+            Assert.True(!AdRewards.InterAllowed(p, day1, AdRewards.InterGapSec - 1) && AdRewards.InterAllowed(p, day1, AdRewards.InterGapSec + 1), "iki reklam arası en az 4 dakika");
+            Assert.True(AdRewards.InterGapSec >= 240 && !AdRewards.InterAllowed(p, day1, 280, true) && AdRewards.InterAllowed(p, day1, 301, true), "her oturumun ilk 5 dakikası reklamsız");
+            var rc = GameConfig.Default; rc.Apply("{\"ad_gap_sec\":60}"); Assert.True(AdRewards.InterGapSec >= 240, "uzaktan ayar 4 dakikanın altına inemez"); AdRewards.InterGapSec = 240;
             p.KidAge = 5; for (int i = 0; i < 3; i++) AdRewards.CountInter(p, day1);
             Assert.True(!AdRewards.InterAllowed(p, day1, 9999), "7 yaş altı günde en çok 3");
             p.KidAge = 8; Assert.True(AdRewards.InterAllowed(p, day1, 9999), "büyük çocuk: 5'e kadar");
@@ -1029,6 +1031,84 @@ namespace MinikFabrika.Core.Tests
             Assert.False(RateAsk.Should(q, now), "puanladı");
             var r = Profile.FromJson(q.ToJson()); Assert.True(r.RateDone, "kayıt");
             RateAsk.Asked(p, now); var s = Profile.FromJson(p.ToJson()); Assert.Equal(3, s.RateAsks, "sayaç kayıt");
+        }
+    }
+}
+
+
+namespace MinikFabrika.Core.Tests
+{
+    public static class CanliTests
+    {
+        [Test("WHOLE-04")]
+        public static void FikirYarim_SusBonusu_HaftalikOzet()
+        {
+            var p = new Profile(); var now = new DateTime(2026, 12, 21, 10, 0, 0);
+            var idea = Tasarim.Idea(p, now);
+            var d = new Design { Body = idea.body, Color = idea.color };   // parça eksik: 3'te 2
+            Assert.Equal(2, Tasarim.IdeaScore(d, idea), "3'te 2");
+            int c0 = p.Coins; Assert.Equal(Tasarim.IdeaCoins / 2, Tasarim.IdeaHalf(p, d, now), "yarım ödül"); Assert.Equal(c0 + Tasarim.IdeaCoins / 2, p.Coins, "jeton");
+            Assert.Equal(0, Tasarim.IdeaHalf(p, d, now), "günde bir kez");
+            var far = new Design { Body = idea.body == "top" ? "blok" : "top", Color = idea.color == "red" ? "blue" : "red" };
+            Assert.Equal(0, Tasarim.IdeaHalf(new Profile(), far, now), "uzak tasarıma yok");
+            var q = new Profile(); q.SeenIntros.Add("atl2.idea:" + now.ToString("yyyy-MM-dd"));
+            Assert.Equal(0, Tasarim.IdeaHalf(q, d, now), "tam ödül alındıysa yarım yok");
+            var r = new Profile(); Assert.Equal(0, r.DecorBonus(1), "süs yok");
+            for (int s2 = 0; s2 < 3; s2++) r.Decor[s2] = "x"; Assert.Equal(1, r.DecorBonus(1), "3 süs +1"); Assert.Equal(0, r.DecorBonus(2), "başka kat");
+            Assert.Equal(0, Dukkan.DecorBonus(r), "dükkân süsü yok"); r.ShopOwned.Add(Dukkan.Upgrades[0].id); Assert.Equal(2, Dukkan.DecorBonus(r), "dükkân süsü +2");
+            var w = new Profile { DesignsMade = 4 }; w.Happy["kedi"] = 7;
+            var plan = Reminders.Plan(w, 1, new DateTime(2026, 12, 23, 9, 0, 0));
+            var wk = plan.Where(n => n.Key == "push.week").ToList();
+            Assert.True(wk.Count == 1 && wk[0].At.DayOfWeek == DayOfWeek.Sunday && wk[0].N1 == 4 && wk[0].N2 == 7, "pazar akşamı tek haftalık özet");
+            Assert.Equal(0, Reminders.Plan(w, 0, DateTime.Now).Count, "kapalıyken yok");
+        }
+
+        [Test("WHOLE-01")]
+        public static void KendiOyuncagi_DukkandaIstenir()
+        {
+            var p = new Profile();
+            Assert.Equal(-1, ShopDesign.Wanted(p, 3, 2), "stok yokken istenmez");
+            p.Designs.Add(new Design { Body = "blok", Color = "blue", Sold = true });
+            p.Designs.Add(new Design { Body = "top", Color = "red" });
+            Assert.Equal(-1, ShopDesign.Wanted(p, 1, 2), "ilk gün istenmez");
+            Assert.Equal(0, ShopDesign.Wanted(p, 3, 2), "3. müşteri satılan oyuncağı ister");
+            Assert.Equal(-1, ShopDesign.Wanted(p, 3, 4), "tek oyuncakta 5. müşteri istemez");
+            Assert.Equal(-1, ShopDesign.Wanted(p, 3, 1), "diğer müşteriler normal");
+            for (int i = 0; i < 3; i++) p.Designs.Add(new Design { Sold = true, Color = "green" });
+            Assert.True(ShopDesign.Wanted(p, 5, 4) >= 0 && ShopDesign.Wanted(p, 5, 4) != ShopDesign.Wanted(p, 5, 2), "3+ oyuncakta iki farklı istek");
+            for (int d = 2; d < 40; d++) for (int i = 0; i < Dukkan.CustomersPerDay; i++) { int w = ShopDesign.Wanted(p, d, i); Assert.True(w < 0 || p.Designs[w].Sold, "yalnız satılan oyuncak"); if (Dukkan.IsBig(d, i)) Assert.Equal(-1, w, "büyük sipariş bozulmaz"); }
+        }
+
+        [Test("WHOLE-02")]
+        public static void GunOlayi_Album_Tema()
+        {
+            Assert.True(DayEvent.Of(1) == "" && DayEvent.Of(2) == "" && DayEvent.Of(3) != "" && DayEvent.Of(4) == "", "her 3. gün");
+            Assert.True(DayEvent.Of(10) == "" || !Season.Finale(10), "final gününe karışmaz");
+            Assert.True(DayEvent.Of(3) != DayEvent.Of(6) && DayEvent.Of(6) != DayEvent.Of(9), "olaylar döner");
+            Assert.True(DayEvent.PerCustomer("yagmur", false) == 2 && DayEvent.PerCustomer("yildiz", true) == 3 && DayEvent.PerCustomer("yildiz", false) == 0 && DayEvent.DayBonus("parti") == 15, "ödüller");
+            var p = new Profile();
+            for (int i = 0; i < 5; i++) Album.Add(p, "kedi");
+            var cl = Album.Claimable(p); Assert.True(cl.Count == 1 && cl[0].animal == "kedi" && cl[0].step == 0, "5 mutlu kedi: ilk ödül");
+            int c0 = p.Coins; Assert.Equal(10, Album.Claim(p, "kedi", 0), "ödül"); Assert.Equal(c0 + 10, p.Coins, "jeton");
+            Assert.Equal(0, Album.Claim(p, "kedi", 0), "iki kez alınmaz"); Assert.Equal(0, Album.Claim(p, "kedi", 1), "15'e ulaşmadan yok");
+            var q = Profile.FromJson(p.ToJson()); Assert.True(Album.Count(q, "kedi") == 5 && q.AlbumGot.Contains("kedi:0"), "kayıt");
+            var now = new DateTime(2026, 12, 21);
+            var d = new Design { Color = WeekTheme.ColorOf(now) };
+            Assert.Equal(WeekTheme.Coins, WeekTheme.OnDesign(p, d, now), "haftanın rengi +15"); Assert.Equal(0, WeekTheme.OnDesign(p, d, now), "haftada bir");
+            Assert.True(WeekTheme.Of(now) != WeekTheme.Of(now.AddDays(7)), "tema haftaya göre değişir");
+        }
+
+        [Test("WHOLE-03")]
+        public static void JetonPaketi_TekKezVerilir()
+        {
+            var p = new Profile();
+            Assert.True(CoinPacks.Grant(p, "minikfabrika.coins.s", "tx1") && p.Coins == 150, "küçük paket");
+            Assert.True(!CoinPacks.Grant(p, "minikfabrika.coins.s", "tx1") && p.Coins == 150, "aynı işlem iki kez verilmez");
+            Assert.True(CoinPacks.Grant(p, "minikfabrika.coins.l", "tx2") && p.Coins == 1150 && p.CoinsBought == 1150, "büyük paket");
+            Assert.True(!CoinPacks.Grant(p, "minikfabrika.full", "tx3"), "başka ürün jeton değil");
+            var q = Profile.FromJson(p.ToJson()); Assert.True(q.CoinTx.Contains("tx1") && q.CoinsBought == 1150, "kayıt");
+            Assert.True(CoinWays.For(p).Count >= 3, "jeton yetmezse en az 3 yol");
+            var d = new Design { Pat = "nokta", Mot = "zipla" }; var e = Design.FromJson(d.ToJson()); Assert.True(e.Pat == "nokta" && e.Mot == "zipla" && d.Clone().Pat == "nokta", "desen ve hareket kaydı");
         }
     }
 }

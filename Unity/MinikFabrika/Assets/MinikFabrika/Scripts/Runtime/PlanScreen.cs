@@ -64,7 +64,7 @@ namespace MinikFabrika.Game
         public static int QaJunk;
         private bool _resumeAsked;
         private bool _together, _startedOnce; private Image _cellHand; private Pos? _handAt;
-        private int TogetherAfter => App.Profile.Little ? 4 : Older ? 6 : 5;
+        private int TogetherAfter => App.Profile.Little ? 3 : Older ? 4 : 3;   // 1.6.5: kayıtta bölüm 10'da 50 sn takıldı; Vida daha erken yardıma gelir
         private bool Older => App.Profile.KidAge >= 9;
         private Transform _hintBtn;
         // 1.6.2 usta hedefi: 7+ yaş çocuk rehberi kapatıp ("Kendim yapacağım") ilk denemede 3 yıldızla bitirirse "Usta işi"

@@ -15,7 +15,7 @@ namespace MinikFabrika.Core
         public const int Days = 5;
         public static readonly (int h, int m)[] Slots = { (8, 15), (12, 45), (18, 30) };
 
-        public sealed class Note { public DateTime At; public string Key; public string Arg; }
+        public sealed class Note { public DateTime At; public string Key; public string Arg; public int N1, N2; }
 
         public static IEnumerable<int> SlotsFor(int mode) =>
             mode == 1 ? new[] { 2 } : mode == 2 ? new[] { 0, 2 } : mode >= 3 ? new[] { 0, 1, 2 } : new int[0];
@@ -46,6 +46,12 @@ namespace MinikFabrika.Core
                     if (s == 1 && !weekend) continue;   // hafta içi öğle: okul saati
                     var at = day.AddHours(Slots[s].h).AddMinutes(Slots[s].m);
                     if (at < now.AddHours(3)) continue;  // az önce oynadı: aynı gün hemen çağırma
+                    // 1.6.5: pazar akşamı ebeveyne haftalık özet (yerel; sunucu yok): tasarım ve mutlu müşteri sayısı
+                    if (s == 2 && day.DayOfWeek == DayOfWeek.Sunday && (p.DesignsMade > 0 || p.Happy.Count > 0))
+                    {
+                        list.Add(new Note { At = at, Key = "push.week", N1 = p.DesignsMade, N2 = p.Happy.Values.Sum() });
+                        continue;
+                    }
                     var (k, a) = Story(p, i++, Gift.FreeReady(p, at));
                     list.Add(new Note { At = at, Key = k, Arg = a });
                 }

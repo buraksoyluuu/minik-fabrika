@@ -53,7 +53,8 @@ namespace MinikFabrika.Game
             Analytics.Track("push_plan", ("mode", mode), ("n", plan.Count));
         }
 
-        private static string Text(Reminders.Note n) => n.Arg == null ? Loc.T(n.Key) : Loc.F(n.Key, ("kat", Loc.T(n.Arg)));
+        private static string Text(Reminders.Note n) => n.Key == "push.week" ? Loc.F(n.Key, ("n", n.N1), ("m", n.N2))
+            : n.Arg == null ? Loc.T(n.Key) : Loc.F(n.Key, ("kat", Loc.T(n.Arg)));
 
         /// <summary>İşletim sistemi iznini iste (ebeveyn onayından sonra), sonra kur.</summary>
         public static void Enable(App app, int mode)

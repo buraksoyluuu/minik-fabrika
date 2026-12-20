@@ -40,6 +40,7 @@ namespace MinikFabrika.Game
                 b.AddProduct(FullId, ProductType.NonConsumable);
                 foreach (var pk in Core.Tasarim.Packs) b.AddProduct(PackId(pk.id), ProductType.NonConsumable);
                 b.AddProduct(AllId, ProductType.NonConsumable);
+                foreach (var cp in Core.CoinPacks.All) b.AddProduct(cp.id, ProductType.Consumable);   // 1.6.5: ebeveynin aldığı jeton paketleri
                 UnityPurchasing.Initialize(_listener, b);
             }
             catch (Exception e) { Debug.LogWarning("[Shop] " + e.Message); }
@@ -91,6 +92,16 @@ namespace MinikFabrika.Game
             Changed?.Invoke();
         }
 
+        /// <summary>Jeton paketi: aynı işlem kimliği iki kez gelirse ikinci kez verilmez.</summary>
+        private static void GrantCoins(string id, string tx)
+        {
+            var p = App.I.Profile;
+            if (!Core.CoinPacks.Grant(p, id, tx)) return;
+            App.I.Save();
+            Analytics.Track("iap_coins", ("product", id), ("coins", Core.CoinPacks.CoinsOf(id)));
+            Changed?.Invoke();
+        }
+
         // Mağaza geri çağrıları her zaman ana iş parçacığında gelir, ama emin olmak için kuyruğa al
         private static void Main(Action a) { if (App.I != null) App.I.RunNextFrame(a); else a(); }
 
@@ -108,7 +119,7 @@ namespace MinikFabrika.Game
                 var id = pr.definition.id;
                 _prices[id] = pr.metadata?.localizedPriceString ?? "";
                 if (id == FullId) Price = _prices[id];
-                if (pr.hasReceipt) Grant(id);
+                if (pr.hasReceipt && !Core.CoinPacks.Is(id)) Grant(id);   // tüketilebilir jeton yalnız ProcessPurchase'ta (işlem kimliğiyle) verilir
             }
             Changed?.Invoke();
         }
@@ -137,7 +148,9 @@ namespace MinikFabrika.Game
                 {
                     // yalnız ebeveynin başlattığı satın alma gelir olarak sayılır (geri yükleme / açılıştaki eski işlemler değil)
                     if (_onBuy != null) Analytics.Track("iap_purchase", ("product", pid), ("value", price), ("currency", cur));
-                    Grant(pid); _onBuy?.Invoke(Result.Ok); _onBuy = null;
+                    if (Core.CoinPacks.Is(pid)) GrantCoins(pid, e.purchasedProduct.transactionID);
+                    else Grant(pid);
+                    _onBuy?.Invoke(Result.Ok); _onBuy = null;
                 });
                 return PurchaseProcessingResult.Complete;
             }

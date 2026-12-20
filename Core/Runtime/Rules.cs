@@ -43,8 +43,8 @@ namespace MinikFabrika.Core
             int I(string k, int cur) => d.TryGetValue(k, out var v) && v != null ? Convert.ToInt32(v, CultureInfo.InvariantCulture) : cur;
             TickMs = I("tick_ms", TickMs);
             HintAfterFails = I("hint_after_fails", HintAfterFails);
-            AdRewards.InterGapSec = Math.Max(60, I("ad_gap_sec", AdRewards.InterGapSec));   // alt sınır: 1 dakikadan sık reklam yok
-            AdRewards.InterFirstSec = Math.Max(120, I("ad_first_sec", AdRewards.InterFirstSec));
+            AdRewards.InterGapSec = Math.Max(240, I("ad_gap_sec", AdRewards.InterGapSec));   // alt sınır (1.6.5): 4 dakikadan sık reklam yok
+            AdRewards.InterFirstSec = Math.Max(240, I("ad_first_sec", AdRewards.InterFirstSec));
             AdRewards.InterMax = Math.Min(20, I("ad_max_day", AdRewards.InterMax));
             AdRewards.InterMaxYoung = Math.Min(10, I("ad_max_day_young", AdRewards.InterMaxYoung));
             JoinerWaitTicks = I("joiner_wait_ticks", JoinerWaitTicks);

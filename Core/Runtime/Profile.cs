@@ -102,6 +102,10 @@ namespace MinikFabrika.Core
         /// <summary>Ödüllü reklam sayaçları (AdRewards).</summary>
         /// <summary>Ebeveynden mağaza puanı isteme (RateAsk): kaç kez soruldu, son soru günü, ebeveyn puanlamaya gitti mi.</summary>
         public int RateAsks; public string RateLast = ""; public bool RateDone;
+        /// <summary>1.6.5: müşteri albümü (hayvan → mutlu müşteri sayısı), alınan albüm ödülleri ("kedi:1"), işlenen jeton paketi işlemleri.</summary>
+        public Dictionary<string, int> Happy = new Dictionary<string, int>(); public HashSet<string> AlbumGot = new HashSet<string>(), CoinTx = new HashSet<string>();
+        /// <summary>1.6.5: ebeveynin aldığı jeton (analitik ve ebeveyn özeti).</summary>
+        public int CoinsBought;
         public string FirstSeen = "";   // ilk açılış günü (yyyy-MM-dd): geçiş reklamı en erken ertesi takvim günü
         public string AdDay = "", AdWeek = ""; public int AdsToday, TopUpsToday, WeekAdsDone; public bool WeekClaimed;
         public int InterToday;   // bugün gösterilen geçiş reklamı
@@ -175,6 +179,8 @@ namespace MinikFabrika.Core
         /// <summary>Dekor yuvası kat kat ayrıdır: kat 2'nin 3. yuvası = 103.</summary>
         public static int SlotKey(int floor, int slot) => (floor - 1) * 100 + slot;
         public int DecorFilledOn(int floor) => Decor.Keys.Count(k => k / 100 == floor - 1);
+        /// <summary>1.6.5: süsün oyunda karşılığı var: katta her 3 süs o kattaki her bölüme +1 jeton.</summary>
+        public int DecorBonus(int floor) => DecorFilledOn(floor) / 3;
 
         // ---- Yıldız kapısı: katta yeterli yıldız toplanınca bir kez hediye ----
         public int FloorStars(int f) { var fl = Catalog.Floor(f); int n = 0; for (int i = fl.first; i < fl.first + fl.count; i++) n += P(LevelId(i)).Stars; return n; }
@@ -241,7 +247,7 @@ namespace MinikFabrika.Core
             r.Stars = Rules.Stars(piecesUsed, lv.Par, runs, Little);
             Daily.OnOrder(this, lv.Order.Select(o => o.Color), DateTime.Now);
             r.Coins = Rules.Coins(cfg, p.Stars, r.Stars);
-            if (r.Coins > 0) { r.TownBonus = Kasaba.FactoryBonus(this); r.Coins += r.TownBonus; }   // büyük fabrika: bölüm başına ek jeton
+            if (r.Coins > 0) { r.TownBonus = Kasaba.FactoryBonus(this) + DecorBonus(Floor); r.Coins += r.TownBonus; }   // büyük fabrika + süslü kat (1.6.5): bölüm başına ek jeton
             Coins += r.Coins;
             p.Stars = Math.Max(p.Stars, r.Stars);
             p.BestPieces = Math.Min(p.BestPieces, piecesUsed);
@@ -344,7 +350,7 @@ namespace MinikFabrika.Core
                 ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["floor"] = Floor, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
                 ["wsA"] = WorkshopA, ["wsB"] = WorkshopB, ["wsMade"] = WorkshopMade.OrderBy(x => x).Cast<object>().ToList(), ["wsStage"] = WorkshopStage,
                 ["crate"] = Crate.ToDictionary(k => k.Key, k => (object)k.Value), ["starGates"] = StarGates.OrderBy(x => x).Cast<object>().ToList(),
-                ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["shopSeasons"] = ShopSeasons, ["shopDaysToday"] = ShopDaysToday, ["shopDaysDate"] = ShopDaysDate, ["designs"] = Designs.Select(d => (object)d.ToJson()).ToList(), ["ideas"] = IdeasDone, ["town"] = Town.ToDictionary(k => k.Key, k => (object)k.Value), ["designsMade"] = DesignsMade, ["designOrder"] = DesignOrder, ["adDay"] = AdDay, ["adWeek"] = AdWeek, ["adsToday"] = AdsToday, ["topUps"] = TopUpsToday, ["weekAds"] = WeekAdsDone, ["weekClaimed"] = WeekClaimed, ["interToday"] = InterToday, ["firstSeen"] = FirstSeen, ["rateAsks"] = RateAsks, ["rateLast"] = RateLast, ["rateDone"] = RateDone, ["wishes"] = Wishes.OrderBy(x => x).Cast<object>().ToList(), ["playTotal"] = PlayTotal, ["fests"] = Festivals, ["sold"] = SoldTotal, ["townDecor"] = TownDecor.OrderBy(x => x).Cast<object>().ToList(), ["badges"] = Badges.OrderBy(x => x).Cast<object>().ToList(), ["thanks"] = Thanks.OrderBy(x => x).Cast<object>().ToList(), ["trials"] = Trials.OrderBy(x => x).Cast<object>().ToList(), ["vitrinVisit"] = VitrinVisitDay, ["weekOf"] = WeekOf, ["week"] = Week.ToDictionary(k => k.Key, k => (object)k.Value), ["lastWeek"] = LastWeek.ToDictionary(k => k.Key, k => (object)k.Value), ["packs"] = Packs.OrderBy(x => x).Cast<object>().ToList(), ["ordersDone"] = OrdersDone, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(), ["playSuper"] = PlaySuper.OrderBy(x => x).Cast<object>().ToList(), ["playRounds"] = PlayRounds,
+                ["giftWeek"] = GiftWeek, ["gifts"] = GiftsOpened, ["shopSeasons"] = ShopSeasons, ["shopDaysToday"] = ShopDaysToday, ["shopDaysDate"] = ShopDaysDate, ["designs"] = Designs.Select(d => (object)d.ToJson()).ToList(), ["ideas"] = IdeasDone, ["town"] = Town.ToDictionary(k => k.Key, k => (object)k.Value), ["designsMade"] = DesignsMade, ["designOrder"] = DesignOrder, ["adDay"] = AdDay, ["adWeek"] = AdWeek, ["adsToday"] = AdsToday, ["topUps"] = TopUpsToday, ["weekAds"] = WeekAdsDone, ["weekClaimed"] = WeekClaimed, ["interToday"] = InterToday, ["firstSeen"] = FirstSeen, ["rateAsks"] = RateAsks, ["rateLast"] = RateLast, ["rateDone"] = RateDone, ["happy"] = Happy.ToDictionary(k => k.Key, k => (object)k.Value), ["albumGot"] = AlbumGot.OrderBy(x => x).Cast<object>().ToList(), ["coinTx"] = CoinTx.OrderBy(x => x).Cast<object>().ToList(), ["coinsBought"] = CoinsBought, ["wishes"] = Wishes.OrderBy(x => x).Cast<object>().ToList(), ["playTotal"] = PlayTotal, ["fests"] = Festivals, ["sold"] = SoldTotal, ["townDecor"] = TownDecor.OrderBy(x => x).Cast<object>().ToList(), ["badges"] = Badges.OrderBy(x => x).Cast<object>().ToList(), ["thanks"] = Thanks.OrderBy(x => x).Cast<object>().ToList(), ["trials"] = Trials.OrderBy(x => x).Cast<object>().ToList(), ["vitrinVisit"] = VitrinVisitDay, ["weekOf"] = WeekOf, ["week"] = Week.ToDictionary(k => k.Key, k => (object)k.Value), ["lastWeek"] = LastWeek.ToDictionary(k => k.Key, k => (object)k.Value), ["packs"] = Packs.OrderBy(x => x).Cast<object>().ToList(), ["ordersDone"] = OrdersDone, ["playTheme"] = PlayTheme, ["playThemes"] = PlayThemes.OrderBy(x => x).Cast<object>().ToList(), ["playSuper"] = PlaySuper.OrderBy(x => x).Cast<object>().ToList(), ["playRounds"] = PlayRounds,
                 ["daily"] = new Dictionary<string, object> { ["day"] = DayKey, ["wish"] = Wish, ["o"] = DOrders, ["b"] = DBaskets, ["w"] = DWish, ["c"] = DClaimed, ["g"] = GoldToday,
                     ["calDay"] = CalDay, ["calLast"] = CalLast, ["week"] = WeekStat, ["wo"] = WOrders, ["ws"] = WShop, ["wb"] = WBaskets, ["wd"] = WDays },
             };
@@ -409,6 +415,9 @@ namespace MinikFabrika.Core
             p.RateAsks = I(j.TryGetValue("rateAsks", out var rak) ? rak : 0);
             p.RateLast = j.TryGetValue("rateLast", out var rla) ? rla as string ?? "" : "";
             p.RateDone = j.TryGetValue("rateDone", out var rdo) && rdo is bool rdb && rdb;
+            if (j.TryGetValue("happy", out var hp) && hp is Dictionary<string, object> hpd) foreach (var kv in hpd) p.Happy[kv.Key] = I(kv.Value);
+            foreach (var x in Set("albumGot")) p.AlbumGot.Add(x); foreach (var x in Set("coinTx")) p.CoinTx.Add(x);
+            p.CoinsBought = I(j.TryGetValue("coinsBought", out var cbo) ? cbo : 0);
             p.WeekOf = j.TryGetValue("weekOf", out var wko) ? wko as string ?? "" : "";
             if (j.TryGetValue("week", out var wkd) && wkd is Dictionary<string, object> wkdd) foreach (var kv in wkdd) p.Week[kv.Key] = I(kv.Value);
             if (j.TryGetValue("lastWeek", out var lwd) && lwd is Dictionary<string, object> lwdd) foreach (var kv in lwdd) p.LastWeek[kv.Key] = I(kv.Value);

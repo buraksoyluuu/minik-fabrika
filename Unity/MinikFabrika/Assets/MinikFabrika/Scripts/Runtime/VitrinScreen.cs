@@ -66,11 +66,18 @@ namespace MinikFabrika.Game
         public static void BadgeModal(App app, int startPage = -1)
         {
             var p = app.Profile; var card = app.Nav.Modal(true);
-            var all = Rozet.All; int pages = (all.Length + BadgesPerPage - 1) / BadgesPerPage;
+            // 1.6.5: 23 gri rozet bunaltıyordu (oyun kaydı). Kazanılanlar + en yakın 3 hedef görünür; kalanlar tek "?" kutusunda.
+            var earned = Rozet.All.Where(b => p.Badges.Contains(b.id)).ToList();
+            float Near(string id) { var (h, n) = Rozet.Progress(p, id); return n > 0 ? h / (float)n : 0f; }
+            var nextUp = Rozet.All.Where(b => !p.Badges.Contains(b.id)).Select((b, i) => (b, i)).OrderByDescending(x => Near(x.b.id)).ThenBy(x => x.i).Take(3).Select(x => x.b).ToList();
+            int hidden = Rozet.All.Length - earned.Count - nextUp.Count;
+            var all = earned.Concat(nextUp).ToArray();
+            int slots = all.Length + (hidden > 0 ? 1 : 0);
+            int pages = Math.Max(1, (slots + BadgesPerPage - 1) / BadgesPerPage);
             var head = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter);
             Ui.Icon(head, Art.Get("kasaba/rozet_kupa"), 70);
             Ui.Label(head, Loc.T("badge.title"), 52, Theme.Ink, TextAnchor.MiddleLeft, true);
-            Ui.Label(head, p.Badges.Count(b => Rozet.Ids.Contains(b)) + "/" + all.Length, 44, Theme.Teal, TextAnchor.MiddleLeft, true);
+            Ui.Label(head, p.Badges.Count(b => Rozet.Ids.Contains(b)) + "/" + Rozet.All.Length, 44, Theme.Teal, TextAnchor.MiddleLeft, true);
             var grid = Ui.Rect(card, "Grid");
             var gl = grid.gameObject.AddComponent<GridLayoutGroup>();
             gl.cellSize = new Vector2(256, 268); gl.spacing = new Vector2(10, 10); gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 3; gl.childAlignment = TextAnchor.UpperCenter;
@@ -78,7 +85,7 @@ namespace MinikFabrika.Game
             var nav = Ui.HStack(card, 18, 0, TextAnchor.MiddleCenter);
             // ilk açılışta: henüz kazanılmamış rozetin olduğu ilk sayfa (çocuk sıradaki hedefini görsün)
             int page = startPage >= 0 ? Mathf.Clamp(startPage, 0, pages - 1) : 0;
-            if (startPage < 0) for (int i = 0; i < all.Length; i++) if (!p.Badges.Contains(all[i].id)) { page = i / BadgesPerPage; break; }
+            if (startPage < 0 && nextUp.Count > 0) page = Mathf.Clamp(earned.Count / BadgesPerPage, 0, pages - 1);
             void Draw()
             {
                 foreach (Transform c in grid) UnityEngine.Object.Destroy(c.gameObject);
@@ -107,6 +114,14 @@ namespace MinikFabrika.Game
                         Audio.Click(); Fx.Pop(ic.transform, 1.2f, 0.3f);
                         Speech.Replay(Loc.T(app.Profile.Badges.Contains(id) ? "badge.got_say" : "badge.h." + id));
                     });
+                }
+                if (hidden > 0 && (slots - 1) / BadgesPerPage == page)
+                {
+                    var qb = Ui.Box(grid, "Badge_more", Theme.A(Color.white, 0.7f), 0, 0, Art.Round);
+                    var qc = Ui.VStack(qb.transform, 2, 8, TextAnchor.MiddleCenter); qc.Stretch();
+                    var q = Ui.Label(qc, "?", 120, Theme.A(Theme.Ink, 0.35f), TextAnchor.MiddleCenter, true); Ui.Size(q.gameObject, 200, 140);
+                    var ql = Ui.Label(qc, Loc.F("badge.more", ("n", hidden)), 25, Theme.InkSoft, TextAnchor.UpperCenter, true); Ui.Size(ql.gameObject, 236, 80);
+                    qb.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Click(); Fx.Pop(q.transform, 1.2f, 0.3f); Speech.Replay(Loc.T("badge.more_say")); });
                 }
                 if (pages > 1)
                 {

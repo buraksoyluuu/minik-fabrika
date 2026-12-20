@@ -26,7 +26,8 @@ namespace MinikFabrika.Core
         // ---- geçiş reklamı: yalnız doğal molalarda (gün sonu, bölüm sonu, tur sonu, üretim sonrası) ----
         // 1.6.1: sıklık uzaktan ayarlanır (Remote Config: ad_gap_sec, ad_first_sec, ad_max_day, ad_max_day_young)
         // 1.6.2: günlük üst sınır yarıya indi (8–10 yaş 5, 7 yaş altı 3) ve geçiş reklamı yalnız doğal molalarda (gün/bölüm/tur sonu)
-        public static int InterGapSec = 120, InterFirstSec = 300, InterMax = 5, InterMaxYoung = 3;
+        // 1.6.5: oyun kaydında her ~2 dakikada bir tam ekran reklam akışı kırıyordu → arada en az 4 dk, her oturumun ilk 5 dk reklamsız
+        public static int InterGapSec = 240, InterFirstSec = 300, InterMax = 5, InterMaxYoung = 3;
         /// <summary>Geçiş reklamı gösterilebilen yerler; diğerleri (satış sonrası, üretim sonrası) kalktı.</summary>
         public static readonly string[] InterPlaces = { "day_end", "level_done", "level_next", "play_round" };
         public static bool InterPlace(string placement) => Array.IndexOf(InterPlaces, placement) >= 0;
@@ -34,13 +35,14 @@ namespace MinikFabrika.Core
         public static bool RewardedAllowed(Profile p) => !(p.KidAge > 0 && p.KidAge < 7);
         /// <summary>Geçiş reklamı gösterilebilir mi: yalnız doğal molalarda çağrılır; yeni oyuncuda ilk 5 dakika yok,
         /// iki reklam arası en az 2 dakika, günde en çok 5 (7 yaş altı 3). secSinceLast: son reklamdan ya da oturum başından beri.</summary>
-        public static bool InterAllowed(Profile p, DateTime now, long secSinceLast)
+        public static bool InterAllowed(Profile p, DateTime now, long secSinceLast, bool firstInSession = false)
         {
             Roll(p, now);
             if (p.FirstSeen == "") p.FirstSeen = Day(now);
             bool young = p.KidAge > 0 && p.KidAge < 7;
             bool brandNew = p.FirstSeen == Day(now) && p.ShopDay <= 1;
-            return p.InterToday < (young ? InterMaxYoung : InterMax) && secSinceLast >= (brandNew ? Math.Max(InterFirstSec, InterGapSec) : InterGapSec);
+            // oturumun ilk reklamı da (her açılışta) en erken 5. dakikada
+            return p.InterToday < (young ? InterMaxYoung : InterMax) && secSinceLast >= (brandNew || firstInSession ? Math.Max(InterFirstSec, InterGapSec) : InterGapSec);
         }
         /// <summary>İlk açılış gününü kaydet (uygulama açılışında çağrılır).</summary>
         public static void Seen(Profile p, DateTime now) { if (p.FirstSeen == "") p.FirstSeen = Day(now); }

@@ -202,8 +202,8 @@ namespace MinikFabrika.Game
                     Analytics.Track("town_festival");
                 }, 0, "festival");
             }
-            else Fx.To(root, 1.0f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this && !App.Nav.HasModal) VitrinScreen.BadgeCheck(App); }, 0, "badges");   // sayaçla kazanılan yeni rozet varsa burada da kutlanır
-            Fx.To(root, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) DailyUi.OnHome(App); }, 0, "remind");   // takvim → görevler; ya da hatırlatma sorusu
+            else Fx.To(root, 1.0f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) App.Nav.Queue(() => VitrinScreen.BadgeCheck(App)); }, 0, "badges");   // sayaçla kazanılan yeni rozet varsa burada da kutlanır
+            Fx.To(root, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) App.Nav.Queue(() => DailyUi.OnHome(App)); }, 0, "remind");   // takvim → görevler; ya da hatırlatma sorusu
         }
 
         public override bool OnBack() => false;
@@ -420,11 +420,9 @@ namespace MinikFabrika.Game
             }
             if (st == Kasaba.State.NeedCoins)
             {
-                var m = Loc.F("town.need_coins", ("n", cost - p.Coins));
-                Ui.Label(card, m, 40, Theme.InkSoft, TextAnchor.MiddleCenter, true);
-                Speech.Say(Loc.T("town.need_coins_say"));   // sayılı cümle seslendirilemez: genel cümle
-                AdUi.TopUpButton(card, App, () => { App.Nav.Close(card); if (_coins != null) _coins.text = Fmt.N(App.Profile.Coins); foreach (var x in Kasaba.Buildings) BuildBadge(x); BuildModal(b); });
-                Ui.Button(card, Loc.T("common.ok"), () => App.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 120, 44);
+                // 1.6.5: yalnız "N jeton lazım" değil: çubuk + nereden kazanılır + (ebeveyn kilidiyle) jeton paketi
+                App.Nav.Close(card);
+                CoinHelp.Open(App, cost - p.Coins, Art.Get($"kasaba/{b}_{lv + 1}"), () => { if (Closed) return; if (_coins != null) _coins.text = Fmt.N(App.Profile.Coins); foreach (var x in Kasaba.Buildings) BuildBadge(x); BuildModal(b); });
                 return;
             }
             Speech.Say(title);
@@ -502,6 +500,10 @@ namespace MinikFabrika.Game
             var top = Ui.HStack(card, 20, 0, TextAnchor.MiddleCenter);
             var bi = Ui.Icon(top, Art.Get($"kasaba/{b}_{lv}"), 200);
             var ic = Ui.Icon(top, art, 170); Fx.Pop(ic.transform, 1.2f, 0.4f);
+            // 1.6.5: büyüme görünür: binanın seviye yıldızları (yenisi parlayarak dolar)
+            var srow = Ui.HStack(card, 6, 0, TextAnchor.MiddleCenter);
+            for (int i = 0; i < Kasaba.MaxLevel; i++) { var st = Ui.Icon(srow, Art.Icon(i < lv ? "star" : "star_empty"), 64); if (i == lv - 1) { Fx.PopIn(st.transform, 0.4f, 0.5f); Fx.Shimmer(st); } }
+            Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 40);
             var m = Loc.T(key);
             Ui.Label(card, m, 46, Theme.Ink, TextAnchor.MiddleCenter, true);
             Speech.Say(m); Audio.Play("new_item");
@@ -619,7 +621,7 @@ namespace MinikFabrika.Game
             var label = free ? Loc.T("gift.open_free") : Loc.F("gift.open", ("n", Gift.Cost));
             var b = Ui.Button(card, label, () =>
             {
-                if (!free && p.Coins < Gift.Cost) { Audio.Play("ui_locked", 0.7f); app.Nav.Toast(Loc.F("shop.need_coins", ("n", Gift.Cost - p.Coins))); return; }
+                if (!free && p.Coins < Gift.Cost) { app.Nav.Close(card); CoinHelp.Open(app, Gift.Cost - p.Coins, Art.Icon("gift"), () => Open(app)); return; }
                 var prize = Gift.Open(p, DateTime.Now, new System.Random());
                 if (prize == null) return;
                 app.Save();

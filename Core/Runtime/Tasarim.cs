@@ -24,18 +24,22 @@ namespace MinikFabrika.Core
     public sealed class Design
     {
         public string Body = "top", Color = "red", Day = ""; public int Name; public bool Fav, Sold;
+        /// <summary>1.6.5: gövde deseni ("" | nokta | cizgi | yildiz | kalp) ve canlanma hareketi ("" | zipla | don | salla | ucus).</summary>
+        public string Pat = "", Mot = "";
         /// <summary>Çocuğun kendi yazdığı isim (boşsa hazır isim Name kullanılır). Yalnız cihazda kalır; analitiğe gönderilmez.</summary>
         public string Custom = "";
         public List<DesignPart> Parts = new List<DesignPart>();
-        public Design Clone() => new Design { Body = Body, Color = Color, Day = Day, Name = Name, Custom = Custom, Fav = Fav, Sold = Sold, Parts = Parts.Select(p => p.Clone()).ToList() };
+        public Design Clone() => new Design { Body = Body, Color = Color, Pat = Pat, Mot = Mot, Day = Day, Name = Name, Custom = Custom, Fav = Fav, Sold = Sold, Parts = Parts.Select(p => p.Clone()).ToList() };
         public Dictionary<string, object> ToJson() => new Dictionary<string, object>
-        { ["b"] = Body, ["c"] = Color, ["d"] = Day, ["n"] = Name, ["cn"] = Custom ?? "", ["f"] = Fav ? 1 : 0, ["s"] = Sold ? 1 : 0, ["p"] = Parts.Select(p => (object)p.ToJson()).ToList() };
+        { ["b"] = Body, ["c"] = Color, ["pt"] = Pat ?? "", ["mo"] = Mot ?? "", ["d"] = Day, ["n"] = Name, ["cn"] = Custom ?? "", ["f"] = Fav ? 1 : 0, ["s"] = Sold ? 1 : 0, ["p"] = Parts.Select(p => (object)p.ToJson()).ToList() };
         public static Design FromJson(Dictionary<string, object> j)
         {
             var d = new Design
             {
                 Body = j.TryGetValue("b", out var b) ? b as string ?? "top" : "top",
                 Color = j.TryGetValue("c", out var c) ? c as string ?? "red" : "red",
+                Pat = j.TryGetValue("pt", out var pt) ? pt as string ?? "" : "",
+                Mot = j.TryGetValue("mo", out var mo) ? mo as string ?? "" : "",
                 Day = j.TryGetValue("d", out var dd) ? dd as string ?? "" : "",
                 Name = j.TryGetValue("n", out var n) && n != null ? Convert.ToInt32(n, CultureInfo.InvariantCulture) : 0,
                 Custom = j.TryGetValue("cn", out var cn) ? cn as string ?? "" : "",
@@ -158,6 +162,17 @@ namespace MinikFabrika.Core
         }
         public static bool Matches(Design d, (string body, string color, string part) idea) =>
             d.Body == idea.body && d.Color == idea.color && d.Parts.Any(x => x.K == idea.part);
+        /// <summary>1.6.5: fikrin kaç parçası tuttu (gövde, renk, parça: 0–3).</summary>
+        public static int IdeaScore(Design d, (string body, string color, string part) idea) =>
+            (d.Body == idea.body ? 1 : 0) + (d.Color == idea.color ? 1 : 0) + (d.Parts.Any(x => x.K == idea.part) ? 1 : 0);
+        /// <summary>1.6.5: fikre çok yaklaştı (3'te 2) ama tam değil: günde bir kez yarım ödül. Tam fikir ödülü yine alınabilir.</summary>
+        public static int IdeaHalf(Profile p, Design d, DateTime now)
+        {
+            string day = now.ToString("yyyy-MM-dd");
+            if (p.SeenIntros.Contains("atl2.idea:" + day) || p.SeenIntros.Contains("atl2.ideahalf:" + day)) return 0;
+            if (IdeaScore(d, Idea(p, now)) != 2) return 0;
+            p.SeenIntros.Add("atl2.ideahalf:" + day); p.Coins += IdeaCoins / 2; return IdeaCoins / 2;
+        }
 
         /// <summary>Tasarım üretildi: rafa eklenir (en yeni başta). Ödüller: günün ilk tasarımı +10, fikir +20 (günde bir).</summary>
         public static (int coins, bool first, bool idea) Save(Profile p, Design d, DateTime now)

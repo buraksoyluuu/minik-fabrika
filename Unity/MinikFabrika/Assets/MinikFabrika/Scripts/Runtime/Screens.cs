@@ -264,6 +264,31 @@ namespace MinikFabrika.Game
             fn.resizeTextForBestFit = true; fn.resizeTextMinSize = (int)(13 * k); fn.resizeTextMaxSize = (int)(24 * k);
             fn.horizontalOverflow = HorizontalWrapMode.Wrap; fn.verticalOverflow = VerticalWrapMode.Truncate;
             Ui.Size(fn.gameObject, -1, 30 * k);
+            // 1.6.5: hedef görünür: "2. kata 3 sipariş kaldı" + dolan çubuk (kayıtta "ikinci kat ne zaman açılacak?")
+            RectTransform goalBox = null;
+            {
+                int maxF = Catalog.Floors.Max(f => f.floor);
+                if (floor < maxF && !p.FloorOpen(floor + 1))
+                {
+                    var cf = Catalog.Floor(floor);
+                    int doneN = Enumerable.Range(cf.first, cf.count).Count(n => p.P(Profile.LevelId(n)).Stars > 0);
+                    var gbx = Ui.Box(root, "FloorGoal", Theme.A(Color.white, 0.92f)); Ui.InkLine(gbx, 2);
+                    goalBox = (RectTransform)gbx.transform; goalBox.Place(x0 + 16 * k, 140 * k, 150 * k, 50 * k);
+                    var gv = Ui.VStack(gbx.transform, 3 * k, (int)(6 * k), TextAnchor.MiddleLeft); gv.Stretch();
+                    var gl = Ui.Label(gv, Loc.F("factory.goal", ("n", floor + 1), ("k", cf.count - doneN)), (int)(12 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
+                    gl.resizeTextForBestFit = true; gl.resizeTextMinSize = (int)(8 * k); gl.resizeTextMaxSize = (int)(12 * k); Ui.Size(gl.gameObject, -1, 18 * k);
+                    var bh = Ui.Rect(gv, "Bar"); Ui.Size(bh.gameObject, -1, 12 * k);
+                    Ui.Bar(bh, 10 * k, Theme.Hex("FF8FB1"), Theme.Neutral)((float)doneN / Math.Max(1, cf.count));
+                    gbx.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Click(); Speech.Replay(Loc.T("factory.goal_say")); Fx.Pop(gbx.transform, 1.1f, 0.25f); });
+                }
+                else if (p.DecorBonus(floor) > 0)
+                {
+                    // süslerin karşılığı: bu katta her bölüme +N jeton
+                    var gbx = Ui.Box(root, "DecorBonus", Theme.A(Theme.Yellow, 0.9f)); Ui.InkLine(gbx, 2);
+                    goalBox = (RectTransform)gbx.transform; goalBox.Place(x0 + 16 * k, 140 * k, 150 * k, 34 * k);
+                    var gl = Ui.Label(gbx.transform, Loc.F("factory.decor_bonus", ("n", p.DecorBonus(floor))), (int)(12 * k), Theme.Ink, TextAnchor.MiddleCenter, true); ((RectTransform)gl.transform).Stretch(4 * k, 0, 4 * k, 0);
+                }
+            }
 
             // Sipariş panosu: sırada sürpriz sipariş varsa önce o; tam sürüm gerekiyorsa kilit
             int next = p.NextIn(floor);
@@ -350,6 +375,7 @@ namespace MinikFabrika.Game
                 // 1.6.2: soldaki düğmeler, kat adı ve sipariş panosu süsleme yuvalarının üstünde duruyordu; süslerken gizlenir
                 ws.gameObject.SetActive(false); shelf.gameObject.SetActive(false); lift.gameObject.SetActive(false); gate.gameObject.SetActive(false);
                 titleBox.gameObject.SetActive(false); board.gameObject.SetActive(false); plank.gameObject.SetActive(false);
+                if (goalBox != null) goalBox.gameObject.SetActive(false);
                 bool handShown = false;
                 foreach (var sl in slots)
                 {
@@ -692,12 +718,10 @@ namespace MinikFabrika.Game
                 var res = p.PlaceDecor(slot, sel, out int lack);
                 if (res == Profile.DecorBuy.NotEnough)
                 {
+                    // 1.6.5: doğrudan bölüme atmak yerine yollar seçilir (sipariş, dükkân, atölye, reklam, ebeveyn)
                     Analytics.Track("decor_earn_go", ("need", lack));
                     app.Nav.Close(card);
-                    int next = p.NextIn(p.Floor);
-                    bool allDone = p.FloorDone(p.Floor);
-                    if (allDone) app.Nav.Show(new ShopScreen());           // bölümler bitti: dükkânda kazan
-                    else FactoryScreen.StartLevel(app, next);
+                    CoinHelp.Open(app, lack, Art.Decor(sel), () => Open(app, slot, type, done));
                     return;
                 }
                 if (res == Profile.DecorBuy.Ok)
@@ -708,6 +732,7 @@ namespace MinikFabrika.Game
                 }
             });
             Ui.Label(card, Loc.T("decor.note"), 32, Theme.InkSoft, TextAnchor.MiddleCenter);
+            Ui.Label(card, Loc.T("decor.bonus_note"), 30, Theme.Teal, TextAnchor.MiddleCenter, true);
             Refresh();
         }
     }
@@ -1228,6 +1253,7 @@ namespace MinikFabrika.Game
                 else p.Settings.BreakMinutes = opts.First(o => o > p.Settings.BreakMinutes);
                 App.Save(); App.Nav.Show(new ParentScreen());
             });
+            Row(col, Loc.T("coinshop.title"), Fmt.N(p.Coins), () => CoinShop.Open(App, () => App.Nav.Show(new ParentScreen())));   // 1.6.5: jeton paketi (ebeveyn köşesi zaten kilitli)
             if (Ads.Enabled && (Application.platform == RuntimePlatform.IPhonePlayer || Application.isEditor))
                 Row(col, Loc.T("parent.restore"), "", () => Shop.Restore(ok => App.Nav.Toast(Loc.T(ok ? "iap.restored" : "iap.nothing_to_restore"))));
             Row(col, Loc.T("parent.privacy"), "", () => PrivacyModal(App));
