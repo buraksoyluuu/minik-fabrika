@@ -52,6 +52,11 @@ SAY = {
     ("ar", "atl2.sb.blok"): "هذا جسم على شكل مكعب.", ("ar", "atl2.sb.vagon"): "هذا جسم على شكل عربة.", ("ar", "atl2.sp.agiz"): "انظر، فم مبتسم!",
     ("ar", "atl2.sp.kulak"): "انظر، آذان لطيفة!", ("ar", "atl2.sp.sapka_sihir"): "انظر، قبعة سحرية!", ("ar", "atl2.sp.teker"): "انظر، هذه عجلة!",
     ("ar", "atl2.making"): "انتظر قليلًا، الآلة تعمل!",
+    # 1.6.5: "+15" model tarafından "bir beş" okunuyordu: sayı yazıyla
+    ("en", "event.parti"): "It's party day! Fifteen extra coins at the end of the day.",
+    ("es", "event.parti"): "¡Hoy es día de fiesta! Quince monedas extra al final del día.",
+    ("de", "event.parti"): "Heute ist Partytag! Fünfzehn Extra-Münzen am Tagesende.",
+    ("ar", "atl2.mot.ucus"): "انظر، لعبتك تطير عاليًا!",
 }
 def spoken(key, text, lang):
     if (lang, key) in SAY: return SAY[(lang, key)]

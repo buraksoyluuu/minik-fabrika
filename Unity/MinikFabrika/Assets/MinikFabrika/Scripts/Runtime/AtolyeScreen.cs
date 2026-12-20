@@ -508,17 +508,17 @@ Action ordSay = () =>
             {
                 string pp = pat; bool sel = _d.Pat == pat;
                 var bg = Ui.Box(_partsRow, "Pat_" + (pat == "" ? "none" : pat), sel ? Theme.Yellow : Theme.A(Color.white, 0.92f), 0, 0, Art.Round); Ui.InkLine(bg, sel ? 3 : 2);
-                Ui.Size(bg.gameObject, 40 * k, 56 * k);
-                var mini = Ui.Image(bg.transform, DesignView.BodyArt(_d.Body), 34 * k, 34 * k, "Body"); mini.preserveAspect = true; mini.color = DesignView.Tint(_d.Color); mini.raycastTarget = false;
-                Pattern.Apply(mini, pat, 34 * k);
+                Ui.Size(bg.gameObject, 36 * k, 56 * k);
+                var mini = Ui.Image(bg.transform, DesignView.BodyArt(_d.Body), 30 * k, 30 * k, "Body"); mini.preserveAspect = true; mini.color = DesignView.Tint(_d.Color); mini.raycastTarget = false;
+                Pattern.Apply(mini, pat, 30 * k);
                 bg.gameObject.AddComponent<Button>().onClick.AddListener(() => { Snap(); _d.Pat = pp; Audio.Play("paint", 0.7f); Haptic.Light(); RefreshParts(); Redraw(); Fx.Pop(_design, 1.1f, 0.25f); });
             }
-            var gap = Ui.Rect(_partsRow, "Gap"); Ui.Size(gap.gameObject, 6 * k, 10);
+            var gap = Ui.Rect(_partsRow, "Gap"); Ui.Size(gap.gameObject, 2 * k, 10);
             foreach (var (mot, icon) in new[] { ("zipla", "arrow"), ("don", "undo"), ("salla", "sparkle"), ("ucus", "star") })
             {
                 string mm = mot; bool sel = _d.Mot == mot;
                 var bg = Ui.Box(_partsRow, "Mot_" + mot, sel ? Theme.Teal : Theme.A(Color.white, 0.92f), 0, 0, Art.Round); Ui.InkLine(bg, sel ? 3 : 2);
-                Ui.Size(bg.gameObject, 40 * k, 56 * k);
+                Ui.Size(bg.gameObject, 36 * k, 56 * k);
                 var ic = Ui.Image(bg.transform, Art.Icon(icon), 28 * k, 28 * k); ic.preserveAspect = true; ic.raycastTarget = false; ic.color = sel ? Color.white : Theme.Ink;
                 MotionLife.Attach((RectTransform)ic.transform, mot);
                 bg.gameObject.AddComponent<Button>().onClick.AddListener(() =>

@@ -23,8 +23,7 @@ namespace MinikFabrika.Game
             if (target != null) { var ic = Ui.Icon(card, target, 170); Fx.Breathe(ic.transform, 0.05f, 1.1f); }
             Ui.Label(card, Loc.F("coins.need", ("n", need)), 50, Theme.Ink, TextAnchor.MiddleCenter, true);
             // hedefe ne kadar kaldı: dolan çubuk (sayı okuyamayan da görür)
-            var bar = Ui.Rect(card, "Goal"); Ui.Size(bar.gameObject, 700, 46);
-            var set = Ui.Bar(bar, 40, Theme.Yellow, Theme.Neutral);
+            var set = Ui.Bar(card, 40, Theme.Yellow, Theme.Neutral);
             set(Mathf.Clamp01(p.Coins / (float)Math.Max(1, p.Coins + need)));
             Speech.Say(Loc.T("coins.need_say"));
             Ui.Label(card, Loc.T("coins.ways"), 36, Theme.InkSoft, TextAnchor.MiddleCenter, true);
@@ -175,6 +174,7 @@ namespace MinikFabrika.Game
             if (body == null || string.IsNullOrEmpty(pat)) return;
             var mask = body.gameObject.GetComponent<Mask>() ?? body.gameObject.AddComponent<Mask>();
             mask.showMaskGraphic = true;
+            size *= 0.84f;   // gövdenin kalın çizgisinin içinde kalır
             var layer = Ui.Rect(body.transform, "Pattern"); layer.anchorMin = layer.anchorMax = new Vector2(0.5f, 0.5f); layer.sizeDelta = new Vector2(size, size); layer.anchoredPosition = Vector2.zero;
             if (pat == "cizgi")
             {
@@ -219,8 +219,7 @@ namespace MinikFabrika.Game
                 var col = Ui.VStack(row, 6, 0, TextAnchor.MiddleLeft); Ui.Size(col.gameObject, 420, 100);
                 int goal = step < 0 ? Album.Steps[Album.Steps.Length - 1] : Album.Steps[step];
                 Ui.Label(col, $"{Math.Min(n, goal)} / {goal}", 34, Theme.Ink, TextAnchor.MiddleLeft, true);
-                var bar = Ui.Rect(col, "Bar"); Ui.Size(bar.gameObject, 400, 26);
-                Ui.Bar(bar, 22, Theme.Teal, Theme.Neutral)(Mathf.Clamp01(n / (float)goal));
+                Ui.Bar(col, 22, Theme.Teal, Theme.Neutral)(Mathf.Clamp01(n / (float)goal));
                 var hearts = Ui.HStack(row, 4, 0, TextAnchor.MiddleCenter);
                 for (int i = 0; i < Album.Steps.Length; i++) Ui.Icon(hearts, Art.Get("dukkan/kalp"), 44).color = p.AlbumGot.Contains(a + ":" + i) ? Color.white : Theme.A(Color.white, 0.25f);
                 if (step >= 0 && n >= Album.Steps[step])

@@ -277,8 +277,7 @@ namespace MinikFabrika.Game
                     var gv = Ui.VStack(gbx.transform, 3 * k, (int)(6 * k), TextAnchor.MiddleLeft); gv.Stretch();
                     var gl = Ui.Label(gv, Loc.F("factory.goal", ("n", floor + 1), ("k", cf.count - doneN)), (int)(12 * k), Theme.Ink, TextAnchor.MiddleLeft, true);
                     gl.resizeTextForBestFit = true; gl.resizeTextMinSize = (int)(8 * k); gl.resizeTextMaxSize = (int)(12 * k); Ui.Size(gl.gameObject, -1, 18 * k);
-                    var bh = Ui.Rect(gv, "Bar"); Ui.Size(bh.gameObject, -1, 12 * k);
-                    Ui.Bar(bh, 10 * k, Theme.Hex("FF8FB1"), Theme.Neutral)((float)doneN / Math.Max(1, cf.count));
+                    Ui.Bar(gv, 10 * k, Theme.Hex("FF8FB1"), Theme.Neutral)((float)doneN / Math.Max(1, cf.count));
                     gbx.gameObject.AddComponent<Button>().onClick.AddListener(() => { Audio.Click(); Speech.Replay(Loc.T("factory.goal_say")); Fx.Pop(gbx.transform, 1.1f, 0.25f); });
                 }
                 else if (p.DecorBonus(floor) > 0)
