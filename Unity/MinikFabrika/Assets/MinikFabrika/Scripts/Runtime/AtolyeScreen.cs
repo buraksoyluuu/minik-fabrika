@@ -170,6 +170,9 @@ Action sayIdea = () =>
 
             // son tasarım taslağı (yarıda kalmışsa) ya da başlangıç
             if (P.SeenIntros.Contains("atl2.draft") && _draft != null) _d = _draft.Clone();
+#if MF_QA
+            if (QaTab != null) { _tab = QaTab; QaTab = null; _d.Pat = "yildiz"; _d.Mot = "zipla"; }
+#endif
             if (Tasarim.DropImpossibleOrder(P)) App.Save();   // deneme hakkı başka oyuncağa harcandıysa paket siparişi düşer
             RefreshAll();
             Analytics.Track("atelier_open", ("designs", P.Designs.Count));
@@ -191,7 +194,10 @@ Action ordSay = () =>
                 else Speech.Say(Loc.T("atl2.tip_start"));
             }, 0, "hello");
         }
-        private static Design _draft;   // oturum içinde atölyeden çıkıp dönünce tasarım kaybolmasın
+        private static Design _draft;
+#if MF_QA
+        public static string QaTab;
+#endif   // oturum içinde atölyeden çıkıp dönünce tasarım kaybolmasın
         public override void OnClose() { _draft = _d.Clone(); P.SeenIntros.Add("atl2.draft"); }
 
         private void Snap() { _undo.Push(_d.Clone()); if (_undo.Count > 30) { var arr = _undo.ToArray().Take(30).Reverse().ToArray(); _undo.Clear(); foreach (var a in arr) _undo.Push(a); } }

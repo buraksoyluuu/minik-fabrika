@@ -142,6 +142,9 @@ namespace MinikFabrika.Game
                     case "recver": app.ApplyRemote("{\"recommended_version\":\"" + v + "\"}"); break;
                     case "theme": p.PlayThemes.Add(v); p.PlayTheme = v; break;
                     case "screen": screen = v; break;
+                    case "soldall": foreach (var sd in p.Designs) sd.Sold = true; break;
+                    case "happy": { var hk = v.Split(':'); p.Happy[hk[0]] = int.Parse(hk[1]); break; }
+                    case "decorn": for (int di2 = 0; di2 < int.Parse(v); di2++) p.Decor[Profile.SlotKey(1, Catalog.Slots[di2].Number)] = Catalog.ItemsFor(Catalog.Slots[di2].Type).First().Key; break;
                 }
             }
             app.Save();
@@ -200,6 +203,10 @@ namespace MinikFabrika.Game
                     }, 5f, "qadump");
                     break;
                 case "atolye": app.Nav.Show(new AtolyeScreen()); break;
+                case "atolyestyle": AtolyeScreen.QaTab = "style"; app.Nav.Show(new AtolyeScreen()); break;
+                case "coinhelp": app.Nav.Show(new HomeScreen()); CoinHelp.Open(app, Math.Max(1, n), Art.Get("kasaba/dukkan_2")); break;
+                case "coinshop": app.Nav.Show(new HomeScreen()); CoinShop.Open(app); break;
+                case "album": app.Nav.Show(new ShopScreen()); AlbumModal.Open(app); break;
                 case "grow": { var h = new HomeScreen(); app.Nav.Show(h); h.QaGrow(Kasaba.Buildings[Mathf.Clamp(n, 0, 4)]); break; }
                 case "reward": { var h = new HomeScreen(); app.Nav.Show(h); h.QaReward(Kasaba.Buildings[Mathf.Clamp(n, 0, 4)]); break; }
                 case "nameask": { var at = new AtolyeScreen(); app.Nav.Show(at); at.QaMake(); break; }
