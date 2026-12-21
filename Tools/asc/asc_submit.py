@@ -372,6 +372,17 @@ def main():
         return world(app_id(), ver)
     if mode == "worldfix":   # dünya geneli mağaza sayfasını yazar (5 dil, ana dil İngilizce); incelemeye göndermez
         return worldfix(app_id(), ver)
+    if mode == "promo":   # yalnız tanıtım metni (sürüm gerektirmez): yayındaki sürümün dillerine listing.py'deki promo'yu yazar
+        aid = app_id()
+        v = find_or_create_version(aid, ver, False)
+        if not v: sys.exit("sürüm yok")
+        for l in call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations", params={"limit": 50})["data"]:
+            loc = l["attributes"]["locale"]
+            if not loc.startswith("en"): continue
+            promo = text_for(loc)[1]
+            call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": l["id"], "attributes": {"promotionalText": promo}}})
+            print("PROMO", loc, call("GET", f"/v1/appStoreVersionLocalizations/{l['id']}")["data"]["attributes"]["promotionalText"])
+        return
     if mode == "release":   # onaylanmış (PENDING_DEVELOPER_RELEASE) sürümü yayına al
         aid = app_id()
         v = find_or_create_version(aid, ver, False)

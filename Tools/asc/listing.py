@@ -60,7 +60,7 @@ AİLELER İÇİN
         subtitle="Kids toy maker & logic puzzles",
         keywords="factory,workshop,design,paint,colors,shapes,preschool,learning,educational,children,build,town,game",
         short="Cut, paint and mix colors! A colorful, playful toy shop for kids aged 5–10.",
-        promo="Make, paint, sell, grow and decorate your town! Design your own toys and fill your customers' orders.",
+        promo="No pop-up ads, no subscription. A calm toy shop where kids 5–10 plan, design and sell their own toys while practicing sequencing and color mixing.",
         privacy=SITE + "/privacy/",
         whatsnew="""New!
 • The town grew: buildings now have 5 levels, with 6 new decorations and a festival whenever you like.
