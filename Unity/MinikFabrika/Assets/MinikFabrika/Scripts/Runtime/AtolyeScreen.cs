@@ -1031,6 +1031,7 @@ Action ordSay = () =>
         {
             var P = App.Profile;
             Analytics.Track("pack_parent", ("pack", id));
+            if (!P.Full && Shop.Ready && !string.IsNullOrEmpty(Shop.PriceOf(Shop.AllId))) { Offer.Open(App); return; }   // 1.6.6: tek teklif
             var card = App.Nav.Modal(true);
             Ui.Label(card, Loc.T("atl2.pack." + id), 54, Theme.Ink, TextAnchor.MiddleCenter, true);
             Ui.Label(card, Loc.T("pack.desc"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);

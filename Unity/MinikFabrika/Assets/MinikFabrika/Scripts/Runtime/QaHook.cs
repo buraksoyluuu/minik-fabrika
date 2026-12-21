@@ -205,7 +205,7 @@ namespace MinikFabrika.Game
                 case "atolye": app.Nav.Show(new AtolyeScreen()); break;
                 case "atolyestyle": AtolyeScreen.QaTab = "style"; app.Nav.Show(new AtolyeScreen()); break;
                 case "coinhelp": app.Nav.Show(new HomeScreen()); CoinHelp.Open(app, Math.Max(1, n), Art.Get("kasaba/dukkan_2")); break;
-                case "coinshop": app.Nav.Show(new HomeScreen()); CoinShop.Open(app); break;
+                case "parentmoment": app.Nav.Show(new HomeScreen()); ParentMoment.Show(app, true); break;
                 case "album": app.Nav.Show(new ShopScreen()); AlbumModal.Open(app); break;
                 case "grow": { var h = new HomeScreen(); app.Nav.Show(h); h.QaGrow(Kasaba.Buildings[Mathf.Clamp(n, 0, 4)]); break; }
                 case "reward": { var h = new HomeScreen(); app.Nav.Show(h); h.QaReward(Kasaba.Buildings[Mathf.Clamp(n, 0, 4)]); break; }

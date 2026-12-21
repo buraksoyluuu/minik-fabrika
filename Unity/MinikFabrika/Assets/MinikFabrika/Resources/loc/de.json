@@ -1134,5 +1134,9 @@
  "week.say.bahar": "Es ist Frühlingswoche! Mach ein gelbes Spielzeug für eine Belohnung.",
  "week.bonus": "Farbe der Woche!",
  "week.bonus_say": "Du hast die Farbe der Woche benutzt! Hier ist deine Belohnung.",
- "push.week": "Wochenrückblick: bisher {n} Spielzeuge entworfen und {m} glückliche Kunden."
+ "push.week": "Wochenrückblick: bisher {n} Spielzeuge entworfen und {m} glückliche Kunden.",
+ "offer.b_packs": "Alle 4 Themenpakete inklusive: Dino, Weltraum, Meer, Märchen",
+ "pm.title": "Ihr Kind hat sein erstes Spielzeug entworfen und verkauft!",
+ "pm.body": "In Minik Fabrika übt Ihr Kind Reihenfolgen, Planen und Farbenmischen. Ganze Fabrik: alle Etagen, 4 Themenpakete, werbefrei. Einmalzahlung, kein Abo.",
+ "pm.parent": "Ich bin ein Elternteil"
 }

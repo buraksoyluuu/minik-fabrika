@@ -9,7 +9,7 @@ namespace MinikFabrika.Game
     /// <summary>
     /// 1.6.5: jeton yetmeyince çocuğa yol göster. Eskiden yalnız "N jeton daha lazım" yazısı çıkıyordu (oyun kaydı).
     /// Artık: hedef + ilerleme çubuğu, Vida'nın sesi, en hızlı 3 kazanma yolu (dokununca oraya gider),
-    /// isteğe bağlı reklam (+15) ve ebeveyn kilidi arkasında jeton paketi.
+    /// isteğe bağlı reklam (+15). (1.6.6: jeton satışı kaldırıldı.)
     /// </summary>
     public static class CoinHelp
     {
@@ -38,62 +38,45 @@ namespace MinikFabrika.Game
                 if (w == CoinWays.For(p)[0].way) Fx.Breathe(b.transform, 0.04f, 1.1f);
             }
             AdUi.TopUpButton(card, app, () => { app.Nav.Close(card); after?.Invoke(); });
-            // büyüğüne sor: satın alma yalnız ebeveyn kilidinin arkasında; çocuğa fiyat gösterilmez
-            Ui.Button(card, Loc.T("coins.ask_parent"), () =>
-            {
-                Analytics.Track("coin_help_parent");
-                ParentGateModal.Open(app, () => CoinShop.Open(app, after));
-            }, new Color(0, 0, 0, 0), Theme.InkSoft, -1, 70, 32, Art.Icon("key"));
             Ui.Button(card, Loc.T("common.ok"), () => app.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 90, 36);
         }
 
         static Sprite WayIcon(string w) => w == "shop" ? Art.Get("dukkan/sandik") : w == "factory" ? Art.Icon("play") : w == "playroom" ? Art.Get("dukkan/oyun_odasi") : Art.Icon("badge_workshop");
     }
 
-    /// <summary>Ebeveyn için jeton paketleri (tüketilebilir satın alma). Yalnız ebeveyn kilidinden sonra açılır.</summary>
-    public static class CoinShop
+    /// <summary>
+    /// 1.6.6: ebeveyn anı. Çocuk ilk oyuncağını (ve 10.'yu) dükkânda satınca, ana ekrana dönüşte ebeveyne tek kart:
+    /// çocuğun ne çalıştığı + tek teklif. Satın alma yalnız ebeveyn kapısından sonra; çocuğa fiyat gösterilmez, sesli okunmaz.
+    /// </summary>
+    public static class ParentMoment
     {
-        public static void Open(App app, Action after = null)
+        public static void Due(Profile p, int soldN)
         {
-            Analytics.Track("coinshop_view", ("ready", Shop.Ready ? 1 : 0));
-            var card = app.Nav.Modal(true);
-            Ui.Icon(card, Art.Icon("coin"), 120);
-            Ui.Label(card, Loc.T("coinshop.title"), 56, Theme.Ink, TextAnchor.MiddleCenter, true);
-            Ui.Label(card, Loc.T("coinshop.sub"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
-            bool any = false;
-            for (int i = 0; i < CoinPacks.All.Length; i++)
+            if (p.HasFull) return;
+            if (soldN == 1 || soldN == 10) p.SeenIntros.Add("pm:due" + soldN);
+        }
+        public static void Show(App app, bool force = false)
+        {
+            var p = app.Profile;
+            if (p.HasFull && !force) return;
+            string key = p.SeenIntros.FirstOrDefault(x => x.StartsWith("pm:due") && !p.SeenIntros.Contains("pm:shown" + x.Substring(6)));
+            if (key == null && !force) return;
+            if (key != null) { p.SeenIntros.Add("pm:shown" + key.Substring(6)); app.Save(); }
+            Analytics.Track("pm_view", ("sold", p.Designs.Count(d => d.Sold)));
+            var card = app.Nav.Modal(false);
+            Ui.Label(card, Loc.T("rate.title"), 44, Theme.InkSoft, TextAnchor.MiddleCenter, true);
+            var row = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter);
+            Ui.Icon(row, Art.Vida("mutlu"), 150);
+            var d0 = p.Designs.FirstOrDefault(d => d.Sold) ?? p.Designs.FirstOrDefault();
+            if (d0 != null) { var h = Ui.Rect(row, "Toy"); Ui.Size(h.gameObject, 170, 170); DesignView.Build(h, d0, 160, "V", true); }
+            Ui.Label(card, Loc.T("pm.title"), 46, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("pm.body"), 34, Theme.InkSoft, TextAnchor.MiddleCenter);
+            var yes = Ui.Button(card, Loc.T("pm.parent"), () =>
             {
-                var (id, coins) = CoinPacks.All[i];
-                string price = Shop.PriceOf(id);
-                if (!Shop.Ready || string.IsNullOrEmpty(price)) continue;
-                any = true;
-                string pid = id; int c = coins;
-                var b = Ui.Button(card, Loc.F("coinshop.pack", ("n", coins), ("price", price)), () =>
-                {
-                    Shop.Buy(pid, res =>
-                    {
-                        if (res == Shop.Result.Ok)
-                        {
-                            app.Nav.Close(card); Audio.Play("coins"); Haptic.Success();
-                            Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 40);
-                            app.Nav.Toast(Loc.F("coinshop.got", ("n", c)), 3f);
-                            after?.Invoke();
-                        }
-                        else if (res != Shop.Result.Unavailable)
-                            app.Nav.Confirm(Loc.T(res == Shop.Result.Pending ? "iap.pending_title" : "iap.fail_title"), Loc.T(res == Shop.Result.Pending ? "iap.pending_body" : "iap.fail_body"), Loc.T("iap.back"), null, null, null);
-                        else app.Nav.Toast(Loc.T("iap.unavailable"));
-                    });
-                }, i == 1 ? Theme.Yellow : Theme.Panel, Theme.Ink, -1, 120, 42, Art.Icon("coin"));
-                if (i == 1)
-                {
-                    var tag = Ui.Box(b.transform, "Best", Theme.Red, 0, 0, Art.Pill); var trt = (RectTransform)tag.transform;
-                    trt.anchorMin = trt.anchorMax = new Vector2(1, 1); trt.pivot = new Vector2(1, 0.5f); trt.sizeDelta = new Vector2(240, 50); trt.anchoredPosition = new Vector2(-20, 0);
-                    var tl = Ui.Label(tag.transform, Loc.T("coinshop.popular"), 26, Color.white, TextAnchor.MiddleCenter, true); ((RectTransform)tl.transform).Stretch();
-                }
-            }
-            if (!any) Ui.Label(card, Loc.T("iap.unavailable"), 34, Theme.InkSoft, TextAnchor.MiddleCenter);
-            Ui.Label(card, Loc.T("coinshop.note"), 28, Theme.InkSoft, TextAnchor.MiddleCenter, true);
-            Ui.Button(card, Loc.T("common.ok"), () => app.Nav.Close(card), Theme.Neutral, Theme.Ink, -1, 90, 36);
+                Analytics.Track("pm_parent"); app.Nav.Close(card);
+                ParentGateModal.Open(app, () => Offer.Open(app));
+            }, Theme.Yellow, Theme.Ink, -1, 120, 44, Art.Icon("key"));
+            Ui.Button(card, Loc.T("rate.later"), () => { Analytics.Track("pm_later"); app.Nav.Close(card); }, Theme.Neutral, Theme.Ink, -1, 100, 38);
         }
     }
 

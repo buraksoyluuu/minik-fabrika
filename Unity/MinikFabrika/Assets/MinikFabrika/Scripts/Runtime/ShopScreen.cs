@@ -265,6 +265,7 @@ namespace MinikFabrika.Game
                 int soldN = p.Designs.Count(x => x.Sold);
                 Analytics.Track("design_sold", ("n", soldN));
                 if (soldN == 1) Analytics.Track("first_sale");   // GA hedef olayı
+                ParentMoment.Due(p, soldN); App.Save();   // 1.6.6: ana ekrana dönüşte ebeveyne kısa kart
                 Bag.Bought(p, cust); Bag.Count(p, "sales", 1, DateTime.Now);
                 Fx.To(_stage, 0.01f, Ease.Linear, _ => { }, () => { if (!Closed) then(); }, 2.6f, "aftersell");   // 1.6.2: satış sonrası reklam yok (yalnız gün/bölüm/tur sonu)
             }, Theme.Teal, Color.white, -1, 140, 50, Art.Icon("coin"));
@@ -2195,6 +2196,7 @@ namespace MinikFabrika.Game
             // Sıklık (1.6.2, Remote Config ile ayarlanır): yalnız doğal molalarda (gün / bölüm / tur sonu; satış ve üretim sonrası kalktı);
             // yeni oyuncuda ilk 5 dk yok, arada en az 2 dk, günde en çok 5 (7 yaş altı 3); Tam Fabrika / reklamsızda hiç.
             var kid = App.I.Profile;
+            if (!App.I.Config.InterOn) { done(); return; }   // 1.6.6: ara reklam kapalı
             bool show = !Off && AdRewards.InterPlace(placement) && Provider.Ready && AdRewards.InterAllowed(kid, DateTime.Now, App.Now - _lastShown, _shownCount == 0);
             if (!show) { done(); return; }
             _lastShown = App.Now; AdRewards.CountInter(kid, DateTime.Now); App.I.Save();

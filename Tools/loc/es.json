@@ -1129,5 +1129,9 @@
  "week.say.bahar": "¡Es semana de primavera! Haz un juguete amarillo y gana un premio.",
  "week.bonus": "¡Color de la semana!",
  "week.bonus_say": "¡Usaste el color de la semana! Aquí tienes tu premio.",
- "push.week": "Resumen semanal: {n} juguetes diseñados y {m} clientes felices hasta ahora."
+ "push.week": "Resumen semanal: {n} juguetes diseñados y {m} clientes felices hasta ahora.",
+ "offer.b_packs": "Incluye los 4 paquetes: dinosaurios, espacio, mar, cuentos",
+ "pm.title": "¡Su hijo diseñó y vendió su primer juguete!",
+ "pm.body": "En Minik Fabrika practica secuencias, planificación y mezcla de colores. Fábrica completa: todas las plantas, 4 paquetes, sin anuncios. Pago único, sin suscripción.",
+ "pm.parent": "Soy madre/padre"
 }

@@ -880,6 +880,8 @@ namespace MinikFabrika.Core.Tests
             p.ShopDay = 3;
             Assert.True(!AdRewards.InterAllowed(p, day1, AdRewards.InterGapSec - 1) && AdRewards.InterAllowed(p, day1, AdRewards.InterGapSec + 1), "iki reklam arası en az 4 dakika");
             Assert.True(AdRewards.InterGapSec >= 240 && !AdRewards.InterAllowed(p, day1, 280, true) && AdRewards.InterAllowed(p, day1, 301, true), "her oturumun ilk 5 dakikası reklamsız");
+            Assert.True(!GameConfig.Default.InterOn, "1.6.6: ara reklam varsayılan kapalı");
+            var rc2 = GameConfig.Default; rc2.Apply("{\"inter_on\":1}"); Assert.True(rc2.InterOn, "uzaktan açılabilir");
             var rc = GameConfig.Default; rc.Apply("{\"ad_gap_sec\":60}"); Assert.True(AdRewards.InterGapSec >= 240, "uzaktan ayar 4 dakikanın altına inemez"); AdRewards.InterGapSec = 240;
             p.KidAge = 5; for (int i = 0; i < 3; i++) AdRewards.CountInter(p, day1);
             Assert.True(!AdRewards.InterAllowed(p, day1, 9999), "7 yaş altı günde en çok 3");

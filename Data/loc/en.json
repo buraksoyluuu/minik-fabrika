@@ -1122,5 +1122,9 @@
  "week.say.bahar": "It's spring week! Make a yellow toy for a reward.",
  "week.bonus": "Color of the week!",
  "week.bonus_say": "You used the color of the week! Here's your reward.",
- "push.week": "Weekly recap: {n} toys designed and {m} happy customers so far."
+ "push.week": "Weekly recap: {n} toys designed and {m} happy customers so far.",
+ "offer.b_packs": "All 4 theme packs included: dino, space, sea, fairy tale",
+ "pm.title": "Your child designed and sold their first toy!",
+ "pm.body": "In Minik Fabrika they practice sequencing, planning and color mixing. Full Factory: all floors, 4 theme packs, no ads. One-time payment, no subscription.",
+ "pm.parent": "I'm a parent"
 }

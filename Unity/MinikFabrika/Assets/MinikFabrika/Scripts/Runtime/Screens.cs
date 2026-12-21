@@ -636,8 +636,28 @@ namespace MinikFabrika.Game
                 if (icon == "sparkle") oi.color = Theme.YellowDark;   // beyaz ışıltı beyaz kartta görünmüyordu
                 var l = Ui.Label(r, Loc.T(key), 40, Theme.Ink, TextAnchor.MiddleLeft); Ui.Size(l.gameObject, 720, -1);
             }
+            // 1.6.6: tek teklif. Tam Fabrika henüz yoksa yalnız "Tam Fabrika + tüm tema paketleri" (AllId) sunulur;
+            // ayrı Tam Fabrika düğmesi yalnız paket fiyatı gelmezse yedek olarak görünür.
+            string allP = Shop.PriceOf(Shop.AllId);
+            bool single = !p.Full && Shop.Ready && !string.IsNullOrEmpty(allP);
+            if (single)
+            {
+                var pr = Ui.HStack(card, 16, 0, TextAnchor.MiddleLeft);
+                var pi = Ui.Icon(pr, Art.Icon("badge_workshop"), 64);
+                var pl = Ui.Label(pr, Loc.T("offer.b_packs"), 40, Theme.Ink, TextAnchor.MiddleLeft); Ui.Size(pl.gameObject, 720, -1);
+                var one = Ui.Button(card, Loc.F("parent.full_buy", ("price", allP)), () => Shop.Buy(Shop.AllId, res =>
+                {
+                    string key = res == Shop.Result.Ok ? "ok" : res == Shop.Result.Pending ? "pending" : res == Shop.Result.Unavailable ? null : "fail";
+                    app.Nav.Close(card);
+                    if (key == null) { app.Nav.Toast(Loc.T("iap.unavailable")); return; }
+                    if (res == Shop.Result.Ok) Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 40);
+                    app.Nav.Confirm(Loc.T($"iap.{key}_title"), Loc.T($"iap.{key}_body"), Loc.T("iap.back"), () => app.GoHome(), null, null);
+                }), Theme.Teal, Color.white);
+                one.GetComponentInChildren<Text>().color = Color.white; Fx.Breathe(one.transform, 0.03f, 1.2f);
+            }
             bool ready = Shop.Ready && !string.IsNullOrEmpty(Shop.Price);
-            if (!ready) Ui.Label(card, Loc.T("iap.unavailable"), 36, Theme.InkSoft, TextAnchor.MiddleCenter);
+            if (single) { }
+            else if (!ready) Ui.Label(card, Loc.T("iap.unavailable"), 36, Theme.InkSoft, TextAnchor.MiddleCenter);
             else
             {
                 var buy = Ui.Button(card, Loc.F("parent.full_buy", ("price", Shop.Price)), () =>
@@ -656,7 +676,7 @@ namespace MinikFabrika.Game
             }
             // en avantajlı: Tam Fabrika + tüm tema paketleri tek seferde
             string all = Shop.PriceOf(Shop.AllId);
-            if (ready && !string.IsNullOrEmpty(all) && p.Packs.Count < Tasarim.Packs.Length)
+            if (!single && ready && !string.IsNullOrEmpty(all) && p.Packs.Count < Tasarim.Packs.Length)
             {
                 Ui.Label(card, Loc.T("offer.all_desc"), 34, Theme.InkSoft, TextAnchor.MiddleCenter, true);
                 var ab = Ui.Button(card, Loc.F("offer.all_buy", ("price", all)), () => Shop.Buy(Shop.AllId, res =>
@@ -1252,7 +1272,6 @@ namespace MinikFabrika.Game
                 else p.Settings.BreakMinutes = opts.First(o => o > p.Settings.BreakMinutes);
                 App.Save(); App.Nav.Show(new ParentScreen());
             });
-            Row(col, Loc.T("coinshop.title"), Fmt.N(p.Coins), () => CoinShop.Open(App, () => App.Nav.Show(new ParentScreen())));   // 1.6.5: jeton paketi (ebeveyn köşesi zaten kilitli)
             if (Ads.Enabled && (Application.platform == RuntimePlatform.IPhonePlayer || Application.isEditor))
                 Row(col, Loc.T("parent.restore"), "", () => Shop.Restore(ok => App.Nav.Toast(Loc.T(ok ? "iap.restored" : "iap.nothing_to_restore"))));
             Row(col, Loc.T("parent.privacy"), "", () => PrivacyModal(App));

@@ -203,7 +203,7 @@ namespace MinikFabrika.Game
                 }, 0, "festival");
             }
             else Fx.To(root, 1.0f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) App.Nav.Queue(() => VitrinScreen.BadgeCheck(App)); }, 0, "badges");   // sayaçla kazanılan yeni rozet varsa burada da kutlanır
-            Fx.To(root, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) App.Nav.Queue(() => DailyUi.OnHome(App)); }, 0, "remind");   // takvim → görevler; ya da hatırlatma sorusu
+            Fx.To(root, 1.2f, Ease.Linear, _ => { }, () => { if (!Closed && App.Nav.Current == this) { App.Nav.Queue(() => DailyUi.OnHome(App)); App.Nav.Queue(() => ParentMoment.Show(App)); } }, 0, "remind");   // takvim → görevler; ya da hatırlatma sorusu
         }
 
         public override bool OnBack() => false;

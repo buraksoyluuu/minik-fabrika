@@ -16,6 +16,7 @@ namespace MinikFabrika.Core
         public int WorkshopFreeSlots = 3, WorkshopClubSlots = 30, WorkshopPublishDaily = 10;
         public int MaxWalls = 6, MaxMachines = 8;
         /// <summary>Ücretsiz bölüm sayısı; sonrası tam sürüm ister.</summary>
+        public bool InterOn = false;   // 1.6.6 CEO kararı: ara reklam yok (Remote Config: inter_on = 1 ile açılır)
         public int FreeLevels = 24;   // v0.9.2: Kat 1 (20) + Kat 2nin ilk 4 bölümü bedava; gerisi "Tam Fabrika" (Remote Config: free_levels)
         public int ReportHideThreshold = 3;
         public bool Rewarded13Plus = true;
@@ -59,6 +60,7 @@ namespace MinikFabrika.Core
             WorkshopPublishDaily = I("workshop_publish_daily", WorkshopPublishDaily);
             MaxWalls = I("max_walls", MaxWalls);
             FreeLevels = I("free_levels", FreeLevels);
+            InterOn = I("inter_on", InterOn ? 1 : 0) == 1;
             MaxMachines = I("max_machines", MaxMachines);
             ReportHideThreshold = I("report_hide_threshold", ReportHideThreshold);
             RewardedDaily = I("rewarded_daily", RewardedDaily);

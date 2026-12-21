@@ -1122,5 +1122,9 @@
  "week.say.bahar": "Bu hafta bahar haftası! Sarı bir oyuncak yaparsan ödül var.",
  "week.bonus": "Haftanın rengi!",
  "week.bonus_say": "Haftanın renginde yaptın! Ödülün geldi.",
- "push.week": "Haftalık özet: şimdiye kadar {n} oyuncak tasarlandı, {m} müşteri mutlu edildi."
+ "push.week": "Haftalık özet: şimdiye kadar {n} oyuncak tasarlandı, {m} müşteri mutlu edildi.",
+ "offer.b_packs": "4 tema paketi dahil: dinozor, uzay, deniz, masal",
+ "pm.title": "Çocuğunuz ilk oyuncağını tasarlayıp sattı!",
+ "pm.body": "Minik Fabrika'da sıralama, planlama ve renk karıştırma çalışıyor. Tam Fabrika: tüm katlar, 4 tema paketi, reklamsız. Tek seferlik ödeme, abonelik yok.",
+ "pm.parent": "Ben ebeveynim"
 }

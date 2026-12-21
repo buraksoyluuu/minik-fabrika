@@ -40,7 +40,6 @@ namespace MinikFabrika.Game
                 b.AddProduct(FullId, ProductType.NonConsumable);
                 foreach (var pk in Core.Tasarim.Packs) b.AddProduct(PackId(pk.id), ProductType.NonConsumable);
                 b.AddProduct(AllId, ProductType.NonConsumable);
-                foreach (var cp in Core.CoinPacks.All) b.AddProduct(cp.id, ProductType.Consumable);   // 1.6.5: ebeveynin aldığı jeton paketleri
                 UnityPurchasing.Initialize(_listener, b);
             }
             catch (Exception e) { Debug.LogWarning("[Shop] " + e.Message); }
