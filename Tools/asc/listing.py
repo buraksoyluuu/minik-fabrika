@@ -252,7 +252,7 @@ def _respell(t, pairs):
 
 # Çoğu ülkenin App Store'u, kendi dili yoksa "English (U.K.)" sayfasını gösterir; o da yoksa uygulamanın ana dilini
 # (bizde ana dil 1.6.2 yayınlanana kadar Türkçe). Bu yüzden İngilizce üç yazım varyantıyla da yüklenir.
-T["en-gb"] = _respell(T["en"], [("colors", "colours"), ("color", "colour"), ("favorite", "favourite"), ("personalized", "personalised")])
+T["en-gb"] = _respell(T["en"], [("colors", "colours"), ("color", "colour"), ("favorite", "favourite"), ("personalized", "personalised"), ("practicing", "practising")])
 T["en-ca"] = _respell(T["en"], [("colors", "colours"), ("color", "colour"), ("favorite", "favourite")])
 
 # App Store dil kodu → metin dili. İlk sıradaki ana dil (dünya geneli: çevirisi olmayan ülkeler İngilizce görür).
