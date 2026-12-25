@@ -206,7 +206,7 @@ namespace MinikFabrika.Game
             RunQueued();
             if (Application.isFocused && Profile != null)
             {
-                BreakRules.AddForeground(Profile, Time.unscaledDeltaTime);
+                BreakRules.Tick(Profile, Config, Now, Time.unscaledDeltaTime, (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).TotalMinutes);   // 1.6.7: uzun aradan / yeni günden sonra sayaç sıfırlanır
                 // paydosa 2 dk kala Vida haber verir: çocuk sürprizle kesilmez, son bölümünü bitirir
                 bool warn = BreakRules.WarnNow(Profile);
                 if (warn && !_breakWarned) { _breakWarned = true; Nav.Toast(Loc.T("break.soon"), 4f); Speech.Say(Loc.T("break.soon")); Analytics.Track("break_warn"); }

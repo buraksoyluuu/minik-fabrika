@@ -135,6 +135,25 @@ namespace MinikFabrika.Core
     {
         public static void AddForeground(Profile p, double seconds) { if (seconds > 0 && seconds < 3600) p.PlayedSec += seconds; }
 
+        /// <summary>
+        /// 1.6.7 (testçi hatası): oyun süresi günler boyunca birikiyordu; dün 18 dk oynayan çocuk bugün 2 dk sonra paydos görüyordu.
+        /// Oyun en az paydos süresi kadar (varsayılan 5 dk) kapalı kaldıysa ya da gün değiştiyse bu doğal bir aradır: sayaç sıfırlanır.
+        /// Paydos ekranındayken süre işlemez. Her karede çağrılır.
+        /// </summary>
+        public static void Tick(Profile p, GameConfig cfg, long nowUnix, double seconds, int utcOffsetMin = 0)
+        {
+            if (p.LastActiveUnix > 0)
+            {
+                long gap = nowUnix - p.LastActiveUnix;
+                bool newDay = (p.LastActiveUnix + utcOffsetMin * 60L) / 86400 != (nowUnix + utcOffsetMin * 60L) / 86400;
+                if (gap >= Math.Max(60, cfg.RestMin * 60L) || newDay || gap < 0) p.PlayedSec = 0;
+            }
+            p.LastActiveUnix = nowUnix;
+            if (p.RestUntilUnix > nowUnix) return;
+            // arka plandan dönüşteki ilk kare, arka planda geçen süreyi tek seferde taşıyabilir: bir kare en fazla 1 sn sayılır
+            AddForeground(p, Math.Min(seconds, 1.0));
+        }
+
         public static bool Due(Profile p) => p.Settings.BreakEnabled && p.PlayedSec >= p.Settings.BreakMinutes * 60.0;
 
         /// <summary>Paydosa 2 dakika kaldı mı (uyarı bir kez gösterilir; bölüm ortasında kesilmez, sıradaki bölüm başlarken paydos olur).</summary>

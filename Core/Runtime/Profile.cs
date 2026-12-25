@@ -55,6 +55,7 @@ namespace MinikFabrika.Core
         public Settings Settings = new Settings();
         public double PlayedSec;
         public long RestUntilUnix;
+        public long LastActiveUnix;   // 1.6.7: oyunun en son önde açık olduğu an (doğal ara tespiti)
         public bool Club, NoAds;
         /// <summary>Tam sürüm (tek seferlik satın alma; ebeveyn kapısı arkasında).</summary>
         public bool Full;
@@ -344,7 +345,7 @@ namespace MinikFabrika.Core
                     ["breakOn"] = s.BreakEnabled, ["breakMin"] = s.BreakMinutes, ["lang"] = s.Lang,
                     ["share"] = s.ShareEnabled.HasValue ? (object)s.ShareEnabled.Value : null, ["remind"] = s.Remind, ["remindAsked"] = s.RemindAsked,
                 },
-                ["session"] = new Dictionary<string, object> { ["playedSec"] = PlayedSec, ["restUntil"] = RestUntilUnix },
+                ["session"] = new Dictionary<string, object> { ["playedSec"] = PlayedSec, ["restUntil"] = RestUntilUnix, ["lastActive"] = LastActiveUnix },
                 ["club"] = Club, ["noAds"] = NoAds, ["full"] = Full, ["installId"] = InstallId,
                 ["shopDay"] = ShopDay, ["shopServed"] = ShopServed, ["shopPerfect"] = ShopPerfect, ["shopToys"] = ShopToys.OrderBy(x => x).Cast<object>().ToList(), ["shopOwned"] = ShopOwned.OrderBy(x => x).Cast<object>().ToList(),
                 ["shopMixed"] = ShopMixed, ["kidAge"] = KidAge, ["floor"] = Floor, ["playBest"] = PlayBest, ["playCoins"] = PlayCoins, ["playCoinsDate"] = PlayCoinsDate, ["pin"] = ParentPin,
@@ -459,6 +460,7 @@ namespace MinikFabrika.Core
             {
                 p.PlayedSec = sed.TryGetValue("playedSec", out var ps) ? Convert.ToDouble(ps, CultureInfo.InvariantCulture) : 0;
                 p.RestUntilUnix = sed.TryGetValue("restUntil", out var ru) ? Convert.ToInt64(ru, CultureInfo.InvariantCulture) : 0;
+                p.LastActiveUnix = sed.TryGetValue("lastActive", out var la) ? Convert.ToInt64(la, CultureInfo.InvariantCulture) : 0;
             }
             return p;
         }

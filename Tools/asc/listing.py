@@ -17,6 +17,7 @@ T = {
         promo="Üret, boya, sat, kasabanı büyüt ve süsle! Kendi oyuncaklarını tasarla, müşterilerin siparişlerini yetiştir.",
         privacy=SITE + "/gizlilik/",
         whatsnew="""Yeni!
+• Testçi geri bildirimiyle düzeltildi: paydos (mola) artık yalnız gerçekten uzun oynayınca çıkar; önceki günlerin süresi sayılmaz.
 • Kasaba büyüdü: binalar artık 5 seviye; 6 yeni süs ve dilediğin zaman şenlik.
 • Rozet albümü: 24 rozet, her birinin nasıl kazanılacağı sesli ipucuyla.
 • Atölyede 3 yeni özel boya: pembe, turkuaz ve gece mavisi.
@@ -63,6 +64,7 @@ AİLELER İÇİN
         promo="No pop-up ads, no subscription. A calm toy shop where kids 5–10 plan, design and sell their own toys while practicing sequencing and color mixing.",
         privacy=SITE + "/privacy/",
         whatsnew="""New!
+• Fixed from tester feedback: the play-break now appears only after a real long session; earlier days no longer count.
 • The town grew: buildings now have 5 levels, with 6 new decorations and a festival whenever you like.
 • Badge album: 24 badges, each with a spoken hint on how to earn it.
 • 3 new special paints in the workshop: pink, turquoise and night blue.
@@ -109,6 +111,7 @@ FOR FAMILIES
         promo="¡Crea, pinta, vende y haz crecer tu pueblo! Diseña tus propios juguetes y prepara los pedidos de tus clientes.",
         privacy=SITE + "/privacy/",
         whatsnew="""¡Novedades!
+• Corregido gracias a los testers: la pausa solo aparece tras una sesión larga real; los días anteriores ya no cuentan.
 • El pueblo ha crecido: los edificios tienen ahora 5 niveles, hay 6 adornos nuevos y fiesta cuando quieras.
 • Álbum de medallas: 24 medallas, cada una con una pista hablada para conseguirla.
 • 3 pinturas especiales nuevas en el taller: rosa, turquesa y azul noche.
@@ -155,6 +158,7 @@ PARA LAS FAMILIAS
         promo="Bauen, malen, verkaufen und die eigene Stadt wachsen lassen! Entwirf dein eigenes Spielzeug und erfülle die Wünsche deiner Kunden.",
         privacy=SITE + "/privacy/",
         whatsnew="""Neu!
+• Dank Tester-Feedback behoben: Die Spielpause erscheint nur nach wirklich langem Spielen; frühere Tage zählen nicht mehr.
 • Die Stadt ist gewachsen: Gebäude haben jetzt 5 Stufen, dazu 6 neue Dekorationen und ein Stadtfest, wann immer du willst.
 • Abzeichen-Album: 24 Abzeichen, jedes mit gesprochenem Tipp, wie man es bekommt.
 • 3 neue Spezialfarben in der Werkstatt: Rosa, Türkis und Nachtblau.
@@ -201,6 +205,7 @@ FÜR FAMILIEN
         promo="اصنع ولوّن وبِع وكبّر بلدتك وزيّنها! صمّم ألعابك الخاصة وجهّز طلبات زبائنك.",
         privacy=SITE + "/privacy/",
         whatsnew="""جديد!
+• تم الإصلاح بفضل المختبرين: تظهر الاستراحة فقط بعد لعب طويل فعلًا، ولم تعد الأيام السابقة تُحتسب.
 • كبرت البلدة: للمباني الآن 5 مستويات، مع 6 زينات جديدة واحتفال متى شئت.
 • ألبوم الأوسمة: 24 وسامًا، ولكل وسام تلميح منطوق يشرح طريقة الفوز به.
 • 3 ألوان خاصة جديدة في الورشة: وردي وفيروزي وأزرق ليلي.

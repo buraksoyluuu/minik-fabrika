@@ -572,6 +572,40 @@ namespace MinikFabrika.Core.Tests
             Assert.True(plan.First().Key.StartsWith("push.k1"), "1. kattaki çocuğa Oyuncakçı hikâyesi");
         }
 
+        [Test("BREAK-07")]
+        public static void Paydos_UzunAradanSonraSifirlanir()
+        {
+            var cfg = GameConfig.Default; var p = new Profile(); p.Settings.BreakEnabled = true; p.Settings.BreakMinutes = 20;
+            long t = 1_800_000_000;
+            for (int i = 0; i < 18 * 60; i++) BreakRules.Tick(p, cfg, t + i, 1.0);
+            Assert.True(p.PlayedSec > 1000, "18 dk birikti");
+            t += 18 * 60 + 3600;                       // bir saat sonra (aynı gün) yeniden açıldı
+            BreakRules.Tick(p, cfg, t, 1.0);
+            Assert.True(p.PlayedSec <= 1.0, "doğal ara: sayaç sıfırlandı");
+            for (int i = 1; i <= 120; i++) BreakRules.Tick(p, cfg, t + i, 1.0);
+            Assert.True(!BreakRules.Due(p), "2 dk sonra paydos YOK (testçi hatası)");
+            // arka plandan dönüş: ilk karenin büyük süresi sayılmaz
+            var q = new Profile(); q.Settings.BreakEnabled = true; q.Settings.BreakMinutes = 20;
+            BreakRules.Tick(q, cfg, t, 0.02); BreakRules.Tick(q, cfg, t + 120, 120.0);
+            Assert.True(q.PlayedSec < 3, "arka plandaki 2 dk oyun süresine eklenmez");
+            // kısa ara (1 dk) sayacı sıfırlamaz; 20 dk kesintisiz oyunda paydos gelir
+            var r = new Profile(); r.Settings.BreakEnabled = true; r.Settings.BreakMinutes = 20;
+            for (int i = 0; i < 10 * 60; i++) BreakRules.Tick(r, cfg, t + i, 1.0);
+            for (int i = 0; i < 10 * 60 + 5; i++) BreakRules.Tick(r, cfg, t + 10 * 60 + 60 + i, 1.0);
+            Assert.True(BreakRules.Due(r), "kısa aralı 20 dk oyunda paydos gelir");
+            // gün değişimi sıfırlar; paydos ekranındayken süre işlemez
+            var d = new Profile(); d.Settings.BreakEnabled = true;
+            long night = 1_800_000_000 / 86400 * 86400 + 86400 - 30;
+            for (int i = 0; i < 25; i++) BreakRules.Tick(d, cfg, night + i, 1.0);
+            BreakRules.Tick(d, cfg, night + 40, 1.0);
+            Assert.True(d.PlayedSec <= 1.0, "yeni gün: sıfır");
+            var e = new Profile(); e.Settings.BreakEnabled = true; BreakRules.StartRest(e, cfg, t);
+            for (int i = 0; i < 60; i++) BreakRules.Tick(e, cfg, t + i, 1.0);
+            Assert.Equal(0.0, e.PlayedSec, "paydosta süre işlemez");
+            // kayıt/yükleme
+            var j = Profile.FromJson(e.ToJson()); Assert.Equal(e.LastActiveUnix, j.LastActiveUnix, "lastActive kaydedilir");
+        }
+
         [Test("BREAK-02")]
         public static void Paydos_IkiDakikaOnceUyari()
         {
