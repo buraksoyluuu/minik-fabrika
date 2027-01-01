@@ -11,7 +11,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: İngilizce varyantlar aynı görselleri kullanır
         run: for l in en-GB en-AU en-CA; do rm -rf fastlane/screenshots/$l; cp -r fastlane/screenshots/en-US fastlane/screenshots/$l; done
       - run: sudo gem install fastlane --no-document

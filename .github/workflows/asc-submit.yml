@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: pip install pyjwt cryptography requests
       - run: cd Tools/asc && python asc_submit.py "${{ inputs.version }}" "${{ inputs.mode }}"
         env:
