@@ -28,5 +28,5 @@ jobs:
           open("out/ANDROID_SIGNING.txt", "w").write(base64.b64encode(json.dumps(blob).encode()).decode())
           PY
           keytool -list -keystore minikfabrika-upload.keystore -storepass "$pass" | grep -i "SHA-256" || true
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with: { name: signing-secrets, path: out, retention-days: 1 }

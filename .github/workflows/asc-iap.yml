@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: pip install pyjwt cryptography requests
       - run: |
           if [ "${{ inputs.cmd }}" = "screenshots" ]; then python Tools/asc/asc_iap.py screenshots Tools/asc/iap_review.png; else python Tools/asc/asc_iap.py ${{ inputs.cmd }}; fi
